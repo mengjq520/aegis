@@ -1,0 +1,213 @@
+[
+  {
+    "id": "policy-block",
+    "tier": "control",
+    "name": "CLAUDE policy block",
+    "type": "file_contains",
+    "path": "CLAUDE.md",
+    "substring": "<policy id=\"aegis-platform-policy\">"
+  },
+  {
+    "id": "no-gradle-hook",
+    "tier": "control",
+    "name": "no gradle in pre-tool hook",
+    "type": "file_not_contains",
+    "path": "hooks/pre-tool-bash-guard.sh",
+    "substring": "gradle"
+  },
+  {
+    "id": "no-deploy-xml-hook",
+    "tier": "control",
+    "name": "no deploy.xml in post-tool",
+    "type": "file_not_contains",
+    "path": "hooks/post-tool-write-reminder.sh",
+    "substring": "deploy.xml"
+  },
+  {
+    "id": "session-aegis",
+    "tier": "control",
+    "name": "session compact aegis policy",
+    "type": "file_contains",
+    "path": "hooks/session-compact-restore.sh",
+    "substring": "aegis-platform-policy"
+  },
+  {
+    "id": "no-gradle-settings",
+    "tier": "edge",
+    "name": "no gradle in settings",
+    "type": "file_not_contains",
+    "path": ".claude/settings.json",
+    "substring": "gradle"
+  },
+  {
+    "id": "no-7-agent",
+    "tier": "edge",
+    "name": "no agents/7.* file",
+    "type": "file_not_exists",
+    "path": "agents/7.code-simplifier.md"
+  },
+  {
+    "id": "reviewer-role-tag",
+    "tier": "edge",
+    "name": "code-reviewer role tag",
+    "type": "file_contains",
+    "path": "agents/code-reviewer.md",
+    "substring": "<role>"
+  },
+  {
+    "id": "reviewer-exception",
+    "tier": "boundary",
+    "name": "code-reviewer exception",
+    "type": "file_contains",
+    "path": "agents/code-reviewer.md",
+    "substring": "例外"
+  },
+  {
+    "id": "workflow-source",
+    "tier": "control",
+    "name": "create-feature policy ref",
+    "type": "file_contains",
+    "path": "workflows/create-feature.yml",
+    "substring": "CLAUDE.md#policy"
+  },
+  {
+    "id": "validate-gate-step",
+    "tier": "edge",
+    "name": "validate test-workflows step",
+    "type": "file_contains",
+    "path": "workflows/validate-assets.yml",
+    "substring": "test-workflows.py"
+  },
+  {
+    "id": "claude-settings-exists",
+    "tier": "control",
+    "name": "claude settings exists",
+    "type": "file_exists",
+    "path": ".claude/settings.json"
+  },
+  {
+    "id": "test-workflows-pass",
+    "tier": "control",
+    "name": "test-workflows exit 0",
+    "type": "shell",
+    "command": "python3 scripts/test-workflows.py",
+    "expect_exit": 0,
+    "timeout": 120
+  },
+  {
+    "id": "xml-guard-hook",
+    "tier": "edge",
+    "name": "xml-write-guard registered",
+    "type": "file_contains",
+    "path": ".claude/settings.json",
+    "substring": "hooks/xml-write-guard.sh"
+  },
+  {
+    "id": "bin-aegis-exists",
+    "tier": "control",
+    "name": "bin/aegis exists",
+    "type": "file_exists",
+    "path": "bin/aegis"
+  },
+  {
+    "id": "commands-mirror",
+    "tier": "control",
+    "name": "slash command generated",
+    "type": "file_exists",
+    "path": ".claude/commands/create-feature.md"
+  },
+  {
+    "id": "cursor-rules",
+    "tier": "edge",
+    "name": "cursor code-style rule",
+    "type": "file_exists",
+    "path": ".cursor/rules/code-style.mdc"
+  },
+  {
+    "id": "no-document-skills",
+    "tier": "control",
+    "name": "document-skills removed",
+    "type": "file_not_exists",
+    "path": "skills/document-skills"
+  },
+  {
+    "id": "dist-claude-built",
+    "tier": "edge",
+    "name": "dist/claude exists",
+    "type": "file_exists",
+    "path": "dist/claude/agents/code-reviewer.md"
+  },
+  {
+    "id": "security-role-tag",
+    "tier": "edge",
+    "name": "security-reviewer role tag",
+    "type": "file_contains",
+    "path": "agents/security-reviewer.md",
+    "substring": "<role>"
+  },
+  {
+    "id": "claude-agents-synced",
+    "tier": "control",
+    "name": "claude agents dogfood",
+    "type": "file_exists",
+    "path": ".claude/agents/code-reviewer.md"
+  },
+  {
+    "id": "claude-skills-core",
+    "tier": "control",
+    "name": "claude core skills",
+    "type": "file_exists",
+    "path": ".claude/skills/git-commit-workflow/SKILL.md"
+  },
+  {
+    "id": "must-call-xml-skill",
+    "tier": "control",
+    "name": "xml-encoding-safe-edit in core sync",
+    "type": "file_exists",
+    "path": ".claude/skills/xml-encoding-safe-edit/SKILL.md"
+  },
+  {
+    "id": "must-call-task-skill",
+    "tier": "control",
+    "name": "update-task-info in core sync",
+    "type": "file_exists",
+    "path": ".claude/skills/update-task-info/SKILL.md"
+  },
+  {
+    "id": "xml-skill-source-script",
+    "tier": "edge",
+    "name": "xml-encoding-safe-edit script in source",
+    "type": "file_exists",
+    "path": "skills/xml-encoding-safe-edit/scripts/xml_edit.sh"
+  },
+  {
+    "id": "dist-core-xml-skill",
+    "tier": "edge",
+    "name": "dist build includes xml-encoding-safe-edit",
+    "type": "file_exists",
+    "path": "dist/claude/skills/xml-encoding-safe-edit/SKILL.md"
+  },
+  {
+    "id": "parallel-review-js",
+    "tier": "edge",
+    "name": "parallel review in JS",
+    "type": "file_contains",
+    "path": ".claude/workflows/aegis-code-review.js",
+    "substring": "await parallel"
+  },
+  {
+    "id": "hook-validate-reminder",
+    "tier": "edge",
+    "name": "hook suggests aegis validate",
+    "type": "file_contains",
+    "path": "hooks/post-tool-write-reminder.sh",
+    "substring": "bin/aegis validate"
+  },
+  {
+    "id": "no-root-commands",
+    "tier": "control",
+    "name": "no root commands mirror",
+    "type": "file_not_exists",
+    "path": "commands"
+  }
+]

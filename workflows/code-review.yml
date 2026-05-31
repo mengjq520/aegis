@@ -1,0 +1,12 @@
+name: 代码审查
+description: 并行质量/安全/性能审查 + 对抗验证（见 aegis-code-review.js）
+input:
+  - name: target
+    description: 审查目标（如「当前 git diff」或路径）
+steps:
+  - name: 收集变更
+    run: 根据 ${input.target} 收集待审代码（git diff / 读路径）。
+  - name: 并行审查
+    run: 触发 aegis-code-review.js：并行 agents/code-reviewer、security-reviewer、performance-reviewer。
+  - name: 输出报告
+    run: 汇总 P0/P1/P2；默认不改业务代码（见各 agent policy 例外）。

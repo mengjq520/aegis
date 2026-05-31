@@ -1,0 +1,9 @@
+{
+  "mysql": {
+    "host": "10.20.20.234",
+    "port": 33061,
+    "user": "xbrl_hui20",
+    "password": "admin#123",
+    "database": "xbrl_hui20"
+  }
+}

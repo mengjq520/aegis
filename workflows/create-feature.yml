@@ -1,0 +1,14 @@
+name: 建立功能
+description: 建立新功能的标准流程（需求分析 → 实现 → 测试 → 审查）
+input:
+  - name: feature_name
+    description: 功能名称或任务简述
+steps:
+  - name: 分析需求
+    run: 围绕 ${input.feature_name} 分析需求：阅读 SCHEMA.md、README.md、CLAUDE.md 及相关代码；列出目标、约束、验收标准。
+  - name: 实现功能
+    run: 按 CLAUDE.md#policy 最小改动实现；完成后运行 python3 scripts/test-workflows.py；git commit 仅走 git-commit 流程。
+  - name: 编写测试
+    run: 必须执行 python3 scripts/test-workflows.py；必要时补充 eval：python3 scripts/run-eval.py。
+  - name: 代码审查
+    run: 按 agents/code-reviewer.md 对本次改动输出结构化审查（P0/P1/P2），不直接改代码。

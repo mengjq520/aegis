@@ -1,0 +1,16 @@
+name: 验证资产
+description: 校验 agents/skills/rules/hooks 是否符合 Aegis Schema v1
+input:
+  - name: asset_type
+    description: 资产类型（agent/skill/rule/hook/all），默认 all
+steps:
+  - name: 运行校验脚本
+    run: 在项目根执行 bin/aegis validate；失败项先修复再继续。
+  - name: 阅读 Schema
+    run: 阅读 SCHEMA.md 全文，明确 Base Schema 与各 type 扩展字段的校验规则。
+  - name: 扫描资产
+    run: 扫描 ${input.asset_type} 对应目录（agents/、skills/、rules/、hooks/），收集所有资产文件的 frontmatter。
+  - name: 逐项校验
+    run: 检查必填字段、name 格式、文件名与 name 一致、description 长度、type 专属字段。列出 Error 与 Warning。
+  - name: 输出报告
+    run: 结合 test-workflows.py 输出与 SCHEMA 规则写校验报告（通过/失败/警告+修复建议）。

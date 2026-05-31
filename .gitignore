@@ -1,0 +1,29 @@
+# === macOS ===
+.DS_Store
+
+# === IDE ===
+.idea/workspace.xml
+.idea/tasks.xml
+
+# === 备份文件 ===
+*.bak
+*.bak.*
+.backups/
+
+# === 本地 Claude 覆盖（勿提交）===
+.claude/settings.local.json
+
+# === 构建产物 ===
+dist/
+
+# === References（第三方资源，不入仓历史）===
+references/gstack/
+
+# === 环境变量 ===
+.env
+.env.*
+!.env.example
+
+# === IDE（维护者本地）===
+.idea/
+skills/openclaw-workspace/

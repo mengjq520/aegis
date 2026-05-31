@@ -1,0 +1,2 @@
+pymysql>=1.0.0
+# 测试依赖（unittest.mock 是 Python 3.3+ 标准库，无需安装）

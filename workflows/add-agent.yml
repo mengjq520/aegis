@@ -1,0 +1,16 @@
+name: 新增 Agent
+description: 按 Aegis Schema v1 创建新的 Agent 资产并校验合规。执行：bin/aegis sync 后在 Claude Code 使用 /add-agent（非 /workflow run）。
+input:
+  - name: agent_name
+    description: Agent 名称（kebab-case，如 code-reviewer）
+  - name: purpose
+    description: Agent 用途简述（触发场景 + 做什么）
+steps:
+  - name: 阅读规范
+    run: 阅读 SCHEMA.md 中 type: agent 的 frontmatter 要求，以及 agents/ 下现有 agent 作为参考模板。
+  - name: 创建文件
+    run: 在 agents/${input.agent_name}.md 创建 agent 文件，frontmatter 必须包含 name/type/description/version/status/targets/tools，description 不少于 20 字且说明「${input.purpose}」的触发场景与职责。
+  - name: 编写 Prompt
+    run: 编写 agent 系统提示词：明确职责边界、输出格式、禁止事项（如 code-reviewer 禁止直接改代码）。保持与项目 CLAUDE.md 一致。
+  - name: 校验合规
+    run: 检查文件名 == name 字段、name 符合 ^[a-z][a-z0-9-]{1,29}$、必填字段齐全。若 bin/aegis validate 可用则运行校验。

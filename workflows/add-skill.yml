@@ -1,0 +1,16 @@
+name: 新增 Skill
+description: 按 Aegis Schema v1 创建新的 Skill 资产（SKILL.md + 可选 scripts）
+input:
+  - name: skill_name
+    description: Skill 名称（kebab-case，如 dev-morning-task-fetch）
+  - name: triggers
+    description: 触发短语，逗号分隔（如「我的待办,拉任务,今天做什么」）
+steps:
+  - name: 阅读规范
+    run: 阅读 SCHEMA.md 中 type: skill 的 frontmatter 要求，参考 skills/ 下已有 skill 的目录结构。
+  - name: 创建目录
+    run: 创建 skills/${input.skill_name}/ 目录，编写 SKILL.md，frontmatter 含 name/type/description/version/status/targets/triggers。
+  - name: 编写内容
+    run: 在 SKILL.md 正文中写清：何时触发、执行步骤、依赖（MCP/脚本）、输出格式。triggers 设为 ${input.triggers} 拆分后的列表。
+  - name: 校验合规
+    run: 确认 description ≥ 20 字、triggers 非空、目录名与 name 一致。若需脚本则放 skills/${input.skill_name}/scripts/。
