@@ -2,27 +2,10 @@
   "core": [
     "dev-morning-task-fetch",
     "devhub-task-decomposer",
-    "git-commit-workflow",
-    "xml-encoding-safe-edit",
     "update-task-info",
-    "skill-creator",
-    "skill-vetter",
-    "content-research-writer",
-    "docx",
-    "pdf",
-    "pptx",
-    "xlsx"
+    "git-commit-workflow"
   ],
   "optional": [
-    "dataset-method-analyzer",
-    "developer-growth-analysis",
-    "file-organizer",
-    "mcp-builder",
-    "opencli",
-    "playwright-cli",
-    "rework-commits",
-    "self-improving-agent",
-    "openclaw-backup",
-    "openclaw-control-center"
+    "developer-growth-analysis"
   ]
 }

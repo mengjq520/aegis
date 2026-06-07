@@ -17,6 +17,9 @@ triggers:
   - 我负责的需求
   - 今天要做什么
   - 列一下我的工作
+  - 开发我的今日待办
+  - 按 do-today 流程
+  - do-today
 dependencies:
   mcp:
     - dev-hub

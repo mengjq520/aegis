@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+const fs = require("fs");
+const path = require("path");
+
+const root = process.cwd();
+
+function readIfExists(rel) {
+  const file = path.join(root, rel);
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+}
+
+function listRunRecords() {
+  const dir = path.join(root, ".aegis", "runs");
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith(".md"))
+    .sort();
+}
+
+function main() {
+  const opArg = process.argv.find((arg) => arg.startsWith("--op="));
+  const op = opArg ? opArg.split("=")[1] : "search";
+  const query = process.argv
+    .slice(2)
+    .filter((arg) => !arg.startsWith("--"))
+    .join(" ");
+
+  console.log("# Aegis Memory");
+  console.log("");
+  console.log(`Operation: ${op}`);
+  if (query) console.log(`Query: ${query}`);
+  console.log("");
+  console.log("## Recent Run Records");
+  for (const record of listRunRecords().slice(-20)) {
+    console.log(`- .aegis/runs/${record}`);
+  }
+  console.log("");
+  console.log("## Lessons");
+  console.log(readIfExists(".aegis/memory/lessons.md") || "(no lessons yet)");
+  console.log("");
+  console.log("## Pattern Index");
+  console.log(
+    readIfExists(".aegis/memory/patterns-index.md") || "(no pattern index yet)",
+  );
+}
+
+main();

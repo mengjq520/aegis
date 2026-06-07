@@ -1,51 +1,88 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python3 scripts/*)",
-      "Bash(python3 bin/aegis*)",
-      "Bash(rg *)",
-      "Bash(git status*)",
+      "Bash(git status)",
       "Bash(git diff*)",
       "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(git branch*)",
+      "Bash(git checkout*)",
+      "Bash(git stash*)",
+      "Bash(git fetch*)",
+      "Bash(git pull*)",
+      "Bash(python3 .aegis/sync.py)",
+      "Bash(python3 .aegis/doctor.py)",
+      "Bash(python3 .aegis/*)",
+      "Bash(mvn*)",
+      "Bash(gradle*)",
+      "Bash(npm*)",
+      "Bash(npx prettier*)",
       "Bash(ls*)",
-      "Bash(cat *)",
-      "Bash(pwd)",
-      "Bash(find *)",
-      "Bash(grep *)"
+      "Bash(cat*)",
+      "Bash(head*)",
+      "Bash(tail*)",
+      "Bash(find*)",
+      "Bash(grep*)",
+      "Bash(rg*)",
+      "Bash(echo*)",
+      "Bash(mkdir*)",
+      "Bash(cp*)",
+      "Bash(mv*)",
+      "Read",
+      "Write",
+      "Edit",
+      "MultiEdit"
     ],
     "deny": [
-      "Bash(rm -rf *)",
-      "Bash(rm -r*)",
-      "Bash(git push --force *)",
       "Bash(git push --force*)",
       "Bash(git push -f*)",
-      "Bash(git push --delete*)",
-      "Bash(git reset --hard*)",
-      "Bash(kubectl delete *)",
-      "Bash(chmod 777*)",
-      "Bash(curl *| bash*)",
-      "Bash(curl *| sh*)",
-      "Bash(wget *| bash*)",
-      "Bash(wget *| sh*)"
+      "Bash(git reset --hard HEAD~*)",
+      "Bash(git clean -fd*)",
+      "Bash(curl * | bash)",
+      "Bash(wget * | sh)",
+      "Bash(chmod -R 777*)"
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/session-start.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/session-compact-restore.sh"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "bash hooks/pre-tool-bash-guard.sh"
+            "command": "bash .claude/hooks/pre-commit-task.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/pre-tool-bash-guard.sh"
           }
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
-            "command": "bash hooks/xml-write-guard.sh"
+            "command": "bash .claude/hooks/pre-plan-write-guard.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/xml-write-guard.sh"
           }
         ]
       }
@@ -56,41 +93,33 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash hooks/post-tool-write-reminder.sh"
+            "command": "bash .claude/hooks/post-tool-write-reminder.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -lc 'file=$(jq -r \".tool_input.file_path // .tool_response.filePath // empty\"); [ -z \"$file\" ] && exit 0; if [[ \"$file\" != /* ]]; then file=\"$PWD/$file\"; fi; case \"$file\" in *.js|*.jsx|*.ts|*.tsx|*.json|*.md|*.yaml|*.yml|*.css|*.scss|*.html) npx prettier --write \"$file\" >/dev/null 2>&1 || true;; *) exit 0;; esac'"
           }
         ]
       }
     ],
     "Stop": [
       {
-        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "bash hooks/stop-notify.sh"
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash hooks/session-start.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash hooks/session-compact-restore.sh"
+            "command": "bash .claude/hooks/stop-notify.sh"
           }
         ]
       }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash .claude/statusline"
   }
 }

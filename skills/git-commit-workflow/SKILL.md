@@ -105,7 +105,7 @@ cp template/commit-template.txt /tmp/commit-msg.txt
 # [缺陷编号]:
 # [任务编号]: TASK-123
 # [需求编号]: REQ-456
-# [修改补充说明]: 新增信息披露XBRL项目的skill技能
+# [修改补充说明]: 新增 Aegis Platform skill 资产
 
 # 7. 使用填充后的模板提交
 sh script/git-commit.sh -f /tmp/commit-msg.txt

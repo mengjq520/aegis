@@ -1,16 +1,24 @@
-# Agents（源目录）
+# Agents
 
-维护者只改本目录；`bin/aegis sync` 会同步到 `.claude/agents/`。
+`agents/` 是 Aegis 的专家审查层，用来把普通开发人员缺少的工程经验补进 Claude 工作流。
 
-| 文件 | 用途 |
+## 定位
+
+- Agent 默认只输出报告，不直接改代码。
+- Agent 用于审查、研究、简化建议和风险识别。
+- P0 风险必须暴露给用户判断，不能被 Claude 自动忽略。
+
+## 当前 Agent
+
+| 文件 | 专家能力 |
 | --- | --- |
-| `code-reviewer.md` | 代码质量审查（Clean Code、最佳实践） |
-| `security-reviewer.md` | OWASP / 注入 / 权限 |
-| `performance-reviewer.md` | 性能与复杂度 |
-| `architecture-reviewer.md` | 模块依赖、扩展性 |
-| `code-simplifier.md` | 精简建议（只读） |
-| `research.md` | 技术调研输出 |
+| `code-reviewer.md` | 代码质量、可维护性、测试风险 |
+| `security-reviewer.md` | 安全、注入、越权、敏感信息风险 |
+| `performance-reviewer.md` | 性能和复杂度风险 |
+| `architecture-reviewer.md` | 模块边界、依赖方向、扩展性风险 |
+| `code-simplifier.md` | 简化建议，只报告不重构 |
+| `research.md` | 技术调研和方案依据 |
 
-并行审查入口：`/code-review` → `aegis-code-review.js` 同时调用 quality / security / perf 三个维度。
+## 与端到端流程的关系
 
-规范见 [SCHEMA.md](../SCHEMA.md) 的 `type: agent`。
+`/do-task` 在验证后进入专家审查阶段。审查结果写入运行记录和完成报告，开发人员负责最终判断是否处理 P0/P1。

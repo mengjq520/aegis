@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
-# SessionStart (compact): 恢复 Aegis 关键策略（详见 CLAUDE.md#policy）
-echo '[Context Restored] Aegis Platform: (1) edit sources under agents/skills/hooks/workflows only; (2) run python3 scripts/test-workflows.py for validate; (3) dev-hub via MCP+skill; (4) git commit only when user asks; (5) full policy in CLAUDE.md <policy id=aegis-platform-policy>'
+# SessionStart (compact): restore Aegis developer context.
+echo '[Context Restored] Aegis: say "开发我的今日待办" or "/do-task <task_id>"; confirm task/plan/risks before coding; run python3 .aegis/sync.py after asset edits; policy in CLAUDE.md <policy id=aegis-platform-policy>'

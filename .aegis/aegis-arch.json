@@ -1,0 +1,752 @@
+{
+  "template_type": "architecture",
+  "style": 1,
+  "width": 1240,
+  "height": 980,
+  "title": "Aegis Platform 架构图",
+  "subtitle": "Claude Code 专家开发环境 — 资产源仓（框架仓库）",
+  "containers": [
+    {
+      "x": 160,
+      "y": 88,
+      "width": 1040,
+      "height": 76,
+      "label": "",
+      "side_label": "入口层 Entry",
+      "side_label_x": 142,
+      "side_label_anchor": "end",
+      "subtitle": "",
+      "stroke": "#d1d5db",
+      "fill": "none"
+    },
+    {
+      "x": 160,
+      "y": 188,
+      "width": 1040,
+      "height": 76,
+      "label": "",
+      "side_label": "工作流层 Workflows",
+      "side_label_x": 142,
+      "side_label_anchor": "end",
+      "subtitle": "",
+      "stroke": "#d1d5db",
+      "fill": "none"
+    },
+    {
+      "x": 160,
+      "y": 288,
+      "width": 1040,
+      "height": 90,
+      "label": "",
+      "side_label": "能力层 Skills",
+      "side_label_x": 142,
+      "side_label_anchor": "end",
+      "subtitle": "",
+      "stroke": "#d1d5db",
+      "fill": "none"
+    },
+    {
+      "x": 160,
+      "y": 402,
+      "width": 1040,
+      "height": 90,
+      "label": "",
+      "side_label": "专家层 Agents",
+      "side_label_x": 142,
+      "side_label_anchor": "end",
+      "subtitle": "",
+      "stroke": "#d1d5db",
+      "fill": "none"
+    },
+    {
+      "x": 160,
+      "y": 516,
+      "width": 1040,
+      "height": 78,
+      "label": "",
+      "side_label": "护栏层 Hooks",
+      "side_label_x": 142,
+      "side_label_anchor": "end",
+      "subtitle": "横切各层",
+      "stroke": "#f59e0b",
+      "fill": "#fffbeb"
+    },
+    {
+      "x": 160,
+      "y": 618,
+      "width": 1040,
+      "height": 78,
+      "label": "",
+      "side_label": "约束层 Rules",
+      "side_label_x": 142,
+      "side_label_anchor": "end",
+      "subtitle": "横切各层",
+      "stroke": "#f59e0b",
+      "fill": "#fffbeb"
+    },
+    {
+      "x": 160,
+      "y": 720,
+      "width": 1040,
+      "height": 88,
+      "label": "",
+      "side_label": "基础设施层 Infra",
+      "side_label_x": 142,
+      "side_label_anchor": "end",
+      "subtitle": "",
+      "stroke": "#d1d5db",
+      "fill": "none"
+    },
+    {
+      "x": 160,
+      "y": 832,
+      "width": 1040,
+      "height": 78,
+      "label": "",
+      "side_label": "运行时镜像 Runtime",
+      "side_label_x": 142,
+      "side_label_anchor": "end",
+      "subtitle": "sync.py 自动生成，不可手改",
+      "stroke": "#10b981",
+      "fill": "#f0fdf4"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "kind": "actor",
+      "x": 52,
+      "y": 110,
+      "width": 56,
+      "height": 56,
+      "label": "开发人员",
+      "fill": "#eff6ff",
+      "stroke": "#bfdbfe",
+      "flat": true
+    },
+
+    {
+      "id": "e1",
+      "kind": "rect",
+      "x": 190,
+      "y": 103,
+      "width": 205,
+      "height": 46,
+      "label": "/do-today",
+      "type_label": "拉取今日待办",
+      "fill": "#eff6ff",
+      "stroke": "#93c5fd",
+      "flat": true
+    },
+    {
+      "id": "e2",
+      "kind": "rect",
+      "x": 430,
+      "y": 103,
+      "width": 205,
+      "height": 46,
+      "label": "/do-task",
+      "type_label": "执行单任务",
+      "fill": "#eff6ff",
+      "stroke": "#93c5fd",
+      "flat": true
+    },
+    {
+      "id": "e3",
+      "kind": "rect",
+      "x": 670,
+      "y": 103,
+      "width": 205,
+      "height": 46,
+      "label": "/hotfix",
+      "type_label": "紧急修复通道",
+      "fill": "#eff6ff",
+      "stroke": "#93c5fd",
+      "flat": true
+    },
+    {
+      "id": "e4",
+      "kind": "rect",
+      "x": 910,
+      "y": 103,
+      "width": 205,
+      "height": 46,
+      "label": "/memory-search",
+      "type_label": "历史经验查询",
+      "fill": "#eff6ff",
+      "stroke": "#93c5fd",
+      "flat": true
+    },
+
+    {
+      "id": "w1",
+      "kind": "rect",
+      "x": 210,
+      "y": 203,
+      "width": 240,
+      "height": 46,
+      "label": "do-today.yml",
+      "type_label": "待办拉取编排",
+      "fill": "#f0fdf4",
+      "stroke": "#86efac",
+      "flat": true
+    },
+    {
+      "id": "w2",
+      "kind": "rect",
+      "x": 500,
+      "y": 203,
+      "width": 240,
+      "height": 46,
+      "label": "do-task.yml",
+      "type_label": "单任务闭环编排",
+      "fill": "#f0fdf4",
+      "stroke": "#86efac",
+      "flat": true
+    },
+    {
+      "id": "w3",
+      "kind": "rect",
+      "x": 790,
+      "y": 203,
+      "width": 240,
+      "height": 46,
+      "label": "hotfix.yml",
+      "type_label": "紧急修复编排",
+      "fill": "#f0fdf4",
+      "stroke": "#86efac",
+      "flat": true
+    },
+
+    {
+      "id": "s1",
+      "kind": "rect",
+      "x": 178,
+      "y": 307,
+      "width": 178,
+      "height": 52,
+      "label": "任务拉取",
+      "type_label": "dev-morning-task-fetch",
+      "fill": "#ffffff",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+    {
+      "id": "s2",
+      "kind": "rect",
+      "x": 378,
+      "y": 307,
+      "width": 178,
+      "height": 52,
+      "label": "任务分解",
+      "type_label": "devhub-task-decomposer",
+      "fill": "#ffffff",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+    {
+      "id": "s3",
+      "kind": "rect",
+      "x": 578,
+      "y": 307,
+      "width": 178,
+      "height": 52,
+      "label": "任务回填",
+      "type_label": "update-task-info",
+      "fill": "#ffffff",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+    {
+      "id": "s4",
+      "kind": "rect",
+      "x": 778,
+      "y": 307,
+      "width": 178,
+      "height": 52,
+      "label": "Git 提交",
+      "type_label": "git-commit-workflow",
+      "fill": "#ffffff",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+    {
+      "id": "s5",
+      "kind": "rect",
+      "x": 978,
+      "y": 307,
+      "width": 178,
+      "height": 52,
+      "label": "XML 安全编辑",
+      "type_label": "xml-encoding-safe-edit",
+      "fill": "#ffffff",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+
+    {
+      "id": "a1",
+      "kind": "rect",
+      "x": 178,
+      "y": 421,
+      "width": 178,
+      "height": 52,
+      "label": "代码审查",
+      "type_label": "code-reviewer",
+      "fill": "#faf5ff",
+      "stroke": "#c4b5fd",
+      "flat": true
+    },
+    {
+      "id": "a2",
+      "kind": "rect",
+      "x": 378,
+      "y": 421,
+      "width": 178,
+      "height": 52,
+      "label": "安全审查",
+      "type_label": "security-reviewer",
+      "fill": "#faf5ff",
+      "stroke": "#c4b5fd",
+      "flat": true
+    },
+    {
+      "id": "a3",
+      "kind": "rect",
+      "x": 578,
+      "y": 421,
+      "width": 178,
+      "height": 52,
+      "label": "性能审查",
+      "type_label": "performance-reviewer",
+      "fill": "#faf5ff",
+      "stroke": "#c4b5fd",
+      "flat": true
+    },
+    {
+      "id": "a4",
+      "kind": "rect",
+      "x": 778,
+      "y": 421,
+      "width": 178,
+      "height": 52,
+      "label": "架构审查",
+      "type_label": "architecture-reviewer",
+      "fill": "#faf5ff",
+      "stroke": "#c4b5fd",
+      "flat": true
+    },
+    {
+      "id": "a5",
+      "kind": "rect",
+      "x": 978,
+      "y": 421,
+      "width": 178,
+      "height": 52,
+      "label": "简化评估",
+      "type_label": "code-simplifier",
+      "fill": "#faf5ff",
+      "stroke": "#c4b5fd",
+      "flat": true
+    },
+
+    {
+      "id": "h1",
+      "kind": "rect",
+      "x": 190,
+      "y": 533,
+      "width": 205,
+      "height": 44,
+      "label": "SessionStart",
+      "type_label": "会话启动钩子",
+      "fill": "#fef3c7",
+      "stroke": "#fcd34d",
+      "flat": true
+    },
+    {
+      "id": "h2",
+      "kind": "rect",
+      "x": 430,
+      "y": 533,
+      "width": 205,
+      "height": 44,
+      "label": "PreToolUse",
+      "type_label": "工具调用前护栏",
+      "fill": "#fef3c7",
+      "stroke": "#fcd34d",
+      "flat": true
+    },
+    {
+      "id": "h3",
+      "kind": "rect",
+      "x": 670,
+      "y": 533,
+      "width": 205,
+      "height": 44,
+      "label": "PostToolUse",
+      "type_label": "工具调用后提醒",
+      "fill": "#fef3c7",
+      "stroke": "#fcd34d",
+      "flat": true
+    },
+    {
+      "id": "h4",
+      "kind": "rect",
+      "x": 910,
+      "y": 533,
+      "width": 205,
+      "height": 44,
+      "label": "Stop",
+      "type_label": "会话停止通知",
+      "fill": "#fef3c7",
+      "stroke": "#fcd34d",
+      "flat": true
+    },
+
+    {
+      "id": "r1",
+      "kind": "rect",
+      "x": 210,
+      "y": 635,
+      "width": 240,
+      "height": 44,
+      "label": "api.md",
+      "type_label": "API / MCP 约束",
+      "fill": "#fef2f2",
+      "stroke": "#fca5a5",
+      "flat": true
+    },
+    {
+      "id": "r2",
+      "kind": "rect",
+      "x": 500,
+      "y": 635,
+      "width": 240,
+      "height": 44,
+      "label": "code-style.md",
+      "type_label": "编码风格约束",
+      "fill": "#fef2f2",
+      "stroke": "#fca5a5",
+      "flat": true
+    },
+    {
+      "id": "r3",
+      "kind": "rect",
+      "x": 790,
+      "y": 635,
+      "width": 240,
+      "height": 44,
+      "label": "git-convention.md",
+      "type_label": "Git 提交规范",
+      "fill": "#fef2f2",
+      "stroke": "#fca5a5",
+      "flat": true
+    },
+
+    {
+      "id": "i1",
+      "kind": "rect",
+      "x": 190,
+      "y": 739,
+      "width": 210,
+      "height": 50,
+      "label": "sync.py",
+      "type_label": "资产同步到运行时",
+      "fill": "#ffffff",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+    {
+      "id": "i2",
+      "kind": "rect",
+      "x": 430,
+      "y": 739,
+      "width": 210,
+      "height": 50,
+      "label": "doctor.py",
+      "type_label": "资产完整性自检",
+      "fill": "#ffffff",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+    {
+      "id": "i3",
+      "kind": "rect",
+      "x": 670,
+      "y": 739,
+      "width": 210,
+      "height": 50,
+      "label": "dev-hub MCP",
+      "type_label": "任务系统接口",
+      "fill": "#fef3c7",
+      "stroke": "#fcd34d",
+      "flat": true
+    },
+    {
+      "id": "i4",
+      "kind": "rect",
+      "x": 910,
+      "y": 739,
+      "width": 210,
+      "height": 50,
+      "label": "settings.json",
+      "type_label": "权限与 Hook 注册",
+      "fill": "#ffffff",
+      "stroke": "#d1d5db",
+      "flat": true
+    },
+
+    {
+      "id": "rt1",
+      "kind": "rect",
+      "x": 210,
+      "y": 849,
+      "width": 250,
+      "height": 44,
+      "label": ".claude/commands/",
+      "type_label": "命令镜像",
+      "fill": "#dcfce7",
+      "stroke": "#86efac",
+      "flat": true
+    },
+    {
+      "id": "rt2",
+      "kind": "rect",
+      "x": 495,
+      "y": 849,
+      "width": 250,
+      "height": 44,
+      "label": ".claude/agents/",
+      "type_label": "Agent 镜像",
+      "fill": "#dcfce7",
+      "stroke": "#86efac",
+      "flat": true
+    },
+    {
+      "id": "rt3",
+      "kind": "rect",
+      "x": 780,
+      "y": 849,
+      "width": 250,
+      "height": 44,
+      "label": ".claude/skills/",
+      "type_label": "Skill 镜像",
+      "fill": "#dcfce7",
+      "stroke": "#86efac",
+      "flat": true
+    }
+  ],
+  "arrows": [
+    {
+      "source": "dev",
+      "target": "e2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "read",
+      "label": "输入指令"
+    },
+
+    {
+      "source": "e1",
+      "target": "w1",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "route_points": [
+        [292, 188],
+        [330, 188],
+        [330, 203]
+      ]
+    },
+    {
+      "source": "e2",
+      "target": "w2",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "source": "e3",
+      "target": "w3",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "route_points": [
+        [772, 188],
+        [910, 188],
+        [910, 203]
+      ]
+    },
+
+    {
+      "source": "w1",
+      "target": "s1",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "route_points": [
+        [330, 288],
+        [267, 288],
+        [267, 307]
+      ]
+    },
+    {
+      "source": "w2",
+      "target": "s3",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "source": "w3",
+      "target": "s4",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "route_points": [
+        [910, 288],
+        [867, 288],
+        [867, 307]
+      ]
+    },
+
+    {
+      "source": "s1",
+      "target": "a1",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "route_points": [
+        [267, 402],
+        [267, 421]
+      ]
+    },
+    {
+      "source": "s2",
+      "target": "a1",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "route_points": [
+        [467, 402],
+        [467, 402],
+        [267, 421]
+      ]
+    },
+    {
+      "source": "s3",
+      "target": "a3",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control"
+    },
+    {
+      "source": "s4",
+      "target": "a2",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "route_points": [
+        [867, 402],
+        [467, 402],
+        [467, 421]
+      ]
+    },
+
+    {
+      "source": "a3",
+      "target": "i3",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "control",
+      "label": "MCP 调用",
+      "route_points": [
+        [667, 516],
+        [775, 516],
+        [775, 739]
+      ]
+    },
+    {
+      "source": "i3",
+      "target": "e4",
+      "source_port": "right",
+      "target_port": "bottom",
+      "flow": "data",
+      "label": "任务数据",
+      "route_points": [
+        [880, 764],
+        [1012, 764],
+        [1012, 188]
+      ]
+    },
+
+    {
+      "source": "i1",
+      "target": "rt2",
+      "source_port": "bottom",
+      "target_port": "top",
+      "flow": "write",
+      "label": "sync.py 同步",
+      "route_points": [
+        [295, 832],
+        [620, 832],
+        [620, 849]
+      ]
+    },
+
+    {
+      "source": "a1",
+      "target": "h2",
+      "source_port": "right",
+      "target_port": "left",
+      "flow": "async",
+      "dashed": true,
+      "label": "触发护栏",
+      "route_points": [
+        [356, 447],
+        [430, 447],
+        [430, 555]
+      ]
+    },
+    {
+      "source": "r1",
+      "target": "h2",
+      "source_port": "top",
+      "target_port": "bottom",
+      "flow": "async",
+      "dashed": true,
+      "label": "约束注入",
+      "route_points": [
+        [330, 618],
+        [532, 618],
+        [532, 577]
+      ]
+    },
+
+    {
+      "source": "rt1",
+      "target": "e1",
+      "source_port": "top",
+      "target_port": "bottom",
+      "flow": "feedback",
+      "dashed": true,
+      "label": "映射",
+      "route_points": [
+        [335, 832],
+        [292, 832],
+        [292, 188]
+      ]
+    }
+  ],
+  "legend": [
+    { "flow": "control", "label": "主流程 / 任务编排" },
+    { "flow": "read", "label": "用户输入 / 数据读取" },
+    { "flow": "write", "label": "资产同步 (sync.py)" },
+    { "flow": "data", "label": "MCP 数据交互" },
+    { "flow": "async", "label": "横切护栏 / 约束" },
+    { "flow": "feedback", "label": "运行时映射" }
+  ],
+  "legend_position": "bottom-right",
+  "legend_box": true,
+  "footer": ""
+}

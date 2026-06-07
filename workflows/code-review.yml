@@ -1,5 +1,5 @@
 name: 代码审查
-description: 并行质量/安全/性能审查 + 对抗验证（见 aegis-code-review.js）
+description: 并行质量/安全/性能审查 + 对抗验证。编排引擎：.claude/workflows/aegis-code-review.js
 input:
   - name: target
     description: 审查目标（如「当前 git diff」或路径）

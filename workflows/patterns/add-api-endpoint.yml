@@ -1,0 +1,88 @@
+name: 新增 API 接口（后端）
+triggers:
+  - 新增接口
+  - 新增 API
+  - 添加接口
+  - add api
+  - add endpoint
+  - new api
+  - 写接口
+
+steps:
+  - name: 确认接口信息
+    type: confirm
+    run: |
+      在开始写代码前，确认以下信息（P0 缺失时停止）：
+      - 接口路径和 HTTP 方法（GET/POST/PUT/DELETE）
+      - 请求参数（PathVariable / RequestParam / RequestBody）
+      - 返回值结构（字段、类型、是否分页）
+      - 鉴权要求（是否需要登录、哪些角色可访问）
+      - 依赖的已有服务或表（不允许臆造）
+      等待用户确认后继续。
+
+  - name: 定义 VO/DTO（请求响应对象）
+    type: code
+    risk: low
+    paths:
+      allow_keywords: [vo, dto, model, domain, request, response, param]
+      deny_keywords:  [mapper, service, controller, impl, dao, repository, test, sql, migration]
+    run: |
+      在 vo/ 或 dto/ 目录下创建：
+      - XxxRequestVO / XxxParam（请求参数对象，如有复杂入参）
+      - XxxResponseVO / XxxResult（响应对象，含字段注释）
+      使用 Lombok @Data，字段加 @ApiModelProperty 或 Javadoc 注释。
+      不允许修改 Mapper、Service、Controller。
+
+  - name: 新增 Service 接口与实现
+    type: code
+    risk: medium
+    paths:
+      allow_keywords: [service, impl, biz]
+      deny_keywords:  [controller, mapper, dao, repository, vo, dto, test, sql, migration]
+    run: |
+      在已有 Service 接口中新增方法签名；
+      在 ServiceImpl 中实现逻辑，调用已有 Mapper/Repository，不允许在 Service 写 SQL。
+      复用已有方法，不重复创建同名方法。
+      不允许修改 Controller、Mapper/DAO 层。
+
+  - name: 新增 Mapper/Repository 方法（如需）
+    type: code
+    risk: medium
+    paths:
+      allow_keywords: [mapper, dao, repository, xml]
+      deny_keywords:  [service, controller, vo, dto, test, sql/migration, flyway, liquibase]
+    run: |
+      仅当 Service 需要新查询时才进入此步骤。
+      在 Mapper 接口新增方法；如有 XML，在对应 XML 文件中新增 select/insert/update 语句。
+      不允许修改 Service、Controller。
+
+  - name: 新增 Controller 方法
+    type: code
+    risk: medium
+    paths:
+      allow_keywords: [controller, rest, api, web, facade]
+      deny_keywords:  [service, mapper, dao, vo, dto, test, sql, migration]
+    run: |
+      在已有 Controller 类中新增方法，加 @GetMapping/@PostMapping 等；
+      方法体只调用 Service，不写业务逻辑；
+      加 Swagger 注解 @ApiOperation；
+      参数和返回值使用上一步定义的 VO/DTO。
+
+  - name: 编写单元测试
+    type: code
+    risk: low
+    paths:
+      allow_keywords: [test, spec]
+      deny_keywords:  [main, service/impl, controller, mapper, migration, sql]
+    run: |
+      为 Service 实现类新增 JUnit 单测，覆盖正常路径和边界（入参为空、查询无结果）；
+      不要为 Controller 写集成测试（除非项目已有 MockMvc 测试基础）。
+
+  - name: 验证
+    type: confirm
+    run: |
+      运行以下命令验证：
+      1. 编译通过（mvn compile 或 gradle build -x test）
+      2. 单元测试通过（mvn test -pl 对应模块 -Dtest=XxxServiceTest）
+      3. 代码无明显 lint 警告
+      输出验证结果，有失败时停止，不允许带红的提交。

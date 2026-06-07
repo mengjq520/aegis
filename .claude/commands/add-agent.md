@@ -1,6 +1,6 @@
 ---
-description: 新增符合 Schema 的 Agent
+description: ?? Agent ??
 argument-hint: [agent-name] [purpose]
 ---
 
-按 `workflows/add-agent.yml` 执行；完成后 `python3 scripts/test-workflows.py`。
+? `workflows/add-agent.yml` ???????? `python3 .aegis/doctor.py`?

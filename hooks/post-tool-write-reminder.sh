@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
-# PostToolUse (Write|Edit): Aegis 资产路径提醒
+# PostToolUse (Write|Edit): remind validation and run-record updates.
 set -euo pipefail
 
 INPUT=$(cat)
 FILE=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
 
 case "$FILE" in
-  */agents/*|*/skills/*|*/workflows/*|*/hooks/*|*/.claude/*)
-    echo '[Reminder] Aegis asset edited. Run: bin/aegis validate'
+  */agents/*|*/skills/*|*/workflows/*|*/hooks/*|*/rules/*|*/.aegis/*|*/.claude/*)
+    echo '[Reminder] Aegis asset edited. Run: python3 .aegis/sync.py && python3 .aegis/doctor.py'
     ;;
   *.xml)
-    echo '[Warning] XML file touched. Use xml-encoding-safe-edit skill (see CLAUDE.md policy).'
+    echo '[Warning] XML file touched. Confirm encoding risk before editing.'
+    ;;
+  *)
+    if ls .aegis/runs/*.md >/dev/null 2>&1; then
+      echo '[Reminder] Update .aegis/runs/<task_id>.md with changed files, verification, and review results.'
+    fi
     ;;
 esac

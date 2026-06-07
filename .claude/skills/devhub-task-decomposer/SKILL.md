@@ -15,6 +15,8 @@ triggers:
   - 任务单
   - 需求单
   - devhub-task-decomposer
+  - 按 do-task 流程
+  - do-task
 dependencies:
   mcp:
     - dev-hub

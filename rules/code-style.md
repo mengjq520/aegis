@@ -1,18 +1,15 @@
 ---
-name: code-style
-type: rule
-description: Aegis 平台资产与脚本的通用编码风格（YAML frontmatter、Shell、Markdown）
-version: 0.1.0
-status: draft
-targets: [cursor]
-globs: ["**/*.{md,yml,sh,py}"]
+description: Aegis 专家开发环境资产的通用编码风格
+globs: **/*.md,**/*.yml,**/*.sh,**/*.py,**/*.json
 alwaysApply: false
-priority: 40
 ---
 
 # 编码风格
 
-- 文本文件统一 UTF-8
-- Shell：`set -euo pipefail`，中文注释可保留
-- 资产 frontmatter 遵循 `SCHEMA.md`
-- 策略条文只写在 `CLAUDE.md#policy`，不在 hooks/workflows 重复
+- 文本文件统一 UTF-8。
+- Markdown 面向开发人员时要直接、简洁、可执行。
+- Workflow 写流程边界，不堆大段通用原则。
+- Skill 写可调用能力、输入、输出和触发条件。
+- Agent 写专家角色和审查标准，默认只报告不改代码。
+- Hook 写安全护栏，不替代 Workflow 或开发人员判断。
+- 稳定策略写在 `CLAUDE.md#policy`，不要在 hooks/workflows 重复扩散。

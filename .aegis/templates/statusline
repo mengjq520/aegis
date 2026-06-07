@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+branch=""
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  branch="$(git branch --show-current 2>/dev/null || true)"
+fi
+
+project="$(basename "$PWD")"
+if [[ -n "$branch" ]]; then
+  printf "Aegis | %s | %s\n" "$project" "$branch"
+else
+  printf "Aegis | %s\n" "$project"
+fi

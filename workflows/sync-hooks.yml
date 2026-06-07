@@ -1,5 +1,5 @@
 name: 同步校验 Hooks
-description: 校验 hooks/ 脚本与 .claude/settings.json 注册是否一致，并验证 UTF-8 与可执行性
+description: 校验 hooks/ 脚本与 .claude/settings.json 注册是否一致，并验证 UTF-8 与可执行性。编排引擎：.claude/workflows/aegis-sync-hooks.js
 input: []
 steps:
   - name: 扫描脚本

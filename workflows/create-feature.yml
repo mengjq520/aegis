@@ -1,14 +1,46 @@
-name: 建立功能
-description: 建立新功能的标准流程（需求分析 → 实现 → 测试 → 审查）
+name: 新功能标准开发流程
+description: 从功能意图出发，完成需求澄清、计划确认、实现、验证、审查和可选提交
 input:
   - name: feature_name
-    description: 功能名称或任务简述
+    description: 功能名称或意图描述
 steps:
-  - name: 分析需求
-    run: 围绕 ${input.feature_name} 分析需求：阅读 SCHEMA.md、README.md、CLAUDE.md 及相关代码；列出目标、约束、验收标准。
-  - name: 实现功能
-    run: 按 CLAUDE.md#policy 最小改动实现；完成后运行 python3 scripts/test-workflows.py；git commit 仅走 git-commit 流程。
-  - name: 编写测试
-    run: 必须执行 python3 scripts/test-workflows.py；必要时补充 eval：python3 scripts/run-eval.py。
+  - name: 需求澄清与边界确认
+    run: |
+      围绕 ${input.feature_name} 明确以下内容：
+      - 目标：这个功能解决什么问题？
+      - 范围：改哪些模块/文件？不改什么？
+      - 验收标准：怎么确认功能做好了？
+      - 依赖约束：依赖哪些已有接口或数据？
+      P0 缺失时按 workflows/clarification-template.md 输出澄清问题并停止；
+      P1/P2 不确定时输出假设，等待用户确认后继续。
+      无关联 RW 任务单时，在 .aegis/runs/feature-${input.feature_name}.md 建立运行记录。
+  - name: 分解并确认实现计划
+    run: |
+      生成实现计划，包含：
+      - 涉及文件和改动范围
+      - 实现步骤（按依赖顺序）
+      - 每步的验证方式
+      - 已知风险和假设
+      写入运行记录并等待用户确认。用户确认后标记「用户确认计划 | done」。
+      未确认前不得写代码。
+  - name: 执行实现
+    run: |
+      按确认的计划做最小必要改动；
+      遵循 CLAUDE.md、rules/、hooks/ 的边界，不顺手重构无关内容；
+      高风险变更（SQL/安全/配置）遵循 workflows/risk-policy.yml。
+  - name: 验证与 sensors
+    run: |
+      按 workflows/verification-policy.md 选择验证命令；
+      参考 workflows/sensor-checklist.md 收集测试、构建、lint、类型检查等反馈；
+      结果和未验证项写入运行记录。
   - name: 代码审查
-    run: 按 agents/code-reviewer.md 对本次改动输出结构化审查（P0/P1/P2），不直接改代码。
+    run: |
+      按 agents/ 中的专家角色输出 P0/P1/P2；
+      P0 默认阻断，P1 必须暴露给用户判断；
+      审查结果写入运行记录。
+  - name: 完成报告
+    run: |
+      按 workflows/completion-report-template.md 输出完成摘要、修改内容、验证情况、审查情况、剩余风险和下一步。
+      如有关联任务单（RW-xxxxx），提示用户执行 /submit-task 回填。
+  - name: 可选提交
+    run: 仅当用户明确要求提交代码时，读取并执行 skills/git-commit-workflow/SKILL.md；不得自动提交。

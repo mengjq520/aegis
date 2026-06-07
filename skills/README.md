@@ -1,25 +1,26 @@
-# Skills（源目录）
+# Skills
 
-## 安装范围
+`skills/` 是 Aegis 的能力层。普通开发人员不需要知道每个 Skill 的细节，Workflow 会在合适阶段调用它们。
 
-| 集合 | 命令 | 说明 |
-| --- | --- | --- |
-| core | `bin/aegis sync` / `bin/aegis install` | `install-manifest.json` → `core` |
-| optional | `bin/aegis install --optional` | 按需，不进入本仓 `.claude/skills` |
+## 核心任务能力
 
-## core 列表（12）
+| Skill | 用途 |
+| --- | --- |
+| `dev-morning-task-fetch` | 从 dev-hub 获取当前用户待办和需求 |
+| `devhub-task-decomposer` | 根据任务详情拆解可执行计划 |
+| `update-task-info` | 开发完成后回填任务单 |
+| `git-commit-workflow` | 用户明确要求后按规范提交代码 |
 
-dev-morning-task-fetch、devhub-task-decomposer、git-commit-workflow、**xml-encoding-safe-edit**、**update-task-info**、skill-creator、skill-vetter、content-research-writer、docx、pdf、pptx、xlsx
+## 辅助能力
 
-> **must-call**：`update-task-info`（任务单）、`xml-encoding-safe-edit`（.xml）、`git-commit-workflow`（commit）——见 `CLAUDE.md`。
+| Skill | 用途 |
+| --- | --- |
+| `dataset-method-analyzer` | 分析 Java `@Func` 数据集方法与参数映射 |
+| `developer-growth-analysis` | 分析开发行为并输出成长建议 |
 
-## optional 说明
+## 使用边界
 
-- `dataset-method-analyzer`：历史 XBRL 分析，默认不装
-- `playwright-cli`、`opencli` 等：按个人需要 `--optional` 安装
-
-## 已删除
-
-`document-skills/` 已移除（与顶层 docx/pdf/pptx/xlsx 重复）。
-
-新增 skill：走 `/add-skill` 或 `workflows/add-skill.yml`，并更新 `install-manifest.json`。
+- 任务单相关能力必须通过 dev-hub MCP。
+- Git 提交必须由用户明确触发。
+- Skill 是能力包，不负责绕过 Workflow 的人工确认闸门。
+- 新增 Skill 时必须说明触发场景、输入、输出和边界。

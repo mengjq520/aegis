@@ -4,26 +4,35 @@
 # === IDE ===
 .idea/workspace.xml
 .idea/tasks.xml
+.idea/
+.vscode/
 
-# === ±¸·İÎÄ¼ş ===
+# === å¤‡ä»½æ–‡ä»¶ ===
 *.bak
 *.bak.*
 .backups/
 
-# === ±¾µØ Claude ¸²¸Ç£¨ÎğÌá½»£©===
+# === æœ¬åœ° Claude è¦†ç›–ï¼ˆå‹¿æäº¤ï¼‰===
+.claude/
 .claude/settings.local.json
+.claude/claude.local.md
+CLAUDE.local.md
 
-# === ¹¹½¨²úÎï ===
+# === æ„å»ºäº§ç‰© ===
 dist/
 
-# === References£¨µÚÈı·½×ÊÔ´£¬²»Èë²ÖÀúÊ·£©===
+# === ç¬¬ä¸‰æ–¹èµ„æºï¼ˆä½“ç§¯å¤§ï¼Œä¸å…¥ä»“å†å²ï¼‰===
 references/gstack/
 
-# === »·¾³±äÁ¿ ===
+# === ç¯å¢ƒå˜é‡ ===
 .env
 .env.*
 !.env.example
 
-# === IDE£¨Î¬»¤Õß±¾µØ£©===
-.idea/
+# === è¿è¡Œæ—¶ç¼“å­˜ ===
+.aegis/__pycache__/
+__pycache__/
+*.pyc
+
+# === æœ¬åœ°ç»´æŠ¤è€…èµ„äº§ ===
 skills/openclaw-workspace/

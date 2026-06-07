@@ -1,0 +1,90 @@
+name: 为已有数据库表新增字段
+triggers:
+  - 添加字段
+  - 新增字段
+  - 加字段
+  - 表加列
+  - add column
+  - add field
+  - alter table add
+
+steps:
+  - name: 确认字段信息（人工闸门）
+    type: confirm
+    run: |
+      在运行记录「当前模式步骤」中填写以下信息，等待用户确认后继续：
+      - 目标表名：
+      - 字段名 / 类型 / 是否可为空 / 默认值：
+      - 是否有历史数据需要迁移（存量数据如何处理）：
+      - 是否影响已有查询或索引：
+      - 是否需要对外暴露（VO/DTO 是否需要改）：
+      未确认以上信息前，不得进入任何代码修改步骤。
+
+  - name: 编写数据库迁移脚本
+    type: code
+    risk: high
+    paths:
+      allow_keywords: [migration, flyway, liquibase, db, sql, ddl, init]
+      deny_keywords:  [entity, mapper, service, controller, vo, dto, java, test]
+    run: |
+      在项目的数据库脚本目录（migration/ 或 db/scripts/）创建迁移文件。
+      规范：
+      - 文件名含版本号或时间戳，如 V20260604_01__add_field_xxx.sql
+      - 只写 ALTER TABLE ADD COLUMN，不写 DROP / TRUNCATE
+      - 新字段加 COMMENT 说明
+      - 若有历史数据迁移，写 UPDATE 语句并加事务保护
+      high risk：需在运行记录中标注「高风险已确认 | done」后才允许操作。
+
+  - name: 修改实体类
+    type: code
+    risk: medium
+    paths:
+      allow_keywords: [entity, domain, model, po, do]
+      deny_keywords:  [mapper, service, controller, vo, dto, test]
+    run: |
+      在对应的 Java 实体类中添加字段声明和注解：
+      - JPA：添加 @Column 注解
+      - MyBatis：只需添加字段，无需特殊注解
+      - 字段类型与 SQL 保持一致
+      - 不修改 Mapper 文件（下一步处理）
+
+  - name: 修改 Mapper / 数据访问层
+    type: code
+    risk: medium
+    paths:
+      allow_keywords: [mapper, dao, repository, xml]
+      deny_keywords:  [service, controller, vo, dto, test]
+    run: |
+      更新 Mapper XML 或 Repository：
+      - XML Mapper：在 resultMap 中添加字段映射；若有通用 insert/update SQL，补充字段
+      - JPA Repository：通常无需修改，字段由 Entity 自动映射
+      - 不修改 Service 层（下一步判断是否需要）
+
+  - name: 修改 VO/DTO（按需，人工确认）
+    type: confirm
+    run: |
+      根据步骤 1 的确认信息判断：
+      - 新字段需要对外暴露 → 回复「需要」，进入下一步修改 VO/DTO
+      - 仅内部使用 → 回复「跳过」，标记为 skipped，直接进入验证步骤
+      等待用户确认选择。
+
+  - name: 修改 VO/DTO 类
+    type: code
+    risk: low
+    paths:
+      allow_keywords: [vo, dto, request, response, param]
+      deny_keywords:  [entity, mapper, service, controller, test]
+    run: |
+      在对应的 VO/DTO 类中添加字段；
+      若有字段校验注解（@NotNull 等），按业务需要添加；
+      不修改 Controller（字段透传时通常无需修改）。
+
+  - name: 验证
+    type: confirm
+    run: |
+      执行以下验证，结果写入运行记录：
+      - [ ] 项目编译通过（无新增 error）
+      - [ ] 相关 Mapper 查询测试通过（如有）
+      - [ ] 数据库迁移脚本在本地执行成功
+      - [ ] 新字段在查询结果中正确返回
+      确认全部通过后标记此步骤为 done。
