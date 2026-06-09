@@ -3,9 +3,12 @@ const fs = require("fs");
 const path = require("path");
 
 const root = process.cwd();
+const frameworkRoot = fs.existsSync(path.join(root, ".claude"))
+  ? path.join(root, ".claude")
+  : root;
 
-function readIfExists(rel) {
-  const file = path.join(root, rel);
+function readIfExists(base, rel) {
+  const file = path.join(base, rel);
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
 }
 
@@ -37,11 +40,15 @@ function main() {
   }
   console.log("");
   console.log("## Lessons");
-  console.log(readIfExists(".aegis/memory/lessons.md") || "(no lessons yet)");
+  console.log(
+    readIfExists(frameworkRoot, ".aegis/memory/lessons.md") ||
+      "(no lessons yet)",
+  );
   console.log("");
   console.log("## Pattern Index");
   console.log(
-    readIfExists(".aegis/memory/patterns-index.md") || "(no pattern index yet)",
+    readIfExists(frameworkRoot, ".aegis/memory/patterns-index.md") ||
+      "(no pattern index yet)",
   );
 }
 

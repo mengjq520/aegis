@@ -17,6 +17,7 @@
 .claude/settings.local.json
 .claude/claude.local.md
 CLAUDE.local.md
+settings.local.json
 
 # === 构建产物 ===
 dist/

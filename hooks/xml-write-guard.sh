@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse (Write|Edit): block direct .xml writes; use xml-encoding-safe-edit skill
+# PreToolUse (Write|Edit): block direct .xml writes; use a safe XML edit process.
 set -euo pipefail
 
 if [[ "${ALLOW_XML_DIRECT_WRITE:-0}" == "1" ]]; then
@@ -19,10 +19,12 @@ read_hook_input() {
 }
 
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-SKILL_SCRIPT="${ROOT_DIR}/skills/xml-encoding-safe-edit/scripts/xml_edit.sh"
-if [[ ! -f "${SKILL_SCRIPT}" ]]; then
-  SKILL_SCRIPT="${HOME}/.claude/skills/xml-encoding-safe-edit/scripts/xml_edit.sh"
+if [[ -d "${ROOT_DIR}/.claude" ]]; then
+  FRAMEWORK_DIR="${ROOT_DIR}/.claude"
+else
+  FRAMEWORK_DIR="${ROOT_DIR}"
 fi
+SKILL_SCRIPT="${FRAMEWORK_DIR}/skills/xml-encoding-safe-edit/scripts/xml_edit.sh"
 
 HOOK_INPUT="$(read_hook_input || true)"
 [[ -z "${HOOK_INPUT}" ]] && exit 0
@@ -42,7 +44,8 @@ while IFS= read -r raw_path; do
     cat >&2 <<EOF
 [XML-GUARD] Direct XML editing is blocked (see CLAUDE.md policy).
 [XML-GUARD] File: ${raw_path}
-[XML-GUARD] Use: bash "${SKILL_SCRIPT}" --file "${raw_path}" --old "<old>" --new "<new>"
+[XML-GUARD] Use a confirmed safe XML edit process before changing XML files.
+$(if [[ -f "${SKILL_SCRIPT}" ]]; then printf '[XML-GUARD] Local helper: bash "%s" --file "%s" --old "<old>" --new "<new>"\n' "${SKILL_SCRIPT}" "${raw_path}"; else printf '[XML-GUARD] No project helper found. Use a trusted global xml-encoding-safe-edit skill or ask the user to approve a safe byte-preserving edit script.\n'; fi)
 EOF
     exit 2
   fi

@@ -3,22 +3,20 @@
 # 修改分级规则时，需同步更新 pre-plan-write-guard.sh 中的 case 模式。
 
 levels:
-
   LOW:
-    description: 框架资产与文档，直接允许，无需任何计划确认
+    description: .claude 框架资产，直接允许，无需业务开发计划确认
     control: allow_always
     patterns:
-      - "agents/**"
-      - "skills/**"
-      - "hooks/**"
-      - "workflows/**"
-      - "rules/**"
-      - ".aegis/**"
-      - ".claude/**"
-      - ".cursor/**"
-      - "*.md"
-      - "*.txt"
-      - "settings.json"
+      - ".claude/agents/**"
+      - ".claude/skills/**"
+      - ".claude/hooks/**"
+      - ".claude/workflows/**"
+      - ".claude/rules/**"
+      - ".claude/commands/**"
+      - ".claude/output-styles/**"
+      - ".claude/.aegis/**"
+      - ".claude/settings.json"
+      - ".claude/statusline"
 
   MEDIUM:
     description: 业务逻辑代码，需要开发计划确认后才允许修改

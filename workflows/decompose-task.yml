@@ -5,8 +5,10 @@ input:
     description: 任务单编号（RW-xxxxx）或需求单编号（XQ-xxxxx）
 steps:
   - name: 获取详情
-    run: 读取 skills/devhub-task-decomposer/SKILL.md，通过 dev-hub MCP 查询 ${input.task_id} 的完整详情。
+    run: 读取 .claude/skills/devhub-task-decomposer/SKILL.md，通过 dev-hub MCP 查询 ${input.task_id} 的完整详情。
   - name: 智能分解
-    run: 将任务分解为可执行的待办事项，参考 skills/devhub-task-decomposer/template/task-plan-template.md 格式。
+    run: 将任务分解为可执行的待办事项，参考 .claude/skills/devhub-task-decomposer/template/task-plan-template.md 格式。
   - name: 输出计划
     run: 输出 Markdown 任务计划文件，含背景、目标、步骤清单、验收标准、风险与依赖。
+  - name: 写入运行记录
+    run: 在项目根 .aegis/runs/${input.task_id}.md 记录「任务分解 | done」和计划文件路径，便于后续 /do-task 接续。

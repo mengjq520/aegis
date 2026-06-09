@@ -12,6 +12,7 @@ steps:
       - 触发条件（什么操作导致）：[待填写]
       - 是否已有临时缓解措施：[是/否]
       用户确认以上信息后继续；如果描述不足以定位问题，停止并要求补充。
+      确认后在 .aegis/runs/hotfix-<timestamp>.md 记录「问题确认：done」。
   - name: 定位根因
     run: |
       基于问题描述快速定位：
@@ -23,7 +24,7 @@ steps:
     run: |
       按确认的根因做最小改动，原则：
       - 只改修复必须改的，不顺手优化
-      - 高风险文件（SQL/.env/安全配置）即使是 hotfix 也必须遵循 workflows/risk-policy.yml
+      - 高风险文件（SQL/.env/安全配置）即使是 hotfix 也必须遵循 .claude/workflows/risk-policy.yml
       - 改动完成后输出 diff 摘要
   - name: 快速验证
     run: |
@@ -34,12 +35,17 @@ steps:
       若验证失败，停止并报告，不得跳过。
   - name: 安全审查（精简）
     run: |
-      仅由 security-reviewer agent 对本次改动输出 P0/P1 风险；
+      仅由 .claude/agents/security-reviewer.md 对本次改动输出 P0/P1 风险；
       跳过 performance、architecture 审查（hotfix 场景不适用）；
       P0 默认阻断；P1 暴露给用户判断。
+  - name: 可选任务单回填
+    run: |
+      如用户提供关联任务单，读取并执行 .claude/skills/update-task-info/SKILL.md 回填 hotfix 内容；
+      回填成功后在 .aegis/runs/hotfix-<timestamp>.md 标记「回填任务单 | done」和「是否已回填：是」。
+      如无关联任务单，记录「回填任务单 | skipped：无关联任务单」。
   - name: 提交（hotfix 场景默认询问）
     run: |
       hotfix 完成后主动询问用户是否立即提交代码；
-      用户确认后读取并执行 skills/git-commit-workflow/SKILL.md；
+      用户确认后读取并执行 .claude/skills/git-commit-workflow/SKILL.md；
       commit message 须包含「[hotfix]」前缀。
-      如有关联任务单，提示后续执行 /submit-task 回填。
+      如有关联任务单，必须先完成上一步任务单回填。

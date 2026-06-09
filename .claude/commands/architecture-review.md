@@ -1,6 +1,0 @@
----
-description: ???????
-argument-hint: [????]
----
-
-? `workflows/architecture-review.yml` ? `.claude/workflows/aegis-architecture-review.js` ???

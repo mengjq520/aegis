@@ -1,7 +1,8 @@
 ---
 name: update-task-info
 type: skill
-description: 开发完成后从对话提取信息，调用 dev-hub MCP 的 update_task_info 提交任务单。触发：提交任务单、更新任务信息、填写任务单、submit task、帮我提交。
+description: 开发完成后从对话提取信息，调用 dev-hub MCP 的 update_task_info 回填任务单。触发：提交任务单、更新任务信息、填写任务单、回填任务单、submit task。
+disable-model-invocation: true
 version: 1.0.0
 status: stable
 targets: [claude]
@@ -10,8 +11,8 @@ triggers:
   - 更新任务信息
   - 填写任务单
   - submit task
-  - 代码写完了帮我提交
-  - 帮我提交一下
+  - 代码写完了回填任务单
+  - 帮我回填任务单
   - update-task-info
 dependencies:
   mcp:
@@ -19,6 +20,7 @@ dependencies:
 tags: [dev-hub, workflow]
 updated: 2026-05-31
 ---
+
 # update-task-info Skill
 
 代码开发或修改完成后，自动整理本次改动信息并通过内部 MCP 提交任务单。
@@ -29,23 +31,23 @@ updated: 2026-05-31
 
 ## 字段说明与提取策略
 
-| 字段                  | 类型    | 必填 | 提取来源                                              |
-| --------------------- | ------- | ---- | ----------------------------------------------------- |
-| `task_nums`           | string  | ✅   | 从用户消息中提取任务编号；若未提及，**必须询问用户**  |
-| `edit_description`    | string  |      | 从对话中提取：本次修改了什么、为什么修改              |
-| `design_description`  | string  |      | 从对话中提取：技术方案、实现思路、架构设计            |
-| `compatible_desc`     | string  |      | 提取：接口兼容性、数据格式变更、向下兼容说明          |
-| `publish_desc`        | string  |      | 提取：发布注意事项、部署说明、配置变更                |
-| `modify_summary`      | string  |      | 提取：补充说明、特殊情况、备注信息                    |
-| `suggestion`          | string  |      | 提取：测试建议、验证方法、测试用例关注点              |
-| `out_program`         | string  |      | 提取：涉及的输出程序、服务名、模块名                  |
-| `modified_file`       | string  |      | 提取：所有涉及修改的文件路径清单                      |
-| `integrate_attention` | string  |      | 提取：集成注意事项、依赖变更、接口调用方需注意的内容  |
-| `table_modify`        | string  |      | 提取：数据库表结构变更、新增字段、索引变更等          |
-| `switch_menu_config`  | string  |      | 提取：开关/菜单/配置项的变更内容                      |
-| `remark`              | string  |      | 提取：其他备注说明                                    |
-| `efficiency_type`     | array[string] |      | 固定值：`["aigcL2"]`（除非用户明确指定其他值） |
-| `append_update`       | boolean |      | 默认 `true`（追加模式）；若用户说"覆盖"则设为 `false` |
+| 字段                  | 类型          | 必填 | 提取来源                                              |
+| --------------------- | ------------- | ---- | ----------------------------------------------------- |
+| `task_nums`           | string        | ✅   | 从用户消息中提取任务编号；若未提及，**必须询问用户**  |
+| `edit_description`    | string        |      | 从对话中提取：本次修改了什么、为什么修改              |
+| `design_description`  | string        |      | 从对话中提取：技术方案、实现思路、架构设计            |
+| `compatible_desc`     | string        |      | 提取：接口兼容性、数据格式变更、向下兼容说明          |
+| `publish_desc`        | string        |      | 提取：发布注意事项、部署说明、配置变更                |
+| `modify_summary`      | string        |      | 提取：补充说明、特殊情况、备注信息                    |
+| `suggestion`          | string        |      | 提取：测试建议、验证方法、测试用例关注点              |
+| `out_program`         | string        |      | 提取：涉及的输出程序、服务名、模块名                  |
+| `modified_file`       | string        |      | 提取：所有涉及修改的文件路径清单                      |
+| `integrate_attention` | string        |      | 提取：集成注意事项、依赖变更、接口调用方需注意的内容  |
+| `table_modify`        | string        |      | 提取：数据库表结构变更、新增字段、索引变更等          |
+| `switch_menu_config`  | string        |      | 提取：开关/菜单/配置项的变更内容                      |
+| `remark`              | string        |      | 提取：其他备注说明                                    |
+| `efficiency_type`     | array[string] |      | 固定值：`["aigcL2"]`（除非用户明确指定其他值）        |
+| `append_update`       | boolean       |      | 默认 `true`（追加模式）；若用户说"覆盖"则设为 `false` |
 
 ## 执行步骤
 

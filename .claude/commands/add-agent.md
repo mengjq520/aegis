@@ -1,6 +1,0 @@
----
-description: ?? Agent ??
-argument-hint: [agent-name] [purpose]
----
-
-? `workflows/add-agent.yml` ???????? `python3 .aegis/doctor.py`?

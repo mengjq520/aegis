@@ -11,9 +11,14 @@ steps:
       - 范围：改哪些模块/文件？不改什么？
       - 验收标准：怎么确认功能做好了？
       - 依赖约束：依赖哪些已有接口或数据？
-      P0 缺失时按 workflows/clarification-template.md 输出澄清问题并停止；
+      P0 缺失时按 .claude/workflows/clarification-template.md 输出澄清问题并停止；
       P1/P2 不确定时输出假设，等待用户确认后继续。
       无关联 RW 任务单时，在 .aegis/runs/feature-${input.feature_name}.md 建立运行记录。
+  - name: 分类与记忆检索
+    run: |
+      调用 .claude/workflows/aegis-do-task.js（phase=classify）列出相关 pattern、历史运行记录和建议审查 agent；
+      读取 .claude/.aegis/memory/lessons.md 中的通用教训；
+      将分类建议和需用户确认的假设写入运行记录。
   - name: 分解并确认实现计划
     run: |
       生成实现计划，包含：
@@ -27,20 +32,20 @@ steps:
     run: |
       按确认的计划做最小必要改动；
       遵循 CLAUDE.md、rules/、hooks/ 的边界，不顺手重构无关内容；
-      高风险变更（SQL/安全/配置）遵循 workflows/risk-policy.yml。
+      高风险变更（SQL/安全/配置）遵循 .claude/workflows/risk-policy.yml。
   - name: 验证与 sensors
     run: |
-      按 workflows/verification-policy.md 选择验证命令；
-      参考 workflows/sensor-checklist.md 收集测试、构建、lint、类型检查等反馈；
+      按 .claude/workflows/verification-policy.md 选择验证命令；
+      参考 .claude/workflows/sensor-checklist.md 收集测试、构建、lint、类型检查等反馈；
       结果和未验证项写入运行记录。
   - name: 代码审查
     run: |
-      按 agents/ 中的专家角色输出 P0/P1/P2；
+      按 .claude/agents/ 中的专家角色输出 P0/P1/P2；
       P0 默认阻断，P1 必须暴露给用户判断；
       审查结果写入运行记录。
   - name: 完成报告
     run: |
-      按 workflows/completion-report-template.md 输出完成摘要、修改内容、验证情况、审查情况、剩余风险和下一步。
+      按 .claude/workflows/completion-report-template.md 输出完成摘要、修改内容、验证情况、审查情况、剩余风险和下一步。
       如有关联任务单（RW-xxxxx），提示用户执行 /submit-task 回填。
   - name: 可选提交
-    run: 仅当用户明确要求提交代码时，读取并执行 skills/git-commit-workflow/SKILL.md；不得自动提交。
+    run: 仅当用户明确要求提交代码时，读取并执行 .claude/skills/git-commit-workflow/SKILL.md；不得自动提交。

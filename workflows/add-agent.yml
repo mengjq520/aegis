@@ -1,5 +1,5 @@
 name: 新增 Agent
-description: 在 agents/ 目录下创建新的 Agent 资产，完成后同步到运行时目录
+description: 在 agents/ 目录下创建新的 Agent 源资产，完成后确认引用一致
 input:
   - name: agent_name
     description: Agent 名称（kebab-case，如 code-reviewer）
@@ -25,5 +25,5 @@ steps:
       - 输出格式（P0/P1/P2 分级）
       - 禁止事项（如审查 agent 默认只报告，不改代码）
       - 与 CLAUDE.md 中的 aegis-platform-policy 保持一致
-  - name: 同步并校验
-    run: 运行 python3 .aegis/sync.py 同步 agents/ 到 .claude/agents/；运行 python3 .aegis/doctor.py 校验整体完整性。
+  - name: 确认引用
+    run: 人工确认新增 Agent 名称、触发场景和相关 workflow 引用一致。

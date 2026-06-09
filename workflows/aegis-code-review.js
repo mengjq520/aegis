@@ -11,7 +11,7 @@ function main() {
   const status = run("git", ["status", "--short"]);
   const diffStat = run("git", ["diff", "--stat"]);
 
-  console.log("# Aegis Code Review Context");
+  console.log("# Aegis Code Review Context Helper");
   console.log("");
   console.log(`Target: ${target}`);
   console.log("");
@@ -27,7 +27,7 @@ function main() {
   console.log("- performance-reviewer");
   console.log("");
   console.log(
-    "请基于以上上下文并行审查，优先报告 P0/P1 风险，默认只报告不改代码。",
+    "本脚本只提供审查上下文，不自动并行调度 agent。请按 code/security/performance reviewer 标准逐项审查，优先报告 P0/P1 风险，默认只报告不改代码。",
   );
 }
 

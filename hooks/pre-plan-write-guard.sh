@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse (Write|Edit): enforce risk-level controls and pattern path constraints.
-# Risk policy reference:   workflows/risk-policy.yml
+# Risk policy reference:   .claude/workflows/risk-policy.yml
 # Pattern path constraint: .aegis/runs/<task_id>.md > 当前模式约束
 set -euo pipefail
 
@@ -9,17 +9,21 @@ FILE=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
 [[ -z "$FILE" ]] && exit 0
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+if [[ -d "$ROOT/.claude" ]]; then
+  FRAMEWORK_DIR="$ROOT/.claude"
+else
+  FRAMEWORK_DIR="$ROOT"
+fi
 
 # === LOW RISK: 框架资产 + 文档 → 直接放行 ===
 case "$FILE" in
-  "$ROOT"/agents/*|"$ROOT"/skills/*|"$ROOT"/hooks/*|\
-  "$ROOT"/workflows/*|"$ROOT"/rules/*|"$ROOT"/.aegis/*|\
-  "$ROOT"/.claude/*|"$ROOT"/.cursor/*)
+  "$FRAMEWORK_DIR"/agents/*|"$FRAMEWORK_DIR"/skills/*|"$FRAMEWORK_DIR"/hooks/*|\
+  "$FRAMEWORK_DIR"/workflows/*|"$FRAMEWORK_DIR"/rules/*|"$FRAMEWORK_DIR"/commands/*|\
+  "$FRAMEWORK_DIR"/output-styles/*|"$FRAMEWORK_DIR"/.aegis/*|\
+  "$FRAMEWORK_DIR"/.cursor/*)
     exit 0 ;;
-  "$ROOT"/CLAUDE.md|"$ROOT"/README.md|"$ROOT"/PRINCIPLES.md|\
-  "$ROOT"/settings.json)
-    exit 0 ;;
-  *.md|*.txt)
+  "$FRAMEWORK_DIR"/CLAUDE.md|"$FRAMEWORK_DIR"/README.md|"$FRAMEWORK_DIR"/PRINCIPLES.md|\
+  "$FRAMEWORK_DIR"/settings.json|"$FRAMEWORK_DIR"/statusline)
     exit 0 ;;
 esac
 
@@ -40,7 +44,10 @@ RUN_DIR="$ROOT/.aegis/runs"
 shopt -s nullglob
 records=("$RUN_DIR"/*.md)
 shopt -u nullglob
-[[ ${#records[@]} -eq 0 ]] && exit 0
+if [[ ${#records[@]} -eq 0 ]]; then
+  echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"检测到业务文件修改，但项目根 .aegis/runs/ 下没有任务运行记录。请先通过 /do-task、/create-feature 或 /hotfix 建立任务上下文；维护框架资产请修改 .claude/ 下文件。\"}}"
+  exit 0
+fi
 
 plan_confirmed=false
 high_risk_confirmed=false
@@ -108,7 +115,7 @@ if [[ "$HIGH_RISK" == true ]]; then
     exit 0
   fi
   if [[ "$high_risk_confirmed" == false ]]; then
-    echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"[HIGH RISK - ${HIGH_RISK_REASON}] 计划已确认，但修改此类文件需要在 .aegis/runs/<task_id>.md 运行记录中添加「高风险已确认 | done」并说明风险影响范围。参考：workflows/risk-policy.yml\"}}"
+        echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"[HIGH RISK - ${HIGH_RISK_REASON}] 计划已确认，但修改此类文件需要在 .aegis/runs/<task_id>.md 运行记录中添加「高风险已确认 | done」并说明风险影响范围。参考：.claude/workflows/risk-policy.yml\"}}"
     exit 0
   fi
   exit 0

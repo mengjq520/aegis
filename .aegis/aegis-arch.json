@@ -103,10 +103,10 @@
       "width": 1040,
       "height": 78,
       "label": "",
-      "side_label": "运行时镜像 Runtime",
+      "side_label": "任务沉淀 Support",
       "side_label_x": 142,
       "side_label_anchor": "end",
-      "subtitle": "sync.py 自动生成，不可手改",
+      "subtitle": "运行记录与经验沉淀服务业务开发闭环",
       "stroke": "#10b981",
       "fill": "#f0fdf4"
     }
@@ -450,8 +450,8 @@
       "y": 739,
       "width": 210,
       "height": 50,
-      "label": "sync.py",
-      "type_label": "资产同步到运行时",
+      "label": ".aegis/runs/",
+      "type_label": "任务运行记录",
       "fill": "#ffffff",
       "stroke": "#d1d5db",
       "flat": true
@@ -463,8 +463,8 @@
       "y": 739,
       "width": 210,
       "height": 50,
-      "label": "doctor.py",
-      "type_label": "资产完整性自检",
+      "label": ".aegis/memory/",
+      "type_label": "经验沉淀",
       "fill": "#ffffff",
       "stroke": "#d1d5db",
       "flat": true
@@ -503,8 +503,8 @@
       "y": 849,
       "width": 250,
       "height": 44,
-      "label": ".claude/commands/",
-      "type_label": "命令镜像",
+      "label": "workflows/*.yml",
+      "type_label": "流程源资产",
       "fill": "#dcfce7",
       "stroke": "#86efac",
       "flat": true
@@ -516,8 +516,8 @@
       "y": 849,
       "width": 250,
       "height": 44,
-      "label": ".claude/agents/",
-      "type_label": "Agent 镜像",
+      "label": "agents/*.md",
+      "type_label": "Agent 源资产",
       "fill": "#dcfce7",
       "stroke": "#86efac",
       "flat": true
@@ -529,8 +529,8 @@
       "y": 849,
       "width": 250,
       "height": 44,
-      "label": ".claude/skills/",
-      "type_label": "Skill 镜像",
+      "label": "skills/*/SKILL.md",
+      "type_label": "Skill 源资产",
       "fill": "#dcfce7",
       "stroke": "#86efac",
       "flat": true
@@ -686,7 +686,7 @@
       "source_port": "bottom",
       "target_port": "top",
       "flow": "write",
-      "label": "sync.py 同步",
+      "label": "经验沉淀",
       "route_points": [
         [295, 832],
         [620, 832],
@@ -741,7 +741,7 @@
   "legend": [
     { "flow": "control", "label": "主流程 / 任务编排" },
     { "flow": "read", "label": "用户输入 / 数据读取" },
-    { "flow": "write", "label": "资产同步 (sync.py)" },
+    { "flow": "write", "label": "运行记录" },
     { "flow": "data", "label": "MCP 数据交互" },
     { "flow": "async", "label": "横切护栏 / 约束" },
     { "flow": "feedback", "label": "运行时映射" }

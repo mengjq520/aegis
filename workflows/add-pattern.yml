@@ -1,5 +1,5 @@
 name: 沉淀开发模式（Add Pattern）
-description: 将刚完成的任务类型沉淀为可复用的分步开发模式，写入 workflows/patterns/
+description: 将刚完成的任务类型沉淀为可复用的分步开发模式，写入 .claude/workflows/patterns/
 input:
   - name: task_id
     description: 刚完成的任务编号（可选，用于从运行记录提取上下文）
@@ -8,8 +8,8 @@ steps:
     type: confirm
     run: |
       读取以下上下文（如存在）：
-      - .aegis/runs/${input.task_id}.md（本次任务的完整运行记录）
-      - .aegis/memory/lessons.md（已有教训）
+      - 项目根 .aegis/runs/${input.task_id}.md（本次任务的完整运行记录）
+      - .claude/.aegis/memory/lessons.md（已有教训）
       输出摘要：任务类型、主要操作步骤、遇到的问题，等待用户确认继续。
 
   - name: 确认 Pattern 基本信息
@@ -24,7 +24,7 @@ steps:
   - name: 引导填写步骤
     type: confirm
     run: |
-      参考 .aegis/runs/${input.task_id}.md 中的实际操作步骤，引导用户定义分步流程：
+      参考项目根 .aegis/runs/${input.task_id}.md 中的实际操作步骤，引导用户定义分步流程：
       对每个步骤，确认：
       1. 步骤名称
       2. 类型（confirm = 需要人工确认 / code = 写代码）
@@ -34,18 +34,19 @@ steps:
 
   - name: 生成 Pattern 文件
     run: |
-      根据上面确认的信息，生成符合 workflows/patterns/_template.md 格式的 .yml 文件。
-      保存路径：workflows/patterns/<pattern-name>.yml
-      文件内容使用 UTF-8 编码（通过 Python 脚本写入，避免编码损坏）。
+      根据上面确认的信息，生成符合 .claude/workflows/patterns/_template.md 格式的 .yml 文件。
+      保存路径：.claude/workflows/patterns/<pattern-name>.yml
+      文件内容使用 UTF-8 编码。
 
   - name: 更新索引和教训库
     run: |
-      调用 .claude/workflows/aegis-memory.js（op=distill，task_id=${input.task_id}）：
-      - 将本次任务经验写入 .aegis/memory/lessons.md
-      - 重建 .aegis/memory/patterns-index.md 索引
-      同时更新 workflows/patterns/README.md 中的 Pattern 列表表格。
+      调用 .claude/workflows/aegis-memory.js（op=distill，task_id=${input.task_id}）查看现有经验上下文；
+      人工确认后，同步更新：
+      - .claude/.aegis/memory/lessons.md
+      - .claude/.aegis/memory/patterns-index.md
+      - .claude/workflows/patterns/README.md 中的 Pattern 列表表格。
 
   - name: 验证
     run: |
-      运行 python3 .aegis/doctor.py 确认资产完整性。
+      人工确认新 pattern 的文件路径、triggers 列表和步骤路径约束。
       输出新 pattern 的文件路径和 triggers 列表，供用户确认。

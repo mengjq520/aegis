@@ -5,7 +5,7 @@ input:
     description: 可选关注点（如「今天」「本周」或任务编号 RW-xxxxx），留空则拉全部
 steps:
   - name: 调用 Skill
-    run: 读取并执行 skills/dev-morning-task-fetch/SKILL.md，通过 dev-hub MCP 获取任务与需求。
+    run: 读取并执行 .claude/skills/dev-morning-task-fetch/SKILL.md，通过业务项目根 .mcp.json 中的 dev-hub MCP 获取任务与需求。
   - name: 整理计划
     run: 将结果整理为结构化待办：优先级、任务编号、标题、状态、建议下一步。若指定 ${input.focus} 则过滤相关项。
   - name: 输出摘要

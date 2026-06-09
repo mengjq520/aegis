@@ -15,11 +15,16 @@ read_hook_input() {
 }
 
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-SKILL_DIR="${ROOT_DIR}/skills/git-commit-workflow"
+if [[ -d "${ROOT_DIR}/.claude/skills/git-commit-workflow" ]]; then
+  FRAMEWORK_DIR="${ROOT_DIR}/.claude"
+else
+  FRAMEWORK_DIR="${ROOT_DIR}"
+fi
+SKILL_DIR="${FRAMEWORK_DIR}/skills/git-commit-workflow"
 COMMIT_SCRIPT="${SKILL_DIR}/script/git-commit.sh"
 STATUS_SCRIPT="${SKILL_DIR}/script/git-status.sh"
 UPDATE_SCRIPT="${SKILL_DIR}/script/git-update.sh"
-COMMIT_TEMPLATE="${ROOT_DIR}/skills/git-commit-workflow/template/commit-template.txt"
+COMMIT_TEMPLATE="${SKILL_DIR}/template/commit-template.txt"
 
 HOOK_INPUT="$(read_hook_input || true)"
 [[ -z "${HOOK_INPUT}" ]] && exit 0

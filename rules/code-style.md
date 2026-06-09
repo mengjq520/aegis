@@ -1,7 +1,7 @@
 ---
 description: Aegis 专家开发环境资产的通用编码风格
-globs: **/*.md,**/*.yml,**/*.sh,**/*.py,**/*.json
 alwaysApply: false
+paths: **/*.md,**/*.yml,**/*.sh,**/*.py,**/*.json
 ---
 
 # 编码风格

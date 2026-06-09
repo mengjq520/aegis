@@ -12,45 +12,45 @@ steps:
       3. 存在，且有阶段为 blocked → 输出「上次任务被阻断」，显示阻断阶段和原因，询问用户：修复后继续 / 重新开始；未确认则停止。
       4. 存在，且有阶段为 pending → 输出「检测到未完成任务，从断点恢复」，列出已完成阶段（done），标注下一步（第一个 pending 阶段），直接跳转到该阶段继续执行，跳过所有 done 阶段。
   - name: 建立任务上下文
-    run: 读取 .aegis/templates/run-record.md，为 ${input.task_id} 创建或更新 .aegis/runs/${input.task_id}.md；读取 skills/devhub-task-decomposer/SKILL.md，通过 dev-hub MCP 查询任务详情；失败时记录 blocked 并停止。
+    run: 读取 .claude/.aegis/templates/run-record.md，为 ${input.task_id} 创建或更新项目根 .aegis/runs/${input.task_id}.md；读取 .claude/skills/devhub-task-decomposer/SKILL.md，通过 dev-hub MCP 查询任务详情；失败时记录 blocked 并停止。
   - name: 需求清晰度检查
-    run: 检查目标、范围、验收标准、关键数据和依赖约束；P0 缺失时按 workflows/clarification-template.md 输出澄清问题并停止；仅 P1/P2 不确定时输出假设和风险，等待用户确认后继续。
+    run: 检查目标、范围、验收标准、关键数据和依赖约束；P0 缺失时按 .claude/workflows/clarification-template.md 输出澄清问题并停止；仅 P1/P2 不确定时输出假设和风险，等待用户确认后继续。
   - name: 分解并确认计划
-    run: 按 skills/devhub-task-decomposer/template/task-plan-template.md 生成开发计划，列出范围、步骤、验证方式、风险和依赖；写入运行记录并等待用户确认。用户确认后，将运行记录中的“用户确认计划”标记为 done。未确认前不得开发。
-  - name: 分类与记忆检索（Agent SDK）
+    run: 按 .claude/skills/devhub-task-decomposer/template/task-plan-template.md 生成开发计划，列出范围、步骤、验证方式、风险和依赖；写入运行记录并等待用户确认。用户确认后，将运行记录中的“用户确认计划”标记为 done。未确认前不得开发。
+  - name: 分类与记忆检索（提示脚本）
     run: |
       调用 .claude/workflows/aegis-do-task.js（phase=classify）：
-      - 自动识别任务类型（add-db-field / add-api / fix-bug / config-change 等）
+      - 辅助识别任务类型（add-db-field / add-api / fix-bug / config-change 等）
       - 检索 .aegis/runs/ 历史记录，查找类似任务的经验教训
-      - 匹配 workflows/patterns/ 中的适用 pattern
-      - 推荐应调用的 agent 团队
-      输出分类结果和历史警告，展示给用户确认后继续。
+      - 列出 .claude/workflows/patterns/ 中的适用 pattern 候选
+      - 推荐应调用的审查 agent
+      输出分类建议和历史警告，展示给用户确认后继续；不得声称已自动完成分类或审查。
       若匹配到 pattern，询问用户是否按 pattern 分步执行（有路径约束）。
 
   - name: 执行开发
     run: 用户确认后，Claude Code 按计划做最小必要改动；遵循 CLAUDE.md、rules/、hooks/ 的边界，不顺手重构无关内容。
   - name: 验证和 sensors
-    run: 按 workflows/verification-policy.md 选择验证命令，并参考 workflows/sensor-checklist.md 收集测试、构建、lint、类型检查等反馈；结果、失败摘要和未验证项必须写入运行记录。
-  - name: 专家审查（Agent SDK）
+    run: 按 .claude/workflows/verification-policy.md 选择验证命令，并参考 .claude/workflows/sensor-checklist.md 收集测试、构建、lint、类型检查等反馈；结果、失败摘要和未验证项必须写入运行记录。
+  - name: 专家审查（提示脚本 + agent 标准）
     run: |
       调用 .claude/workflows/aegis-do-task.js（phase=review）：
-      - 根据任务类型自动选择并行审查的 agent 组合
-      - 并行执行代码/安全/性能审查（按分类结果决定启用哪些）
-      - 对抗性验证减少误报
+      - 根据任务类型建议审查 agent 组合
+      - 按代码/安全/性能/架构 agent 标准逐项审查
+      - 明确证据和不确定项，减少误报
       - 聚合 P0/P1/P2 结果写入运行记录
       P0 默认阻断，P1 必须暴露给用户判断。
   - name: 回填任务单
-    run: 开发、验证和审查完成后，读取并执行 skills/update-task-info/SKILL.md，整理修改内容、设计说明、兼容性说明、测试情况和关联文件，调用 dev-hub MCP 回填 ${input.task_id}；成功后把运行记录中的“回填任务单”标记为 done，并填写“是否已回填：是”。
+    run: 开发、验证和审查完成后，读取并执行 .claude/skills/update-task-info/SKILL.md，整理修改内容、设计说明、兼容性说明、测试情况和关联文件，调用 dev-hub MCP 回填 ${input.task_id}；成功后把运行记录中的“回填任务单”标记为 done，并填写“是否已回填：是”。
   - name: 完成报告
-    run: 按 workflows/completion-report-template.md 输出完成摘要、修改内容、验证情况、审查情况、任务单回填、剩余风险和下一步。
+    run: 按 .claude/workflows/completion-report-template.md 输出完成摘要、修改内容、验证情况、审查情况、任务单回填、剩余风险和下一步。
   - name: 可选提交
-    run: 仅当用户明确要求提交代码时，读取并执行 skills/git-commit-workflow/SKILL.md 或 workflows/git-commit.yml；不得自动提交。
+    run: 仅当用户明确要求提交代码时，读取并执行 .claude/skills/git-commit-workflow/SKILL.md 或 .claude/workflows/git-commit.yml；不得自动提交。
 
   - name: 可选经验提炼
     run: |
       任务完成后，询问用户：「本次任务是否需要沉淀为可复用的开发模式？」
-      - 用户选择「是，生成 Pattern」→ 调用 workflows/add-pattern.yml（task_id=${input.task_id}）
+      - 用户选择「是，生成 Pattern」→ 调用 .claude/workflows/add-pattern.yml（task_id=${input.task_id}）
       - 用户选择「是，仅记录教训」→ 调用 .claude/workflows/aegis-memory.js（op=distill, task_id=${input.task_id}），
-        将经验追加到 .aegis/memory/lessons.md，**不生成 Pattern 文件**
+        将经验人工整理到 .claude/.aegis/memory/lessons.md，**不生成 Pattern 文件**
       - 用户选择「否」→ 跳过，在运行记录中标记「经验提炼：skipped」
       无论哪种选择，都将运行记录 status 最终标记为 done。

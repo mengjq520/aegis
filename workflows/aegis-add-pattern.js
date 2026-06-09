@@ -50,7 +50,7 @@ steps:
   fs.writeFileSync(target, content, "utf8");
   console.log(`Created ${path.relative(root, target)}`);
   console.log(
-    "请补全 description、triggers、paths 和 steps 后运行 python3 .aegis/doctor.py。",
+    "请补全 description、triggers、paths 和 steps，并人工确认引用一致。",
   );
 }
 

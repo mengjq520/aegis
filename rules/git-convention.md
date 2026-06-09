@@ -4,7 +4,6 @@ type: rule
 description: Git 提交信息规范和分支管理约束
 version: 0.1.0
 targets: [cursor, claude]
-globs: ["**/*.{java,py,js,ts,sh,yml,yaml,xml,sql}"]
 alwaysApply: true
 priority: 50
 ---
@@ -23,16 +22,16 @@ priority: 50
 
 **type 取值**
 
-| type | 含义 |
-| --- | --- |
-| `feat` | 新功能 |
-| `fix` | Bug 修复 |
-| `refactor` | 重构（不影响功能） |
-| `perf` | 性能优化 |
-| `test` | 新增或修改测试 |
-| `docs` | 文档变更 |
-| `chore` | 构建/工具/依赖变更 |
-| `hotfix` | 生产紧急修复（必须含此前缀） |
+| type       | 含义                         |
+| ---------- | ---------------------------- |
+| `feat`     | 新功能                       |
+| `fix`      | Bug 修复                     |
+| `refactor` | 重构（不影响功能）           |
+| `perf`     | 性能优化                     |
+| `test`     | 新增或修改测试               |
+| `docs`     | 文档变更                     |
+| `chore`    | 构建/工具/依赖变更           |
+| `hotfix`   | 生产紧急修复（必须含此前缀） |
 
 **scope** 为受影响的模块，如 `user-api`、`auth-service`、`db-migration`。
 

@@ -7,6 +7,6 @@ steps:
   - name: 检查状态
     run: 运行 git status 和 git diff --cached，确认待提交文件，排除 .env、credentials 等敏感文件。
   - name: 调用 Skill
-    run: 读取 skills/git-commit-workflow/SKILL.md（若存在）或按用户 git commit 规范，基于 ${input.message_hint} 生成 1-2 句 commit message（聚焦 why 而非 what）。
+    run: 读取 .claude/skills/git-commit-workflow/SKILL.md（若存在）或按用户 git commit 规范，基于 ${input.message_hint} 生成 1-2 句 commit message（聚焦 why 而非 what）。
   - name: 执行提交
     run: 仅当用户明确要求提交时执行 git commit；若 hook 失败则修复后新建 commit，不用 amend。

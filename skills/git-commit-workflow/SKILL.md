@@ -2,6 +2,7 @@
 name: git-commit-workflow
 type: skill
 description: 执行标准 Git 提交工作流：编写提交信息、分阶段提交、使用分支。触发：用户要求提交代码、git commit、编写提交信息、按公司规范提交。
+disable-model-invocation: true
 version: 1.0.0
 status: stable
 targets: [claude]
@@ -19,6 +20,7 @@ scripts:
 tags: [git, workflow]
 updated: 2026-05-31
 ---
+
 # Git 提交工作流
 
 ## AI 执行指令
@@ -32,6 +34,7 @@ updated: 2026-05-31
 **提交方式**：所有提交必须使用公司模板 `template/commit-template.txt`，禁止使用 `git commit -m` 简单提交。
 
 **提交前必须排除以下文件**：
+
 - `.DS_Store`、`.idea/`、`__pycache__/`、`*.pyc` 等非项目文件
 - 使用 `git add <file>` 精确添加，避免 `git add .` 误提交
 
@@ -74,11 +77,11 @@ updated: 2026-05-31
 
 ## 脚本摘要
 
-| 脚本 | 用法 | 功能 |
-|------|------|------|
-| `script/git-update.sh` | `sh script/git-update.sh` | 执行 `git pull` 更新代码 |
-| `script/git-status.sh` | `sh script/git-status.sh` | 执行 `git status` 查看状态 |
-| `script/git-commit.sh` | `sh script/git-commit.sh -f <模板文件>` | 使用模板文件提交 |
+| 脚本                   | 用法                                    | 功能                       |
+| ---------------------- | --------------------------------------- | -------------------------- |
+| `script/git-update.sh` | `sh script/git-update.sh`               | 执行 `git pull` 更新代码   |
+| `script/git-status.sh` | `sh script/git-status.sh`               | 执行 `git status` 查看状态 |
+| `script/git-commit.sh` | `sh script/git-commit.sh -f <模板文件>` | 使用模板文件提交           |
 
 ## 使用示例
 
