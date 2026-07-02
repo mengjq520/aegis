@@ -4,6 +4,12 @@
 
 - `HUNDSUN_DEVOPS_ACCESS_KEY`：见 1Password / 团队共享
 
+## dev-hub 产品线
+
+> `dev-morning-task-fetch` 等 skill 会自动读取此配置，无需在 skill 中硬编码。
+
+- `devProducts`：`CP-S001373-6.5`、`CP-S001186-6.0`
+
 ## 个人快捷约定
 
 > 在这里写你自己的工作习惯，只对你本人生效
