@@ -30,6 +30,9 @@ references/gstack/
 .env.*
 !.env.example
 
+# === 文档（不入仓）===
+docs/
+
 # === 运行时缓存 ===
 .aegis/__pycache__/
 __pycache__/
