@@ -3,16 +3,16 @@ const fs = require("fs");
 const path = require("path");
 
 const root = process.cwd();
-const frameworkRoot = fs.existsSync(path.join(root, ".claude"))
+const aegisDir = fs.existsSync(path.join(root, ".claude"))
   ? path.join(root, ".claude")
   : root;
 const docs = [
   { label: "Business README.md", file: path.join(root, "README.md") },
-  { label: "Business CLAUDE.md", file: path.join(root, "CLAUDE.md") },
-  { label: "Aegis CLAUDE.md", file: path.join(frameworkRoot, "CLAUDE.md") },
+  { label: "AGENTS.md", file: path.join(aegisDir, "AGENTS.md") },
+  { label: "CLAUDE.md", file: path.join(aegisDir, "CLAUDE.md") },
   {
-    label: "Aegis PRINCIPLES.md",
-    file: path.join(frameworkRoot, "PRINCIPLES.md"),
+    label: "Aegis framework rules",
+    file: path.join(aegisDir, "rules/aegis-framework.md"),
   },
 ];
 

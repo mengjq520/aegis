@@ -16,13 +16,17 @@ levels:
       - ".claude/output-styles/**"
       - ".claude/.aegis/**"
       - ".claude/settings.json"
+      - ".claude/AGENTS.md"
+      - ".claude/CLAUDE.local.md"
+      - ".claude/.mcp.json"
+      - ".claude/CLAUDE.md"
       - ".claude/statusline"
 
   MEDIUM:
     description: 业务逻辑代码，需要开发计划确认后才允许修改
     control: require_plan_confirmed
     how_to_unblock: |
-      在 .aegis/runs/<task_id>.md 的「阶段状态」表中，将
+      在 `.claude/.aegis/runs/<task_id>.md` 的「阶段状态」表中，将
         用户确认计划 | pending -> 用户确认计划 | done
     patterns:
       - "src/**"
@@ -51,7 +55,7 @@ levels:
       - "**/auth/**"
       - "**/permission/**"
     how_to_unblock: |
-      在 .aegis/runs/<task_id>.md 的「用户确认记录」中添加：
+      在 `.claude/.aegis/runs/<task_id>.md` 的「用户确认记录」中添加：
         高风险已确认 | done
       并写明已评估的风险影响范围（影响表/接口/环境）。
     risk_examples:

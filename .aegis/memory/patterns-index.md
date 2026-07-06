@@ -1,7 +1,6 @@
 # Pattern 索引
 
-> 由 `/add-pattern` 流程人工维护；`aegis-memory.js` 只负责展示上下文。
-> 更新时同步修改 `.claude/workflows/patterns/README.md`。
+> 由 `/add-pattern` 流程人工维护；新增 pattern 后同步更新本文件。
 
 ## 当前 Patterns
 

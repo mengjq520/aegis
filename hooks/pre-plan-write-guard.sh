@@ -22,7 +22,8 @@ case "$FILE" in
   "$FRAMEWORK_DIR"/output-styles/*|"$FRAMEWORK_DIR"/.aegis/*|\
   "$FRAMEWORK_DIR"/.cursor/*)
     exit 0 ;;
-  "$FRAMEWORK_DIR"/CLAUDE.md|"$FRAMEWORK_DIR"/README.md|"$FRAMEWORK_DIR"/PRINCIPLES.md|\
+  "$FRAMEWORK_DIR"/CLAUDE.md|"$FRAMEWORK_DIR"/AGENTS.md|"$FRAMEWORK_DIR"/CLAUDE.local.md|\
+  "$FRAMEWORK_DIR"/.mcp.json|\
   "$FRAMEWORK_DIR"/settings.json|"$FRAMEWORK_DIR"/statusline)
     exit 0 ;;
 esac
@@ -40,12 +41,12 @@ case "$FILE" in
 esac
 
 # === 读取运行记录 ===
-RUN_DIR="$ROOT/.aegis/runs"
+RUN_DIR="$FRAMEWORK_DIR/.aegis/runs"
 shopt -s nullglob
 records=("$RUN_DIR"/*.md)
 shopt -u nullglob
 if [[ ${#records[@]} -eq 0 ]]; then
-  echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"检测到业务文件修改，但项目根 .aegis/runs/ 下没有任务运行记录。请先通过 /do-task、/create-feature 或 /hotfix 建立任务上下文；维护框架资产请修改 .claude/ 下文件。\"}}"
+  echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"检测到业务文件修改，但 .aegis/runs/ 下没有任务运行记录（与 CLAUDE.md 同级）。请先通过 /do-task、/create-feature 或 /hotfix 建立任务上下文。\"}}"
   exit 0
 fi
 

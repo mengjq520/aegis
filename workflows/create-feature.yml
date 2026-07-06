@@ -13,7 +13,7 @@ steps:
       - 依赖约束：依赖哪些已有接口或数据？
       P0 缺失时按 .claude/workflows/clarification-template.md 输出澄清问题并停止；
       P1/P2 不确定时输出假设，等待用户确认后继续。
-      无关联 RW 任务单时，在 .aegis/runs/feature-${input.feature_name}.md 建立运行记录。
+      无关联 RW 任务单时，在 `.claude/.aegis/runs/feature-${input.feature_name}.md` 建立运行记录。
   - name: 分类与记忆检索
     run: |
       调用 .claude/workflows/aegis-do-task.js（phase=classify）列出相关 pattern、历史运行记录和建议审查 agent；

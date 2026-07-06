@@ -11,4 +11,4 @@ steps:
   - name: 输出计划
     run: 输出 Markdown 任务计划文件，含背景、目标、步骤清单、验收标准、风险与依赖。
   - name: 写入运行记录
-    run: 在项目根 .aegis/runs/${input.task_id}.md 记录「任务分解 | done」和计划文件路径，便于后续 /do-task 接续。
+    run: 在 `.claude/.aegis/runs/${input.task_id}.md` 记录「任务分解 | done」和计划文件路径，便于后续 /do-task 接续。

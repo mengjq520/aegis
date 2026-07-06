@@ -6,29 +6,29 @@ input:
 steps:
   - name: 检测任务断点（Session 恢复）
     run: |
-      检查 .aegis/runs/${input.task_id}.md 是否存在，按以下规则处理：
+      检查 .claude/.aegis/runs/${input.task_id}.md 是否存在，按以下规则处理：
       1. 不存在 → 跳过此步，进入「建立任务上下文」正常初始化。
       2. 存在，且所有阶段均为 done/skipped → 输出「任务 ${input.task_id} 已完成」，询问用户是否重新执行；未确认则停止。
       3. 存在，且有阶段为 blocked → 输出「上次任务被阻断」，显示阻断阶段和原因，询问用户：修复后继续 / 重新开始；未确认则停止。
       4. 存在，且有阶段为 pending → 输出「检测到未完成任务，从断点恢复」，列出已完成阶段（done），标注下一步（第一个 pending 阶段），直接跳转到该阶段继续执行，跳过所有 done 阶段。
   - name: 建立任务上下文
-    run: 读取 .claude/.aegis/templates/run-record.md，为 ${input.task_id} 创建或更新项目根 .aegis/runs/${input.task_id}.md；读取 .claude/skills/devhub-task-decomposer/SKILL.md，通过 dev-hub MCP 查询任务详情；失败时记录 blocked 并停止。
+    run: 读取 `.claude/.aegis/templates/run-record.md`，为 ${input.task_id} 创建或更新 `.claude/.aegis/runs/${input.task_id}.md`；读取 `.claude/skills/devhub-task-decomposer/SKILL.md`，通过 dev-hub MCP 查询任务详情；失败时记录 blocked 并停止。
   - name: 需求清晰度检查
     run: 检查目标、范围、验收标准、关键数据和依赖约束；P0 缺失时按 .claude/workflows/clarification-template.md 输出澄清问题并停止；仅 P1/P2 不确定时输出假设和风险，等待用户确认后继续。
   - name: 分解并确认计划
-    run: 按 .claude/skills/devhub-task-decomposer/template/task-plan-template.md 生成开发计划，列出范围、步骤、验证方式、风险和依赖；写入运行记录并等待用户确认。用户确认后，将运行记录中的“用户确认计划”标记为 done。未确认前不得开发。
+    run: 按 .claude/skills/devhub-task-decomposer/template/task-plan-template.md 生成开发计划，列出范围、步骤、验证方式、风险和依赖；写入运行记录并**等待用户显式确认**（「确认」「同意」「go」「继续」「按计划执行」等）。**仅在此之后**将阶段状态表「用户确认计划」和用户确认记录中的「用户确认计划」标为 done。未确认前不得开发；禁止自行标 done。
   - name: 分类与记忆检索（提示脚本）
     run: |
       调用 .claude/workflows/aegis-do-task.js（phase=classify）：
       - 辅助识别任务类型（add-db-field / add-api / fix-bug / config-change 等）
-      - 检索 .aegis/runs/ 历史记录，查找类似任务的经验教训
+      - 检索 .claude/.aegis/runs/ 历史记录，查找类似任务的经验教训
       - 列出 .claude/workflows/patterns/ 中的适用 pattern 候选
       - 推荐应调用的审查 agent
       输出分类建议和历史警告，展示给用户确认后继续；不得声称已自动完成分类或审查。
       若匹配到 pattern，询问用户是否按 pattern 分步执行（有路径约束）。
 
   - name: 执行开发
-    run: 用户确认后，Claude Code 按计划做最小必要改动；遵循 CLAUDE.md、rules/、hooks/ 的边界，不顺手重构无关内容。
+    run: 用户确认后，Claude Code 按计划做最小必要改动；遵循 `.claude/CLAUDE.md`、`rules/`、`hooks/` 的边界，不顺手重构无关内容。
   - name: 验证和 sensors
     run: 按 .claude/workflows/verification-policy.md 选择验证命令，并参考 .claude/workflows/sensor-checklist.md 收集测试、构建、lint、类型检查等反馈；结果、失败摘要和未验证项必须写入运行记录。
   - name: 专家审查（提示脚本 + agent 标准）

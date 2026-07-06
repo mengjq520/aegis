@@ -8,22 +8,23 @@ Pattern 文件是**可执行的分步流程**，不是参考文档。
 ```yaml
 name: 模式名称（一句话）
 triggers:
-  - 触发关键词1      # 任务描述中出现这些词时 Claude 自动匹配
+  - 触发关键词1 # 任务描述中出现这些词时 Claude 自动匹配
   - 触发关键词2
 
 steps:
   - name: 步骤名称
-    type: confirm     # confirm = 人工确认步骤，不写代码
+    type: confirm # confirm = 人工确认步骤，不写代码
     run: |
       列出需要确认的信息，等待用户回答后继续。
 
   - name: 步骤名称
     type: code
-    risk: medium      # low / medium / high
-                      # high 时需在运行记录中标注「高风险已确认 | done」
+    risk:
+      medium # low / medium / high
+      # high 时需在运行记录中标注「高风险已确认 | done」
     paths:
-      allow_keywords: [entity, domain, model]   # 文件路径必须含其中之一
-      deny_keywords:  [mapper, service, controller, dao]  # 文件路径不得含这些
+      allow_keywords: [entity, domain, model] # 文件路径必须含其中之一
+      deny_keywords: [mapper, service, controller, dao] # 文件路径不得含这些
     run: |
       具体操作说明。Claude 只能修改 allow_keywords 范围内的文件。
 ```
@@ -46,7 +47,7 @@ steps:
 2. 修改 name 和 triggers
 3. 定义步骤顺序：confirm（前置确认）→ code（按层次修改）→ confirm（验证）
 4. deny_keywords 比 allow_keywords 更重要，必须覆盖当前步骤不该碰的层
-5. 在 README.md 表格中登记
+5. 在 `.aegis/memory/patterns-index.md` 表格中登记
 
 ## 命名规范
 

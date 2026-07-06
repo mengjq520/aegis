@@ -5,7 +5,7 @@ input:
     description: 审查范围（如「hooks 迁移方案」或具体模块路径）
 steps:
   - name: 理解上下文
-    run: 阅读业务项目 README.md、CLAUDE.md、.claude/CLAUDE.md、.claude/PRINCIPLES.md 及 ${input.scope} 相关代码/文档，理解现有架构约束和设计原则。
+    run: 阅读业务项目 README.md、`.claude/AGENTS.md`、`.claude/CLAUDE.md`、`.claude/rules/aegis-framework.md` 及 ${input.scope} 相关代码/文档，理解现有架构约束和设计原则。
   - name: 调用审查 Agent
     run: 调用 .claude/workflows/aegis-architecture-review.js 生成上下文摘要后，按 .claude/agents/architecture-reviewer.md 执行架构审查：模块边界、依赖方向、可扩展性、与项目设计原则的一致性。
   - name: 输出报告

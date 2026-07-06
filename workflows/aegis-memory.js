@@ -13,7 +13,7 @@ function readIfExists(base, rel) {
 }
 
 function listRunRecords() {
-  const dir = path.join(root, ".aegis", "runs");
+  const dir = path.join(frameworkRoot, ".aegis", "runs");
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
@@ -36,7 +36,9 @@ function main() {
   console.log("");
   console.log("## Recent Run Records");
   for (const record of listRunRecords().slice(-20)) {
-    console.log(`- .aegis/runs/${record}`);
+    console.log(
+      `- ${path.relative(root, path.join(frameworkRoot, ".aegis/runs", record))}`,
+    );
   }
   console.log("");
   console.log("## Lessons");

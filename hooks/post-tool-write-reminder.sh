@@ -5,6 +5,14 @@ set -euo pipefail
 INPUT=$(cat)
 FILE=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
 
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+if [[ -d "$ROOT/.claude" ]]; then
+  AEGIS_DIR="$ROOT/.claude"
+else
+  AEGIS_DIR="$ROOT"
+fi
+RUN_DIR="$AEGIS_DIR/.aegis/runs"
+
 case "$FILE" in
   */agents/*|*/skills/*|*/workflows/*|*/hooks/*|*/rules/*|*/commands/*|*/.aegis/*)
     echo '[Reminder] Aegis source asset edited. Confirm related command/workflow/hook paths still match business flow.'
@@ -13,7 +21,7 @@ case "$FILE" in
     echo '[Warning] XML file touched. Confirm encoding risk before editing.'
     ;;
   *)
-    if ls .aegis/runs/*.md >/dev/null 2>&1; then
+    if [[ -d "$RUN_DIR" ]] && ls "$RUN_DIR"/*.md >/dev/null 2>&1; then
       echo '[Reminder] Update .aegis/runs/<task_id>.md with changed files, verification, and review results.'
     fi
     ;;

@@ -4,6 +4,13 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
 
+ROOT="$(pwd)"
+if [[ -d "$ROOT/.claude" ]]; then
+  AEGIS_DIR="$ROOT/.claude"
+else
+  AEGIS_DIR="$ROOT"
+fi
+
 BRANCH=$(git branch --show-current 2>/dev/null || echo "-")
 CHANGES=$(git status --short 2>/dev/null | wc -l | xargs)
 
@@ -26,7 +33,7 @@ Slash 命令：
 INFO
 
 # === 检测未完成任务 ===
-RUN_DIR=".aegis/runs"
+RUN_DIR="$AEGIS_DIR/.aegis/runs"
 if [[ ! -d "$RUN_DIR" ]]; then
   exit 0
 fi

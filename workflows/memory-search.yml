@@ -7,7 +7,7 @@ steps:
   - name: 检索记忆层
     run: |
       调用 .claude/workflows/aegis-memory.js（op=search）：
-      - 扫描 .aegis/runs/ 历史运行记录
+      - 扫描 `.claude/.aegis/runs/` 历史运行记录
       - 扫描 .claude/workflows/patterns/ pattern 库
       - 读取 .claude/.aegis/memory/lessons.md 全局教训
       返回：相似历史任务、适用 pattern、历史警告。

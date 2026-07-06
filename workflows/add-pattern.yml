@@ -8,7 +8,7 @@ steps:
     type: confirm
     run: |
       读取以下上下文（如存在）：
-      - 项目根 .aegis/runs/${input.task_id}.md（本次任务的完整运行记录）
+      - `.claude/.aegis/runs/${input.task_id}.md`（本次任务的完整运行记录）
       - .claude/.aegis/memory/lessons.md（已有教训）
       输出摘要：任务类型、主要操作步骤、遇到的问题，等待用户确认继续。
 
@@ -24,7 +24,7 @@ steps:
   - name: 引导填写步骤
     type: confirm
     run: |
-      参考项目根 .aegis/runs/${input.task_id}.md 中的实际操作步骤，引导用户定义分步流程：
+      参考 `.claude/.aegis/runs/${input.task_id}.md` 中的实际操作步骤，引导用户定义分步流程：
       对每个步骤，确认：
       1. 步骤名称
       2. 类型（confirm = 需要人工确认 / code = 写代码）
@@ -44,7 +44,7 @@ steps:
       人工确认后，同步更新：
       - .claude/.aegis/memory/lessons.md
       - .claude/.aegis/memory/patterns-index.md
-      - .claude/workflows/patterns/README.md 中的 Pattern 列表表格。
+      - `.aegis/memory/patterns-index.md` 中的 Pattern 列表表格。
 
   - name: 验证
     run: |
