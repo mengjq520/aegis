@@ -26,6 +26,9 @@
       "Bash(mkdir*)",
       "Bash(cp*)",
       "Bash(mv*)",
+      "Bash(graphify*)",
+      "Bash(.claude/bin/graphify*)",
+      "Bash(python3*)",
       "Read",
       "Write",
       "Edit",
@@ -48,11 +51,26 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bash .claude/hooks/graphify-bootstrap.sh"
+          },
+          {
+            "type": "command",
             "command": "bash .claude/hooks/session-start.sh"
           },
           {
             "type": "command",
             "command": "bash .claude/hooks/session-compact-restore.sh"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/graphify-user-prompt.sh",
+            "timeout": 25
           }
         ]
       }
@@ -81,6 +99,37 @@
           {
             "type": "command",
             "command": "bash .claude/hooks/xml-write-guard.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/graphify-pre-edit-context.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/graphify-hook-guard.sh search"
+          }
+        ]
+      },
+      {
+        "matcher": "Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/graphify-hook-guard.sh grep"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/graphify-hook-guard.sh read"
           }
         ]
       }
@@ -92,6 +141,10 @@
           {
             "type": "command",
             "command": "bash .claude/hooks/post-tool-write-reminder.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/graphify-post-edit-update.sh"
           }
         ]
       },

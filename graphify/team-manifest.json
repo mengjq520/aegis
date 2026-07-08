@@ -1,0 +1,31 @@
+{
+  "mode": "team-unified",
+  "maintainer": "architect",
+  "updated_at": "2026-07-08T15:20:48Z",
+  "aegis_ref": "03f022b",
+  "sources": {
+    "isms6-system": {
+      "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-system",
+      "git_ref": "6bb1d355b5"
+    },
+    "isms6-data-transfer": {
+      "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-data-transfer",
+      "git_ref": "b45b98e5"
+    },
+    "isms6-etlmodu": {
+      "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-etlmodu",
+      "git_ref": "993e605d"
+    },
+    "isms6-computing-engine": {
+      "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-computing-engine",
+      "git_ref": "c56708506"
+    },
+    "isms6-dependencies": {
+      "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-dependencies",
+      "git_ref": "69e8658"
+    }
+  },
+  "nodes": 40607,
+  "edges": 144379,
+  "artifact": "graph.json.gz"
+}

@@ -65,3 +65,11 @@ Aegis 是本目录下的专家开发 Harness，不是业务代码本身。
 - 个人配置：`CLAUDE.local.md`（gitignore，与 CLAUDE.md 同级）
 - 详细原则：维护框架资产时自动加载 `rules/aegis-framework.md`
 - 会话压缩后若规则缺失：运行 `/memory` 或重读本文件 `<policy id="aegis-platform-policy">`
+
+## graphify（团队模式，架构师统一维护）
+
+统一图谱制品在 `graphify/`（`graph.json.gz`、`GRAPH_REPORT.md`、`team-manifest.json`）。
+
+- 开发：各业务仓 `git pull && git submodule update --init .claude` 后，直接提问即可自动检索
+- 架构师：`scripts/graphify-publish-unified.sh` 合并五仓图谱并发布
+- 补充：`.claude/bin/graphify explain "<类名>"` / `path "<A>" "<B>"`
