@@ -40,3 +40,16 @@ __pycache__/
 
 # === 本地维护者资产 ===
 skills/openclaw-workspace/
+
+# === graphify 图谱制品（白名单：只提交 3 个发布文件）===
+graphify/*
+!graphify/GRAPH_REPORT.md
+!graphify/graph.json.gz
+!graphify/team-manifest.json
+graphify/graph.json
+graphify/cache/
+graphify/.graphify_*
+graphify/.last_update
+graphify/.graphify_analysis.json
+graphify/converted/
+graphify/20*/

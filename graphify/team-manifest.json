@@ -1,0 +1,12 @@
+{
+  "git_ref": "9dfd3590fb",
+  "nodes": 20817,
+  "updated_at": "2026-07-08T14:43:13Z",
+  "repos": [
+    {
+      "name": "isms6-system",
+      "path": ".",
+      "git_ref": "9dfd3590fb"
+    }
+  ]
+}
