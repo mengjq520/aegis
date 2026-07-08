@@ -1,8 +1,8 @@
 {
   "mode": "team-unified",
   "maintainer": "architect",
-  "updated_at": "2026-07-08T15:20:48Z",
-  "aegis_ref": "03f022b",
+  "updated_at": "2026-07-08T15:35:19Z",
+  "aegis_ref": "7c6abd3",
   "sources": {
     "isms6-system": {
       "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-system",
@@ -23,9 +23,17 @@
     "isms6-dependencies": {
       "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-dependencies",
       "git_ref": "69e8658"
+    },
+    "isms6-web-app": {
+      "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-web-app",
+      "git_ref": "9f5487c0"
+    },
+    "isms6-web-layout": {
+      "path": "/Users/mengjq/2.MyProject/gitlab/hundsun/isms6.5/isms6-web-layout",
+      "git_ref": "6c256fa"
     }
   },
-  "nodes": 40607,
-  "edges": 144379,
+  "nodes": 51095,
+  "edges": 157736,
   "artifact": "graph.json.gz"
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 架构师专用：ISMS6.5 五仓图谱合并发布到 aegis-platform
+# 架构师专用：ISMS6.5 七仓图谱合并发布到 aegis-platform
 set -euo pipefail
 
 AEGIS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,6 +10,8 @@ DATA_TRANSFER="${ISMS65_DATA_TRANSFER:-$ISMS65_ROOT/isms6-data-transfer}"
 ETLMODU="${ISMS65_ETLMODU:-$ISMS65_ROOT/isms6-etlmodu}"
 COMPUTING_ENGINE="${ISMS65_COMPUTING_ENGINE:-$ISMS65_ROOT/isms6-computing-engine}"
 DEPENDENCIES="${ISMS65_DEPENDENCIES:-$ISMS65_ROOT/isms6-dependencies}"
+WEB_APP="${ISMS65_WEB_APP:-$ISMS65_ROOT/isms6-web-app}"
+WEB_LAYOUT="${ISMS65_WEB_LAYOUT:-$ISMS65_ROOT/isms6-web-layout}"
 
 OUT="$AEGIS_ROOT/graphify"
 GRAPHIFY_OUT="$OUT"
@@ -37,12 +39,14 @@ update_repo() {
   [[ -f "$repo/.claude/graphify/graph.json" ]] || { echo "无 $name graph.json" >&2; return 1; }
 }
 
-echo "==> ISMS6.5 五仓统一图谱发布"
+echo "==> ISMS6.5 七仓统一图谱发布"
 echo "    SYSTEM=$SYSTEM"
 echo "    DATA_TRANSFER=$DATA_TRANSFER"
 echo "    ETLMODU=$ETLMODU"
 echo "    COMPUTING_ENGINE=$COMPUTING_ENGINE"
 echo "    DEPENDENCIES=$DEPENDENCIES"
+echo "    WEB_APP=$WEB_APP"
+echo "    WEB_LAYOUT=$WEB_LAYOUT"
 echo "    OUT=$OUT"
 
 update_repo "$SYSTEM" "isms6-system"
@@ -50,6 +54,8 @@ update_repo "$DATA_TRANSFER" "isms6-data-transfer"
 update_repo "$ETLMODU" "isms6-etlmodu"
 update_repo "$COMPUTING_ENGINE" "isms6-computing-engine"
 update_repo "$DEPENDENCIES" "isms6-dependencies"
+update_repo "$WEB_APP" "isms6-web-app"
+update_repo "$WEB_LAYOUT" "isms6-web-layout"
 
 GRAPHS=()
 for g in \
@@ -57,7 +63,9 @@ for g in \
   "$DATA_TRANSFER/.claude/graphify/graph.json" \
   "$ETLMODU/.claude/graphify/graph.json" \
   "$COMPUTING_ENGINE/.claude/graphify/graph.json" \
-  "$DEPENDENCIES/.claude/graphify/graph.json"; do
+  "$DEPENDENCIES/.claude/graphify/graph.json" \
+  "$WEB_APP/.claude/graphify/graph.json" \
+  "$WEB_LAYOUT/.claude/graphify/graph.json"; do
   [[ -f "$g" ]] && GRAPHS+=("$g")
 done
 
@@ -94,9 +102,11 @@ def short_ref(repo):
 repos = {
     "isms6-system": "$SYSTEM",
     "isms6-data-transfer": "$DATA_TRANSFER",
-    "isms6-etlmodu": "",
+    "isms6-etlmodu": "$ETLMODU",
     "isms6-computing-engine": "$COMPUTING_ENGINE",
     "isms6-dependencies": "$DEPENDENCIES",
+    "isms6-web-app": "$WEB_APP",
+    "isms6-web-layout": "$WEB_LAYOUT",
 }
 
 manifest = {
