@@ -117,7 +117,7 @@ manifest = {
         ["git", "-C", "$AEGIS_ROOT", "rev-parse", "--short", "HEAD"], text=True
     ).strip(),
     "sources": {
-        name: {"path": path, "git_ref": short_ref(path)}
+        name: {"git_ref": short_ref(path)}
         for name, path in repos.items()
     },
     "nodes": len(d.get("nodes", [])),

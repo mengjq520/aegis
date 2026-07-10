@@ -26,7 +26,7 @@ fi
 
 # 3. 状态输出
 if [[ -f "$OUT/team-manifest.json" ]]; then
-  VER=$(python3 -c "import json; print(json.load(open('$OUT/team-manifest.json')).get('git_ref','?'))" 2>/dev/null || echo "?")
+  VER=$(python3 -c "import json; m=json.load(open('$OUT/team-manifest.json')); print(m.get('aegis_ref') or m.get('git_ref') or '?')" 2>/dev/null || echo "?")
   NODES=$(python3 -c "import json; print(json.load(open('$OUT/team-manifest.json')).get('nodes','?'))" 2>/dev/null || echo "?")
   if [[ -f "$OUT/graph.json" ]]; then
     echo "[graphify] 团队图谱已就绪（${NODES} 节点 @ ${VER}），提问即可自动检索。"

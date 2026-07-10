@@ -28,14 +28,14 @@ TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 python3 -c "
 import json
 manifest = {
-    'git_ref': '$GIT_REF',
+    'mode': 'single-repo',
+    'aegis_ref': '$GIT_REF',
     'nodes': $NODES,
     'updated_at': '$TIMESTAMP',
-    'repos': [{
-        'name': 'isms6-system',
-        'path': '.',
-        'git_ref': '$GIT_REF'
-    }]
+    'sources': {
+        '$(basename "$ROOT")': {'git_ref': '$GIT_REF'}
+    },
+    'artifact': 'graph.json.gz',
 }
 with open('$OUT/team-manifest.json', 'w') as f:
     json.dump(manifest, f, indent=2, ensure_ascii=False)
