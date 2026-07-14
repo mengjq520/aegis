@@ -51,15 +51,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/graphify-bootstrap.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-bootstrap.sh\""
           },
           {
             "type": "command",
-            "command": "bash .claude/hooks/session-start.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh\""
           },
           {
             "type": "command",
-            "command": "bash .claude/hooks/session-compact-restore.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session-compact-restore.sh\""
           }
         ]
       }
@@ -69,7 +69,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/graphify-user-prompt.sh",
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-user-prompt.sh\"",
             "timeout": 25
           }
         ]
@@ -81,11 +81,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/pre-commit-task.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-commit-task.sh\""
           },
           {
             "type": "command",
-            "command": "bash .claude/hooks/pre-tool-bash-guard.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-tool-bash-guard.sh\""
           }
         ]
       },
@@ -94,15 +94,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/pre-plan-write-guard.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-plan-write-guard.sh\""
           },
           {
             "type": "command",
-            "command": "bash .claude/hooks/xml-write-guard.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/xml-write-guard.sh\""
           },
           {
             "type": "command",
-            "command": "bash .claude/hooks/graphify-pre-edit-context.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-pre-edit-context.sh\""
           }
         ]
       },
@@ -111,7 +111,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/graphify-hook-guard.sh search"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-hook-guard.sh\" search"
           }
         ]
       },
@@ -120,7 +120,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/graphify-hook-guard.sh grep"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-hook-guard.sh\" grep"
           }
         ]
       },
@@ -129,7 +129,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/graphify-hook-guard.sh read"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-hook-guard.sh\" read"
           }
         ]
       }
@@ -140,11 +140,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/post-tool-write-reminder.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/post-tool-write-reminder.sh\""
           },
           {
             "type": "command",
-            "command": "bash .claude/hooks/graphify-post-edit-update.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-post-edit-update.sh\""
           }
         ]
       },
@@ -163,7 +163,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/stop-notify.sh"
+            "command": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && bash .claude/hooks/stop-notify.sh 2>/dev/null || true"
           }
         ]
       }
