@@ -3,7 +3,7 @@ name: sync-upstream
 type: skill
 description: 将 upstream 远程仓库的新提交合并到当前分支并推送至 origin。触发：同步上游、sync upstream、upstream 同步、合并上游、拉取上游。
 disable-model-invocation: false
-version: 1.0.0
+version: 2.0.0
 status: stable
 targets: [claude]
 triggers:
@@ -15,8 +15,10 @@ triggers:
   - 拉取 upstream
   - 拉取上游
   - upstream sync
+scripts:
+  - scripts/sync_upstream.sh
 tags: [git, sync, upstream]
-updated: 2026-07-13
+updated: 2026-07-15
 ---
 
 # 同步 Upstream
@@ -30,74 +32,58 @@ updated: 2026-07-13
 
 ## AI 执行指令
 
-按以下顺序执行，任一步失败即停止并报告。
+**实际逻辑全部在 `scripts/sync_upstream.sh` 中，请直接执行该脚本，不要自行拆解成单条 git 命令逐一手动执行。**
 
-### 1. 前置检查
+### 执行方式
 
-```bash
-# 确认 upstream 存在
-git remote get-url upstream
-# 确认工作区干净
-git status --porcelain
-```
-
-若 `git status --porcelain` 非空，提示用户先处理本地变更（提交或 stash），不可强行合并。
-
-### 2. 确定当前分支
+默认（本地分支名与 upstream 分支名相同）：
 
 ```bash
-git branch --show-current
+bash scripts/sync_upstream.sh
 ```
 
-后续所有操作基于此分支名（记为 `<branch>`）。
-
-### 3. Fetch 两个远程
+分支名不同的情况（如本地 `feature-x` 对应 upstream `main`）：
 
 ```bash
-git fetch origin
-git fetch upstream
+bash scripts/sync_upstream.sh --local-branch feature-x --upstream-branch main
 ```
 
-### 4. 比较差异
+### 结果解读
 
-```bash
-# upstream 领先 HEAD 的提交
-git log HEAD..upstream/<branch> --oneline
-# origin 领先 HEAD 的提交（如有，说明 origin 有本地未拉取的更新）
-git log HEAD..origin/<branch> --oneline
+脚本在标准输出末尾输出一段 JSON，格式为：
+
+```json
+{
+  "status": "success|no_change|blocked|conflict|failure",
+  "local_branch": "<分支名>",
+  "upstream_branch": "<upstream 分支名>",
+  "upstream_ahead_count": <upstream 领先 HEAD 的提交数>,
+  "upstream_commits": ["<hash> <message>", ...],
+  "origin_ahead_count": <origin 领先 HEAD 的提交数>,
+  "origin_ahead_commits": ["<hash> <message>", ...],
+  "merge_success": true|false,
+  "push_success": true|false,
+  "files_summary": {
+    "added": <新增文件数>,
+    "modified": <修改文件数>,
+    "deleted": <删除文件数>
+  },
+  "error": "<失败原因，仅失败时有>"
+}
 ```
 
-汇总给用户：
+取出这段 JSON 后，按以下逻辑汇总给用户：
 
-- upstream 领先 N 个提交
-- origin 领先 M 个提交（如有）
-- 若无差异则直接报告「已是最新，无需同步」并结束
+| status      | 汇总话术                                                                    |
+| ----------- | --------------------------------------------------------------------------- |
+| `no_change` | 「已是最新，无需同步。」                                                    |
+| `blocked`   | 根据 `error` 字段说明原因（工作区不干净 / origin 领先等），提示用户先处理。 |
+| `conflict`  | 「合并出现冲突，请手动解决冲突后重新执行。」                                |
+| `failure`   | 根据 `error` 字段说明具体失败原因和后续建议。                               |
+| `success`   | 汇报：合并了 N 个 upstream 提交、推送成功、新增/修改/删除文件数。           |
 
-### 5. 合并上游
+### 原则
 
-```bash
-git merge upstream/<branch> --no-edit
-```
-
-若出现合并冲突，立即停止并提示用户手动解决，不要尝试自动处理。
-
-### 6. 推送到 origin
-
-```bash
-git push origin <branch>
-```
-
-### 7. 汇总
-
-报告同步结果：合并了哪些提交，推送到哪个分支，有无新增文件。
-
-## 示例
-
-```
-用户: 同步 upstream
-→ 工作区干净 ✓ → current branch: 20260610
-→ upstream 领先 2 commits，origin 无差异
-→ merge upstream/20260610 成功
-→ push origin 20260610 成功
-→ 新增 7 个文件（skills/differential-review/...）
-```
+- **任一步失败即停止**，不自动处理冲突。
+- 若 origin 领先于 HEAD（有本地未拉取的提交），脚本会自动停止，不会强行 merge + push。
+- 脚本内部已包含所有前置检查，AI 无需额外校验。
