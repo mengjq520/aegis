@@ -34,7 +34,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 # --------------- 自动定位 .claude 子模块 ---------------
-if [[ -d ".claude/.git" ]]; then
+if [[ -e ".claude/.git" ]]; then
   cd .claude
   echo ">>> 自动切换到 .claude/ 子模块"
 fi
