@@ -134,7 +134,7 @@ if [[ -z "$UPSTREAM_BRANCH" ]]; then
 fi
 
 # --- 3. 工作区检查 ---
-if [[ -n "$(git status --porcelain)" ]]; then
+if [[ -n "$(git status --porcelain -uno)" ]]; then
   output_result "blocked" "$LOCAL_BRANCH" "$UPSTREAM_BRANCH" \
     0 "[]" 0 "[]" false false 0 0 0 \
     "工作区不干净，有未提交的变更。请先提交或 stash 后再执行同步。"
