@@ -7,6 +7,8 @@ set -euo pipefail
 # 用法:
 #   bash scripts/sync_upstream.sh
 #   bash scripts/sync_upstream.sh --local-branch feature-x --upstream-branch main
+#
+# 自动检测：若当前目录存在 .claude/.git（子模块），自动切换到 .claude/ 操作。
 # ============================================================
 
 # --------------- 参数解析 ---------------
@@ -30,6 +32,12 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+# --------------- 自动定位 .claude 子模块 ---------------
+if [[ -d ".claude/.git" ]]; then
+  cd .claude
+  echo ">>> 自动切换到 .claude/ 子模块"
+fi
 
 # --------------- 输出结构化结果的函数 ---------------
 output_result() {

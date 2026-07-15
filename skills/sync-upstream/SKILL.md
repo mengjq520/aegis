@@ -29,14 +29,13 @@ updated: 2026-07-15
 
 - 已配置 `upstream` remote（`git remote -v` 中可见）
 - 本地工作区干净（`git status --porcelain` 为空，无未提交变更）
+- 脚本自动定位：业务项目根目录执行时自动切入 `.claude/` 子模块
 
 ## AI 执行指令
 
 **实际逻辑全部在 `scripts/sync_upstream.sh` 中，请直接执行该脚本，不要自行拆解成单条 git 命令逐一手动执行。**
 
 ### 执行方式
-
-默认（本地分支名与 upstream 分支名相同）：
 
 ```bash
 bash scripts/sync_upstream.sh
@@ -47,6 +46,8 @@ bash scripts/sync_upstream.sh
 ```bash
 bash scripts/sync_upstream.sh --local-branch feature-x --upstream-branch main
 ```
+
+> 脚本会自动检测：若当前目录存在 `.claude/.git`（子模块），自动切换到 `.claude/` 下执行，无需手动指定路径。
 
 ### 结果解读
 
