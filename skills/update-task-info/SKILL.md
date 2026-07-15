@@ -31,23 +31,23 @@ updated: 2026-05-31
 
 ## 字段说明与提取策略
 
-| 字段                  | 类型          | 必填 | 提取来源                                              |
-| --------------------- | ------------- | ---- | ----------------------------------------------------- |
-| `task_nums`           | string        | ✅   | 从用户消息中提取任务编号；若未提及，**必须询问用户**  |
-| `edit_description`    | string        |      | 从对话中提取：本次修改了什么、为什么修改              |
-| `design_description`  | string        |      | 从对话中提取：技术方案、实现思路、架构设计            |
-| `compatible_desc`     | string        |      | 提取：接口兼容性、数据格式变更、向下兼容说明          |
-| `publish_desc`        | string        |      | 提取：发布注意事项、部署说明、配置变更                |
-| `modify_summary`      | string        |      | 提取：补充说明、特殊情况、备注信息                    |
-| `suggestion`          | string        |      | 提取：测试建议、验证方法、测试用例关注点              |
-| `out_program`         | string        |      | 提取：涉及的输出程序、服务名、模块名                  |
-| `modified_file`       | string        |      | 提取：所有涉及修改的文件路径清单                      |
-| `integrate_attention` | string        |      | 提取：集成注意事项、依赖变更、接口调用方需注意的内容  |
-| `table_modify`        | string        |      | 提取：数据库表结构变更、新增字段、索引变更等          |
-| `switch_menu_config`  | string        |      | 提取：开关/菜单/配置项的变更内容                      |
-| `remark`              | string        |      | 提取：其他备注说明                                    |
-| `efficiency_type`     | array[string] |      | 固定值：`["aigc_design_other"]`（除非用户明确指定其他值）        |
-| `append_update`       | boolean       |      | 默认 `true`（追加模式）；若用户说"覆盖"则设为 `false` |
+| 字段                  | 类型          | 必填 | 提取来源                                                     |
+| --------------------- | ------------- | ---- | ------------------------------------------------------------ |
+| `task_nums`           | string        | ✅   | 从用户消息中提取任务编号；若未提及，**必须询问用户**         |
+| `edit_description`    | string        |      | 从对话中提取：本次修改了什么、为什么修改                     |
+| `design_description`  | string        |      | 从对话中提取：技术方案、实现思路、架构设计                   |
+| `compatible_desc`     | string        |      | 提取：接口兼容性、数据格式变更、向下兼容说明                 |
+| `publish_desc`        | string        |      | 提取：发布注意事项、部署说明、配置变更                       |
+| `modify_summary`      | string        |      | 提取：补充说明、特殊情况、备注信息                           |
+| `suggestion`          | string        |      | 提取：测试建议、验证方法、测试用例关注点                     |
+| `out_program`         | string        |      | 提取：涉及的输出程序、服务名、模块名                         |
+| `modified_file`       | string        |      | 提取：所有涉及修改的文件路径清单                             |
+| `integrate_attention` | string        |      | 提取：集成注意事项、依赖变更、接口调用方需注意的内容         |
+| `table_modify`        | string        |      | 提取：数据库表结构变更、新增字段、索引变更等                 |
+| `switch_menu_config`  | string        |      | 提取：开关/菜单/配置项的变更内容                             |
+| `remark`              | string        |      | 提取：其他备注说明                                           |
+| `efficiency_type`     | array[string] |      | 固定值：`["aigcDesignOtherTools"]`（除非用户明确指定其他值） |
+| `append_update`       | boolean       |      | 默认 `true`（追加模式）；若用户说"覆盖"则设为 `false`        |
 
 ## 执行步骤
 
@@ -93,7 +93,7 @@ params: {
   design_description: "<技术方案>",
   modified_file: "<文件清单>",
   suggestion: "<测试建议>",
-  efficiency_type: ["aigc_design_other"],
+  efficiency_type: ["aigcDesignOtherTools"],
   append_update: true,
   // ... 其他有值的字段
 }
@@ -105,7 +105,7 @@ params: {
 - Headers：
   - `type: streamable-http`
   - `devops_access_key: ${HUNDSUN_DEVOPS_ACCESS_KEY}`
-- 请求体中的 `efficiency_type` 必须传数组，例如：`["aigc_design_other"]`
+- 请求体中的 `efficiency_type` 必须传数组，例如：`["aigcDesignOtherTools"]`
 
 ### Step 5：反馈结果
 
@@ -116,7 +116,7 @@ params: {
 
 - **只传有值的字段**，不要传空字符串或 null
 - `task_nums` 是唯一必填字段，其他字段均为可选
-- `efficiency_type` 默认固定为 `["aigc_design_other"]`，用户可覆盖
+- `efficiency_type` 默认固定为 `["aigcDesignOtherTools"]`，用户可覆盖
 - 当前真实后端要求 `efficiency_type` 为数组；若 MCP 工具 schema 将该字段暴露为 string，则应优先使用直连 MCP 的方式传数组，或联系维护方修正 schema
 - MCP URL 中的 `***` 需替换为真实内部域名才能正常工作
 - 提交前务必让用户确认内容，避免信息错误
