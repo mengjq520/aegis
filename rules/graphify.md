@@ -2,13 +2,7 @@
 
 ## 仓库列表
 
-`/graphify-publish` 的默认输入，架构师可直接调用，无需每次传参：
-
-- `XBRL-BUSAREA`
-- `XBRL-FUNCAREA`
-- `XBRL-MIDAREA`
-
-三仓位于同一父目录下，各仓 `.claude/graphify/graph.json` 由 `graphify update` 维护。
+`/graphify-publish` 的默认输入。架构师在 `graphify.env` 中配置 `GRAPHIFY_REPOS` 变量（空格分隔的仓库绝对路径），即可直接调用，无需每次传参。
 
 ## 角色
 

@@ -71,5 +71,5 @@ Aegis 是本目录下的专家开发 Harness，不是业务代码本身。
 统一图谱制品在 `graphify/`（`graph.json.gz`、`GRAPH_REPORT.md`、`team-manifest.json`）。
 
 - 开发：各业务仓 `git pull && git submodule update --init .claude` 后，直接提问即可自动检索
-- 架构师：`scripts/graphify-publish-unified.sh` 合并五仓图谱并发布
+- 架构师：配置 `graphify-repos.conf` 后，调用 `/graphify-publish` 或直接执行 `bash skills/graphify-publish/scripts/run_all.sh`
 - 补充：`.claude/bin/graphify explain "<类名>"` / `path "<A>" "<B>"`

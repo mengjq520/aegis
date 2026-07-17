@@ -34,7 +34,7 @@ bash scripts/run_all.sh [<repo1> <repo2> ...]
 ```
 
 - 传参数：使用指定的仓库绝对路径列表。
-- 不传参数：从 `rules/graphify.md` 的 `## 仓库列表` 小节读取默认仓库。
+- 不传参数：从 `graphify.env` 的 `GRAPHIFY_REPOS` 变量读取默认仓库路径列表。
 
 **AI 执行指令：直接执行上述命令，不要自行拆解成单条 git/graphify 命令逐一手动执行。**
 
