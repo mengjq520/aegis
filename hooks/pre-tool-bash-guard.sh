@@ -2,6 +2,9 @@
 # PreToolUse (Bash): guard direct `git commit` usage and dangerous `rm -rf` commands.
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/_json_utils.sh"
+
 read_hook_input() {
   if [[ -n "${CLAUDE_HOOK_INPUT:-}" ]]; then
     printf "%s" "${CLAUDE_HOOK_INPUT}"
@@ -28,7 +31,7 @@ COMMIT_TEMPLATE="${SKILL_DIR}/template/commit-template.txt"
 
 HOOK_INPUT="$(read_hook_input || true)"
 [[ -z "${HOOK_INPUT}" ]] && exit 0
-CMD="$(printf "%s" "${HOOK_INPUT}" | jq -r '.tool_input.command // empty')"
+CMD="$(printf "%s" "${HOOK_INPUT}" | json_get "command")"
 
 [[ -z "${CMD}" ]] && exit 0
 

@@ -2,8 +2,11 @@
 # PostToolUse (Write|Edit): Java 业务代码改完后 debounce 触发 graphify 增量更新
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/_json_utils.sh"
+
 INPUT=$(cat)
-FILE=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
+FILE=$(echo "$INPUT" | json_get "file_path")
 [[ -z "$FILE" ]] && exit 0
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true

@@ -1,8 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/_json_utils.sh"
+
 INPUT=$(cat)
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
+COMMAND=$(echo "$INPUT" | json_get "command")
 
 if ! echo "$COMMAND" | grep -qE '(^git commit|git-commit\.sh)'; then
   exit 0
@@ -51,11 +54,5 @@ fi
 missing_text=$(IFS='、'; echo "${missing[*]}")
 record_name=$(basename "$selected_record")
 
-echo '{
-  "hookSpecificOutput": {
-    "hookEventName": "PreToolUse",
-    "permissionDecision": "deny",
-    "permissionDecisionReason": "当前任务运行记录 '"$record_name"' 尚未完成以下提交闸门：'"$missing_text"'。请先完成验证、审查和 update-task-info 回填，并在 .aegis/runs/<task_id>.md 中标记后再提交代码。"
-  }
-}'
+json_deny "当前任务运行记录 ${record_name} 尚未完成以下提交闸门：${missing_text}。请先完成验证、审查和 update-task-info 回填，并在 .aegis/runs/<task_id>.md 中标记后再提交代码。"
 exit 0

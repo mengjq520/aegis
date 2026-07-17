@@ -4,8 +4,11 @@
 # Pattern path constraint: .aegis/runs/<task_id>.md > 当前模式约束
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/_json_utils.sh"
+
 INPUT=$(cat)
-FILE=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
+FILE=$(echo "$INPUT" | json_get "file_path")
 [[ -z "$FILE" ]] && exit 0
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -46,7 +49,7 @@ shopt -s nullglob
 records=("$RUN_DIR"/*.md)
 shopt -u nullglob
 if [[ ${#records[@]} -eq 0 ]]; then
-  echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"检测到业务文件修改，但 .aegis/runs/ 下没有任务运行记录（与 CLAUDE.md 同级）。请先通过 /do-task、/create-feature 或 /hotfix 建立任务上下文。\"}}"
+  json_deny "检测到业务文件修改，但 .aegis/runs/ 下没有任务运行记录（与 CLAUDE.md 同级）。请先通过 /do-task、/create-feature 或 /hotfix 建立任务上下文。"
   exit 0
 fi
 
@@ -84,7 +87,7 @@ if [[ -n "$deny_keywords" || -n "$allow_keywords" ]]; then
       kw_lower=$(echo "$kw" | tr '[:upper:]' '[:lower:]')
       if echo "$FILE_LOWER" | grep -q "$kw_lower"; then
         step_info=$(grep -A1 '^- 当前步骤：' "${records[0]}" 2>/dev/null | head -1 | sed 's/.*：//')
-        echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"[PATTERN GUARD] 当前步骤「${step_info}」禁止修改包含「${kw}」路径的文件。请完成当前步骤后再修改此类文件，或确认是否走错了步骤。\"}}"
+        json_deny "[PATTERN GUARD] 当前步骤「${step_info}」禁止修改包含「${kw}」路径的文件。请完成当前步骤后再修改此类文件，或确认是否走错了步骤。"
         exit 0
       fi
     done
@@ -103,7 +106,7 @@ if [[ -n "$deny_keywords" || -n "$allow_keywords" ]]; then
     done
     if [[ "$matched" == false ]]; then
       step_info=$(grep -E '^- 当前步骤：' "${records[0]}" 2>/dev/null | sed 's/.*：//')
-      echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"[PATTERN GUARD] 当前步骤「${step_info}」只允许修改路径含 [${allow_keywords}] 的文件。$(basename "$FILE") 不在此范围内。请确认是否选错了修改目标。\"}}"
+      json_deny "[PATTERN GUARD] 当前步骤「${step_info}」只允许修改路径含 [${allow_keywords}] 的文件。$(basename "$FILE") 不在此范围内。请确认是否选错了修改目标。"
       exit 0
     fi
   fi
@@ -112,11 +115,11 @@ fi
 # === HIGH RISK 检查 ===
 if [[ "$HIGH_RISK" == true ]]; then
   if [[ "$plan_confirmed" == false ]]; then
-    echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"[HIGH RISK] 检测到高风险文件修改（${HIGH_RISK_REASON}），且开发计划尚未确认。请先完成计划确认。\"}}"
+    json_deny "[HIGH RISK] 检测到高风险文件修改（${HIGH_RISK_REASON}），且开发计划尚未确认。请先完成计划确认。"
     exit 0
   fi
   if [[ "$high_risk_confirmed" == false ]]; then
-        echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"[HIGH RISK - ${HIGH_RISK_REASON}] 计划已确认，但修改此类文件需要在 .aegis/runs/<task_id>.md 运行记录中添加「高风险已确认 | done」并说明风险影响范围。参考：.claude/workflows/risk-policy.yml\"}}"
+        json_deny "[HIGH RISK - ${HIGH_RISK_REASON}] 计划已确认，但修改此类文件需要在 .aegis/runs/<task_id>.md 运行记录中添加「高风险已确认 | done」并说明风险影响范围。参考：.claude/workflows/risk-policy.yml"
     exit 0
   fi
   exit 0
@@ -124,7 +127,7 @@ fi
 
 # === MEDIUM RISK 控制：需要计划确认 ===
 if [[ "$plan_confirmed" == false ]]; then
-  echo "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"检测到非框架资产的文件修改，但开发计划尚未确认。请先完成计划确认，在 .aegis/runs/<task_id>.md 中标记「用户确认计划 | done」后再修改业务代码。\"}}"
+  json_deny "检测到非框架资产的文件修改，但开发计划尚未确认。请先完成计划确认，在 .aegis/runs/<task_id>.md 中标记「用户确认计划 | done」后再修改业务代码。"
   exit 0
 fi
 

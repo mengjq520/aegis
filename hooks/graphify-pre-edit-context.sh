@@ -2,8 +2,11 @@
 # PreToolUse (Write|Edit): 改业务代码前自动注入 graphify 图谱上下文
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/_json_utils.sh"
+
 INPUT=$(cat)
-FILE=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
+FILE=$(echo "$INPUT" | json_get "file_path")
 [[ -z "$FILE" ]] && exit 0
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
@@ -40,10 +43,5 @@ ${GRAPH_CTX}
 
 规则：若还需查调用链，用 .claude/bin/graphify query/path；改完后图谱会自动增量更新。"
 
-jq -n --arg ctx "$MSG" '{
-  hookSpecificOutput: {
-    hookEventName: "PreToolUse",
-    additionalContext: $ctx
-  }
-}'
+json_context "$MSG" "PreToolUse"
 exit 0
