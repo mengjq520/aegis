@@ -1,0 +1,87 @@
+name: 缺陷修复（最小必要改动）
+triggers:
+  - 修 bug
+  - 修缺陷
+  - 修复问题
+  - 修复
+  - 缺陷
+  - 线上缺陷
+  - fix bug
+  - bug fix
+  - hotfix
+  - 缺陷修复
+  - 线上问题
+
+steps:
+  - name: 确认缺陷信息（人工闸门）
+    type: confirm
+    run: |
+      在运行记录「当前模式步骤」中填写，等待用户确认后继续：
+      - 复现步骤 / 现象：
+      - 期望行为：
+      - 影响范围（模块、接口、数据）：
+      - 是否生产/紧急（是 → 考虑走 /hotfix）：
+      本步只锁症状与范围；**禁止**在尚无可红反馈环时把「根因假设」当定论。
+      未确认前不得改业务代码。
+
+  - name: 建立可红反馈环（Phase1，硬条件）
+    type: confirm
+    run: |
+      在提出根因假设之前，必须先有一条**已实际跑过**的命令/脚本，能对准用户描述的症状变红。
+      按可用度尝试（从前到后）：失败单测 → curl/HTTP → CLI+fixture → 图谱/日志驱动的最小复现脚本 → HITL 结构化手工步骤。
+      在运行记录「诊断反馈环」写入：
+      - 命令：
+      - 已执行输出摘要（可贴关键几行）：
+      - 是否对准原症状（是/否）：
+      - 是否可重复 / 非确定性复现率：
+      完成标准（全满足才能进入下一步）：
+      - [ ] 命令已至少成功执行一次（有输出证据）
+      - [ ] 能在「有 bug」时变红（断言对准用户症状，而非「没崩就行」）
+      - [ ] 足够快、可无人值守重跑（或 HITL 模板步骤明确）
+      建不出环：停止，列出已尝试手段，向用户要环境/产物/临时埋点许可；**禁止**跳到根因臆测。
+
+  - name: 复现最小化与假设排序（Phase2-3）
+    type: confirm
+    run: |
+      跑红反馈环，缩到仍能变红的最小场景；再给出 3–5 条可证伪假设（格式：若 X 是因，则做 Y 应消失/加重），展示给用户后排序。
+      用只读手段（日志、代码、图谱）收敛，在运行记录写明：
+      - 最小复现：
+      - 假设排序（含用户重排）：
+      - 根因文件与大致行号/方法：
+      - 证据（失败输出、日志片段、diff 线索）：
+      - 拟定最小修复面（预计改动文件列表）：
+      等待用户确认「根因与修复面」后再进入 code 步骤。
+
+  - name: 最小必要修复
+    type: code
+    risk: medium
+    paths:
+      allow_keywords:
+        [src, main, java, service, controller, mapper, util, component]
+      deny_keywords: [migration, flyway, liquibase, ddl, docs, README]
+    run: |
+      只改与已确认根因直接相关的文件；禁止顺手重构、禁止扩 scope。
+      若修复涉及 SQL/鉴权/生产配置 → 升格 high：须「高风险已确认 | done」。
+      不在本步改 migration（需另开 add-db-field 或单独确认）。
+      临时排查日志须带唯一前缀（如 [DEBUG-aegis]），本 pattern 结束前删除。
+
+  - name: 回归测试（有正确 seam 时）
+    type: code
+    risk: low
+    paths:
+      allow_keywords: [test, spec]
+      deny_keywords: [main, migration, sql, flyway, liquibase]
+    run: |
+      若存在能复现真实调用链的测试 seam：先把最小复现落成失败用例，再让其通过；并重跑 Phase1 原反馈环确认变绿。
+      无正确 seam：在运行记录标明「回归单测 skipped：无正确 seam」，依赖 Phase1 环 + 手工验证；可建议后续架构加深（不在本任务顺手重构）。
+      无测试基建时标明「单测 skipped：无基建」。
+
+  - name: 验证
+    type: confirm
+    run: |
+      结果写入运行记录「验证记录」与「度量」：
+      - [ ] Phase1 原反馈环已变绿（贴命令与结果）
+      - [ ] 相关编译/单测通过（或显式记录 skipped 原因）
+      - [ ] `[DEBUG-…]` 临时埋点已清理
+      - [ ] 未引入范围外改动（git diff 复核）
+      全部确认后标记本 pattern 步骤 done。

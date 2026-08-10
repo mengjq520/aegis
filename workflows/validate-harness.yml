@@ -1,0 +1,7 @@
+name: 验证 Harness
+description: 对照契约与分档名单检查 Skill/Workflow/Command/Hook 完整性
+steps:
+  - name: 运行校验
+    run: 在仓库根目录执行 `python3 skills/scripts/aegis_harness.py validate`（需要 JSON 时加 `--json`）。
+  - name: 输出报告
+    run: 向用户给出 PASS/FAIL、error_count、warning_count，以及每条 ERROR 的修复指向。
