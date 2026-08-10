@@ -1,0 +1,20 @@
+name: 验证命令策略
+description: /do-task 的验证阶段必须按本策略选择命令，并把执行结果写入 .claude/.aegis/runs/<task_id>.md。
+priority:
+  - 任务计划或需求明确指定的验证方式。
+  - 项目 README / USAGE / CONTRIBUTING 中明确写出的测试命令。
+  - 项目标准配置中的命令：package.json、Makefile、pom.xml、build.gradle、pyproject.toml 等。
+  - 语言或框架常规命令：类型检查、单元测试、lint、构建。
+  - 找不到自动化命令时，输出人工验证建议，不臆造命令。
+execution_rules:
+  - 优先执行范围最小、反馈最快的命令。
+  - 涉及数据库、外部服务、生产环境或破坏性操作时，必须先询问用户。
+  - 命令失败时记录失败原因，不得掩盖失败继续声称完成。
+  - 无法运行测试时，必须在最终报告中列出未验证项。
+record_fields:
+  - name: 命令/方式
+    description: 实际执行的命令或人工验证建议
+  - name: 结果
+    description: passed / failed / skipped / blocked
+  - name: 证据
+    description: 关键输出、失败摘要或跳过原因

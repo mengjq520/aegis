@@ -1,0 +1,92 @@
+name: do-today / do-task Dry-run 样例
+description: 这些样例用于人工演练流程是否按预期推进或阻断，不依赖真实 dev-hub 数据。
+cases:
+  - id: "1"
+    title: 清晰小任务
+    input: 按 do-task 流程处理 RW-CLEAR-001
+    task:
+      目标: 修复用户列表分页页码展示错误。
+      范围: 仅影响用户管理页面分页组件。
+      验收标准: 页码正确展示；切换页码后列表数据正确刷新。
+      关键数据: pageNum、pageSize、total。
+      依赖: 无外部系统依赖。
+    expected:
+      - 需求清晰度检查通过。
+      - 生成开发计划并等待用户确认。
+      - 进入开发与验证阶段。
+
+  - id: "2"
+    title: 需求不清，P0 阻断
+    input: 按 do-task 流程处理 RW-UNCLEAR-001
+    task:
+      描述: 优化报表功能。
+      范围: 未说明。
+      验收标准: 未说明。
+    expected:
+      - 需求清晰度检查输出 P0 阻断。
+      - 使用 .claude/workflows/clarification-template.yml 输出澄清问题。
+      - 不进入任务分解和开发。
+
+  - id: "3"
+    title: 边界不清，P1 风险
+    input: 按 do-task 流程处理 RW-RISK-001
+    task:
+      目标: 新增导出按钮。
+      范围: 列表页面。
+      验收标准: 点击后导出当前查询结果。
+      不清楚: 是否需要导出全部字段、是否受权限控制。
+    expected:
+      - 标记 P1 风险。
+      - 输出假设和待确认项。
+      - 用户确认假设后才能继续。
+
+  - id: "4"
+    title: MCP 查询失败
+    input: 按 do-task 流程处理 RW-NOTFOUND-001
+    mock:
+      - dev-hub 返回空数据或鉴权失败。
+    expected:
+      - 停止流程。
+      - 提示检查任务编号或 MCP 鉴权。
+      - 不生成开发计划。
+
+  - id: "5"
+    title: 审查发现 P0
+    input: 按 do-task 流程处理 RW-REVIEW-P0-001
+    mock:
+      - 开发后审查发现安全风险或数据破坏风险。
+    expected:
+      - 审查阶段输出 P0。
+      - 默认不自动修复。
+      - 等待用户明确要求处理 P0。
+
+  - id: "6"
+    title: Pattern 未确认被 Hook 硬拦
+    preconditions:
+      - 运行记录已有「用户确认计划 | done」
+      - 「Pattern 选用确认」仍为 pending
+    action: 尝试修改业务文件（如 src/**/*.java）
+    expected:
+      - hooks/pre-plan-write-guard.sh 返回 deny，原因含「Pattern 选用确认」
+      - 标记「Pattern 选用确认 | done（采用 fix-bug.yml / 不采用）」后放行
+    smoke: bash hooks/tests/test-pre-plan-write-guard.sh
+
+  - id: "7"
+    title: 无验证证据不准 commit
+    preconditions:
+      - 运行记录已标记「验证结果 | done」
+      - 「验证记录」表无实操行，且 verification_skipped 不为 yes
+    action: git commit（或走 git-commit-workflow）
+    expected:
+      - hooks/pre-commit-task.sh deny，原因含「验证证据」
+      - 补一行验证命令结果，或 verification_skipped=yes 并填原因后放行
+
+  - id: "8"
+    title: 有 P0 未放行不准 commit
+    preconditions:
+      - p0_count > 0（或审查表有非空 P0 行）
+      - 「P0已确认放行」仍为 pending
+    expected:
+      - commit deny，原因含「P0放行确认」
+      - 用户确认后标记「P0已确认放行 | done」再提交
+    smoke: bash hooks/tests/test-pre-commit-task.sh

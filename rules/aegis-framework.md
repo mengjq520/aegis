@@ -23,7 +23,7 @@
 | 硬门禁 | Hooks、`settings.json` permissions、CI | 漏一次就出事故的动作       |
 
 - **蓝色（项目事实）** → `AGENTS.md`
-- **绿色（完成证据）** → `workflows/verification-policy.md`、`.aegis/runs/`、完成报告模板
+- **绿色（完成证据）** → `workflows/verification-policy.yml`、`.aegis/runs/`、完成报告模板
 - **红色（高风险）** → `workflows/risk-policy.yml` + Hook + permissions deny
 
 ## 资产编写边界
@@ -36,8 +36,8 @@
 
 ## 验证与审查
 
-- 验证命令选择顺序见 `workflows/verification-policy.md`。
-- Sensor 清单见 `workflows/sensor-checklist.md`；结果必须写入 `.aegis/runs/<task_id>.md`。
+- 验证命令选择顺序见 `workflows/verification-policy.yml`。
+- Sensor 清单见 `workflows/sensor-checklist.yml`；结果必须写入 `.aegis/runs/<task_id>.md`。
 - 确定性工具结果优先于主观判断；跳过 sensor 须说明原因。
 - 业务项目应在 `AGENTS.md` 或 README 中提供可执行的 build/test/lint 命令；Agent 不应臆造命令。
 

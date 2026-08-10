@@ -1,0 +1,28 @@
+name: 任务完成报告模板
+description: /do-task 完成开发、验证、审查和任务单回填后，按本模板向用户汇报。
+summary:
+  任务编号: ""
+  当前状态: 完成 / 阻断 / 等待确认 / 等待提交
+  一句话总结: ""
+changes:
+  修改内容: ""
+  关键文件: ""
+  设计说明: ""
+verification:
+  columns: [验证项, 结果, 说明]
+  rows: []
+review:
+  columns: [等级, 结果, 处理]
+  rows: []
+  levels: [P0, P1, P2]
+task_submission:
+  是否已回填: 是 / 否
+  回填字段摘要: ""
+  MCP 结果: ""
+risks_and_todos:
+  未验证项: ""
+  剩余风险: ""
+  需要用户确认: ""
+next_steps:
+  是否等待提交代码: 是 / 否
+  建议命令或操作: ""

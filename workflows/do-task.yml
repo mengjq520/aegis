@@ -14,7 +14,7 @@ steps:
   - name: 建立任务上下文
     run: 读取 `.claude/.aegis/templates/run-record.md`，为 ${input.task_id} 创建或更新 `.claude/.aegis/runs/${input.task_id}.md`；读取 `.claude/skills/devhub-task-decomposer/SKILL.md`，通过 dev-hub MCP 查询任务详情；失败时记录 blocked 并停止。
   - name: 需求清晰度检查
-    run: 检查目标、范围、验收标准、关键数据和依赖约束；P0 缺失时按 .claude/workflows/clarification-template.md 输出澄清问题并停止；仅 P1/P2 不确定时输出假设和风险，等待用户确认后继续。
+    run: 检查目标、范围、验收标准、关键数据和依赖约束；P0 缺失时按 .claude/workflows/clarification-template.yml 输出澄清问题并停止；仅 P1/P2 不确定时输出假设和风险，等待用户确认后继续。
   - name: 分解并确认计划
     run: 按 .claude/skills/devhub-task-decomposer/template/task-plan-template.md 生成开发计划，列出范围、步骤、验证方式、风险和依赖；写入运行记录并**等待用户显式确认**（「确认」「同意」「go」「继续」「按计划执行」等）。**仅在此之后**将阶段状态表「用户确认计划」和用户确认记录中的「用户确认计划」标为 done。未确认前不得开发；禁止自行标 done。
   - name: 分类与记忆检索（提示脚本）
@@ -30,7 +30,7 @@ steps:
   - name: 执行开发
     run: 用户确认后，Claude Code 按计划做最小必要改动；遵循 `.claude/CLAUDE.md`、`rules/`、`hooks/` 的边界，不顺手重构无关内容。
   - name: 验证和 sensors
-    run: 按 .claude/workflows/verification-policy.md 选择验证命令，并参考 .claude/workflows/sensor-checklist.md 收集测试、构建、lint、类型检查等反馈；结果、失败摘要和未验证项必须写入运行记录。
+    run: 按 .claude/workflows/verification-policy.yml 选择验证命令，并参考 .claude/workflows/sensor-checklist.yml 收集测试、构建、lint、类型检查等反馈；结果、失败摘要和未验证项必须写入运行记录。
   - name: 专家审查（提示脚本 + agent 标准）
     run: |
       调用 .claude/workflows/aegis-do-task.js（phase=review）：
@@ -42,7 +42,7 @@ steps:
   - name: 回填任务单
     run: 开发、验证和审查完成后，读取并执行 .claude/skills/update-task-info/SKILL.md，整理修改内容、设计说明、兼容性说明、测试情况和关联文件，调用 dev-hub MCP 回填 ${input.task_id}；成功后把运行记录中的“回填任务单”标记为 done，并填写“是否已回填：是”。
   - name: 完成报告
-    run: 按 .claude/workflows/completion-report-template.md 输出完成摘要、修改内容、验证情况、审查情况、任务单回填、剩余风险和下一步。
+    run: 按 .claude/workflows/completion-report-template.yml 输出完成摘要、修改内容、验证情况、审查情况、任务单回填、剩余风险和下一步。
   - name: 可选提交
     run: 仅当用户明确要求提交代码时，读取并执行 .claude/skills/git-commit-workflow/SKILL.md 或 .claude/workflows/git-commit.yml；不得自动提交。
 
