@@ -3,9 +3,11 @@ name: update-task-info
 type: skill
 description: 开发完成后从对话提取信息，调用 dev-hub MCP 的 update_task_info 回填任务单。触发：提交任务单、更新任务信息、填写任务单、回填任务单、submit task。
 disable-model-invocation: true
-version: 1.0.0
+version: 1.1.0
 status: stable
 targets: [claude]
+tier: core
+risk: medium
 triggers:
   - 提交任务单
   - 更新任务信息
@@ -17,8 +19,35 @@ triggers:
 dependencies:
   mcp:
     - dev-hub
+inputs:
+  - name: task_nums
+    required: true
+    description: 任务编号，多个用英文逗号分隔；缺失时必须询问用户
+  - name: append_update
+    required: false
+    description: 默认 true 追加；用户说覆盖则为 false
+outputs:
+  - name: update_result
+    format: both
+    description: 回填成功/失败摘要；JSON 含 task_nums、fields_sent、status
+boundaries:
+  - 只回填任务单，不执行 git commit / push
+  - 调用 MCP 前必须向用户展示字段并获得确认
+  - 只传有值字段，禁止空字符串或 null 占位
+  - 不得绕过 Workflow 人工确认闸门
+failure_codes:
+  - code: MISSING_INPUT
+    meaning: task_nums 缺失，须询问用户后停止
+  - code: USER_REJECTED
+    meaning: 用户未确认展示内容，取消回填
+  - code: MCP_UNAVAILABLE
+    meaning: dev-hub MCP 不可用或鉴权失败
+  - code: MCP_REJECTED
+    meaning: update_task_info 调用被后端拒绝
+gates:
+  - user-confirm
 tags: [dev-hub, workflow]
-updated: 2026-05-31
+updated: 2026-08-01
 ---
 
 # update-task-info Skill

@@ -2,9 +2,11 @@
 name: dev-morning-task-fetch
 type: skill
 description: 通过 dev-hub MCP 获取当前用户的任务与需求，整理成结构化待办计划。触发：我的任务、我的待办、拉任务、今天要做什么、列一下我的工作等。
-version: 1.0.0
+version: 1.1.0
 status: stable
 targets: [claude]
+tier: core
+risk: low
 triggers:
   - 我的任务
   - 我的待办
@@ -23,8 +25,32 @@ triggers:
 dependencies:
   mcp:
     - dev-hub
+inputs:
+  - name: modifier
+    required: false
+    description: 域账号；默认由 get_user_by_credential 解析
+  - name: devProducts
+    required: false
+    description: 产品线列表；优先读 CLAUDE.local.md
+outputs:
+  - name: todo_plan
+    format: markdown
+    description: 结构化待办与需求列表
+boundaries:
+  - 只拉取与整理待办，不修改业务代码
+  - 不自动进入开发；需用户确认后再转 do-task
+  - MCP 鉴权失败时停止并说明原因
+failure_codes:
+  - code: MCP_UNAVAILABLE
+    meaning: dev-hub MCP 不可用或鉴权失败
+  - code: USER_UNRESOLVED
+    meaning: 无法解析当前用户 credential
+  - code: PRODUCT_UNCONFIGURED
+    meaning: 产品线未配置且用户未提供
+gates:
+  - none
 tags: [productivity, dev-hub]
-updated: 2026-05-31
+updated: 2026-08-01
 ---
 
 # dev-task-fetch

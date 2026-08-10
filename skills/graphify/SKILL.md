@@ -1,6 +1,46 @@
 ---
 name: graphify
+type: skill
 description: "Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify/ exists, where the question should be treated as a graphify query first. Turns any input (code, docs, papers, images, videos) into a persistent knowledge graph with god nodes, community detection, and query/path/explain tools."
+version: 1.1.0
+status: stable
+targets: [claude]
+tier: extension
+risk: low
+triggers:
+  - graphify
+  - 知识图谱
+  - 代码图谱
+  - architecture graph
+  - graphify query
+dependencies:
+  mcp: []
+  scripts: []
+inputs:
+  - name: path_or_url
+    required: false
+    description: 本地路径、GitHub URL 或多仓列表；默认当前目录
+  - name: mode
+    required: false
+    description: 如 deep / update / query / watch 等子命令参数
+outputs:
+  - name: graph_artifacts
+    format: both
+    description: HTML/JSON/GRAPH_REPORT 等产物路径与查询结果摘要
+boundaries:
+  - 优先查询已有 graphify/ 产物，避免重复全量构建
+  - 不替代业务代码修改与正式架构评审签字
+  - 大仓全量构建前应确认耗时与输出目录
+failure_codes:
+  - code: INPUT_INVALID
+    meaning: 路径/URL 无效或不可访问
+  - code: BUILD_FAILED
+    meaning: 图谱构建或聚类失败
+  - code: GRAPH_MISSING
+    meaning: 查询时本地图谱产物不存在
+gates:
+  - none
+updated: 2026-08-01
 ---
 
 # /graphify

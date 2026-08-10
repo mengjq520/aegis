@@ -3,9 +3,11 @@ name: git-commit-workflow
 type: skill
 description: 执行标准 Git 提交工作流：编写提交信息、分阶段提交、使用分支。触发：用户要求提交代码、git commit、编写提交信息、按公司规范提交。
 disable-model-invocation: true
-version: 1.0.0
+version: 1.1.0
 status: stable
 targets: [claude]
+tier: core
+risk: high
 triggers:
   - 提交代码
   - git commit
@@ -13,12 +15,43 @@ triggers:
   - 帮我提交
   - git-commit-workflow
   - 按规范提交
-scripts:
-  - script/git-commit.sh
-  - script/git-status.sh
-  - script/git-update.sh
+dependencies:
+  mcp:
+    - dev-hub
+  scripts:
+    - script/git-commit.sh
+    - script/git-status.sh
+    - script/git-update.sh
+inputs:
+  - name: message_hint
+    required: false
+    description: 用户提供的提交说明线索；可从对话与 diff 推导
+  - name: task_nums
+    required: false
+    description: 任务/修改单等编号；优先从 dev-hub 查询填充模板
+outputs:
+  - name: commit_result
+    format: both
+    description: 人类可读提交摘要；JSON 含 branch、commit、files、status
+boundaries:
+  - 仅在用户明确要求提交时执行
+  - 禁止 git commit -m 简单提交；必须使用公司模板
+  - 禁止 --no-verify / --no-gpg-sign 等跳过 hook
+  - 禁止 git add . 盲目暂存；须精确 add 并排除无关文件
+  - 不自动 push；push/PR 仅在用户明确要求时执行
+failure_codes:
+  - code: USER_GATE_REQUIRED
+    meaning: 用户未明确要求提交，拒绝执行
+  - code: MERGE_CONFLICT
+    meaning: git pull 冲突，须用户手动解决后再继续
+  - code: EMPTY_DIFF
+    meaning: 无可提交变更
+  - code: TEMPLATE_MISSING
+    meaning: commit 模板或提交脚本缺失
+gates:
+  - commit-confirm
 tags: [git, workflow]
-updated: 2026-05-31
+updated: 2026-08-01
 ---
 
 # Git 提交工作流
@@ -32,6 +65,7 @@ updated: 2026-05-31
 例外：仅当用户明确要求「修改脚本」或「查看脚本源码」时才读取。
 
 **提交方式**：所有提交必须使用公司模板 `template/commit-template.txt`，禁止使用 `git commit -m` 简单提交。
+执行脚本与读取模板时，不要假设当前工作目录就是 skill 目录；必须先定位当前 skill 的 base directory，再基于该目录拼接 `script/` 与 `template/` 下的文件绝对路径后执行。
 
 **提交前必须排除以下文件**：
 
@@ -54,20 +88,24 @@ updated: 2026-05-31
 4. **查看具体更改**：对于每个修改的文件，使用 `git diff <file>` 查看工作区的更改，或使用 `git diff --cached <file>` 查看暂存区的更改
 
 5. **准备提交信息**：调用 `mcp dev-hub/get_task_info` 获取任务相关信息，然后准备模板所需的字段值：
-   - `[修改单编号]`：从 MCP 返回结果中获取（如有）
-   - `[缺陷编号]`：从 MCP 返回结果中获取（如有）
-   - `[任务编号]`：从 MCP 返回结果中获取（如有）
-   - `[需求编号]`：从 MCP 返回结果中获取（如有）
-   - `[修改补充说明]`：根据代码更改内容，详细描述本次修改的内容、原因和影响
+   - `[修改单编号]`：优先从 MCP 返回结果中获取其值并填写到 `[修改单编号]:` 后面；若未获取到修改单编号且已获取到任务编号，则将任务编号填写到 `[修改单编号]:` 后面
+   - `[缺陷编号]`：从 MCP 返回结果中获取其值（如有），只填写到 `[缺陷编号]:` 后面
+   - `[任务编号]`：从 MCP 返回结果中获取其值（如有），只填写到 `[任务编号]:` 后面
+   - `[需求编号]`：从 MCP 返回结果中获取其值（如有），只填写到 `[需求编号]:` 后面
+   - `[修改补充说明]`：根据代码更改内容生成其值，只填写到 `[修改补充说明]:` 后面
+   - 严禁替换 `[修改单编号]`、`[缺陷编号]`、`[任务编号]`、`[需求编号]`、`[修改补充说明]` 这些标签名本身
+   - 必须按完整字段行生成最终结果，例如 `[任务编号]:T202603204282-5`，不能生成 `T202603204282-5:` 这类标签名被覆盖的格式
 
 6. **暂存更改**：使用 `git add <file>` 将更改添加到暂存区
    - 优先使用 `git add <file>` 精确添加，避免 `git add .` 误提交 .DS_Store、.idea/ 等文件
    - 如确需添加全部更改，先用 `git status` 确认无多余文件后再执行 `git add .`
 
 7. **提交更改**（必须使用模板）：
-   1. 将模板文件复制为临时文件：`cp template/commit-template.txt /tmp/commit-msg.txt`
-   2. 将步骤 5 中准备好的字段值填充到 `/tmp/commit-msg.txt` 对应的占位符中
-   3. 使用 `sh script/git-commit.sh -f /tmp/commit-msg.txt` 提交
+   1. 先定位当前 skill 的 base directory，记为 `SKILL_DIR`；不要假设当前工作目录下存在 `script/` 或 `template/`
+   2. 使用绝对路径复制模板文件：`cp "$SKILL_DIR/template/commit-template.txt" /tmp/commit-msg.txt`
+   3. 将步骤 5 中准备好的字段值写入 `/tmp/commit-msg.txt` 对应字段行的冒号后面；只能重建完整字段行，或仅替换冒号后的值，不能替换标签名本身
+   4. 提交前先自检 `/tmp/commit-msg.txt` 是否仍包含以下前缀：`[修改单编号]:`、`[缺陷编号]:`、`[任务编号]:`、`[需求编号]:`、`[修改补充说明]:`
+   5. 使用绝对路径执行提交脚本：`sh "$SKILL_DIR/script/git-commit.sh" -f /tmp/commit-msg.txt`
 
 8. **推送更改**（可选）：如果需要，将提交推送到远程仓库：`git push origin <branch>`
 
@@ -77,20 +115,23 @@ updated: 2026-05-31
 
 ## 脚本摘要
 
-| 脚本                   | 用法                                    | 功能                       |
-| ---------------------- | --------------------------------------- | -------------------------- |
-| `script/git-update.sh` | `sh script/git-update.sh`               | 执行 `git pull` 更新代码   |
-| `script/git-status.sh` | `sh script/git-status.sh`               | 执行 `git status` 查看状态 |
-| `script/git-commit.sh` | `sh script/git-commit.sh -f <模板文件>` | 使用模板文件提交           |
+| 脚本                   | 用法                                                 | 功能                       |
+| ---------------------- | ---------------------------------------------------- | -------------------------- |
+| `script/git-update.sh` | `sh "$SKILL_DIR/script/git-update.sh"`               | 执行 `git pull` 更新代码   |
+| `script/git-status.sh` | `sh "$SKILL_DIR/script/git-status.sh"`               | 执行 `git status` 查看状态 |
+| `script/git-commit.sh` | `sh "$SKILL_DIR/script/git-commit.sh" -f <模板文件>` | 使用模板文件提交           |
 
 ## 使用示例
 
 ```bash
+# 0. 先定位当前 skill 目录
+SKILL_DIR="/path/to/repo/.claude/skills/git-commit-workflow"
+
 # 1. 更新代码
-sh script/git-update.sh
+sh "$SKILL_DIR/script/git-update.sh"
 
 # 2. 查看状态
-sh script/git-status.sh
+sh "$SKILL_DIR/script/git-status.sh"
 
 # 3. 确认分支
 git branch --show-current
@@ -102,16 +143,16 @@ git diff src/module_a.py
 git add src/module_a.py src/module_b.py
 
 # 6. 复制模板并填充内容
-cp template/commit-template.txt /tmp/commit-msg.txt
-# 编辑 /tmp/commit-msg.txt，填充以下内容：
-# [修改单编号]: TF202601064868-10
+cp "$SKILL_DIR/template/commit-template.txt" /tmp/commit-msg.txt
+# 编辑 /tmp/commit-msg.txt，只填写每个字段冒号后面的值，保留标签名不变：
+# [修改单编号]:TF202601064868-10
 # [缺陷编号]:
-# [任务编号]: TASK-123
-# [需求编号]: REQ-456
-# [修改补充说明]: 新增 Aegis Platform skill 资产
+# [任务编号]:TASK-123
+# [需求编号]:REQ-456
+# [修改补充说明]:新增信息披露XBRL项目的skill技能
 
 # 7. 使用填充后的模板提交
-sh script/git-commit.sh -f /tmp/commit-msg.txt
+sh "$SKILL_DIR/script/git-commit.sh" -f /tmp/commit-msg.txt
 
 # 8. 推送到远程
 git push origin develop

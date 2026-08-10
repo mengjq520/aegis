@@ -1,9 +1,12 @@
 {
+  "version": 3,
+  "updated": "2026-08-01",
   "core": [
     "dev-morning-task-fetch",
     "devhub-task-decomposer",
     "update-task-info",
     "git-commit-workflow"
   ],
-  "optional": ["developer-growth-analysis", "sync-upstream"]
+  "optional": ["developer-growth-analysis", "sync-upstream", "grilling"],
+  "extension": ["differential-review", "graphify", "graphify-publish"]
 }

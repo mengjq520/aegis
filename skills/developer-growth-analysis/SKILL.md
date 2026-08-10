@@ -2,16 +2,41 @@
 name: developer-growth-analysis
 type: skill
 description: 分析 Claude Code 聊天历史，识别编码模式与发展缺口，整理学习资源。触发：开发者成长分析、growth report、coding patterns。
-version: 0.1.0
+version: 0.1.1
 status: draft
 targets: [claude]
+tier: optional
+risk: low
 triggers:
   - developer-growth-analysis
   - 成长分析
   - growth report
+  - coding patterns
+dependencies:
+  mcp: []
+inputs:
+  - name: lookback_hours
+    required: false
+    description: 分析聊天历史的回溯窗口，默认 24-48 小时
+outputs:
+  - name: growth_report
+    format: markdown
+    description: 模式、缺口与学习资源报告
+boundaries:
+  - 只读本地聊天历史与公开学习资源，不修改业务代码
+  - 不访问或上传敏感凭证；报告仅本地生成
+  - 不替代正式 code review 或安全审查
+failure_codes:
+  - code: HISTORY_UNAVAILABLE
+    meaning: 本地聊天历史不存在或无法读取
+  - code: EMPTY_WINDOW
+    meaning: 回溯窗口内无足够会话可供分析
+gates:
+  - none
 tags: [meta, analysis]
-updated: 2026-05-31
+updated: 2026-08-01
 ---
+
 # Developer Growth Analysis
 
 This skill provides personalized feedback on your recent coding work by analyzing your Claude Code chat interactions and identifying patterns that reveal strengths and areas for growth.
@@ -19,6 +44,7 @@ This skill provides personalized feedback on your recent coding work by analyzin
 ## When to Use This Skill
 
 Use this skill when you want to:
+
 - Understand your development patterns and habits from recent work
 - Identify specific technical gaps or recurring challenges
 - Discover which topics would benefit from deeper study
@@ -59,6 +85,7 @@ Analyze my work from today and suggest areas for improvement
 ```
 
 The skill will generate a formatted report with:
+
 - Overview of your recent work
 - Key improvement areas identified
 - Specific recommendations for each area
@@ -146,6 +173,7 @@ When a user requests analysis of their developer growth or coding patterns from 
    ## Action Items
 
    Priority order:
+
    1. [Action item derived from highest priority improvement area]
    2. [Action item from next area]
    3. [Action item from next area]
@@ -274,6 +302,7 @@ Over the past two days, you focused on backend infrastructure and API developmen
 ## Action Items
 
 Priority order:
+
 1. Spend 1-2 hours learning TypeScript utility types and discriminated unions; apply to your connection data structures
 2. Document security patterns for your project (what data is safe to display, filtering/masking functions)
 3. Study one article on advanced React patterns and apply one pattern to your current UI work
@@ -323,6 +352,7 @@ Priority order:
 ## How Accuracy and Quality Are Maintained
 
 This skill:
+
 - Analyzes your actual work patterns from timestamped chat history
 - Generates evidence-based recommendations grounded in real projects
 - Curates learning resources that directly address your identified gaps

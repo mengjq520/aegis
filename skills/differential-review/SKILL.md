@@ -1,11 +1,50 @@
 ---
 name: differential-review
+type: skill
 description: >
   Performs security-focused differential review of code changes (PRs, commits, diffs).
   Adapts analysis depth to codebase size, uses git history for context, calculates
   blast radius, checks test coverage, and generates comprehensive markdown reports.
   Automatically detects and prevents security regressions.
+version: 1.1.0
+status: stable
+targets: [claude]
+tier: extension
+risk: medium
+triggers:
+  - differential-review
+  - 差异审查
+  - 安全差异审查
+  - differential security review
+  - review this diff
+dependencies:
+  mcp: []
+inputs:
+  - name: diff_range
+    required: false
+    description: PR / commit range / working tree diff；缺省时由 git 状态推导
+  - name: focus
+    required: false
+    description: 可选关注面（auth、crypto、外部调用等）
+outputs:
+  - name: security_report
+    format: markdown
+    description: 含证据、爆炸半径与严重级别的差异安全审查报告文件
+boundaries:
+  - 默认产出报告，不直接修改业务代码（除非用户明确要求修复）
+  - 发现必须有证据（路径、行号、攻击场景）；禁止无依据臆测
+  - 不替代正式安全审计或合规签字流程
+failure_codes:
+  - code: EMPTY_DIFF
+    meaning: 无可审查的变更
+  - code: HISTORY_UNAVAILABLE
+    meaning: git 历史不足以支撑回归比对
+  - code: SCOPE_TOO_LARGE
+    meaning: 变更范围过大，需拆分或明确 focus
+gates:
+  - none
 allowed-tools: Read Write Grep Glob Bash
+updated: 2026-08-01
 ---
 
 # Differential Security Review
@@ -24,15 +63,15 @@ Security-focused code review for PRs, commits, and diffs.
 
 ## Rationalizations (Do Not Skip)
 
-| Rationalization | Why It's Wrong | Required Action |
-|-----------------|----------------|-----------------|
-| "Small PR, quick review" | Heartbleed was 2 lines | Classify by RISK, not size |
-| "I know this codebase" | Familiarity breeds blind spots | Build explicit baseline context |
-| "Git history takes too long" | History reveals regressions | Never skip Phase 1 |
-| "Blast radius is obvious" | You'll miss transitive callers | Calculate quantitatively |
-| "No tests = not my problem" | Missing tests = elevated risk rating | Flag in report, elevate severity |
-| "Just a refactor, no security impact" | Refactors break invariants | Analyze as HIGH until proven LOW |
-| "I'll explain verbally" | No artifact = findings lost | Always write report |
+| Rationalization                       | Why It's Wrong                       | Required Action                  |
+| ------------------------------------- | ------------------------------------ | -------------------------------- |
+| "Small PR, quick review"              | Heartbleed was 2 lines               | Classify by RISK, not size       |
+| "I know this codebase"                | Familiarity breeds blind spots       | Build explicit baseline context  |
+| "Git history takes too long"          | History reveals regressions          | Never skip Phase 1               |
+| "Blast radius is obvious"             | You'll miss transitive callers       | Calculate quantitatively         |
+| "No tests = not my problem"           | Missing tests = elevated risk rating | Flag in report, elevate severity |
+| "Just a refactor, no security impact" | Refactors break invariants           | Analyze as HIGH until proven LOW |
+| "I'll explain verbally"               | No artifact = findings lost          | Always write report              |
 
 ---
 
@@ -40,19 +79,19 @@ Security-focused code review for PRs, commits, and diffs.
 
 ### Codebase Size Strategy
 
-| Codebase Size | Strategy | Approach |
-|---------------|----------|----------|
-| SMALL (<20 files) | DEEP | Read all deps, full git blame |
-| MEDIUM (20-200) | FOCUSED | 1-hop deps, priority files |
-| LARGE (200+) | SURGICAL | Critical paths only |
+| Codebase Size     | Strategy | Approach                      |
+| ----------------- | -------- | ----------------------------- |
+| SMALL (<20 files) | DEEP     | Read all deps, full git blame |
+| MEDIUM (20-200)   | FOCUSED  | 1-hop deps, priority files    |
+| LARGE (200+)      | SURGICAL | Critical paths only           |
 
 ### Risk Level Triggers
 
-| Risk Level | Triggers |
-|------------|----------|
-| HIGH | Auth, crypto, external calls, value transfer, validation removal |
-| MEDIUM | Business logic, state changes, new public APIs |
-| LOW | Comments, tests, UI, logging |
+| Risk Level | Triggers                                                         |
+| ---------- | ---------------------------------------------------------------- |
+| HIGH       | Auth, crypto, external calls, value transfer, validation removal |
+| MEDIUM     | Business logic, state changes, new public APIs                   |
+| LOW        | Comments, tests, UI, logging                                     |
 
 ---
 
@@ -123,10 +162,12 @@ Before delivering:
 ## Integration
 
 **audit-context-building skill:**
+
 - Pre-Analysis: Build baseline context
 - Phase 4: Deep context on HIGH RISK changes
 
 **issue-writer skill:**
+
 - Transform findings into formal audit reports
 - Command: `issue-writer --input DIFFERENTIAL_REVIEW_REPORT.md --format audit-report`
 
@@ -135,6 +176,7 @@ Before delivering:
 ## Example Usage
 
 ### Quick Triage (Small PR)
+
 ```
 Input: 5 file PR, 2 HIGH RISK files
 Strategy: Use Quick Reference
@@ -146,6 +188,7 @@ Time: ~30 minutes
 ```
 
 ### Standard Review (Medium Codebase)
+
 ```
 Input: 80 files, 12 HIGH RISK changes
 Strategy: FOCUSED (see methodology.md)
@@ -157,6 +200,7 @@ Time: ~3-4 hours
 ```
 
 ### Deep Audit (Large, Critical Change)
+
 ```
 Input: 450 files, auth system rewrite
 Strategy: SURGICAL + audit-context-building
@@ -184,6 +228,7 @@ For these cases, use standard code review instead.
 ## Red Flags (Stop and Investigate)
 
 **Immediate escalation triggers:**
+
 - Removed code from "security", "CVE", or "fix" commits
 - Access control modifiers removed (onlyOwner, internal → external)
 - Validation removed without replacement
@@ -197,6 +242,7 @@ These patterns require adversarial analysis even in quick triage.
 ## Tips for Best Results
 
 **Do:**
+
 - Start with git blame for removed code
 - Calculate blast radius early to prioritize
 - Generate concrete attack scenarios
@@ -205,6 +251,7 @@ These patterns require adversarial analysis even in quick triage.
 - Always generate the output file
 
 **Don't:**
+
 - Skip git history analysis
 - Make generic findings without evidence
 - Claim full analysis when time-limited
