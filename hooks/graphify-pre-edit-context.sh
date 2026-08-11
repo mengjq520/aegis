@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse (Write|Edit): 改业务代码前自动注入 graphify 图谱上下文
+# PreToolUse (Write|Edit|MultiEdit): 改业务代码前自动注入 graphify 图谱上下文
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

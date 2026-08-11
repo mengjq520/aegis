@@ -20,7 +20,7 @@ tags: [review, security]
 <policy>
 - 默认不直接修改业务代码或用户未点名的文件。
 - 例外：用户明确要求修 P0；或仅调整 agents/skills/workflows/rules/hooks 元数据。
-- 遵循 CLAUDE.md 中 aegis-platform-policy。
+- 遵循 `AEGIS.md` 中 `aegis-policy`。
 </policy>
 
 <context>

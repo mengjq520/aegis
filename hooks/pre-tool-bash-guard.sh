@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse (Bash): guard direct `git commit` usage and dangerous `rm -rf` commands.
+# PreToolUse (Bash): guard Git delivery, recursive deletion, and direct destructive database commands.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,7 +35,39 @@ CMD="$(printf "%s" "${HOOK_INPUT}" | json_get "command")"
 
 [[ -z "${CMD}" ]] && exit 0
 
-if printf "%s" "${CMD}" | grep -qE 'git-commit\.sh|git commit -F '; then
+if printf "%s" "${CMD}" | grep -qE 'git[[:space:]]+push.*(--force|-f)([[:space:]]|$)'; then
+  {
+    echo "[GIT-SAFETY-GUARD] Force Push is blocked."
+    echo "[GIT-SAFETY-GUARD] Agent cannot bypass branch history safety; review and run manually only under an approved recovery procedure."
+  } >&2
+  exit 2
+fi
+
+if printf "%s" "${CMD}" | grep -qE 'git[[:space:]]+push.*([[:space:]/])(main|master)([[:space:]]|$)'; then
+  {
+    echo "[GIT-SAFETY-GUARD] Direct push to a protected branch is blocked."
+    echo "[GIT-SAFETY-GUARD] Use the reviewed merge/CI delivery path."
+  } >&2
+  exit 2
+fi
+
+if printf "%s" "${CMD}" | grep -qiE 'git.*--no-verify|\[skip[[:space:]]+ci\]|\[ci[[:space:]]+skip\]'; then
+  {
+    echo "[GIT-SAFETY-GUARD] Bypassing Git hooks or CI is blocked."
+    echo "[GIT-SAFETY-GUARD] Fix the failing gate or record an approved recovery procedure; Agent cannot bypass it."
+  } >&2
+  exit 2
+fi
+
+if printf "%s" "${CMD}" | grep -qE 'git[[:space:]]+reset[[:space:]]+--hard|git[[:space:]]+clean[[:space:]]+[^;&|]*-[^[:space:]]*f'; then
+  {
+    echo "[GIT-SAFETY-GUARD] Destructive Git reset/clean is blocked."
+    echo "[GIT-SAFETY-GUARD] Preserve recoverability; inspect exact targets and use a reviewed recovery procedure."
+  } >&2
+  exit 2
+fi
+
+if printf "%s" "${CMD}" | grep -qE '^[[:space:]]*(sh[[:space:]]+)?"?[^;&|]*git-commit\.sh"?([[:space:]]+[^;&|]*)?[[:space:]]*$'; then
   exit 0
 fi
 
@@ -53,11 +85,19 @@ if printf "%s" "${CMD}" | grep -qE '^git commit(\s|$)'; then
   exit 2
 fi
 
-if printf "%s" "${CMD}" | grep -qE '\brm\s+.*-rf\b'; then
+if printf "%s" "${CMD}" | grep -qE '(^|[[:space:]])rm[[:space:]]+([^;&|]*[[:space:]]+)?(-[[:alnum:]]*r[[:alnum:]]*|--recursive)([[:space:]]|$)'; then
   {
-    echo "[RM-RF-GUARD] 'rm -rf' is blocked for safety."
-    echo "[RM-RF-GUARD] This command can cause irreversible data loss."
-    echo "[RM-RF-GUARD] If you are absolutely certain, manually review and run it yourself."
+    echo "[RM-RECURSIVE-GUARD] Recursive rm is blocked for safety."
+    echo "[RM-RECURSIVE-GUARD] This command can cause irreversible data loss."
+    echo "[RM-RECURSIVE-GUARD] Review exact targets and use a recoverable operation when possible."
+  } >&2
+  exit 2
+fi
+
+if printf "%s" "${CMD}" | grep -qiE '(psql|mysql|sqlplus|beeline).*(DROP|TRUNCATE|DELETE|UPDATE)[[:space:]]+'; then
+  {
+    echo "[DATABASE-SAFETY-GUARD] Direct destructive database execution is blocked."
+    echo "[DATABASE-SAFETY-GUARD] Review scope, backup/rollback and explicit authorization before running it manually."
   } >&2
   exit 2
 fi

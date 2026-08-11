@@ -1,6 +1,6 @@
 # Aegis 任务运行记录
 
-> 文件路径：`.aegis/runs/<task_id>.md`（与 CLAUDE.md 同级）
+> 文件路径：`.claude/.aegis/runs/<task_id>.md`（业务仓根目录下的 `.claude/` 子目录内，与 `.claude/CLAUDE.md` 同级；本文所在的 Aegis 源仓内则为 `.aegis/runs/<task_id>.md`）
 
 ## 基本信息
 
@@ -10,26 +10,34 @@
 | 入口     | `/do-today` / `/do-task` / `/create-feature` / `/hotfix` |
 | 触发时间 |                                                          |
 | 完成时间 |                                                          |
+| 任务状态 | PENDING                                                  |
 | 当前阶段 |                                                          |
+| 风险等级 | LOW / MEDIUM / HIGH                                      |
 | 操作者   |                                                          |
+
+> 任务状态只允许：PENDING、ANALYZING、PLANNING、EXECUTING、VALIDATING、REVIEWING、WAITING_GATE、WAITING_HUMAN、COMPLETED、FAILED。
 
 ## 阶段状态
 
-| 阶段           | 状态                               | 关键输出 |
-| -------------- | ---------------------------------- | -------- |
-| 拉取待办       | pending / done / skipped / blocked |          |
-| 确认任务       | pending / done / skipped / blocked |          |
-| 获取详情       | pending / done / blocked           |          |
-| 需求清晰度检查 | pending / done / blocked           |          |
-| 分解计划       | pending / done / blocked           |          |
-| 用户确认计划   | pending / done / blocked           |          |
-| 分类与记忆检索 | pending / done / skipped / blocked |          |
-| 执行开发       | pending / done / blocked           |          |
-| 验证结果       | pending / done / blocked           |          |
-| 代码审查       | pending / done / blocked           |          |
-| 回填任务单     | pending / done / blocked           |          |
-| 可选提交       | pending / done / skipped / blocked |          |
-| 经验提炼       | pending / done / skipped / blocked |          |
+| 阶段            | 状态                               | 关键输出 |
+| --------------- | ---------------------------------- | -------- |
+| 拉取待办        | pending / done / skipped / blocked |          |
+| 确认任务        | pending / done / skipped / blocked |          |
+| 获取详情        | pending / done / blocked           |          |
+| 需求清晰度检查  | pending / done / blocked           |          |
+| Skill/Tool 发现 | pending / done / skipped / blocked |          |
+| 影响分析        | pending / done / blocked           |          |
+| 分解计划        | pending / done / blocked           |          |
+| 用户确认计划    | pending / done / blocked           |          |
+| 分类与记忆检索  | pending / done / skipped / blocked |          |
+| 执行开发        | pending / done / blocked           |          |
+| 验证结果        | pending / done / blocked           |          |
+| 代码审查        | pending / done / blocked           |          |
+| 质量门禁        | pending / done / skipped / blocked |          |
+| 回填任务单      | pending / done / blocked           |          |
+| 交付报告        | pending / done / blocked           |          |
+| 可选提交        | pending / done / skipped / blocked |          |
+| 经验提炼        | pending / done / skipped / blocked |          |
 
 ## 度量（Metrics）
 
@@ -43,6 +51,32 @@
 | p1_count             | 0    | 审查记录中 P1 条数                       |
 | pattern              | none | none / 文件名如 fix-bug.yml              |
 | gate_bypassed        | no   | yes = 曾绕过计划/高风险确认（不应发生）  |
+| retry_count          | 0    | 验证失败后的自动修复重试次数，默认上限 3 |
+
+## Context Engine 快照
+
+| 上下文            | 证据 |
+| ----------------- | ---- |
+| Repository/Branch |      |
+| Git Status        |      |
+| 技术栈/构建工具   |      |
+| 当前模块          |      |
+| 上下游依赖        |      |
+| 接口/数据库对象   |      |
+| 适用项目规范      |      |
+| 可用 MCP/Tool     |      |
+
+## 能力发现与影响分析
+
+- 匹配 Skill：
+- 匹配 Pattern：
+- 建议 Agent：
+- 使用 MCP/Tool：
+- 未匹配 Skill 原因：
+- WHY：
+- WHAT：
+- IMPACT（文件/模块/接口/数据/兼容性/安全/回滚）：
+- 步骤依赖与可并行项：
 
 ## 需求清晰度
 
@@ -82,6 +116,7 @@
 ## 用户确认记录
 
 > Hook 只认本节文本，不认聊天内容。标 `done` 前须收到用户显式确认（「确认」「同意」「go」「继续」「按计划执行」等）。
+> LOW 风险框架/文档维护不创建业务运行记录；MEDIUM/HIGH 风险业务变更按本节 Gate 执行。
 
 - 任务选择确认：
 - 需求假设确认：
@@ -115,6 +150,22 @@
 - 是否已回填：否
 - 回填字段摘要：
 - MCP 结果：
+
+## Git 证据
+
+- `git status` 摘要：
+- `git diff` 摘要：
+- 变更文件列表：
+- Commit：未请求 / 等待确认 / 已完成
+- Push/Merge/Rebase：未执行
+
+## 可沉淀资产
+
+- Skill：
+- Pattern：
+- Snippet：
+- Rule：
+- Template / Knowledge：
 
 ## 最终摘要
 

@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = process.cwd();
-const frameworkRoot = fs.existsSync(path.join(root, ".claude"))
+const frameworkRoot = fs.existsSync(path.join(root, ".claude", "AEGIS.md"))
   ? path.join(root, ".claude")
   : root;
 
@@ -16,6 +16,19 @@ function listFiles(dir, suffix) {
     .sort();
 }
 
+function listSkills() {
+  const manifestPath = path.join(
+    frameworkRoot,
+    "skills",
+    "install-manifest.json",
+  );
+  if (!fs.existsSync(manifestPath)) return [];
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  return ["core", "optional", "extension"].flatMap((tier) =>
+    (manifest[tier] || []).map((name) => ({ name, tier })),
+  );
+}
+
 function main() {
   const phaseArg = process.argv.find((arg) => arg.startsWith("--phase="));
   const phase = phaseArg ? phaseArg.split("=")[1] : "classify";
@@ -25,6 +38,11 @@ function main() {
   console.log("");
   console.log(`Phase: ${phase}`);
   if (taskId) console.log(`Task: ${taskId}`);
+  console.log("");
+  console.log("## Available Skills");
+  for (const skill of listSkills()) {
+    console.log(`- ${skill.name} (${skill.tier})`);
+  }
   console.log("");
   console.log("## Available Patterns");
   for (const file of listFiles("workflows/patterns", ".yml")) {

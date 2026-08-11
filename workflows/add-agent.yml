@@ -24,6 +24,6 @@ steps:
       - 明确职责边界（负责什么，不负责什么）
       - 输出格式（P0/P1/P2 分级）
       - 禁止事项（如审查 agent 默认只报告，不改代码）
-      - 与 CLAUDE.md 中的 aegis-platform-policy 保持一致
+      - 与 AEGIS.md 中的 aegis-policy 保持一致
   - name: 确认引用
     run: 人工确认新增 Agent 名称、触发场景和相关 workflow 引用一致。

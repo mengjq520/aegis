@@ -3,18 +3,27 @@ const fs = require("fs");
 const path = require("path");
 
 const root = process.cwd();
-const aegisDir = fs.existsSync(path.join(root, ".claude"))
+const deployedPolicy = path.join(root, ".claude", "AEGIS.md");
+const aegisDir = fs.existsSync(deployedPolicy)
   ? path.join(root, ".claude")
   : root;
+const deployed = aegisDir !== root;
 const docs = [
   { label: "Business README.md", file: path.join(root, "README.md") },
-  { label: "AGENTS.md", file: path.join(aegisDir, "AGENTS.md") },
-  { label: "CLAUDE.md", file: path.join(aegisDir, "CLAUDE.md") },
   {
-    label: "Aegis framework rules",
-    file: path.join(aegisDir, "rules/aegis-framework.md"),
+    label: "Aegis canonical policy",
+    file: path.join(aegisDir, "AEGIS.md"),
   },
 ];
+
+if (deployed) {
+  docs.splice(
+    1,
+    0,
+    { label: "Business AGENTS.md", file: path.join(root, "AGENTS.md") },
+    { label: "Business CLAUDE.md", file: path.join(root, "CLAUDE.md") },
+  );
+}
 
 function preview(file) {
   if (!fs.existsSync(file)) return `(missing ${file})`;

@@ -1,0 +1,59 @@
+name: 权限/鉴权校验改动
+triggers:
+  - 加权限
+  - 权限校验
+  - 鉴权
+  - 加角色校验
+  - access control
+  - add permission check
+  - 越权修复
+  - 权限漏洞
+  - 权限控制
+
+steps:
+  - name: 确认权限模型（高风险闸门）
+    type: confirm
+    run: |
+      本 pattern 涉及 `*/security/*`、`*/auth/*`、`*/permission/*` 路径，
+      按 `workflows/risk-policy.yml` 属于 HIGH 风险变更。动代码前确认：
+      - 受保护的资源/接口清单（URL、方法名或菜单项）
+      - 允许访问的角色 / 权限点 / 数据范围（是否涉及数据权限，不只是功能权限）
+      - 本次是新增校验还是修复越权漏洞（若是漏洞，先说明复现方式和影响范围）
+      - 复用的现有权限框架（如 Spring Security、自研 AOP 拦截器、网关鉴权），
+        **禁止自建新的鉴权体系**
+      - 是否需要同步更新审批流程或权限配置数据
+      等待用户确认信息后，在运行记录「用户确认记录」标记「高风险已确认 | done」
+      并说明已评估的影响范围，才能进入下一步；未确认不得开发。
+
+  - name: 权限校验实现
+    type: code
+    risk: high
+    paths:
+      allow_keywords:
+        [security, auth, permission, interceptor, filter, aspect, annotation]
+      deny_keywords: [sql, migration, test]
+    run: |
+      复用已有权限框架/拦截器机制实现校验，不自建新的鉴权体系；
+      校验失败统一返回约定的无权限响应（如 403），不得吞异常或静默放行；
+      角色/权限标识从配置或权限服务读取，不硬编码用户名或角色 ID；
+      日志中不得打印完整 token、密钥或敏感权限凭证。
+
+  - name: 编写权限相关测试
+    type: code
+    risk: low
+    paths:
+      allow_keywords: [test, spec]
+      deny_keywords: [main, migration, sql]
+    run: |
+      至少覆盖两类用例：无权限被拒绝、有权限放行；
+      若本次是修复越权漏洞，先写一个能复现越权的失败用例，再让其通过。
+
+  - name: 验证与安全复核
+    type: confirm
+    run: |
+      结果写入运行记录「验证记录」与「审查记录」：
+      - [ ] 越权场景已用具体请求/用例验证被拒绝（贴证据）
+      - [ ] 已调用 security-reviewer agent 复核本次改动
+      - [ ] 高风险确认记录完整，写明影响的接口/角色范围
+      若本次是越权漏洞修复，审查记录中标注为 P0，按 P0 门禁流程放行后才能提交。
+      全部确认后标记本 pattern 步骤 done。

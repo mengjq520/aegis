@@ -6,6 +6,7 @@ input:
 steps:
   - name: 需求澄清与边界确认
     run: |
+      建立运行记录并将任务状态设为 ANALYZING；采集 Repository、Branch、Git Status、技术栈、构建/测试命令、当前模块和适用项目规范。
       围绕 ${input.feature_name} 明确以下内容：
       - 目标：这个功能解决什么问题？
       - 范围：改哪些模块/文件？不改什么？
@@ -19,16 +20,20 @@ steps:
       澄清通过后，若存在 2 个及以上未决设计/范围分支：读取并执行 .claude/skills/grilling/SKILL.md，
       将闭合结论写入运行记录「决策对齐（grilling）」；无开放分支则标记 skipped。
       未达共享理解前不得进入计划确认；grilling 不得代替「用户确认计划」。
-  - name: 分类与记忆检索
+  - name: Skill First、分类与记忆检索
     run: |
+      先读取 .claude/skills/install-manifest.json，记录匹配 Skill、MCP/Tool；有匹配 Skill 时优先加载，无匹配时记录原因；
       调用 .claude/workflows/aegis-do-task.js（phase=classify）列出相关 pattern、历史运行记录和建议审查 agent；
       读取 .claude/.aegis/memory/lessons.md 中的通用教训；
       将分类建议和需用户确认的假设写入运行记录。
   - name: 分解并确认实现计划
     run: |
       生成实现计划，包含：
+      - WHY/WHAT/IMPACT 和风险等级
       - 涉及文件和改动范围
-      - 实现步骤（按依赖顺序）
+      - 实现步骤（按依赖顺序）和可并行项
+      - 接口、数据、兼容性、安全和回滚影响
+      - 使用的 Skill/MCP/Tool 和人工 Gate
       - 每步的验证方式
       - 已知风险和假设
       写入运行记录并等待用户确认。用户确认后标记「用户确认计划 | done」。
@@ -36,13 +41,14 @@ steps:
   - name: 执行实现
     run: |
       按确认的计划做最小必要改动；
-      遵循 CLAUDE.md、rules/、hooks/ 的边界，不顺手重构无关内容；
+      遵循 .claude/AEGIS.md、rules/、hooks/ 的边界，不顺手重构无关内容；
       高风险变更（SQL/安全/配置）遵循 .claude/workflows/risk-policy.yml。
   - name: 验证与 sensors
     run: |
       按 .claude/workflows/verification-policy.yml 选择验证命令；
       参考 .claude/workflows/sensor-checklist.yml 收集测试、构建、lint、类型检查等反馈；
-      结果和未验证项写入运行记录。
+      按 Modify→Compile→Test→Analyze→Fix→Retest 最多自动修复 3 轮；仍失败则进入 FAILED/WAITING_HUMAN；
+      结果、retry_count 和未验证项写入运行记录。
   - name: 代码审查
     run: |
       按 .claude/agents/ 中的专家角色输出 P0/P1/P2；
@@ -50,7 +56,8 @@ steps:
       审查结果写入运行记录。
   - name: 完成报告
     run: |
-      按 .claude/workflows/completion-report-template.yml 输出完成摘要、修改内容、验证情况、审查情况、剩余风险和下一步。
+      采集 git status、git diff 和变更文件列表；
+      按 .claude/workflows/completion-report-template.yml 输出目标、分析、计划、Skill/Tool、修改、验证、独立审查、Gate、Git Diff、风险和可沉淀资产。
       如有关联任务单（RW-xxxxx），提示用户执行 /submit-task 回填。
   - name: 可选提交
     run: 仅当用户明确要求提交代码时，读取并执行 .claude/skills/git-commit-workflow/SKILL.md；不得自动提交。

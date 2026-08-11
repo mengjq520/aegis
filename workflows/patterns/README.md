@@ -4,11 +4,13 @@
 
 ## 高频（必选库）
 
-| 文件                   | 场景                               |
-| ---------------------- | ---------------------------------- |
-| `add-db-field.yml`     | 表加字段                           |
-| `add-api-endpoint.yml` | 新后端接口                         |
-| `fix-bug.yml`          | 缺陷最小修复（先可红反馈环再改码） |
+| 文件                       | 场景                               |
+| -------------------------- | ---------------------------------- |
+| `add-db-field.yml`         | 表加字段                           |
+| `add-api-endpoint.yml`     | 新后端接口                         |
+| `fix-bug.yml`              | 缺陷最小修复（先可红反馈环再改码） |
+| `config-change.yml`        | 非生产配置变更                     |
+| `add-permission-check.yml` | 新增或修复权限/鉴权校验（HIGH）    |
 
 索引：`.aegis/memory/patterns-index.md`。
 

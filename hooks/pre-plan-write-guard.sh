@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# PreToolUse (Write|Edit): enforce risk-level controls, plan/pattern gates, and path constraints.
+# PreToolUse (Write|Edit|MultiEdit): enforce risk-level controls, plan/pattern gates, and path constraints.
 # Risk policy reference:   workflows/risk-policy.yml
-# Pattern path constraint: .aegis/runs/<task_id>.md > 当前模式约束
+# Pattern path constraint: .claude/.aegis/runs/<task_id>.md > 当前模式约束
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,10 +31,11 @@ case "$FILE" in
   "$FRAMEWORK_DIR"/guides/*|"$FRAMEWORK_DIR"/.cursor/*|\
   "$ROOT"/.aegis/*|"$ROOT"/guides/*|"$ROOT"/docs/*)
     exit 0 ;;
-  "$FRAMEWORK_DIR"/CLAUDE.md|"$FRAMEWORK_DIR"/AGENTS.md|"$FRAMEWORK_DIR"/CLAUDE.local.md|\
-  "$FRAMEWORK_DIR"/AEGIS_HARNESS.md|"$FRAMEWORK_DIR"/.mcp.json|\
-  "$FRAMEWORK_DIR"/settings.json|"$FRAMEWORK_DIR"/statusline|\
-  "$ROOT"/CLAUDE.md|"$ROOT"/AGENTS.md|"$ROOT"/AEGIS_HARNESS.md|"$ROOT"/settings.json)
+  "$FRAMEWORK_DIR"/CLAUDE.md|"$FRAMEWORK_DIR"/CLAUDE.local.md|\
+  "$FRAMEWORK_DIR"/AEGIS.md|"$FRAMEWORK_DIR"/.mcp.json|\
+  "$FRAMEWORK_DIR"/settings.json|"$FRAMEWORK_DIR"/statusline|"$FRAMEWORK_DIR"/.gitlab-ci.yml|\
+  "$ROOT"/CLAUDE.md|"$ROOT"/CLAUDE.local.md|"$ROOT"/AGENTS.md|\
+  "$ROOT"/AEGIS.md|"$ROOT"/settings.json)
     exit 0 ;;
 esac
 
@@ -50,28 +51,51 @@ case "$FILE" in
     HIGH_RISK=true; HIGH_RISK_REASON="安全/鉴权模块" ;;
 esac
 
-# === 读取运行记录（只认进行中或最新一条，避免历史 done 误放行）===
+# === 读取运行记录：唯一确定当前任务，禁止用「最近修改时间」猜测 ===
 RUN_DIR="$FRAMEWORK_DIR/.aegis/runs"
 shopt -s nullglob
-records=("$RUN_DIR"/*.md)
+all_records=("$RUN_DIR"/*.md)
+records=()
+for record in "${all_records[@]}"; do
+  grep -q '<!-- aegis:sample-fixture -->' "$record" 2>/dev/null && continue
+  records+=("$record")
+done
 shopt -u nullglob
 if [[ ${#records[@]} -eq 0 ]]; then
-  json_deny "检测到业务文件修改，但 .aegis/runs/ 下没有任务运行记录（与 CLAUDE.md 同级）。请先通过 /do-task、/create-feature 或 /hotfix 建立任务上下文。"
+  json_deny "检测到业务文件修改，但 .claude/.aegis/runs/ 下没有任务运行记录。请先通过 /do-task、/create-feature 或 /hotfix 建立任务上下文。"
   exit 0
 fi
 
 selected_record=""
-for record in "${records[@]}"; do
-  if grep -qE '当前阶段[[:space:]]*\|[[:space:]]*in-progress|状态：in-progress|\| in-progress' "$record" 2>/dev/null; then
-    selected_record="$record"
-    break
+if [[ ${#records[@]} -eq 1 ]]; then
+  selected_record="${records[0]}"
+else
+  in_progress_matches=()
+  for record in "${records[@]}"; do
+    if grep -qE '当前阶段[[:space:]]*\|[[:space:]]*in-progress|状态：in-progress|\| in-progress|任务状态[[:space:]]*\|[[:space:]]*(PENDING|ANALYZING|PLANNING|EXECUTING|VALIDATING|REVIEWING|WAITING_GATE|WAITING_HUMAN)' "$record" 2>/dev/null; then
+      in_progress_matches+=("$record")
+    fi
+  done
+  if [[ ${#in_progress_matches[@]} -eq 1 ]]; then
+    selected_record="${in_progress_matches[0]}"
+  else
+    # 紧急路径可用性：hotfix 优先于其他并行的 in-progress 任务，避免被遗忘/暂停
+    # 的旧任务记录挡住生产急修。仅当唯一一条 hotfix-*.md 处于 in-progress 时生效。
+    hotfix_matches=()
+    if [[ ${#in_progress_matches[@]} -gt 0 ]]; then
+      for record in "${in_progress_matches[@]}"; do
+        [[ "$(basename "$record")" == hotfix-* ]] && hotfix_matches+=("$record")
+      done
+    fi
+    if [[ ${#hotfix_matches[@]} -eq 1 ]]; then
+      selected_record="${hotfix_matches[0]}"
+    else
+      record_names=$(printf '%s\n' "${records[@]}" | xargs -n1 basename | paste -sd'、' -)
+      json_deny "检测到多条运行记录（${record_names}），无法唯一确定当前任务，已停止按最近修改时间猜测。请确保仅当前任务的「当前阶段/任务状态」标记为 in-progress，其余任务归档为 done/blocked/FAILED 后重试。"
+      exit 0
+    fi
   fi
-done
-if [[ -z "$selected_record" ]]; then
-  # shellcheck disable=SC2012
-  selected_record="$(ls -t "$RUN_DIR"/*.md 2>/dev/null | head -1 || true)"
 fi
-[[ -z "$selected_record" ]] && exit 0
 
 plan_confirmed=false
 pattern_confirmed=false
@@ -152,7 +176,7 @@ if [[ "$HIGH_RISK" == true ]]; then
     exit 0
   fi
   if [[ "$high_risk_confirmed" == false ]]; then
-        json_deny "[HIGH RISK - ${HIGH_RISK_REASON}] 计划与 Pattern 已确认，但修改此类文件需要在 .aegis/runs/<task_id>.md 运行记录中添加「高风险已确认 | done」并说明风险影响范围。参考：workflows/risk-policy.yml"
+        json_deny "[HIGH RISK - ${HIGH_RISK_REASON}] 计划与 Pattern 已确认，但修改此类文件需要在 .claude/.aegis/runs/<task_id>.md 运行记录中添加「高风险已确认 | done」并说明风险影响范围。参考：workflows/risk-policy.yml"
     exit 0
   fi
   exit 0
@@ -160,12 +184,12 @@ fi
 
 # === MEDIUM RISK：计划确认 + Pattern 选用确认 ===
 if [[ "$plan_confirmed" == false ]]; then
-  json_deny "检测到非框架资产的文件修改，但开发计划尚未确认。请先完成计划确认，在 .aegis/runs/<task_id>.md 中标记「用户确认计划 | done」后再修改业务代码。"
+  json_deny "检测到非框架资产的文件修改，但开发计划尚未确认。请先完成计划确认，在 .claude/.aegis/runs/<task_id>.md 中标记「用户确认计划 | done」后再修改业务代码。"
   exit 0
 fi
 
 if [[ "$pattern_confirmed" == false ]]; then
-  json_deny "开发计划已确认，但尚未完成 Pattern 选用确认。请在 .aegis/runs/<task_id>.md 标记「Pattern 选用确认 | done（采用 xxx.yml / 不采用）」后再修改业务代码。可用：node workflows/aegis-do-task.js --phase=classify --query='任务摘要'"
+  json_deny "开发计划已确认，但尚未完成 Pattern 选用确认。请在 .claude/.aegis/runs/<task_id>.md 标记「Pattern 选用确认 | done（采用 xxx.yml / 不采用）」后再修改业务代码。可用：node workflows/aegis-do-task.js --phase=classify --query='任务摘要'"
   exit 0
 fi
 

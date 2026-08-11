@@ -13,6 +13,9 @@ required_sensors:
   - name: 代码审查 Agent
     purpose: 发现设计、可维护性、安全风险
     on_failure: P0 阻断，P1 等待用户判断
+  - name: Git Diff
+    purpose: 确认实际变更文件、范围和可回滚边界
+    on_failure: 无 git status、git diff 或变更文件清单时不得完成交付
 recommended_sensors:
   - name: 安全扫描
     scenario: 涉及输入、权限、配置、密钥

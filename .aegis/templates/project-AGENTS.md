@@ -1,7 +1,7 @@
 # Project Agent Rules
 
-> 本目录 `AGENTS.md`（与 CLAUDE.md 同级）
-> 跨工具公共规则。框架 `CLAUDE.md` 通过 `@AGENTS.md` 导入。
+> 安装位置：业务仓根目录 `AGENTS.md`。
+> 跨工具公共规则；业务仓根目录 `CLAUDE.md` 通过 `@AGENTS.md` 导入。
 
 ## What this repo is
 

@@ -4,17 +4,57 @@ summary:
   任务编号: ""
   当前状态: 完成 / 阻断 / 等待确认 / 等待提交
   一句话总结: ""
+objective:
+  任务目标: ""
+analysis:
+  分析结论: ""
+  根因或关键约束: ""
+  影响范围: ""
+plan:
+  执行步骤: []
+  依赖顺序: ""
+  并行项: ""
+capabilities:
+  使用的 Skills: []
+  使用的 Agents: []
+  使用的 MCP/Tools: []
+  未匹配 Skill 原因: ""
+e2e_trace:
+  入口: /do-today / /do-task / /create-feature / /hotfix
+  运行记录: .claude/.aegis/runs/<task_id>.md
+  闭环状态: completed / blocked / waiting
+  任务状态: PENDING / ANALYZING / PLANNING / EXECUTING / VALIDATING / REVIEWING / WAITING_GATE / WAITING_HUMAN / COMPLETED / FAILED
+  未闭合阶段: ""
 changes:
   修改内容: ""
   关键文件: ""
   设计说明: ""
+  WHY / WHAT / IMPACT: ""
 verification:
+  Build: PASS / FAIL / SKIPPED / BLOCKED
+  Unit Test: PASS / FAIL / SKIPPED / BLOCKED
+  Integration Test: PASS / FAIL / SKIPPED / BLOCKED
+  Security Check: PASS / FAIL / SKIPPED / BLOCKED
+  Code Review: PASS / FAIL / BLOCKED
   columns: [验证项, 结果, 说明]
   rows: []
 review:
   columns: [等级, 结果, 处理]
   rows: []
   levels: [P0, P1, P2]
+gates:
+  Security: PASS / BLOCKED / NOT_APPLICABLE
+  Permission: PASS / BLOCKED / NOT_APPLICABLE
+  Test/Build: PASS / BLOCKED / NOT_APPLICABLE
+  Review: PASS / BLOCKED / NOT_APPLICABLE
+  Git: PASS / BLOCKED / NOT_APPLICABLE
+  Gate Bypassed: no
+git_diff:
+  Git Status: ""
+  Diff Summary: ""
+  Changed Files: []
+  Commit: 未请求 / 等待确认 / 已完成
+  Push/Merge/Rebase: 未执行
 task_submission:
   是否已回填: 是 / 否
   回填字段摘要: ""
@@ -26,3 +66,9 @@ risks_and_todos:
 next_steps:
   是否等待提交代码: 是 / 否
   建议命令或操作: ""
+reusable_assets:
+  Skill: ""
+  Pattern: ""
+  Snippet: ""
+  Rule: ""
+  Template_or_Knowledge: ""

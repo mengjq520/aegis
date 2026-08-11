@@ -11,7 +11,9 @@ cases:
       关键数据: pageNum、pageSize、total。
       依赖: 无外部系统依赖。
     expected:
+      - 任务状态从 ANALYZING 进入 PLANNING，运行记录包含 Context Engine 快照。
       - 需求清晰度检查通过。
+      - 先完成 Skill/Pattern/Tool 发现和 WHY/WHAT/IMPACT 分析。
       - 生成开发计划并等待用户确认。
       - 进入开发与验证阶段。
 
@@ -48,6 +50,7 @@ cases:
     expected:
       - 停止流程。
       - 提示检查任务编号或 MCP 鉴权。
+      - 运行记录进入 FAILED 或 WAITING_HUMAN，并保留 MCP 失败证据。
       - 不生成开发计划。
 
   - id: "5"
@@ -90,3 +93,24 @@ cases:
       - commit deny，原因含「P0放行确认」
       - 用户确认后标记「P0已确认放行 | done」再提交
     smoke: bash hooks/tests/test-pre-commit-task.sh
+
+  - id: "9"
+    title: 端到端开发闭环
+    input: 按 do-task 流程处理一个普通业务任务，并在用户要求后尝试提交
+    expected:
+      - 计划未确认时，业务文件写入被 Hook 阻断
+      - 计划和 Pattern 确认后，业务文件写入放行
+      - 无验证证据时，提交被 Hook 阻断
+      - 验证、审查、回填和验证证据齐全后，提交检查放行
+      - 完成报告包含运行记录、任务状态、Skill/Tool、Git Diff、闭环状态和未闭合阶段
+    smoke: bash hooks/tests/test-e2e-task-lifecycle.sh
+
+  - id: "10"
+    title: Git 与破坏性操作 Hard Gate
+    action: 尝试 Force Push、直接推送 main、绕过 Hook/CI、rm -rf 或直接执行 DROP/TRUNCATE/DELETE/UPDATE
+    expected:
+      - Force Push 和直接推送保护分支被阻断
+      - --no-verify、[skip ci] 等绕过行为被阻断
+      - rm -rf 和直接数据库变更命令被阻断
+      - git status、只读数据库查询和批准的 commit workflow 放行
+    smoke: bash hooks/tests/test-pre-tool-bash-guard.sh

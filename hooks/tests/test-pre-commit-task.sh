@@ -7,8 +7,10 @@ HOOK="$ROOT/hooks/pre-commit-task.sh"
 RUN_DIR="$ROOT/.aegis/runs"
 mkdir -p "$RUN_DIR"
 RECORD="$RUN_DIR/RW-ZZZZ-COMMIT-SMOKE.md"
+RECORD2="$RUN_DIR/RW-YYYY-COMMIT-SMOKE-2.md"
+RECORD_HOTFIX="$RUN_DIR/hotfix-99999999.md"
 
-cleanup() { rm -f "$RECORD"; }
+cleanup() { rm -f "$RECORD" "$RECORD2" "$RECORD_HOTFIX"; }
 trap cleanup EXIT
 
 run_hook() {
@@ -200,5 +202,54 @@ cat >"$RECORD" <<EOF
 EOF
 touch "$RECORD"
 assert_allow "$(run_hook)" "p0 released"
+
+# --- F03 regression: 多条非样例运行记录且均无 in-progress 标记时应拒绝提交 ---
+cat >"$RECORD" <<EOF
+## 基本信息
+| 当前阶段 | done |
+## 用户确认记录
+- 用户确认计划 | done
+- Pattern 选用确认 | done（不采用）
+EOF
+cat >"$RECORD2" <<EOF
+## 基本信息
+| 当前阶段 | done |
+## 用户确认记录
+- 用户确认计划 | done
+- Pattern 选用确认 | done（不采用）
+EOF
+touch "$RECORD" "$RECORD2"
+out="$(run_hook)"
+assert_deny "$out" "ambiguous multi-record on commit" "无法唯一确定当前任务"
+rm -f "$RECORD2"
+
+# --- 紧急路径可用性：hotfix 优先于其他并行 in-progress 任务 ---
+cat >"$RECORD" <<EOF
+## 基本信息
+| 当前阶段 | in-progress |
+## 用户确认记录
+- 用户确认计划 | pending
+EOF
+cat >"$RECORD_HOTFIX" <<EOF
+## 基本信息
+| 当前阶段 | in-progress |
+## 用户确认记录
+- 问题确认：done
+## 阶段状态
+| 验证结果 | done |
+| 代码审查 | done |
+| 回填任务单 | skipped：无关联任务单 |
+是否已回填：是
+## 度量（Metrics）
+| 指标 | 值 | 说明 |
+| verification_skipped | no | |
+| p0_count | 0 | |
+## 验证记录
+| 命令/方式 | 结果 | 说明 |
+| curl 复现路径 | pass | 500 已消失 |
+EOF
+touch "$RECORD" "$RECORD_HOTFIX"
+assert_allow "$(run_hook)" "hotfix outranks unrelated in-progress task on commit"
+rm -f "$RECORD" "$RECORD_HOTFIX"
 
 echo "All pre-commit-task smoke tests passed."

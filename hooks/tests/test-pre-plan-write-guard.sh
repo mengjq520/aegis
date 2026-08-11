@@ -7,11 +7,13 @@ HOOK="$ROOT/hooks/pre-plan-write-guard.sh"
 RUN_DIR="$ROOT/.aegis/runs"
 mkdir -p "$RUN_DIR"
 RECORD="$RUN_DIR/RW-ZZZZ-HOOK-SMOKE.md"
+RECORD2="$RUN_DIR/RW-YYYY-HOOK-SMOKE-2.md"
+RECORD_HOTFIX="$RUN_DIR/hotfix-99999999.md"
 BUSINESS_FILE="$ROOT/src/smoke/Service.java"
 mkdir -p "$(dirname "$BUSINESS_FILE")"
 
 cleanup() {
-  rm -f "$RECORD" "$BUSINESS_FILE"
+  rm -f "$RECORD" "$RECORD2" "$RECORD_HOTFIX" "$BUSINESS_FILE"
   rmdir "$ROOT/src/smoke" 2>/dev/null || true
   rmdir "$ROOT/src" 2>/dev/null || true
 }
@@ -79,7 +81,66 @@ write_record "done" "done（不采用）"
 assert_allow "$(run_hook)" "plan+pattern done"
 
 # framework asset always allow
-out="$(printf '{"file_path":"%s"}' "$ROOT/AEGIS_HARNESS.md" | bash "$HOOK" || true)"
+out="$(printf '{"file_path":"%s"}' "$ROOT/AEGIS.md" | bash "$HOOK" || true)"
 assert_allow "$out" "framework asset"
+
+# --- F03 regression: 多条非样例运行记录时不得靠 mtime 猜测 ---
+write_multi_record() {
+  local file="$1"
+  local step_state="$2"
+  cat >"$file" <<EOF
+## 基本信息
+| 字段 | 内容 |
+| 当前阶段 | ${step_state} |
+## 用户确认记录
+- 用户确认计划 | done
+- Pattern 选用确认 | done（不采用）
+EOF
+}
+
+write_multi_record "$RECORD" "done"
+write_multi_record "$RECORD2" "done"
+out="$(run_hook)"
+assert_deny "$out" "ambiguous multi-record (zero in-progress)"
+echo "$out" | grep -q '无法唯一确定当前任务' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
+
+write_multi_record "$RECORD" "in-progress"
+write_multi_record "$RECORD2" "done"
+assert_allow "$(run_hook)" "multi-record resolved by unique in-progress"
+
+write_multi_record "$RECORD" "in-progress"
+write_multi_record "$RECORD2" "in-progress"
+out="$(run_hook)"
+assert_deny "$out" "ambiguous multi-record (two in-progress)"
+echo "$out" | grep -q '无法唯一确定当前任务' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
+
+rm -f "$RECORD2"
+
+# --- 紧急路径可用性：hotfix 优先于其他并行 in-progress 任务 ---
+write_record "pending" "pending"   # 计划未确认的旧任务（仍是 in-progress），若被误选应 deny
+cat >"$RECORD_HOTFIX" <<EOF
+## 基本信息
+| 字段 | 内容 |
+| 当前阶段 | in-progress |
+## 用户确认记录
+- 问题确认：done
+EOF
+out="$(run_hook)"
+assert_allow "$out" "hotfix outranks unrelated in-progress task"
+
+write_multi_record "$RECORD" "done"
+cat >"$RECORD_HOTFIX" <<EOF
+## 基本信息
+| 字段 | 内容 |
+| 当前阶段 | in-progress |
+## 用户确认记录
+- 问题确认：done
+EOF
+cp "$RECORD_HOTFIX" "$RUN_DIR/hotfix-11111111.md"
+out="$(run_hook)"
+assert_deny "$out" "two concurrent hotfix records still ambiguous"
+rm -f "$RUN_DIR/hotfix-11111111.md"
+
+rm -f "$RECORD" "$RECORD_HOTFIX"
 
 echo "All pre-plan-write-guard smoke tests passed."

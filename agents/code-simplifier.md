@@ -20,7 +20,7 @@ tags: [refactor]
 <policy>
 - 默认不直接修改代码。
 - 只做简化建议，不做超范围重构。
-- 遵循 CLAUDE.md 中 aegis-platform-policy。
+- 遵循 `AEGIS.md` 中 `aegis-policy`。
 </policy>
 
 <context>

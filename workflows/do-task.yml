@@ -12,37 +12,43 @@ steps:
       3. 存在，且有阶段为 blocked → 输出「上次任务被阻断」，显示阻断阶段和原因，询问用户：修复后继续 / 重新开始；未确认则停止。
       4. 存在，且有阶段为 pending → 输出「检测到未完成任务，从断点恢复」，列出已完成阶段（done），标注下一步（第一个 pending 阶段），直接跳转到该阶段继续执行，跳过所有 done 阶段。
   - name: 建立任务上下文
-    run: 读取 `.claude/.aegis/templates/run-record.md`，为 ${input.task_id} 创建或更新 `.claude/.aegis/runs/${input.task_id}.md`；读取 `.claude/skills/devhub-task-decomposer/SKILL.md`，通过 dev-hub MCP 查询任务详情；失败时记录 blocked 并停止。
+    run: 读取 `.claude/.aegis/templates/run-record.md`，为 ${input.task_id} 创建或更新 `.claude/.aegis/runs/${input.task_id}.md`，将任务状态设为 ANALYZING；采集 Repository、Branch、Git Status、目录结构、技术栈、构建/测试命令、当前模块和适用的业务 AGENTS.md/CLAUDE.md/README；读取 `.claude/skills/devhub-task-decomposer/SKILL.md`，通过 dev-hub MCP 查询任务详情。把可取得的上下文写入 Context Engine 快照；系统无法取得且会改变方案的关键信息才询问用户，查询失败时记录 blocked/FAILED 并停止。
   - name: 需求清晰度检查
     run: 检查目标、范围、验收标准、关键数据和依赖约束；P0 缺失时按 .claude/workflows/clarification-template.yml 输出澄清问题并停止；仅 P1/P2 不确定时输出假设和风险，等待用户确认后继续。
-  - name: 分解并确认计划
-    run: 按 .claude/skills/devhub-task-decomposer/template/task-plan-template.md 生成开发计划，列出范围、步骤、验证方式、风险和依赖；写入运行记录并**等待用户显式确认**（「确认」「同意」「go」「继续」「按计划执行」等）。**仅在此之后**将阶段状态表「用户确认计划」和用户确认记录中的「用户确认计划」标为 done。未确认前不得开发；禁止自行标 done。
-  - name: 分类与记忆检索（提示脚本）
+  - name: Skill First 与任务分类（提示脚本）
     run: |
-      调用 .claude/workflows/aegis-do-task.js（phase=classify）：
+      先读取 .claude/skills/install-manifest.json 并搜索适用 Skill，再调用 .claude/workflows/aegis-do-task.js（phase=classify）：
+      - 记录匹配 Skill、Pattern、Agent、MCP/Tool；存在匹配 Skill 时优先加载，不得直接自由生成
       - 辅助识别任务类型（add-db-field / add-api / fix-bug / config-change 等）
       - 检索 .claude/.aegis/runs/ 历史记录，查找类似任务的经验教训
       - 列出 .claude/workflows/patterns/ 中的适用 pattern 候选
       - 推荐应调用的审查 agent
-      输出分类建议和历史警告，展示给用户确认后继续；不得声称已自动完成分类或审查。
-      若匹配到 pattern，询问用户是否按 pattern 分步执行（有路径约束）。
+      没有匹配 Skill 时记录原因，允许 Agent 继续，但必须在任务结束时评估是否沉淀新资产。
+      输出分类建议和历史警告；若匹配到 pattern，纳入后续计划与 Pattern Gate，不得声称已自动完成分类或审查。
+  - name: 影响分析、分解并确认计划
+    run: 将任务状态设为 PLANNING；按 .claude/skills/devhub-task-decomposer/template/task-plan-template.md 生成计划，必须列出 WHY/WHAT/IMPACT、目标文件与模块、上下游依赖、接口/数据/兼容性/安全/回滚影响、原子步骤、依赖顺序、可并行项、Skill/Tool、验证方式、风险等级、Gate 和完成定义。LOW 风险框架/文档维护可在记录计划后连续执行；MEDIUM/HIGH 风险业务变更必须等待用户显式确认。仅满足相应 Gate 后将「用户确认计划」及 Pattern 选用标为 done，未满足不得开发。
 
   - name: 执行开发
-    run: 用户确认后，Claude Code 按计划做最小必要改动；遵循 `.claude/CLAUDE.md`、`rules/`、`hooks/` 的边界，不顺手重构无关内容。
+    run: 将任务状态设为 EXECUTING；满足计划和风险 Gate 后，Claude Code 按计划调用已选择的 Skill/MCP/Tool，做最小必要改动；遵循 `.claude/AEGIS.md`、`rules/`、`hooks/` 的边界，不顺手重构、格式化无关文件、升级无关依赖或改变未授权公共接口；每项修改均可解释 WHY/WHAT/IMPACT。
   - name: 验证和 sensors
-    run: 按 .claude/workflows/verification-policy.yml 选择验证命令，并参考 .claude/workflows/sensor-checklist.yml 收集测试、构建、lint、类型检查等反馈；结果、失败摘要和未验证项必须写入运行记录。
+    run: 将任务状态设为 VALIDATING；按 .claude/workflows/verification-policy.yml 选择验证命令，并参考 .claude/workflows/sensor-checklist.yml 收集编译、单元测试、集成验证、lint、类型检查和安全反馈。执行 Modify→Compile→Test→Analyze→Fix→Retest，默认最多自动修复 3 轮并更新 retry_count；仍失败时记录证据并进入 FAILED 或 WAITING_HUMAN，不得继续声称完成。
   - name: 专家审查（提示脚本 + agent 标准）
     run: |
+      将任务状态设为 REVIEWING；Review 必须独立于开发结论。
       调用 .claude/workflows/aegis-do-task.js（phase=review）：
       - 根据任务类型建议审查 agent 组合
-      - 按代码/安全/性能/架构 agent 标准逐项审查
+      - 按代码/安全/性能/架构 agent 标准检查 Correctness、Security、Performance、Concurrency、Transaction、Database、Compatibility、Maintainability、Observability
       - 明确证据和不确定项，减少误报
       - 聚合 P0/P1/P2 结果写入运行记录
       P0 默认阻断，P1 必须暴露给用户判断。
+  - name: 质量与安全 Gate
+    run: 检查 Security、Permission、Test、Build、Review 和 Git Gate。无 Gate 的低风险任务继续；需要风险授权、P0 放行或业务决策时将任务状态设为 WAITING_GATE/WAITING_HUMAN，列出精确证据并暂停。Agent 不得自行绕过 Gate，gate_bypassed 必须保持 no。
   - name: 回填任务单
     run: 开发、验证和审查完成后，读取并执行 .claude/skills/update-task-info/SKILL.md，整理修改内容、设计说明、兼容性说明、测试情况和关联文件，调用 dev-hub MCP 回填 ${input.task_id}；成功后把运行记录中的“回填任务单”标记为 done，并填写“是否已回填：是”。
+  - name: 端到端闭环检查
+    run: 对照 .claude/AEGIS.md 的“端到端任务闭环”检查运行记录：上下文、Skill/Tool 发现、影响分析、计划与 Pattern、开发、验证、独立审查、质量 Gate、回填等必需阶段均为 done/skipped 且有证据；P0 已修复或明确放行；任务单已回填或记录无关联任务单。采集 git status、git diff 和变更文件列表。任一必需项仍为 pending/blocked 时不得将 completed 标记为 yes，任务状态保持 FAILED/WAITING_HUMAN，完成报告列出未闭合阶段。
   - name: 完成报告
-    run: 按 .claude/workflows/completion-report-template.yml 输出完成摘要、修改内容、验证情况、审查情况、任务单回填、剩余风险和下一步。
+    run: 按 .claude/workflows/completion-report-template.yml 输出任务目标、分析、计划、使用的 Skill/Tool、端到端状态、修改、验证、审查、Gate、Git Diff、回填、风险、待确认事项和可沉淀资产；所有关键阶段闭合后将任务状态设为 COMPLETED。
   - name: 可选提交
     run: 仅当用户明确要求提交代码时，读取并执行 .claude/skills/git-commit-workflow/SKILL.md 或 .claude/workflows/git-commit.yml；不得自动提交。
 

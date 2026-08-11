@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PostToolUse (Write|Edit): Java 业务代码改完后 debounce 触发 graphify 增量更新
+# PostToolUse (Write|Edit|MultiEdit): Java 业务代码改完后 debounce 触发 graphify 增量更新
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

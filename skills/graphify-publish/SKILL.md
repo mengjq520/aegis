@@ -52,6 +52,8 @@ updated: 2026-08-01
 
 将多个独立仓库的局部图谱合并为一张跨仓统一知识图谱，供全团队使用。
 
+架构师操作参考：[Graphify 架构师操作手册](references/architect-operation-manual.md)。
+
 ## 参数
 
 调用时传入仓库列表（绝对路径），每个仓库需已有 `.claude/graphify/graph.json`：
@@ -60,7 +62,7 @@ updated: 2026-08-01
 /graphify-publish <repo1> <repo2> ...
 ```
 
-若未传参数，从项目 `rules/graphify.md` 的 `## 仓库列表` 读取默认配置。
+若未传参数，从项目 `graphify.env` 的 `GRAPHIFY_REPOS` 读取默认配置。
 
 ## 前置条件
 
@@ -72,7 +74,7 @@ updated: 2026-08-01
 
 ### Step 1：确认仓库列表
 
-从参数或 `rules/graphify.md` 获取仓库路径，跳过不存在的仓库。不足 2 个则终止。
+从参数或 `graphify.env` 获取仓库路径，跳过不存在的仓库。不足 2 个则终止。
 
 ### Step 2：更新各仓局部图谱
 

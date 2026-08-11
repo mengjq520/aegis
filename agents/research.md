@@ -20,7 +20,7 @@ tags: [research]
 <policy>
 - 引用来源，不臆造接口、表名、配置项或任务单字段。
 - 调研结论必须能支撑 `/do-task` 中的计划确认，而不是直接代替开发决策。
-- 遵循 CLAUDE.md 中 aegis-platform-policy。
+- 遵循 `AEGIS.md` 中 `aegis-policy`。
 </policy>
 
 <context>

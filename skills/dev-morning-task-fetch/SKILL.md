@@ -31,7 +31,7 @@ inputs:
     description: 域账号；默认由 get_user_by_credential 解析
   - name: devProducts
     required: false
-    description: 产品线列表；优先读 CLAUDE.local.md
+    description: 产品线列表；优先读业务仓根目录 CLAUDE.local.md
 outputs:
   - name: todo_plan
     format: markdown
@@ -63,10 +63,10 @@ updated: 2026-08-01
 
 ### 0.5 解析产品线（零配置，首次自动询问）
 
-读取本目录 `CLAUDE.local.md`（与 CLAUDE.md 同级），查找 `devProducts` 配置行：
+读取业务仓根目录 `${CLAUDE_PROJECT_DIR}/CLAUDE.local.md`，查找 `devProducts` 配置行：
 
-- **已配置** → 直接提取产品编号列表（如 `CP-S001373-6.5`、`CP-S001186-6.0`）
-- **未配置** → 询问用户：「你在 dev-hub 上负责哪些产品线？请提供产品编号（如 CP-S001373-6.5），多个用逗号分隔。」拿到回答后，追加写入本目录 `CLAUDE.local.md` 的「dev-hub 产品线」节，格式：`- devProducts：CP-S001373-6.5、CP-S001186-6.0`，然后继续。
+- **已配置** → 直接提取产品编号列表（如 `CP-S000001-1.0`、`CP-S000002-2.0`）
+- **未配置** → 询问用户：「你在 dev-hub 上负责哪些产品线？请提供产品编号（如 CP-S000001-1.0），多个用逗号分隔。」拿到回答后，追加写入业务仓根目录 `CLAUDE.local.md` 的「dev-hub 产品线」节，格式：`- devProducts：CP-S000001-1.0、CP-S000002-2.0`，然后继续；不得写入 `.claude/CLAUDE.local.md`。
 
 之后每次触发本 skill 自动复用，无需再问。
 

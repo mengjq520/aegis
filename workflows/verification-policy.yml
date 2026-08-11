@@ -9,7 +9,8 @@ priority:
 execution_rules:
   - 优先执行范围最小、反馈最快的命令。
   - 涉及数据库、外部服务、生产环境或破坏性操作时，必须先询问用户。
-  - 命令失败时记录失败原因，不得掩盖失败继续声称完成。
+  - 命令失败时进入 Modify→Compile→Test→Analyze→Fix→Retest 反馈环；默认最多自动修复 3 轮，并把 retry_count 写入运行记录。
+  - 达到重试上限仍失败时进入 FAILED 或 WAITING_HUMAN，记录失败原因，不得掩盖失败继续声称完成。
   - 无法运行测试时，必须在最终报告中列出未验证项。
 record_fields:
   - name: 命令/方式

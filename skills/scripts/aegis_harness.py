@@ -363,6 +363,86 @@ def check_patterns(root: Path, errors: list[str], warnings: list[str]) -> None:
             errors.append(f"missing required high-frequency pattern: {required}")
 
 
+def parse_section(text: str, heading_prefix: str) -> str:
+    lines = text.splitlines()
+    capturing = False
+    collected: list[str] = []
+    for line in lines:
+        if line.strip().startswith(heading_prefix):
+            capturing = True
+            continue
+        if capturing and line.startswith("## "):
+            break
+        if capturing:
+            collected.append(line)
+    return "\n".join(collected)
+
+
+_TABLE_HEADER_CELLS = {"命令/方式", "结果", "说明", "等级", "问题", "处理状态", "---------", "----"}
+
+
+def has_table_evidence_row(section: str) -> bool:
+    """True if `section` has at least one markdown table row with real (non-header,
+    non-separator, non-empty) content — used to detect fake/empty evidence tables."""
+    for line in section.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        if re.match(r"^\|[\s:|-]+\|?$", stripped):
+            continue  # separator row, e.g. | --- | --- |
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if not cells or all(c in _TABLE_HEADER_CELLS or c == "" for c in cells):
+            continue
+        if any(cells):
+            return True
+    return False
+
+
+def check_run_records(root: Path, errors: list[str], warnings: list[str]) -> None:
+    """Regression guard for F12: `completed=yes` must be backed by real evidence,
+    matching the same rules hooks/pre-commit-task.sh enforces at commit time."""
+    for runs in runs_dirs(root):
+        for path in sorted(runs.glob("*.md")):
+            if path.name.startswith("."):
+                continue
+            text = path.read_text(encoding="utf-8")
+            if "<!-- aegis:sample-fixture -->" in text:
+                continue
+            metrics = parse_metric_table(text)
+            if not metrics:
+                continue  # legacy records without a metrics table are out of scope
+
+            completed = str(metrics.get("completed", "")).strip().lower()
+            verify_skipped = str(metrics.get("verification_skipped", "")).strip().lower()
+            gate_bypassed = str(metrics.get("gate_bypassed", "")).strip().lower()
+            p0_raw = str(metrics.get("p0_count", "0")).split()
+            try:
+                p0_count = int(p0_raw[0]) if p0_raw else 0
+            except ValueError:
+                p0_count = 0
+
+            if gate_bypassed == "yes":
+                errors.append(f"{path.name}: gate_bypassed=yes — 门禁被绕过，需人工复核后手动清除")
+
+            if completed == "yes":
+                if verify_skipped == "yes":
+                    if not re.search(r"验证跳过原因：\s*\S", text):
+                        errors.append(
+                            f"{path.name}: completed=yes 且 verification_skipped=yes，"
+                            "但缺少「验证跳过原因」说明"
+                        )
+                elif not has_table_evidence_row(parse_section(text, "## 验证记录")):
+                    errors.append(
+                        f"{path.name}: completed=yes 但「验证记录」没有实操行，"
+                        "且 verification_skipped 未标记 yes"
+                    )
+
+                if p0_count > 0 and not re.search(r"P0\s*已确认放行\s*\|\s*done", text):
+                    errors.append(
+                        f"{path.name}: p0_count={p0_count} 但未标记「P0已确认放行 | done」"
+                    )
+
+
 def parse_metric_table(text: str) -> dict[str, str]:
     metrics: dict[str, str] = {}
     in_section = False
@@ -472,6 +552,7 @@ def cmd_validate(root: Path, manifest: dict, as_json: bool) -> int:
     check_commands(root, errors, warnings)
     check_hooks(root, errors, warnings)
     check_patterns(root, errors, warnings)
+    check_run_records(root, errors, warnings)
 
     report = {
         "root": str(root),

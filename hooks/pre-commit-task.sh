@@ -25,7 +25,12 @@ fi
 
 RUN_DIR="$FRAMEWORK_DIR/.aegis/runs"
 shopt -s nullglob
-records=("$RUN_DIR"/*.md)
+all_records=("$RUN_DIR"/*.md)
+records=()
+for record in "${all_records[@]}"; do
+  grep -q '<!-- aegis:sample-fixture -->' "$record" 2>/dev/null && continue
+  records+=("$record")
+done
 shopt -u nullglob
 
 if [[ ${#records[@]} -eq 0 ]]; then
@@ -33,19 +38,35 @@ if [[ ${#records[@]} -eq 0 ]]; then
 fi
 
 selected_record=""
-for record in "${records[@]}"; do
-  if grep -qE '\| in-progress|状态：in-progress|当前阶段[[:space:]]*\|[[:space:]]*in-progress' "$record" 2>/dev/null; then
-    selected_record="$record"
-    break
+if [[ ${#records[@]} -eq 1 ]]; then
+  selected_record="${records[0]}"
+else
+  in_progress_matches=()
+  for record in "${records[@]}"; do
+    if grep -qE '\| in-progress|状态：in-progress|当前阶段[[:space:]]*\|[[:space:]]*in-progress|任务状态[[:space:]]*\|[[:space:]]*(PENDING|ANALYZING|PLANNING|EXECUTING|VALIDATING|REVIEWING|WAITING_GATE|WAITING_HUMAN)' "$record" 2>/dev/null; then
+      in_progress_matches+=("$record")
+    fi
+  done
+  if [[ ${#in_progress_matches[@]} -eq 1 ]]; then
+    selected_record="${in_progress_matches[0]}"
+  else
+    # 紧急路径可用性：hotfix 优先于其他并行的 in-progress 任务，避免被遗忘/暂停
+    # 的旧任务记录挡住生产急修提交。仅当唯一一条 hotfix-*.md 处于 in-progress 时生效。
+    hotfix_matches=()
+    if [[ ${#in_progress_matches[@]} -gt 0 ]]; then
+      for record in "${in_progress_matches[@]}"; do
+        [[ "$(basename "$record")" == hotfix-* ]] && hotfix_matches+=("$record")
+      done
+    fi
+    if [[ ${#hotfix_matches[@]} -eq 1 ]]; then
+      selected_record="${hotfix_matches[0]}"
+    else
+      record_names=$(printf '%s\n' "${records[@]}" | xargs -n1 basename | paste -sd'、' -)
+      json_deny "检测到多条运行记录（${record_names}），无法唯一确定当前任务，已停止按最近修改时间猜测。请确保仅当前任务标记为 in-progress 后再提交。"
+      exit 0
+    fi
   fi
-done
-
-if [[ -z "$selected_record" ]]; then
-  # shellcheck disable=SC2012
-  selected_record="$(ls -t "$RUN_DIR"/*.md 2>/dev/null | head -1 || true)"
 fi
-
-[[ -z "$selected_record" ]] && exit 0
 
 missing=()
 

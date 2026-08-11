@@ -1,6 +1,6 @@
 # Skills
 
-能力层。规范：`AEGIS_HARNESS.md`。
+能力层。规范：`AEGIS.md`。
 
 ```bash
 python3 skills/scripts/aegis_harness.py list

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PostToolUse (Write|Edit): remind validation and run-record updates.
+# PostToolUse (Write|Edit|MultiEdit): remind validation and run-record updates.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,7 +25,7 @@ case "$FILE" in
     ;;
   *)
     if [[ -d "$RUN_DIR" ]] && ls "$RUN_DIR"/*.md >/dev/null 2>&1; then
-      echo '[Reminder] Update .aegis/runs/<task_id>.md with changed files, verification, and review results.'
+      echo '[Reminder] Update .claude/.aegis/runs/<task_id>.md with changed files, verification, and review results.'
     fi
     ;;
 esac

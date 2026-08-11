@@ -29,7 +29,7 @@ Slash 命令：
 项目: $(basename "$PWD")
 分支: $BRANCH
 未提交改动: $CHANGES 个文件
-策略: CLAUDE.md <policy id="aegis-platform-policy">
+策略: AEGIS.md <policy id="aegis-policy">
 INFO
 
 # === 检测未完成任务 ===

@@ -6,6 +6,7 @@ input:
 steps:
   - name: 问题确认（人工闸门）
     run: |
+      建立运行记录，将任务状态设为 ANALYZING，并采集 Repository、Branch、Git Status、相关模块、日志/监控、构建测试命令和适用规范；
       输出结构化问题卡片，要求用户确认：
       - 现象：${input.issue}
       - 影响范围（服务/用户/环境）：[待填写]
@@ -13,8 +14,12 @@ steps:
       - 是否已有临时缓解措施：[是/否]
       用户确认以上信息后继续；如果描述不足以定位问题，停止并要求补充。
       确认后在 `.claude/.aegis/runs/hotfix-<timestamp>.md` 记录「问题确认：done」。
+      文件名前缀 `hotfix-` 是硬约束：`pre-plan-write-guard.sh`/`pre-commit-task.sh` 遇到多条并行
+      in-progress 记录时，会优先选中唯一的 `hotfix-*.md`，避免被遗忘/暂停的旧任务记录挡住急修；
+      文件名写错会失去这个优先级豁免。
   - name: 定位根因
     run: |
+      先搜索适用的缺陷定位 Skill、fix-bug Pattern、历史 lessons 和可用 Tool；有匹配能力时优先加载，无匹配时记录原因；
       基于问题描述快速定位：
       - 阅读相关代码和日志（如可访问）
       - 输出根因假设（1-2 句话）和支撑证据
@@ -32,7 +37,7 @@ steps:
       - 验证修复前的复现路径现在不再触发
       - 运行直接相关的测试（不要求全量）
       - 结果写入 `.claude/.aegis/runs/hotfix-<timestamp>.md`
-      若验证失败，停止并报告，不得跳过。
+      按 Modify→Test→Analyze→Fix→Retest 最多自动修复 3 轮；若仍失败，进入 FAILED/WAITING_HUMAN，停止并报告，不得跳过。
   - name: 安全审查（精简）
     run: |
       仅由 .claude/agents/security-reviewer.md 对本次改动输出 P0/P1 风险；
@@ -43,6 +48,8 @@ steps:
       如用户提供关联任务单，读取并执行 .claude/skills/update-task-info/SKILL.md 回填 hotfix 内容；
       回填成功后在 `.claude/.aegis/runs/hotfix-<timestamp>.md` 标记「回填任务单 | done」和「是否已回填：是」。
       如无关联任务单，记录「回填任务单 | skipped：无关联任务单」。
+  - name: 完成报告
+    run: 采集 git status、git diff 和变更文件列表，按 .claude/workflows/completion-report-template.yml 输出目标、根因证据、Skill/Tool、最小修改、验证、精简安全审查、Gate、Git Diff、任务回填、风险和可沉淀资产；闭环后将任务状态设为 COMPLETED。
   - name: 提交（hotfix 场景默认询问）
     run: |
       hotfix 完成后主动询问用户是否立即提交代码；
