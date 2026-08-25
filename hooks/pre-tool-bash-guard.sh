@@ -18,12 +18,12 @@ read_hook_input() {
 }
 
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-if [[ -d "${ROOT_DIR}/.claude/skills/git-commit-workflow" ]]; then
+if [[ -d "${ROOT_DIR}/.claude/skills/git-commit" ]]; then
   FRAMEWORK_DIR="${ROOT_DIR}/.claude"
 else
   FRAMEWORK_DIR="${ROOT_DIR}"
 fi
-SKILL_DIR="${FRAMEWORK_DIR}/skills/git-commit-workflow"
+SKILL_DIR="${FRAMEWORK_DIR}/skills/git-commit"
 COMMIT_SCRIPT="${SKILL_DIR}/script/git-commit.sh"
 STATUS_SCRIPT="${SKILL_DIR}/script/git-status.sh"
 UPDATE_SCRIPT="${SKILL_DIR}/script/git-update.sh"
@@ -74,7 +74,7 @@ fi
 if printf "%s" "${CMD}" | grep -qE '^git commit(\s|$)'; then
   {
     echo "[GIT-COMMIT-GUARD] Direct 'git commit' is blocked."
-    echo "[GIT-COMMIT-GUARD] You must use skill: git-commit-workflow."
+    echo "[GIT-COMMIT-GUARD] You must use skill: git-commit."
     echo "[GIT-COMMIT-GUARD] Recommended flow:"
     echo "  1) sh \"${UPDATE_SCRIPT}\""
     echo "  2) sh \"${STATUS_SCRIPT}\""

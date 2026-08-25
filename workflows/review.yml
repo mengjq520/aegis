@@ -1,0 +1,20 @@
+name: 专项只读审查
+description: 统一生成代码或架构审查上下文，并按共享审查策略输出 P0/P1/P2
+input:
+  - name: profile
+    description: code-readonly 或 architecture-readonly
+  - name: target
+    description: 审查目标、路径或范围；留空时使用当前 git diff/项目
+steps:
+  - name: 校验并收集上下文
+    run: |
+      profile 只能是 code-readonly 或 architecture-readonly。
+      code-readonly：根据 ${input.target} 收集 git diff 或指定路径。
+      architecture-readonly：阅读业务根 README.md、AGENTS.md、CLAUDE.md、`.claude/AEGIS.md`
+      以及 ${input.target} 相关代码/文档，理解业务架构与 Aegis 边界。
+  - name: 生成审查摘要
+    run: 调用 `.claude/workflows/aegis-review.js --profile=${input.profile} --target=${input.target}` 生成确定性上下文；该脚本只收集证据，不自动调度 Agent。
+  - name: 执行只读审查
+    run: 完整执行 `.claude/workflows/policies/review.yml` 中与 ${input.profile} 同名的 profile；默认只报告，不修改业务代码。
+  - name: 输出报告
+    run: 汇总 P0/P1/P2、证据、改进建议和不确定项；architecture-readonly 额外说明与项目路线图的优先级对齐。

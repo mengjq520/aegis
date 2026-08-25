@@ -15,7 +15,7 @@ steps:
     type: confirm
     run: |
       本 pattern 涉及 `*/security/*`、`*/auth/*`、`*/permission/*` 路径，
-      按 `workflows/risk-policy.yml` 属于 HIGH 风险变更。动代码前确认：
+      按 `workflows/policies/risk.yml` 属于 HIGH 风险变更。动代码前确认：
       - 受保护的资源/接口清单（URL、方法名或菜单项）
       - 允许访问的角色 / 权限点 / 数据范围（是否涉及数据权限，不只是功能权限）
       - 本次是新增校验还是修复越权漏洞（若是漏洞，先说明复现方式和影响范围）

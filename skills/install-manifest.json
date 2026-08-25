@@ -1,12 +1,14 @@
 {
   "version": 3,
-  "updated": "2026-08-01",
-  "core": [
-    "dev-morning-task-fetch",
-    "devhub-task-decomposer",
-    "update-task-info",
-    "git-commit-workflow"
-  ],
-  "optional": ["developer-growth-analysis", "sync-upstream", "grilling"],
-  "extension": ["differential-review", "graphify", "graphify-publish"]
+  "updated": "2026-08-13",
+  "core": ["dev-inbox", "dev-clarify", "dev-backfill", "git-commit"],
+  "optional": ["dev-retro", "sync-upstream", "grilling"],
+  "extension": [
+    "decompose-story",
+    "differential-review",
+    "graphify",
+    "graphify-publish",
+    "graph-navigate",
+    "rockyas-integration"
+  ]
 }

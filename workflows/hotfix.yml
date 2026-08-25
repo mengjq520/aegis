@@ -6,7 +6,6 @@ input:
 steps:
   - name: 问题确认（人工闸门）
     run: |
-      建立运行记录，将任务状态设为 ANALYZING，并采集 Repository、Branch、Git Status、相关模块、日志/监控、构建测试命令和适用规范；
       输出结构化问题卡片，要求用户确认：
       - 现象：${input.issue}
       - 影响范围（服务/用户/环境）：[待填写]
@@ -14,12 +13,11 @@ steps:
       - 是否已有临时缓解措施：[是/否]
       用户确认以上信息后继续；如果描述不足以定位问题，停止并要求补充。
       确认后在 `.claude/.aegis/runs/hotfix-<timestamp>.md` 记录「问题确认：done」。
-      文件名前缀 `hotfix-` 是硬约束：`pre-plan-write-guard.sh`/`pre-commit-task.sh` 遇到多条并行
-      in-progress 记录时，会优先选中唯一的 `hotfix-*.md`，避免被遗忘/暂停的旧任务记录挡住急修；
-      文件名写错会失去这个优先级豁免。
+      同时写入变更契约：当前故障行为、期望修复、范围/非目标、至少一条 AC（通常为「原故障不再复现」）、一条计划步骤、验证 Profile=hotfix。
+      写入反馈回写：反馈来源=故障或生产指标，来源说明=现象摘要，回写动作=已纳入本次变更契约。
+      无变更契约或反馈来源为无，不得进入修复。
   - name: 定位根因
     run: |
-      先搜索适用的缺陷定位 Skill、fix-bug Pattern、历史 lessons 和可用 Tool；有匹配能力时优先加载，无匹配时记录原因；
       基于问题描述快速定位：
       - 阅读相关代码和日志（如可访问）
       - 输出根因假设（1-2 句话）和支撑证据
@@ -29,30 +27,28 @@ steps:
     run: |
       按确认的根因做最小改动，原则：
       - 只改修复必须改的，不顺手优化
-      - 高风险文件（SQL/.env/安全配置）即使是 hotfix 也必须遵循 .claude/workflows/risk-policy.yml
+      - 高风险文件（SQL/.env/安全配置）即使是 hotfix 也必须遵循 .claude/workflows/policies/risk.yml
       - 改动完成后输出 diff 摘要
   - name: 快速验证
     run: |
       针对修复路径做最小化验证：
       - 验证修复前的复现路径现在不再触发
       - 运行直接相关的测试（不要求全量）
-      - 结果写入 `.claude/.aegis/runs/hotfix-<timestamp>.md`
-      按 Modify→Test→Analyze→Fix→Retest 最多自动修复 3 轮；若仍失败，进入 FAILED/WAITING_HUMAN，停止并报告，不得跳过。
+      - 结果写入 `.claude/.aegis/runs/hotfix-<timestamp>.md`，验证行须引用对应 AC。
+      若验证失败，停止并报告，不得跳过。
   - name: 安全审查（精简）
     run: |
-      仅由 .claude/agents/security-reviewer.md 对本次改动输出 P0/P1 风险；
+      仅由 .claude/agents/security-reviewer.md 对本次改动输出 P0/P1 风险，并填写「AC 覆盖审查」；
       跳过 performance、architecture 审查（hotfix 场景不适用）；
       P0 默认阻断；P1 暴露给用户判断。
   - name: 可选任务单回填
     run: |
-      如用户提供关联任务单，读取并执行 .claude/skills/update-task-info/SKILL.md 回填 hotfix 内容；
+      如用户提供关联任务单，读取并执行 .claude/skills/dev-backfill/SKILL.md 回填 hotfix 内容；
       回填成功后在 `.claude/.aegis/runs/hotfix-<timestamp>.md` 标记「回填任务单 | done」和「是否已回填：是」。
       如无关联任务单，记录「回填任务单 | skipped：无关联任务单」。
-  - name: 完成报告
-    run: 采集 git status、git diff 和变更文件列表，按 .claude/workflows/completion-report-template.yml 输出目标、根因证据、Skill/Tool、最小修改、验证、精简安全审查、Gate、Git Diff、任务回填、风险和可沉淀资产；闭环后将任务状态设为 COMPLETED。
   - name: 提交（hotfix 场景默认询问）
     run: |
       hotfix 完成后主动询问用户是否立即提交代码；
-      用户确认后读取并执行 .claude/skills/git-commit-workflow/SKILL.md；
+      用户确认后读取并执行 .claude/skills/git-commit/SKILL.md；
       commit message 须包含「[hotfix]」前缀。
       如有关联任务单，必须先完成上一步任务单回填。

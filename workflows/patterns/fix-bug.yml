@@ -12,6 +12,18 @@ triggers:
   - 缺陷修复
   - 线上问题
 
+profiles:
+  standard:
+    verification: standard
+    review: standard
+  hotfix:
+    verification: hotfix
+    review: hotfix
+    notes:
+      - 问题确认沿用 hotfix 运行记录中的人工确认，不重复询问同一问题。
+      - 不允许跳过可红反馈环、根因证据、最小修复面确认或高风险 Gate。
+      - 只缩小验证和审查范围，不降低完成证据要求。
+
 steps:
   - name: 确认缺陷信息（人工闸门）
     type: confirm
@@ -79,9 +91,8 @@ steps:
   - name: 验证
     type: confirm
     run: |
-      结果写入运行记录「验证记录」与「度量」：
-      - [ ] Phase1 原反馈环已变绿（贴命令与结果）
-      - [ ] 相关编译/单测通过（或显式记录 skipped 原因）
-      - [ ] `[DEBUG-…]` 临时埋点已清理
-      - [ ] 未引入范围外改动（git diff 复核）
-      全部确认后标记本 pattern 步骤 done。
+      按调用方选择的 profile 完整执行 `.claude/workflows/policies/verification.yml`；除此之外必须确认：
+      - Phase1 原反馈环已变绿并记录命令与结果。
+      - `[DEBUG-…]` 临时埋点已清理。
+      - 未引入范围外改动。
+      全部满足后才能标记本 Pattern 步骤 done。

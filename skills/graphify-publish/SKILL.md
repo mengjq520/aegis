@@ -5,6 +5,7 @@ description: 将多个仓库的局部图谱合并为统一知识图谱，产出 
 disable-model-invocation: false
 version: 2.1.0
 status: stable
+responsibility: 解决多仓局部图谱合并为团队统一图谱并发布的问题
 targets: [claude]
 tier: extension
 risk: low
@@ -35,6 +36,7 @@ boundaries:
   - 优先执行 scripts/run_all.sh，不手工拆成零散 git/graphify 命令
   - 不修改各业务仓业务代码，只更新图谱产物
   - 仓库列表未配置且未传参时停止并提示
+  - 单仓建图/增量更新走 graphify，不要用本 Skill 代替
 failure_codes:
   - code: REPOS_UNCONFIGURED
     meaning: 未传 repos 且 GRAPHIFY_REPOS 未配置

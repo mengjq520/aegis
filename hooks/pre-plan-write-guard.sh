@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse (Write|Edit|MultiEdit): enforce risk-level controls, plan/pattern gates, and path constraints.
-# Risk policy reference:   workflows/risk-policy.yml
+# Risk policy reference:   workflows/policies/risk.yml
 # Pattern path constraint: .claude/.aegis/runs/<task_id>.md > 当前模式约束
 set -euo pipefail
 
@@ -52,7 +52,7 @@ case "$FILE" in
 esac
 
 # === 读取运行记录：唯一确定当前任务，禁止用「最近修改时间」猜测 ===
-RUN_DIR="$FRAMEWORK_DIR/.aegis/runs"
+RUN_DIR="$(aegis_runs_dir "$FRAMEWORK_DIR")"
 shopt -s nullglob
 all_records=("$RUN_DIR"/*.md)
 records=()
@@ -131,6 +131,36 @@ if [[ "$hotfix_confirmed" == true ]]; then
   pattern_confirmed=true
 fi
 
+require_change_contract() {
+  if ! grep -qE '^## 变更契约' "$selected_record"; then
+    json_deny "计划已确认，但运行记录缺少「变更契约」。编码前填写当前行为、期望变化、范围、非目标和 AC-n，或填写「AC 跳过原因」。"
+    exit 0
+  fi
+  if grep -qE 'AC 跳过原因：[[:space:]]*\S' "$selected_record"; then
+    :
+  else
+    local contract_section ac_ids
+    contract_section=$(awk '/^## 变更契约/{p=1;next} /^## /{if(p) exit} p' "$selected_record" 2>/dev/null || true)
+    ac_ids=$(printf '%s\n' "$contract_section" | grep -oE 'AC-[0-9]+' | sort -u || true)
+    if [[ -z "$ac_ids" ]]; then
+      json_deny "计划已确认，但变更契约没有 AC-n，也未填写「AC 跳过原因」。编码前请补验收条款。"
+      exit 0
+    fi
+    local lint_out=""
+    if ! lint_out=$(aegis_ac_lint "$selected_record" "$FRAMEWORK_DIR" 2>&1); then
+      json_deny "计划已确认，但验收条款存在歧义，编码前改成可观察的完成定义：${lint_out}"
+      exit 0
+    fi
+  fi
+  if [[ "$(basename "$selected_record")" == hotfix-* ]]; then
+    local fb_out=""
+    if ! fb_out=$(aegis_feedback_lint "$selected_record" "$FRAMEWORK_DIR" 2>&1); then
+      json_deny "hotfix 须完成反馈回写：来源不能为无，并纳入本次变更契约、更新长期文档或另开任务。${fb_out}"
+      exit 0
+    fi
+  fi
+}
+
 # === 模式路径约束检查 ===
 if [[ -n "$deny_keywords" || -n "$allow_keywords" ]]; then
   FILE_LOWER=$(echo "$FILE" | tr '[:upper:]' '[:lower:]')
@@ -176,9 +206,10 @@ if [[ "$HIGH_RISK" == true ]]; then
     exit 0
   fi
   if [[ "$high_risk_confirmed" == false ]]; then
-        json_deny "[HIGH RISK - ${HIGH_RISK_REASON}] 计划与 Pattern 已确认，但修改此类文件需要在 .claude/.aegis/runs/<task_id>.md 运行记录中添加「高风险已确认 | done」并说明风险影响范围。参考：workflows/risk-policy.yml"
+        json_deny "[HIGH RISK - ${HIGH_RISK_REASON}] 计划与 Pattern 已确认，但修改此类文件需要在 .claude/.aegis/runs/<task_id>.md 运行记录中添加「高风险已确认 | done」并说明风险影响范围。参考：workflows/policies/risk.yml"
     exit 0
   fi
+  require_change_contract
   exit 0
 fi
 
@@ -193,4 +224,5 @@ if [[ "$pattern_confirmed" == false ]]; then
   exit 0
 fi
 
+require_change_contract
 exit 0

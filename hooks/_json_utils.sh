@@ -4,6 +4,47 @@
 #
 # 要求：调用方已 set -euo pipefail，本文件不重复设置以免覆盖调用方的 trap 等配置。
 
+# ---- aegis_runs_dir <framework_dir> ------------------------------------------
+# 运行记录目录。测试可设 AEGIS_RUNS_DIR 隔离，避免与真实 .aegis/runs 互相干扰。
+aegis_runs_dir() {
+  local framework_dir="${1-}"
+  if [[ -n "${AEGIS_RUNS_DIR:-}" ]]; then
+    printf '%s' "$AEGIS_RUNS_DIR"
+  else
+    printf '%s' "$framework_dir/.aegis/runs"
+  fi
+}
+
+# ---- aegis_ac_lint <record> [framework_dir] ----------------------------------
+# 验收条款歧义检查。无问题返回 0；有问题把原因打到 stdout 并返回 1。
+# 找不到 harness 脚本时返回 0，避免旧安装形态误伤。
+aegis_ac_lint() {
+  local record="$1"
+  local framework_dir="${2-}"
+  local script=""
+  if [[ -n "$framework_dir" && -f "$framework_dir/skills/scripts/aegis_harness.py" ]]; then
+    script="$framework_dir/skills/scripts/aegis_harness.py"
+  elif [[ -n "${ROOT:-}" && -f "$ROOT/skills/scripts/aegis_harness.py" ]]; then
+    script="$ROOT/skills/scripts/aegis_harness.py"
+  fi
+  [[ -n "$script" && -f "$record" ]] || return 0
+  python3 "$script" ac-lint "$record"
+}
+
+# ---- aegis_feedback_lint <record> [framework_dir] ----------------------------
+aegis_feedback_lint() {
+  local record="$1"
+  local framework_dir="${2-}"
+  local script=""
+  if [[ -n "$framework_dir" && -f "$framework_dir/skills/scripts/aegis_harness.py" ]]; then
+    script="$framework_dir/skills/scripts/aegis_harness.py"
+  elif [[ -n "${ROOT:-}" && -f "$ROOT/skills/scripts/aegis_harness.py" ]]; then
+    script="$ROOT/skills/scripts/aegis_harness.py"
+  fi
+  [[ -n "$script" && -f "$record" ]] || return 0
+  python3 "$script" feedback-lint "$record"
+}
+
 # ---- json_get <key> ----------------------------------------------------------
 # 从 stdin 读取 JSON，提取指定 key 对应的字符串值（支持 \" \\ 等 JSON 转义）。
 # 用法：echo "$JSON" | json_get "file_path"

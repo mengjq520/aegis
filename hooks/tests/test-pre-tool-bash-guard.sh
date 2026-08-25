@@ -34,11 +34,11 @@ assert_allow() {
 }
 
 assert_allow "$(run_guard "git status")" "read-only Git status"
-assert_allow "$(run_guard "skills/git-commit-workflow/script/git-commit.sh -f /tmp/message")" "approved commit workflow"
+assert_allow "$(run_guard "skills/git-commit/script/git-commit.sh -f /tmp/message")" "approved commit workflow"
 assert_block "$(run_guard "git commit -m direct")" "direct commit" "GIT-COMMIT-GUARD"
 assert_block "$(run_guard "git commit -F /tmp/message")" "direct commit with message file" "GIT-COMMIT-GUARD"
 assert_block "$(run_guard "git push --force origin feature")" "force push" "GIT-SAFETY-GUARD"
-assert_block "$(run_guard "skills/git-commit-workflow/script/git-commit.sh -f /tmp/message && git push --force origin feature")" "chained workflow bypass" "GIT-SAFETY-GUARD"
+assert_block "$(run_guard "skills/git-commit/script/git-commit.sh -f /tmp/message && git push --force origin feature")" "chained workflow bypass" "GIT-SAFETY-GUARD"
 assert_block "$(run_guard "git push origin main")" "protected branch push" "GIT-SAFETY-GUARD"
 assert_block "$(run_guard "git commit --no-verify -m bypass")" "hook bypass" "GIT-SAFETY-GUARD"
 assert_block "$(run_guard "git reset --hard origin/main")" "destructive Git reset" "GIT-SAFETY-GUARD"

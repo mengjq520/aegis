@@ -6,6 +6,7 @@ description: >
   触发：grilling、grill、榨干决策、对齐计划、决策树追问、压力测试方案。
 version: 1.0.0
 status: stable
+responsibility: 将一个主题的开放决策逐项闭合为共享理解
 targets: [claude]
 tier: optional
 risk: low
@@ -54,7 +55,7 @@ updated: 2026-08-01
 
 把开放决策压成可执行的共享理解。吸收自工程实践中的 grilling：逼决策树闭合，而不是只列「缺什么信息」。
 
-与 `clarification-template.yml` 分工：
+与 `.aegis/templates/clarification.yml` 分工：
 
 | 模板/Skill    | 职责                                     |
 | ------------- | ---------------------------------------- |
@@ -83,7 +84,8 @@ updated: 2026-08-01
 
 3. **闭合检查**  
    全部负载决策闭合后，输出摘要并请用户确认「已达共享理解」。  
-   未确认 → `OPEN_BRANCHES_REMAIN`，停止，不得开发。
+   未确认 → `OPEN_BRANCHES_REMAIN`，停止，不得开发。  
+   若仍有 2+ 实现方案且用户明确要求对比落地：询问是否隔离探索（另开 git worktree + 独立运行记录）。默认推荐不隔离、选定一个方案。原业务工作树不得并行第二个执行 Workflow。
 
 4. **写回运行记录（若有）**  
    在运行记录增加或更新：

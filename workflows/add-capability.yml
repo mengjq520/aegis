@@ -1,0 +1,39 @@
+name: 新增能力资产
+description: 统一创建 Agent 或 Skill 源资产，并确认契约、清单和引用一致
+input:
+  - name: type
+    description: agent 或 skill
+  - name: name
+    description: kebab-case 资产名
+  - name: purpose
+    description: Agent 用途，或 Skill 的触发场景与职责
+  - name: triggers
+    description: Skill 使用；逗号分隔的触发短语
+steps:
+  - name: 校验类型并读取同类规范
+    run: |
+      type 只能是 agent 或 skill，name 必须为 kebab-case。
+      agent：阅读 `agents/` 下现有文件，确认 frontmatter 与 prompt 风格。
+      skill：阅读 `skills/` 下现有 `SKILL.md`，确认目录、frontmatter 与正文结构。
+  - name: 创建能力骨架
+    run: |
+      agent：创建 `agents/${input.name}.md`，frontmatter 包含 name、type=agent、description、
+      version、status、targets 和 tools；description 不少于 20 字。
+      skill：创建 `skills/${input.name}/SKILL.md`，frontmatter 包含 name、type=skill、description、
+      version、status、唯一标量 responsibility、risk、targets、triggers 和 boundaries；triggers 从
+      ${input.triggers} 拆分。responsibility 必须描述一个边界清晰的问题类别，而不是一个细碎操作。
+      两类资产都必须遵循 AEGIS.md 的 Asset Contracts，不得复制已有能力。
+  - name: 编写职责与执行契约
+    run: |
+      agent：写清职责边界、P0/P1/P2 输出、禁止事项以及默认只报告的规则。
+      skill：写清触发条件、执行步骤、依赖、输入输出、failure_codes 和 gates；可以包含解决该类
+      问题所需的查询、分析、生成、验证、交付步骤及操作变体，但不得扩展到另一类问题。需要脚本时
+      放到 `skills/${input.name}/scripts/`；跨问题类组合才创建 Workflow。
+  - name: 更新 Skill 清单（条件步骤）
+    run: |
+      仅 skill 执行：所有开发人员必用的能力加入 `skills/install-manifest.json` core，其余加入
+      optional；agent 标记 skipped。
+  - name: 确认引用
+    run: |
+      对照 `skills/README.md` 入口边界表：已有问题类禁止再开 Skill。
+      运行 `python3 skills/scripts/aegis_harness.py validate`；非 0 不得声称完成。

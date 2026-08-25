@@ -4,8 +4,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 HOOK="$ROOT/hooks/pre-plan-write-guard.sh"
-RUN_DIR="$ROOT/.aegis/runs"
-mkdir -p "$RUN_DIR"
+RUN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aegis-write-runs.XXXXXX")"
+export AEGIS_RUNS_DIR="$RUN_DIR"
 RECORD="$RUN_DIR/RW-ZZZZ-HOOK-SMOKE.md"
 RECORD2="$RUN_DIR/RW-YYYY-HOOK-SMOKE-2.md"
 RECORD_HOTFIX="$RUN_DIR/hotfix-99999999.md"
@@ -14,6 +14,7 @@ mkdir -p "$(dirname "$BUSINESS_FILE")"
 
 cleanup() {
   rm -f "$RECORD" "$RECORD2" "$RECORD_HOTFIX" "$BUSINESS_FILE"
+  rm -rf "$RUN_DIR"
   rmdir "$ROOT/src/smoke" 2>/dev/null || true
   rmdir "$ROOT/src" 2>/dev/null || true
 }
@@ -38,6 +39,8 @@ write_record() {
 - 允许路径关键词：
 - 禁止路径关键词：
 - 状态：pending
+## 变更契约
+- AC 跳过原因：hook 冒烟
 EOF
   # bump mtime
   touch "$RECORD"
@@ -80,6 +83,52 @@ echo "$out" | grep -q 'Pattern 选用确认' || { echo "FAIL: deny reason missin
 write_record "done" "done（不采用）"
 assert_allow "$(run_hook)" "plan+pattern done"
 
+cat >"$RECORD" <<EOF
+# smoke
+## 基本信息
+| 当前阶段 | in-progress |
+## 用户确认记录
+- 用户确认计划 | done
+- Pattern 选用确认 | done（不采用）
+EOF
+touch "$RECORD"
+out="$(run_hook)"
+assert_deny "$out" "plan+pattern done without change contract"
+echo "$out" | grep -q '变更契约' || { echo "FAIL: deny reason missing 变更契约"; exit 1; }
+
+cat >"$RECORD" <<EOF
+# smoke
+## 基本信息
+| 当前阶段 | in-progress |
+## 用户确认记录
+- 用户确认计划 | done
+- Pattern 选用确认 | done（不采用）
+## 变更契约
+| 当前行为 | 旧 |
+| 期望变化 | 新 |
+EOF
+touch "$RECORD"
+out="$(run_hook)"
+assert_deny "$out" "change contract without AC or skip"
+echo "$out" | grep -q 'AC-n' || { echo "FAIL: deny reason missing AC-n"; exit 1; }
+
+cat >"$RECORD" <<EOF
+# smoke
+## 基本信息
+| 当前阶段 | in-progress |
+## 用户确认记录
+- 用户确认计划 | done
+- Pattern 选用确认 | done（不采用）
+## 变更契约
+### 验收条款
+| ID | 验收标准 | 验证方式 |
+| AC-1 | 功能正常 | 单测 |
+EOF
+touch "$RECORD"
+out="$(run_hook)"
+assert_deny "$out" "vague AC criterion"
+echo "$out" | grep -q '歧义' || { echo "FAIL: deny reason missing 歧义"; exit 1; }
+
 # framework asset always allow
 out="$(printf '{"file_path":"%s"}' "$ROOT/AEGIS.md" | bash "$HOOK" || true)"
 assert_allow "$out" "framework asset"
@@ -95,6 +144,8 @@ write_multi_record() {
 ## 用户确认记录
 - 用户确认计划 | done
 - Pattern 选用确认 | done（不采用）
+## 变更契约
+- AC 跳过原因：hook 冒烟
 EOF
 }
 
@@ -124,6 +175,15 @@ cat >"$RECORD_HOTFIX" <<EOF
 | 当前阶段 | in-progress |
 ## 用户确认记录
 - 问题确认：done
+## 变更契约
+- AC 跳过原因：hotfix 冒烟
+### 验收条款
+| ID | 验收标准 | 验证方式 |
+| AC-1 | 原故障不再复现 | 复现路径 |
+## 反馈回写
+- 反馈来源：故障
+- 来源说明：hotfix 冒烟
+- 回写动作：已纳入本次变更契约
 EOF
 out="$(run_hook)"
 assert_allow "$out" "hotfix outranks unrelated in-progress task"
@@ -135,6 +195,12 @@ cat >"$RECORD_HOTFIX" <<EOF
 | 当前阶段 | in-progress |
 ## 用户确认记录
 - 问题确认：done
+## 变更契约
+| AC-1 | 原故障不再复现 | 复现路径 |
+## 反馈回写
+- 反馈来源：故障
+- 来源说明：hotfix 冒烟
+- 回写动作：已纳入本次变更契约
 EOF
 cp "$RECORD_HOTFIX" "$RUN_DIR/hotfix-11111111.md"
 out="$(run_hook)"

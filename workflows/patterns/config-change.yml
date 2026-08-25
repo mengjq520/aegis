@@ -21,7 +21,7 @@ steps:
       - 回滚方式（改回旧值是否足够，或需要额外步骤）
       等待用户确认后继续。
       若目标是生产配置（`.env`、`application-prod*` 等），**停止本 pattern**，
-      该类文件由 `workflows/risk-policy.yml` 判定为 HIGH 风险，须走「高风险已确认」
+      该类文件由 `workflows/policies/risk.yml` 判定为 HIGH 风险，须走「高风险已确认」
       确认流程，不得当作普通配置变更处理。
 
   - name: 修改非生产配置

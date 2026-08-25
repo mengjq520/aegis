@@ -1,9 +1,0 @@
-name: 验证 Harness
-description: 检查框架资产完整性，并验证端到端开发闭环的关键硬门禁
-steps:
-  - name: 运行结构校验
-    run: 在仓库根目录执行 `python3 skills/scripts/aegis_harness.py validate`（需要 JSON 时加 `--json`）。
-  - name: 运行端到端冒烟
-    run: 依次执行 `bash -n hooks/*.sh`、`bash hooks/tests/test-pre-tool-bash-guard.sh`、`bash hooks/tests/test-e2e-task-lifecycle.sh` 和 `node --test workflows/tests/*.test.js`；任务 Hook 测试共享 `.aegis/runs/`，不得并行执行。
-  - name: 输出报告
-    run: 向用户给出结构校验与端到端冒烟的 PASS/FAIL、error_count、warning_count，以及每条 ERROR 的修复指向。

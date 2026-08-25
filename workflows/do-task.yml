@@ -1,62 +1,57 @@
-name: 端到端开发任务
-description: 指定任务编号后，按专家工作流完成详情获取、澄清、计划、开发、验证、审查、回填和可选提交
+name: 标准开发流程
+description: 多 Skill：decompose-story 至 G2 后，编码/验证/审查/交付
 input:
+  - name: mode
+    description: task（默认，任务单开发）或 feature（无任务单新功能）
   - name: task_id
-    description: 任务单编号（RW-xxxxx）或需求单编号（XQ-xxxxx）
+    description: task 模式必填；任务单编号（T-…）
+  - name: feature_name
+    description: feature 模式必填；功能名称或意图描述
+  - name: design_task_id
+    description: task 模式可选；已确认的关联设计任务编号
 steps:
-  - name: 检测任务断点（Session 恢复）
+  - name: 建立开发上下文
     run: |
-      检查 .claude/.aegis/runs/${input.task_id}.md 是否存在，按以下规则处理：
-      1. 不存在 → 跳过此步，进入「建立任务上下文」正常初始化。
-      2. 存在，且所有阶段均为 done/skipped → 输出「任务 ${input.task_id} 已完成」，询问用户是否重新执行；未确认则停止。
-      3. 存在，且有阶段为 blocked → 输出「上次任务被阻断」，显示阻断阶段和原因，询问用户：修复后继续 / 重新开始；未确认则停止。
-      4. 存在，且有阶段为 pending → 输出「检测到未完成任务，从断点恢复」，列出已完成阶段（done），标注下一步（第一个 pending 阶段），直接跳转到该阶段继续执行，跳过所有 done 阶段。
-  - name: 建立任务上下文
-    run: 读取 `.claude/.aegis/templates/run-record.md`，为 ${input.task_id} 创建或更新 `.claude/.aegis/runs/${input.task_id}.md`，将任务状态设为 ANALYZING；采集 Repository、Branch、Git Status、目录结构、技术栈、构建/测试命令、当前模块和适用的业务 AGENTS.md/CLAUDE.md/README；读取 `.claude/skills/devhub-task-decomposer/SKILL.md`，通过 dev-hub MCP 查询任务详情。把可取得的上下文写入 Context Engine 快照；系统无法取得且会改变方案的关键信息才询问用户，查询失败时记录 blocked/FAILED 并停止。
-  - name: 需求清晰度检查
-    run: 检查目标、范围、验收标准、关键数据和依赖约束；P0 缺失时按 .claude/workflows/clarification-template.yml 输出澄清问题并停止；仅 P1/P2 不确定时输出假设和风险，等待用户确认后继续。
-  - name: Skill First 与任务分类（提示脚本）
+      mode 未传按 task；task 须有 task_id，feature 须有 feature_name。
+      运行记录键：`${input.task_id}` 或 `feature-<slug>`。
+      检查 `.claude/.aegis/runs/<run_key>.md`：不存在则新建；全 done 则停；blocked 则问后续；
+      pending 且仍待启动未 start_task → 交 Skill 强制回 G0。同树其他 in-progress 则停。
+  - name: 效能闸门（decompose-story）
     run: |
-      先读取 .claude/skills/install-manifest.json 并搜索适用 Skill，再调用 .claude/workflows/aegis-do-task.js（phase=classify）：
-      - 记录匹配 Skill、Pattern、Agent、MCP/Tool；存在匹配 Skill 时优先加载，不得直接自由生成
-      - 辅助识别任务类型（add-db-field / add-api / fix-bug / config-change 等）
-      - 检索 .claude/.aegis/runs/ 历史记录，查找类似任务的经验教训
-      - 列出 .claude/workflows/patterns/ 中的适用 pattern 候选
-      - 推荐应调用的审查 agent
-      没有匹配 Skill 时记录原因，允许 Agent 继续，但必须在任务结束时评估是否沉淀新资产。
-      输出分类建议和历史警告；若匹配到 pattern，纳入后续计划与 Pattern Gate，不得声称已自动完成分类或审查。
-  - name: 影响分析、分解并确认计划
-    run: 将任务状态设为 PLANNING；按 .claude/skills/devhub-task-decomposer/template/task-plan-template.md 生成计划，必须列出 WHY/WHAT/IMPACT、目标文件与模块、上下游依赖、接口/数据/兼容性/安全/回滚影响、原子步骤、依赖顺序、可并行项、Skill/Tool、验证方式、风险等级、Gate 和完成定义。LOW 风险框架/文档维护可在记录计划后连续执行；MEDIUM/HIGH 风险业务变更必须等待用户显式确认。仅满足相应 Gate 后将「用户确认计划」及 Pattern 选用标为 done，未满足不得开发。
-
-  - name: 执行开发
-    run: 将任务状态设为 EXECUTING；满足计划和风险 Gate 后，Claude Code 按计划调用已选择的 Skill/MCP/Tool，做最小必要改动；遵循 `.claude/AEGIS.md`、`rules/`、`hooks/` 的边界，不顺手重构、格式化无关文件、升级无关依赖或改变未授权公共接口；每项修改均可解释 WHY/WHAT/IMPACT。
-  - name: 验证和 sensors
-    run: 将任务状态设为 VALIDATING；按 .claude/workflows/verification-policy.yml 选择验证命令，并参考 .claude/workflows/sensor-checklist.yml 收集编译、单元测试、集成验证、lint、类型检查和安全反馈。执行 Modify→Compile→Test→Analyze→Fix→Retest，默认最多自动修复 3 轮并更新 retry_count；仍失败时记录证据并进入 FAILED 或 WAITING_HUMAN，不得继续声称完成。
-  - name: 专家审查（提示脚本 + agent 标准）
+      feature → skipped（视为模式 B）。
+      task：加载 `.claude/skills/decompose-story/SKILL.md` 任务分支，执行至 G2
+      （含 G0、start_task、选定处理模式）。本文件不展开闸门文案（见 Skill `gates.md`）。
+      标题含「需求设计」或「详细设计」→ **立即改道** `design-task.yml`。
+      处理模式 B：输入=已确认设计方案，产出=落地物料。
+  - name: 决策对齐（grilling）
     run: |
-      将任务状态设为 REVIEWING；Review 必须独立于开发结论。
-      调用 .claude/workflows/aegis-do-task.js（phase=review）：
-      - 根据任务类型建议审查 agent 组合
-      - 按代码/安全/性能/架构 agent 标准检查 Correctness、Security、Performance、Concurrency、Transaction、Database、Compatibility、Maintainability、Observability
-      - 明确证据和不确定项，减少误报
-      - 聚合 P0/P1/P2 结果写入运行记录
-      P0 默认阻断，P1 必须暴露给用户判断。
+      仅 feature 且 2+ 未决分支时 grilling；否则 skipped。
+      grilling 闭合后若仍有 2+ 方案且用户明确要求对比实现：可选隔离探索——另开 git worktree 与独立运行记录；原业务工作树不得并行第二个执行 Workflow。未获「隔离探索」确认则 skipped。
+  - name: Skill First、分类与经验检索
+    run: |
+      读 install-manifest，匹配 Skill 优先加载。调用 aegis-do-task.js phase=classify。
+      分类只作计划输入，不得声称已自动完成审查。
+  - name: 确认开发计划
+    run: |
+      PLANNING。计划必须可追溯到设计方案条款和运行记录中的 `AC-n`。
+      task：dev-clarify mode=plan + 已有 task_detail/设计方案。
+      查详情已由 decompose-story 完成，禁止再调 mode=detail。
+      计划含变更契约（当前行为、期望变化、范围、非目标、AC）、WHY/WHAT/IMPACT、文件、依赖、验证、风险、完成定义。
+      将变更契约与计划步骤写入运行记录；每个计划步骤必须引用至少一条 AC，或填写「AC 跳过原因」。
+      `1. 按此计划执行` / `2. 需要修改` / `3. 取消`。未选 1 不得编码。
+      任一 AC 验证方式为 TDD 或验证 Profile 为 tdd 时，在计划中标明；不把 TDD 设为默认。
+  - name: 执行开发（落地物料）
+    run: |
+      EXECUTING；按已确认计划落地；最小必要改动。遵循 policies/risk.yml。
+  - name: 验证和 Sensors
+    run: |
+      VALIDATING。默认 policies/verification.yml 的 standard profile。
+      若变更契约「验证 Profile」为 tdd，或任一 AC 验证方式标明 TDD，改用 tdd profile。
+  - name: 独立专家审查
+    run: REVIEWING；aegis-do-task.js phase=review + policies/review.yml standard；审查阶段不改业务代码。
   - name: 质量与安全 Gate
-    run: 检查 Security、Permission、Test、Build、Review 和 Git Gate。无 Gate 的低风险任务继续；需要风险授权、P0 放行或业务决策时将任务状态设为 WAITING_GATE/WAITING_HUMAN，列出精确证据并暂停。Agent 不得自行绕过 Gate，gate_bypassed 必须保持 no。
-  - name: 回填任务单
-    run: 开发、验证和审查完成后，读取并执行 .claude/skills/update-task-info/SKILL.md，整理修改内容、设计说明、兼容性说明、测试情况和关联文件，调用 dev-hub MCP 回填 ${input.task_id}；成功后把运行记录中的“回填任务单”标记为 done，并填写“是否已回填：是”。
-  - name: 端到端闭环检查
-    run: 对照 .claude/AEGIS.md 的“端到端任务闭环”检查运行记录：上下文、Skill/Tool 发现、影响分析、计划与 Pattern、开发、验证、独立审查、质量 Gate、回填等必需阶段均为 done/skipped 且有证据；P0 已修复或明确放行；任务单已回填或记录无关联任务单。采集 git status、git diff 和变更文件列表。任一必需项仍为 pending/blocked 时不得将 completed 标记为 yes，任务状态保持 FAILED/WAITING_HUMAN，完成报告列出未闭合阶段。
-  - name: 完成报告
-    run: 按 .claude/workflows/completion-report-template.yml 输出任务目标、分析、计划、使用的 Skill/Tool、端到端状态、修改、验证、审查、Gate、Git Diff、回填、风险、待确认事项和可沉淀资产；所有关键阶段闭合后将任务状态设为 COMPLETED。
-  - name: 可选提交
-    run: 仅当用户明确要求提交代码时，读取并执行 .claude/skills/git-commit-workflow/SKILL.md 或 .claude/workflows/git-commit.yml；不得自动提交。
-
-  - name: 可选经验提炼
+    run: Security/Permission/Test/Build/Review/Git；需授权时 WAITING_GATE；gate_bypassed=no。
+  - name: 统一交付收口
     run: |
-      任务完成后，询问用户：「本次任务是否需要沉淀为可复用的开发模式？」
-      - 用户选择「是，生成 Pattern」→ 调用 .claude/workflows/add-pattern.yml（task_id=${input.task_id}）
-      - 用户选择「是，仅记录教训」→ 调用 .claude/workflows/aegis-memory.js（op=distill, task_id=${input.task_id}），
-        将经验人工整理到 .claude/.aegis/memory/lessons.md，**不生成 Pattern 文件**
-      - 用户选择「否」→ 跳过，在运行记录中标记「经验提炼：skipped」
-      无论哪种选择，都将运行记录 status 最终标记为 done。
+      回填走 decompose-story G5 / `dev-backfill`。
+      再执行 policies/delivery.yml 的 task 或 feature profile。

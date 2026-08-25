@@ -4,6 +4,7 @@ type: skill
 description: 一句话说明做什么 + 触发场景（不少于 20 字）。触发：关键词 A、关键词 B。
 version: 1.0.0
 status: draft # draft | stable | deprecated
+responsibility: 解决一类边界清晰且可重复出现的问题
 targets: [claude]
 tier: optional # 须与 install-manifest.json 分档一致；名单为准
 risk: low # low | medium | high
@@ -36,6 +37,8 @@ updated: YYYY-MM-DD
 ---
 
 # example-skill
+
+> 唯一职责：解决一类边界清晰且可重复出现的问题。查询、分析、生成、验证和交付等必要步骤可以共存；跨问题类组合由 Workflow 负责。
 
 ## 何时触发
 

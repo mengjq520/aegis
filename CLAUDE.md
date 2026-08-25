@@ -1,7 +1,14 @@
 @AEGIS.md
 
-# Aegis Claude Code Adapter
+# Claude Code 入口
 
-- 本文件只负责把 Aegis 唯一规范注入 Claude Code，不定义第二套框架策略。
-- 安装到业务项目后，业务仓根目录的 `AGENTS.md`、`CLAUDE.md`、`CLAUDE.local.md` 独立承载业务事实、Claude 专属说明和个人配置。
-- 会话压缩后若上下文异常，运行 `/context` 确认 `AEGIS.md` 已通过本文件加载。
+> 本文件是 Claude Code 自动加载适配器，不是 Aegis 政策源。
+> 源仓根目录即此文件；安装到业务仓后位于 `.claude/CLAUDE.md`。
+> 政策只写在 `AEGIS.md`。业务事实写在业务仓根目录 `AGENTS.md`。
+
+## Claude Code 专属
+
+- 开发者入口：`/do-today`、`/dev-hub <编号>`、`/design-task`、`/do-task <task_id>`、`/create-feature`、`/hotfix`
+- 个人配置：`CLAUDE.local.md`（gitignore，与本文件同级）
+- 维护框架资产时加载 `rules/aegis-framework.md`
+- 会话压缩后若规则缺失：运行 `/memory` 或重读 `AEGIS.md` `<policy id="aegis-policy">`

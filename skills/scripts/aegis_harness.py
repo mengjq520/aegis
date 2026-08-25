@@ -13,10 +13,23 @@ import re
 import sys
 from pathlib import Path
 
-REQUIRED_FM = ("name", "type", "description", "version", "status")
-# core: full contract; optional/extension: light contract
-CONTRACT_CORE = ("risk", "triggers", "inputs", "outputs", "boundaries", "failure_codes", "gates")
-CONTRACT_LIGHT = ("risk", "triggers", "boundaries")
+REQUIRED_FM = (
+    "name",
+    "type",
+    "description",
+    "version",
+    "status",
+    "responsibility",
+)
+CONTRACT_ALL = (
+    "risk",
+    "triggers",
+    "inputs",
+    "outputs",
+    "boundaries",
+    "failure_codes",
+    "gates",
+)
 LIST_KEYS = ("triggers", "inputs", "outputs", "boundaries", "failure_codes", "gates")
 
 
@@ -44,7 +57,7 @@ def skill_dirs(root: Path) -> list[Path]:
     return sorted(
         p
         for p in (root / "skills").iterdir()
-        if p.is_dir() and not p.name.startswith("_") and p.name != "scripts"
+        if p.is_dir() and not p.name.startswith("_") and p.name not in {"scripts", "tests"}
     )
 
 
@@ -150,6 +163,38 @@ def parse_mcp(fm: str) -> list[str]:
     return []
 
 
+def parse_dependency_scripts(fm: str) -> list[str]:
+    lines = fm.splitlines()
+    for i, line in enumerate(lines):
+        if not re.match(r"^dependencies\s*:", line):
+            continue
+        items: list[str] = []
+        in_scripts = False
+        for nxt in lines[i + 1 :]:
+            if re.match(r"^[A-Za-z0-9_-]+\s*:", nxt) and not nxt.startswith(" "):
+                break
+            if re.match(r"^\s+scripts\s*:", nxt):
+                in_scripts = True
+                inline = nxt.split(":", 1)[1].strip()
+                if inline.startswith("["):
+                    return [
+                        x.strip().strip("'\"")
+                        for x in inline.strip("[]").split(",")
+                        if x.strip()
+                    ]
+                continue
+            if in_scripts:
+                if re.match(r"^\s+[A-Za-z0-9_-]+\s*:", nxt) and not re.match(
+                    r"^\s+-\s+", nxt
+                ):
+                    break
+                match = re.match(r"^\s+-\s+(\S+)$", nxt)
+                if match:
+                    items.append(match.group(1).strip().strip("'\""))
+        return items
+    return []
+
+
 def tier_index(manifest: dict) -> dict[str, str]:
     index: dict[str, str] = {}
     for tier in ("core", "optional", "extension"):
@@ -170,6 +215,7 @@ def read_skill_meta(root: Path, name: str, tier: str) -> dict:
         "requires_user_gate": False,
         "mcp": [],
         "description": "",
+        "responsibility": "",
         "skill_md_exists": path.is_file(),
         "gates": [],
     }
@@ -180,6 +226,7 @@ def read_skill_meta(root: Path, name: str, tier: str) -> dict:
         return meta
     meta["risk"] = fm_scalar(fm, "risk") or "unknown"
     meta["description"] = fm_scalar(fm, "description") or ""
+    meta["responsibility"] = fm_scalar(fm, "responsibility") or ""
     meta["mcp"] = parse_mcp(fm)
     gates = fm_list_items(fm, "gates")
     meta["gates"] = gates
@@ -219,7 +266,13 @@ def cmd_search(root: Path, manifest: dict, query: str) -> int:
     hits = []
     for meta in iter_registered(root, manifest):
         blob = " ".join(
-            [meta["name"], meta["description"], meta["tier"], " ".join(meta["mcp"])]
+            [
+                meta["name"],
+                meta["description"],
+                meta["responsibility"],
+                meta["tier"],
+                " ".join(meta["mcp"]),
+            ]
         ).lower()
         if q in blob:
             hits.append(meta)
@@ -253,7 +306,7 @@ def check_skills(root: Path, manifest: dict, errors: list[str], warnings: list[s
             errors.append(f"skill dir without SKILL.md: {d.name}")
             continue
         if d.name not in index:
-            warnings.append(f"{d.name}: on disk but not in install-manifest.json")
+            errors.append(f"{d.name}: on disk but not in install-manifest.json")
 
         fm = extract_frontmatter(skill_md.read_text(encoding="utf-8"))
         if fm is None:
@@ -272,6 +325,17 @@ def check_skills(root: Path, manifest: dict, errors: list[str], warnings: list[s
         if len(desc) < 20:
             warnings.append(f"{d.name}: description shorter than 20 chars")
 
+        responsibility_keys = re.findall(r"(?m)^responsibility\s*:", fm)
+        if len(responsibility_keys) != 1:
+            errors.append(
+                f"{d.name}: must declare exactly one responsibility (got {len(responsibility_keys)})"
+            )
+        responsibility = fm_scalar(fm, "responsibility") or ""
+        if len(responsibility) < 8:
+            errors.append(
+                f"{d.name}: responsibility must describe one non-empty problem class"
+            )
+
         fm_tier = fm_scalar(fm, "tier")
         if d.name in index and fm_tier and fm_tier != index[d.name]:
             errors.append(
@@ -279,7 +343,7 @@ def check_skills(root: Path, manifest: dict, errors: list[str], warnings: list[s
             )
 
         tier = index.get(d.name, "extension")
-        required = CONTRACT_CORE if tier == "core" else CONTRACT_LIGHT
+        required = CONTRACT_ALL
         missing = []
         for key in required:
             if key in LIST_KEYS:
@@ -289,11 +353,86 @@ def check_skills(root: Path, manifest: dict, errors: list[str], warnings: list[s
             if not ok:
                 missing.append(key)
         if missing:
-            level = errors if tier == "core" else warnings
-            level.append(
-                f"{d.name}: missing {'core' if tier == 'core' else 'light'} "
-                f"contract fields: {', '.join(missing)}"
+            errors.append(f"{d.name}: missing problem-skill contract fields: {', '.join(missing)}")
+
+        outputs = fm_list_items(fm, "outputs")
+        if not outputs:
+            errors.append(
+                f"{d.name}: problem-oriented Skill must expose at least one related output"
             )
+
+        for script in parse_dependency_scripts(fm):
+            if not (d / script).is_file():
+                errors.append(f"{d.name}: dependency script missing: {script}")
+
+
+# Retired splits that must not come back. One problem class stays one Skill/entry.
+FORBIDDEN_SKILLS = (
+    "devhub-task-detail",
+    "requirement-decomposition",
+    "task-dispatch",
+    "task-dispatch-router",
+    "learning-resource-curation",
+    "slack-message-delivery",
+    "explore-codebase",
+    "debug-issue",
+    "review-changes",
+    "refactor-safely",
+    "graphify-query",
+    "graphify-update",
+    "graphify-export",
+    "graphify-corpus-add",
+    "graphify-watch",
+    "graphify-hook-config",
+    "graphify-merge",
+    "graphify-artifact-publish",
+    "git-template-commit",
+    "git-commit-workflow",
+)
+FORBIDDEN_PATHS = (
+    "agents/code-simplifier.md",
+    "agents/design-agent.md",
+    "agents/dev-agent.md",
+    "agents/dev-hub-agent.md",
+    "commands/decompose-story.md",
+    "commands/decompose-task.md",
+    "commands/fetch-tasks.md",
+    "commands/task-dispatch.md",
+    "workflows/add-agent.yml",
+    "workflows/add-skill.yml",
+    "workflows/aegis-add-pattern.js",
+    "workflows/aegis-architecture-review.js",
+    "workflows/aegis-code-review.js",
+    "workflows/architecture-review.yml",
+    "workflows/clarification-template.yml",
+    "workflows/code-review.yml",
+    "workflows/create-feature.yml",
+    "workflows/decompose-story.yml",
+    "workflows/decompose-task.yml",
+    "workflows/developer-growth-review.yml",
+    "workflows/do-today.yml",
+    "workflows/dry-run-cases.yml",
+    "workflows/fetch-tasks.yml",
+    "workflows/git-commit.yml",
+    "workflows/graphify-publish.yml",
+    "workflows/memory-search.yml",
+    "workflows/references/design-proposal.md",
+    "workflows/references/task-dispatch-rules.md",
+    "workflows/risk-policy.yml",
+    "workflows/submit-task.yml",
+    "workflows/task-dispatch.yml",
+    "workflows/validate-harness.yml",
+    "workflows/verification-policy.yml",
+)
+
+
+def check_forbidden_assets(root: Path, errors: list[str]) -> None:
+    for name in FORBIDDEN_SKILLS:
+        if (root / "skills" / name / "SKILL.md").is_file():
+            errors.append(f"retired skill resurrected: skills/{name}/")
+    for rel in FORBIDDEN_PATHS:
+        if (root / rel).exists():
+            errors.append(f"retired entry resurrected: {rel}")
 
 
 def check_workflow_skill_refs(root: Path, errors: list[str], warnings: list[str]) -> None:
@@ -371,14 +510,308 @@ def parse_section(text: str, heading_prefix: str) -> str:
         if line.strip().startswith(heading_prefix):
             capturing = True
             continue
-        if capturing and line.startswith("## "):
+        if capturing and re.match(r"^## [^#]", line):
             break
         if capturing:
             collected.append(line)
     return "\n".join(collected)
 
 
-_TABLE_HEADER_CELLS = {"命令/方式", "结果", "说明", "等级", "问题", "处理状态", "---------", "----"}
+_TABLE_HEADER_CELLS = {
+    "命令/方式",
+    "结果",
+    "说明",
+    "等级",
+    "问题",
+    "处理状态",
+    "---------",
+    "----",
+    "AC",
+    "ID",
+    "验收标准",
+    "验证方式",
+    "步骤",
+    "内容",
+    "覆盖 AC",
+    "状态",
+    "字段",
+    "结论",
+}
+
+_AC_ID_RE = re.compile(r"\bAC-\d+\b")
+_AC_SKIP_RE = re.compile(r"AC 跳过原因：\s*\S")
+
+
+def extract_ac_ids(section: str) -> list[str]:
+    seen: list[str] = []
+    for match in _AC_ID_RE.findall(section):
+        if match not in seen:
+            seen.append(match)
+    return seen
+
+
+def has_ac_skip_reason(text: str) -> bool:
+    return bool(_AC_SKIP_RE.search(text))
+
+
+_VAGUE_RE = re.compile(
+    r"(正确|正常|合理|适当|合适|完善|优化|友好|稳定|尽快|尽量|"
+    r"视情况|按需|更好|提升|改进|处理好|没问题|良好|"
+    r"properly|correctly|appropriately|etc\.?)",
+    re.I,
+)
+_OBSERVABLE_RE = re.compile(
+    r"(复现|返回|等于|包含|存在|不存在|通过|失败|拒绝|阻断|"
+    r"抛出|写入|删除|显示|隐藏|报错|状态码|deny|pass|fail|"
+    r"不再|变为|恢复为|有且仅有|至少|至多|必须|不得|"
+    r"\d+|grep|curl|mvn|diff|测试通过)",
+    re.I,
+)
+_PLACEHOLDER_RE = re.compile(
+    r"^(tbd|todo|xxx+|n/?a|待定|待补充|待填写|待确认|占位|\.{2,}|…|/|／|无|-)$",
+    re.I,
+)
+_REVIEW_CONCLUSION = {"覆盖", "偏离", "未验证", "未涉及", "结论"}
+
+
+def parse_contract_ac_rows(text: str) -> list[tuple[str, str, str]]:
+    """Parse `| AC-n | 验收标准 | 验证方式 |` rows from the change contract."""
+    rows: list[tuple[str, str, str]] = []
+    for line in parse_section(text, "## 变更契约").splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        if not re.fullmatch(r"AC-\d+", cells[0]):
+            continue
+        if cells[1] in _REVIEW_CONCLUSION or cells[1] == "验收标准":
+            continue
+        rows.append((cells[0], cells[1], cells[2]))
+    return rows
+
+
+def _field_placeholder(value: str) -> bool:
+    t = value.strip()
+    return (not t) or bool(_PLACEHOLDER_RE.match(t)) or (
+        t.startswith("[") and t.endswith("]")
+    )
+
+
+def _criterion_ambiguous(criterion: str) -> str | None:
+    t = criterion.strip()
+    if _field_placeholder(t):
+        return "验收标准为空或占位符"
+    if _OBSERVABLE_RE.search(t):
+        return None
+    if _VAGUE_RE.search(t) or len(t) < 6:
+        return "验收标准缺少可观察结果（不能只写正确/正常/完善/待定等笼统词）"
+    return None
+
+
+def ac_ambiguity_errors(path_name: str, text: str) -> list[str]:
+    """Deterministic AC quality lint. Skip when there is no contract or AC skip reason."""
+    if not re.search(r"^## 变更契约", text, re.M):
+        return []
+    if has_ac_skip_reason(text) and not parse_contract_ac_rows(text):
+        return []
+
+    rows = parse_contract_ac_rows(text)
+    if extract_ac_ids(parse_section(text, "## 变更契约")) and not rows:
+        return []
+
+    errors: list[str] = []
+    seen_ids: dict[str, int] = {}
+    seen_criteria: dict[str, str] = {}
+    for ac_id, criterion, method in rows:
+        seen_ids[ac_id] = seen_ids.get(ac_id, 0) + 1
+        reason = _criterion_ambiguous(criterion)
+        if reason:
+            errors.append(f"{path_name}: {ac_id} {reason}")
+        if _field_placeholder(method):
+            errors.append(f"{path_name}: {ac_id} 验证方式为空或占位符")
+        key = re.sub(r"\s+", "", criterion)
+        if key:
+            prev = seen_criteria.get(key)
+            if prev:
+                errors.append(f"{path_name}: {ac_id} 与 {prev} 验收标准重复")
+            else:
+                seen_criteria[key] = ac_id
+    for ac_id, count in seen_ids.items():
+        if count > 1:
+            errors.append(f"{path_name}: {ac_id} 重复出现 {count} 次")
+    return errors
+
+
+def ac_coverage_errors(
+    path_name: str,
+    text: str,
+    *,
+    completed: bool,
+    verify_skipped: bool,
+) -> list[str]:
+    """Structural AC checks for completed run records. Legacy records without 变更契约 are skipped."""
+    errors: list[str] = []
+    if not completed or not re.search(r"^## 变更契约", text, re.M):
+        return errors
+
+    ac_ids = extract_ac_ids(parse_section(text, "## 变更契约"))
+    if not ac_ids:
+        if not has_ac_skip_reason(text):
+            errors.append(
+                f"{path_name}: completed=yes 但变更契约无 AC-n，也无「AC 跳过原因」"
+            )
+    else:
+        plan_ids = set(extract_ac_ids(parse_section(text, "## 计划步骤")))
+        verify_ids = set(extract_ac_ids(parse_section(text, "## 验证记录")))
+        review = parse_section(text, "## 审查记录")
+        review_rows = _ac_review_rows(review)
+        for ac in ac_ids:
+            if ac not in plan_ids:
+                errors.append(f"{path_name}: {ac} 未出现在「计划步骤」")
+            if not verify_skipped and ac not in verify_ids:
+                errors.append(f"{path_name}: {ac} 未出现在「验证记录」")
+            conclusion, line = review_rows.get(ac, ("", ""))
+            if not conclusion:
+                errors.append(f"{path_name}: {ac} 未出现在「AC 覆盖审查」（覆盖/偏离/未验证/未涉及）")
+            elif conclusion == "偏离" and not re.search(
+                r"已修复|已放行|已确认", line
+            ):
+                errors.append(f"{path_name}: {ac} 审查为偏离但未记录已修复或已放行")
+            elif conclusion == "未验证" and not verify_skipped:
+                errors.append(f"{path_name}: {ac} 审查为未验证，且 verification_skipped 不是 yes")
+
+        errors.extend(ac_ambiguity_errors(path_name, text))
+
+        if _is_tdd_profile(text) and not verify_skipped:
+            verify = parse_section(text, "## 验证记录")
+            if not _has_tdd_red_green(verify):
+                errors.append(
+                    f"{path_name}: 验证 Profile 为 tdd，但「验证记录」缺少失败（红）与通过（绿）证据"
+                )
+
+    docs = parse_section(text, "## 长期文档回写")
+    if not _docs_writeback_filled(docs):
+        errors.append(
+            f"{path_name}: completed=yes 但「长期文档回写」未填写影响长期事实，"
+            "也未记录已更新文件或跳过原因"
+        )
+    errors.extend(feedback_writeback_errors(path_name, text))
+    return errors
+
+
+_AC_REVIEW_ROW = re.compile(r"\|\s*(AC-\d+)\s*\|\s*(覆盖|偏离|未验证|未涉及)\s*\|")
+
+
+def _ac_review_rows(review: str) -> dict[str, tuple[str, str]]:
+    found: dict[str, tuple[str, str]] = {}
+    for line in review.splitlines():
+        match = _AC_REVIEW_ROW.search(line)
+        if match:
+            found[match.group(1)] = (match.group(2), line)
+    return found
+
+
+def _is_tdd_profile(text: str) -> bool:
+    contract = parse_section(text, "## 变更契约")
+    for line in contract.splitlines():
+        if re.search(r"standard\s*/\s*tdd", line, re.I):
+            continue
+        if re.search(r"验证 Profile[^|\n]*\|\s*tdd\b", line, re.I):
+            return True
+        if re.search(r"\|\s*AC-\d+\s*\|[^|\n]*\|\s*TDD\b", line, re.I):
+            return True
+    return False
+
+
+def _has_tdd_red_green(verify: str) -> bool:
+    has_red = re.search(r"红|失败|fail(?:ed)?\b", verify, re.I)
+    has_green = re.search(r"绿|通过|pass(?:ed)?\b", verify, re.I)
+    return bool(has_red and has_green)
+
+
+def _docs_writeback_filled(docs: str) -> bool:
+    impact_line = ""
+    for line in docs.splitlines():
+        if "影响长期事实" in line:
+            impact_line = line
+            break
+    if not impact_line or re.search(r"是\s*/\s*否", impact_line):
+        return False
+    if re.search(r"[：:]\s*否\b", impact_line):
+        return True
+    if re.search(r"[：:]\s*是\b", impact_line):
+        updated = re.search(r"已更新文件[：:]\s*(\S+)", docs)
+        if updated and updated.group(1) not in ("无", "/", "否"):
+            return True
+        if re.search(r"(?<!AC )跳过原因[：:]\s*\S", docs):
+            return True
+        return False
+    return False
+
+
+_FEEDBACK_SOURCES = ("无", "故障", "验证失败", "审查发现", "用户变更", "生产指标")
+_FEEDBACK_ACTIONS = ("无", "已纳入本次变更契约", "已更新长期文档", "已另开任务")
+
+
+def _section_kv(section: str, key: str) -> str:
+    for line in section.splitlines():
+        match = re.search(rf"{re.escape(key)}[：:]\s*(.*)$", line.strip())
+        if match:
+            return match.group(1).strip()
+    return ""
+
+
+def feedback_writeback_errors(path_name: str, text: str) -> list[str]:
+    """Incident/verification/review facts must flow back into this contract, docs, or a follow-up task."""
+    section = parse_section(text, "## 反馈回写")
+    source = _section_kv(section, "反馈来源")
+    note = _section_kv(section, "来源说明")
+    action = _section_kv(section, "回写动作")
+    dest = _section_kv(section, "回写位置")
+    hotfix = path_name.startswith("hotfix-")
+    if not hotfix:
+        for line in parse_section(text, "## 变更契约").splitlines():
+            if re.search(r"standard\s*/\s*tdd", line, re.I):
+                continue
+            if re.search(r"验证 Profile[^|\n]*\|\s*hotfix\b", line, re.I):
+                hotfix = True
+                break
+    errors: list[str] = []
+    if not source or "/" in source or source not in _FEEDBACK_SOURCES:
+        errors.append(f"{path_name}: 「反馈回写」未填写反馈来源")
+        return errors
+    if not action or "/" in action or action not in _FEEDBACK_ACTIONS:
+        errors.append(f"{path_name}: 「反馈回写」未填写回写动作")
+        return errors
+    if hotfix and source == "无":
+        errors.append(f"{path_name}: hotfix 反馈来源不能为无")
+    if source != "无":
+        if not note or note in ("无", "/", "-"):
+            errors.append(f"{path_name}: 反馈来源不是无，但未填写来源说明")
+        if action == "无":
+            errors.append(
+                f"{path_name}: 有反馈来源但回写动作为无（须纳入本次变更契约、更新长期文档或另开任务）"
+            )
+    if action == "已纳入本次变更契约" and not extract_ac_ids(
+        parse_section(text, "## 变更契约")
+    ):
+        errors.append(f"{path_name}: 回写动作为已纳入本次变更契约，但没有 AC-n")
+    if action == "已更新长期文档":
+        docs = parse_section(text, "## 长期文档回写")
+        if not (
+            re.search(r"影响长期事实[：:]\s*是\b", docs)
+            and re.search(r"已更新文件[：:]\s*[^[:space:]|/]", docs)
+        ):
+            errors.append(
+                f"{path_name}: 回写动作为已更新长期文档，但长期文档回写未记录已更新文件"
+            )
+    if action == "已另开任务" and not re.search(
+        r"(T\d+|#?\d{12}|hotfix-|需求)", dest, re.I
+    ):
+        errors.append(f"{path_name}: 回写动作为已另开任务，但回写位置没有任务编号")
+    return errors
 
 
 def has_table_evidence_row(section: str) -> bool:
@@ -441,6 +874,15 @@ def check_run_records(root: Path, errors: list[str], warnings: list[str]) -> Non
                     errors.append(
                         f"{path.name}: p0_count={p0_count} 但未标记「P0已确认放行 | done」"
                     )
+
+            errors.extend(
+                ac_coverage_errors(
+                    path.name,
+                    text,
+                    completed=(completed == "yes"),
+                    verify_skipped=(verify_skipped == "yes"),
+                )
+            )
 
 
 def parse_metric_table(text: str) -> dict[str, str]:
@@ -548,6 +990,7 @@ def cmd_validate(root: Path, manifest: dict, as_json: bool) -> int:
     errors: list[str] = []
     warnings: list[str] = []
     check_skills(root, manifest, errors, warnings)
+    check_forbidden_assets(root, errors)
     check_workflow_skill_refs(root, errors, warnings)
     check_commands(root, errors, warnings)
     check_hooks(root, errors, warnings)
@@ -596,7 +1039,18 @@ def main() -> int:
     p_met = sub.add_parser("metrics", help="Summarize run-record metrics")
     p_met.add_argument("--json", action="store_true")
 
+    p_lint = sub.add_parser("ac-lint", help="Lint AC rows in a run record")
+    p_lint.add_argument("path")
+
+    p_fb = sub.add_parser("feedback-lint", help="Lint 反馈回写 in a run record")
+    p_fb.add_argument("path")
+
     args = parser.parse_args()
+    if args.cmd == "ac-lint":
+        return cmd_ac_lint(Path(args.path))
+    if args.cmd == "feedback-lint":
+        return cmd_feedback_lint(Path(args.path))
+
     root = find_root()
     manifest = load_manifest(root)
 
@@ -611,6 +1065,22 @@ def main() -> int:
     if args.cmd == "metrics":
         return cmd_metrics(root, args.json)
     return 2
+
+
+def cmd_ac_lint(path: Path) -> int:
+    text = path.read_text(encoding="utf-8")
+    errors = ac_ambiguity_errors(path.name, text)
+    for item in errors:
+        print(item)
+    return 1 if errors else 0
+
+
+def cmd_feedback_lint(path: Path) -> int:
+    text = path.read_text(encoding="utf-8")
+    errors = feedback_writeback_errors(path.name, text)
+    for item in errors:
+        print(item)
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":

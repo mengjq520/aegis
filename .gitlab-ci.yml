@@ -22,16 +22,7 @@ aegis-hook-smoke:
     - bash hooks/tests/test-pre-commit-task.sh
     - bash hooks/tests/test-e2e-task-lifecycle.sh
     - bash hooks/tests/test-settings-matchers.sh
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH
-  allow_failure: false
-
-aegis-workflow-smoke:
-  stage: validate
-  image: node:22-alpine
-  script:
-    - node --test workflows/tests/*.test.js
+    - bash hooks/tests/test-ac-coverage.sh
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH

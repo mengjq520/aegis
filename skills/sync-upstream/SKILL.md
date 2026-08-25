@@ -5,6 +5,7 @@ description: 将 upstream 远程仓库的新提交合并到当前分支并推送
 disable-model-invocation: false
 version: 2.1.0
 status: stable
+responsibility: 将 upstream 指定分支同步到当前 fork 对应分支
 targets: [claude]
 tier: optional
 risk: medium

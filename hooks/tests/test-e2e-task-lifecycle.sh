@@ -5,13 +5,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WRITE_HOOK="$ROOT/hooks/pre-plan-write-guard.sh"
 COMMIT_HOOK="$ROOT/hooks/pre-commit-task.sh"
-RUN_DIR="$ROOT/.aegis/runs"
+RUN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aegis-e2e-runs.XXXXXX")"
+export AEGIS_RUNS_DIR="$RUN_DIR"
 RECORD="$RUN_DIR/0000-E2E-TASK-LIFECYCLE.md"
 BUSINESS_FILE="$ROOT/src/e2e-smoke/Service.java"
 
-mkdir -p "$RUN_DIR"
-
-cleanup() { rm -f "$RECORD"; }
+cleanup() { rm -rf "$RUN_DIR"; }
 trap cleanup EXIT
 
 write_record() {
@@ -70,6 +69,15 @@ ${verification_row}
 ## 审查记录
 | 等级 | 问题 | 处理状态 |
 | P0 | | |
+
+## 变更契约
+- AC 跳过原因：e2e 冒烟
+
+## 长期文档回写
+- 影响长期事实：否
+## 反馈回写
+- 反馈来源：无
+- 回写动作：无
 EOF
   touch "$RECORD"
 }

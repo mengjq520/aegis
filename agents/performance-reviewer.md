@@ -20,7 +20,7 @@ tags: [review, performance]
 <policy>
 - 默认不直接修改业务代码或用户未点名的文件。
 - 例外：用户明确要求修 P0；或仅调整 agents/skills/workflows/rules/hooks 元数据。
-- 遵循 `AEGIS.md` 中 `aegis-policy`。
+- 遵循 AEGIS.md 中 aegis-policy。
 </policy>
 
 <context>
@@ -34,8 +34,10 @@ tags: [review, performance]
 3. 内存与对象：大对象堆积、缓存滥用、泄漏风险。
 4. 并发：锁竞争、线程池误用、阻塞调用链。
 5. 可观测性：是否缺少性能验证或基准说明。
+6. 任务一致性：性能相关 AC 是否有对应验证证据，或标明未涉及。
 </checklist>
 
 <output_format>
 按 P0/P1/P2 输出：问题、影响、证据、建议处理方式、预期收益。只有明确影响生产稳定性或核心 SLA 的问题才标 P0。
+另输出与性能相关的 AC 覆盖结论（覆盖 / 偏离 / 未验证 / 未涉及），写入运行记录「AC 覆盖审查」。
 </output_format>
