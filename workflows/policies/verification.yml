@@ -1,0 +1,66 @@
+name: 统一验证策略
+description: 所有开发 Workflow 共用的验证命令选择、Sensor、反馈环和证据规则
+profiles:
+  standard:
+    required: [测试/构建, Lint/格式, 类型检查/编译, Git Diff]
+    note: 普通任务和新功能使用；按实际技术栈选择存在的命令，无法执行必须记录原因。
+  hotfix:
+    required: [原故障反馈环, 直接相关测试, Git Diff]
+    note: 只缩小范围，不降低证据要求；原故障反馈环必须由红转绿。
+  tdd:
+    required: [失败用例先红, 实现后转绿, Git Diff]
+    note: 仅当变更契约「验证 Profile」为 tdd，或任一 AC 验证方式标明 TDD。先有失败测试再改实现；禁止先写实现再补测试。不作为所有任务默认。
+  design:
+    required: [任务事实核对, 代码现状证据, 外部来源核对]
+    note: 不执行代码构建；无外部来源时把该项标记 skipped 并说明原因。
+priority:
+  - 任务计划或需求明确指定的验证方式。
+  - 项目 README / USAGE / CONTRIBUTING 中明确写出的测试命令。
+  - 项目标准配置中的命令：package.json、Makefile、pom.xml、build.gradle、pyproject.toml 等。
+  - 语言或框架常规命令：类型检查、单元测试、lint、构建。
+  - 找不到自动化命令时，输出人工验证建议，不臆造命令。
+execution_rules:
+  - 优先执行范围最小、反馈最快的命令。
+  - 涉及数据库、外部服务、生产环境或破坏性操作时，必须先询问用户。
+  - 命令失败时进入 Modify→Compile→Test→Analyze→Fix→Retest 反馈环；默认最多自动修复 3 轮，并把 retry_count 写入运行记录。
+  - 达到重试上限仍失败时进入 FAILED 或 WAITING_HUMAN，记录失败原因，不得掩盖失败继续声称完成。
+  - 无法运行测试时，必须在最终报告中列出未验证项。
+required_sensors:
+  - name: 测试/构建
+    purpose: 验证行为和集成基本可用
+    on_failure: failed 进入阻断或修复循环
+  - name: Lint/格式
+    purpose: 捕获低级质量问题
+    on_failure: 可自动修复的先修复，不可修复的记录
+  - name: 类型检查/编译
+    purpose: 捕获接口和类型错误
+    on_failure: failed 必须阻断
+  - name: Git Diff
+    purpose: 确认实际变更文件、范围和可回滚边界
+    on_failure: 无 git status、git diff 或变更文件清单时不得完成交付
+recommended_sensors:
+  - name: 安全扫描
+    scenario: 涉及输入、权限、配置、密钥
+  - name: 依赖检查
+    scenario: 修改依赖或构建配置
+  - name: 覆盖率
+    scenario: 修改核心逻辑
+  - name: 架构边界检查
+    scenario: 跨模块改动
+  - name: 日志/运行反馈
+    scenario: 服务可启动场景
+record_fields:
+  - name: AC
+    description: 覆盖的验收条款 ID，如 AC-1；一条证据可覆盖多条 AC
+  - name: 命令/方式
+    description: 实际执行的命令或人工验证建议
+  - name: 结果
+    description: passed / failed / skipped / blocked
+  - name: 证据
+    description: 关键输出、失败摘要或跳过原因
+output_rules:
+  - 结果必须写入当前 `.claude/.aegis/runs/<task_id>.md` 的验证记录和度量。
+  - 确定性工具结果优先于主观判断；跳过任何必需项都必须说明原因。
+  - 运行记录没有真实命令/方式和结果证据时，不得把验证或任务标记完成。
+  - 每个 AC 至少对应一条验证记录；无独立验收条款时必须填写「AC 跳过原因」。
+  - 验证 Profile 为 tdd 时，验证记录必须同时有失败（红）和通过（绿）证据。

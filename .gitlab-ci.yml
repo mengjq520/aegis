@@ -1,0 +1,31 @@
+stages:
+  - validate
+
+aegis-harness-validate:
+  stage: validate
+  image: python:3.12-alpine
+  script:
+    - python3 skills/scripts/aegis_harness.py validate
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+  allow_failure: false
+
+aegis-hook-smoke:
+  stage: validate
+  image: bash:5.2
+  before_script:
+    - apk add --no-cache git bash python3
+  script:
+    - bash hooks/tests/test-pre-tool-bash-guard.sh
+    - bash hooks/tests/test-pre-plan-write-guard.sh
+    - bash hooks/tests/test-pre-commit-task.sh
+    - bash hooks/tests/test-e2e-task-lifecycle.sh
+    - bash hooks/tests/test-settings-matchers.sh
+    - bash hooks/tests/test-session-compact-restore.sh
+    - bash hooks/tests/test-archive-completed-runs.sh
+    - bash hooks/tests/test-ac-coverage.sh
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+  allow_failure: false

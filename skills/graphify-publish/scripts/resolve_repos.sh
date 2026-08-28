@@ -1,27 +1,24 @@
 #!/usr/bin/env bash
-# 解析仓库列表：参数传入或从 rules/graphify.md 读取 "## 仓库列表" 小节。
+# 解析仓库列表：参数传入或从 graphify.env 的 GRAPHIFY_REPOS 变量读取。
 # 输出：有效仓库路径（每行一个）到 stdout；跳过/错误到 stderr。
 # 退出码：有效仓库数 < 2 时返回 1。
 set -euo pipefail
 
-RULES_FILE="rules/graphify.md"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+
+# 加载 graphify.env（与 graphify-env.sh 一致）
+if [[ -f "$REPO_ROOT/graphify.env" ]]; then
+  source "$REPO_ROOT/graphify.env"
+fi
 
 if [ "$#" -gt 0 ]; then
   candidates=("$@")
+elif [ -n "${GRAPHIFY_REPOS:-}" ]; then
+  IFS=' ' read -ra candidates <<< "$GRAPHIFY_REPOS"
 else
-  if [ ! -f "$RULES_FILE" ]; then
-    echo "错误：未传参数，且找不到 $RULES_FILE" >&2
-    exit 1
-  fi
-  mapfile -t candidates < <(awk '
-    /^## 仓库列表/ { in_section=1; next }
-    /^## / && in_section { in_section=0 }
-    in_section && /^[-*] / { sub(/^[-*] */, ""); print }
-  ' "$RULES_FILE")
-  if [ "${#candidates[@]}" -eq 0 ]; then
-    echo "错误：$RULES_FILE 中未找到 ## 仓库列表 小节或列表为空" >&2
-    exit 1
-  fi
+  echo "错误：未传参数，且 graphify.env 中未配置 GRAPHIFY_REPOS" >&2
+  exit 1
 fi
 
 valid=()

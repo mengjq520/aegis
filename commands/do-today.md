@@ -1,6 +1,7 @@
 ---
-description: 拉取今日待办，推荐候选任务，并引导进入 do-task
-argument-hint: [关注范围]
+description: 我的待办唯一入口：拉取在办计划
+argument-hint: [关注范围，可选]
 ---
 
-按 `.claude/workflows/do-today.yml` 执行。
+加载并执行 `.claude/skills/dev-inbox/SKILL.md`。
+选中某条后再把编号交给 `/dev-hub`。

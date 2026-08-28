@@ -3,9 +3,12 @@ name: sync-upstream
 type: skill
 description: 将 upstream 远程仓库的新提交合并到当前分支并推送至 origin。触发：同步上游、sync upstream、upstream 同步、合并上游、拉取上游。
 disable-model-invocation: false
-version: 2.0.0
+version: 2.1.0
 status: stable
+responsibility: 将 upstream 指定分支同步到当前 fork 对应分支
 targets: [claude]
+tier: optional
+risk: medium
 triggers:
   - 同步 upstream
   - 同步上游
@@ -15,10 +18,36 @@ triggers:
   - 拉取 upstream
   - 拉取上游
   - upstream sync
-scripts:
-  - scripts/sync_upstream.sh
+dependencies:
+  mcp: []
+  scripts:
+    - scripts/sync_upstream.sh
+inputs:
+  - name: branch
+    required: false
+    description: 目标分支；默认当前分支
+outputs:
+  - name: sync_result
+    format: both
+    description: 合并与推送结果；JSON 含 branch、upstream_range、status
+boundaries:
+  - 执行前确认已配置 upstream remote
+  - 出现冲突时停止并交由用户解决，禁止强推覆盖
+  - 不修改无关业务文件；仅 git fetch/merge/push 流程
+  - 推送 origin 前应向用户确认（高影响）
+failure_codes:
+  - code: UPSTREAM_MISSING
+    meaning: 未配置 upstream remote
+  - code: MERGE_CONFLICT
+    meaning: 合并冲突，须用户手动解决
+  - code: PUSH_REJECTED
+    meaning: 推送 origin 被拒绝
+  - code: USER_GATE_REQUIRED
+    meaning: 用户未确认推送
+gates:
+  - user-confirm
 tags: [git, sync, upstream]
-updated: 2026-07-15
+updated: 2026-08-01
 ---
 
 # 同步 Upstream

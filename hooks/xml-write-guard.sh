@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse (Write|Edit): block direct .xml writes; use a safe XML edit process.
+# PreToolUse (Write|Edit|MultiEdit): block direct .xml writes; use a safe XML edit process.
 set -euo pipefail
 
 if [[ "${ALLOW_XML_DIRECT_WRITE:-0}" == "1" ]]; then
@@ -42,7 +42,7 @@ while IFS= read -r raw_path; do
   lower_path="$(printf "%s" "${raw_path}" | tr '[:upper:]' '[:lower:]')"
   if [[ "${lower_path}" == *.xml ]]; then
     cat >&2 <<EOF
-[XML-GUARD] Direct XML editing is blocked (see CLAUDE.md policy).
+[XML-GUARD] Direct XML editing is blocked (see AEGIS.md policy).
 [XML-GUARD] File: ${raw_path}
 [XML-GUARD] Use a confirmed safe XML edit process before changing XML files.
 $(if [[ -f "${SKILL_SCRIPT}" ]]; then printf '[XML-GUARD] Local helper: bash "%s" --file "%s" --old "<old>" --new "<new>"\n' "${SKILL_SCRIPT}" "${raw_path}"; else printf '[XML-GUARD] No project helper found. Use a trusted global xml-encoding-safe-edit skill or ask the user to approve a safe byte-preserving edit script.\n'; fi)

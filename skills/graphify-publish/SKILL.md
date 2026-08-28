@@ -3,64 +3,126 @@ name: graphify-publish
 type: skill
 description: 将多个仓库的局部图谱合并为统一知识图谱，产出 graph.json.gz、GRAPH_REPORT.md、team-manifest.json。触发：发布统一图谱、合并多仓图谱、更新团队图谱。
 disable-model-invocation: false
-version: 2.0.0
+version: 2.1.0
 status: stable
+responsibility: 解决多仓局部图谱合并为团队统一图谱并发布的问题
 targets: [claude]
+tier: extension
+risk: low
 triggers:
   - 发布统一图谱
   - 合并多仓图谱
   - 更新团队图谱
   - 发布图谱
   - graphify-publish
-scripts:
-  - scripts/resolve_repos.sh
-  - scripts/update_repos.sh
-  - scripts/merge_and_cluster.sh
-  - scripts/generate_manifest.sh
-  - scripts/publish.sh
-  - scripts/run_all.sh
+dependencies:
+  mcp: []
+  scripts:
+    - scripts/resolve_repos.sh
+    - scripts/update_repos.sh
+    - scripts/merge_and_cluster.sh
+    - scripts/generate_manifest.sh
+    - scripts/publish.sh
+    - scripts/run_all.sh
+inputs:
+  - name: repos
+    required: false
+    description: 仓库绝对路径列表；缺省读 graphify.env 的 GRAPHIFY_REPOS
+outputs:
+  - name: publish_artifacts
+    format: both
+    description: 统一图谱产物路径（graph.json.gz、GRAPH_REPORT.md、team-manifest.json）
+boundaries:
+  - 优先执行 scripts/run_all.sh，不手工拆成零散 git/graphify 命令
+  - 不修改各业务仓业务代码，只更新图谱产物
+  - 仓库列表未配置且未传参时停止并提示
+  - 单仓建图/增量更新走 graphify，不要用本 Skill 代替
+failure_codes:
+  - code: REPOS_UNCONFIGURED
+    meaning: 未传 repos 且 GRAPHIFY_REPOS 未配置
+  - code: MERGE_FAILED
+    meaning: 多仓合并或聚类失败
+  - code: PUBLISH_FAILED
+    meaning: 产物生成或发布步骤失败
+gates:
+  - none
 tags: [graphify, knowledge-graph, publish]
-updated: 2026-07-15
+updated: 2026-08-01
 ---
 
 # graphify 统一图谱发布
 
-将多个独立仓库的局部图谱合并为一张跨仓统一知识图谱。
+将多个独立仓库的局部图谱合并为一张跨仓统一知识图谱，供全团队使用。
 
-## 用法
+架构师操作参考：[Graphify 架构师操作手册](references/architect-operation-manual.md)。
 
-```bash
-bash scripts/run_all.sh [<repo1> <repo2> ...]
+## 参数
+
+调用时传入仓库列表（绝对路径），每个仓库需已有 `.claude/graphify/graph.json`：
+
+```
+/graphify-publish <repo1> <repo2> ...
 ```
 
-- 传参数：使用指定的仓库绝对路径列表。
-- 不传参数：从 `rules/graphify.md` 的 `## 仓库列表` 小节读取默认仓库。
-
-**AI 执行指令：直接执行上述命令，不要自行拆解成单条 git/graphify 命令逐一手动执行。**
+若未传参数，从项目 `graphify.env` 的 `GRAPHIFY_REPOS` 读取默认配置。
 
 ## 前置条件
 
 - `graphify` CLI 已安装（`pip install graphifyy`）
-- 每个仓库目录存在且执行过 `graphify update`，已有 `.claude/graphify/graph.json`
-- 至少 2 个有效仓库（脚本自动校验，不足则终止）
+- 每个仓库目录存在且已有 `.claude/graphify/graph.json`
+- 至少 2 个仓库
 
-## 脚本总览
+## 执行步骤
 
-| 脚本                   | 职责                           | 输入                                | 输出                                                                                | 失败处理                                                                            |
-| ---------------------- | ------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `run_all.sh`           | 端到端编排入口                 | 命令行 args：`[repo...]`            | 最终产物写入 `graphify/`                                                            | 任一步失败即停止，清理临时目录                                                      |
-| `resolve_repos.sh`     | 解析仓库列表并校验路径         | args 或 `rules/graphify.md`         | stdout：有效仓库路径（每行一个）                                                    | 有效数 < 2 则 exit 1，跳过不存在的仓库到 stderr                                     |
-| `update_repos.sh`      | 逐仓执行 `graphify update`     | stdin：仓库路径列表                 | stdout：更新后仍有 graph.json 的仓库路径                                            | 更新失败不中断（仅警告），缺少 graph.json 则剔除，剩余 < 2 则 exit 1                |
-| `merge_and_cluster.sh` | 合并图谱 → 重聚类 → 压缩       | 参数：临时目录；stdin：仓库路径列表 | 临时目录下：`graph.json`、`graph.json.gz`、`GRAPH_REPORT.md`                        | 任一步失败即 exit 1，不动最终目录                                                   |
-| `generate_manifest.sh` | 生成 team-manifest.json        | 参数：临时目录；stdin：仓库路径列表 | 临时目录下：`team-manifest.json`                                                    | key 重名自动消歧（追加父目录名）；任一仓的 git ref 获取失败不中断（记录为 unknown） |
-| `publish.sh`           | 校验完整性后原子搬迁到最终目录 | 参数：临时目录、最终输出目录        | `graphify/graph.json.gz`、`graphify/GRAPH_REPORT.md`、`graphify/team-manifest.json` | 三件产物缺一不可，否则拒绝搬迁并保留旧制品                                          |
+### Step 1：确认仓库列表
 
-## 原则
+从参数或 `graphify.env` 获取仓库路径，跳过不存在的仓库。不足 2 个则终止。
 
-- **全部工作在临时目录完成**，三件产物齐全后才原子搬迁到 `graphify/`，避免半成品覆盖旧制品。
-- `graphify update` 失败不阻断流程（各仓可能已有最新图谱），但缺少 `.claude/graphify/graph.json` 的仓库会被剔除。
-- 冲突不影响发布（合并的是图谱 JSON，不是代码），若有异常以 stderr 输出为准。
+### Step 2：更新各仓局部图谱
+
+对每个仓库执行增量更新：
+
+```bash
+cd <repo> && graphify update . 2>/dev/null || true
+```
+
+确认每个仓库的 `.claude/graphify/graph.json` 存在。
+
+### Step 3：合并图谱
+
+```bash
+OUT="<aegis_root>/graphify"
+mkdir -p "$OUT"
+
+graphify merge-graphs \
+  <repo1>/.claude/graphify/graph.json \
+  <repo2>/.claude/graphify/graph.json \
+  ... \
+  --out "$OUT/graph.json"
+```
+
+### Step 4：重聚类 + 生成报告
+
+```bash
+graphify cluster-only "$OUT" --graph "$OUT/graph.json" --no-viz 2>/dev/null || true
+```
+
+### Step 5：压缩
+
+```bash
+gzip -kf "$OUT/graph.json"
+```
+
+### Step 6：生成 team-manifest.json
+
+用 Python 生成 manifest，记录各仓 git ref、节点/边数量、更新时间。sources 的 key 取各仓目录名的最后一段。
+
+### Step 7：输出确认
+
+```bash
+ls -lh "$OUT/graph.json.gz" "$OUT/GRAPH_REPORT.md" "$OUT/team-manifest.json"
+```
 
 ## 发布后
 
-在 aegis-platform 提交 `graphify/` 三个制品（`graph.json.gz`、`GRAPH_REPORT.md`、`team-manifest.json`），各仓更新 `.claude` 子模块指针即可。
+在 aegis-platform 提交 `graphify/` 制品（`graph.json.gz`、`GRAPH_REPORT.md`、`team-manifest.json`），各仓更新 `.claude` 子模块指针即可。

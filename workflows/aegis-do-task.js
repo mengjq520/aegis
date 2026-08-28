@@ -3,8 +3,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = process.cwd();
-const frameworkRoot = fs.existsSync(path.join(root, ".claude"))
-  ? path.join(root, ".claude")
+const deployed = path.join(root, ".claude");
+const frameworkRoot = fs.existsSync(path.join(deployed, "AEGIS.md"))
+  ? deployed
   : root;
 
 function listFiles(dir, suffix) {

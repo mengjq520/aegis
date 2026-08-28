@@ -2,8 +2,11 @@
 # UserPromptSubmit: 每次用户提问时自动 graphify query，无需手动 /graphify
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/_json_utils.sh"
+
 INPUT=$(cat)
-PROMPT=$(echo "$INPUT" | jq -r '.prompt // empty')
+PROMPT=$(echo "$INPUT" | json_get "prompt")
 [[ -z "$PROMPT" ]] && exit 0
 
 ROOT="${CLAUDE_PROJECT_DIR:-}"
@@ -73,10 +76,5 @@ if [[ -n "$EXTRA" ]]; then
 ${EXTRA}"
 fi
 
-jq -n --arg ctx "$MSG" '{
-  hookSpecificOutput: {
-    hookEventName: "UserPromptSubmit",
-    additionalContext: $ctx
-  }
-}'
+json_context "$MSG" "UserPromptSubmit"
 exit 0

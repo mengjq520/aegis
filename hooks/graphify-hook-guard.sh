@@ -2,6 +2,9 @@
 # PreToolUse: graphify 优先 — Read/Glob/Grep/Bash 搜索前注入强制提示
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/_json_utils.sh"
+
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
 
 # shellcheck disable=SC1091
@@ -19,19 +22,14 @@ NUDGE_SEARCH='MANDATORY: .claude/graphify/graph.json 已存在。禁止直接 Gr
 emit_nudge() {
   local text="$1"
   local event="${2:-PreToolUse}"
-  jq -n --arg ctx "$text" --arg ev "$event" '{
-    hookSpecificOutput: {
-      hookEventName: $ev,
-      additionalContext: $ctx
-    }
-  }'
+  json_context "$text" "$event"
 }
 
 case "$MODE" in
   read)
-    T=$(echo "$INPUT" | jq -r '.tool_input // {}')
-    FP=$(echo "$T" | jq -r '.file_path // .path // empty')
-    PAT=$(echo "$T" | jq -r '.pattern // empty')
+    FP=$(echo "$INPUT" | json_get "file_path")
+    [[ -z "$FP" ]] && FP=$(echo "$INPUT" | json_get "path")
+    PAT=$(echo "$INPUT" | json_get "pattern")
     TARGET="${FP}${PAT}"
     TARGET_LOWER=$(echo "$TARGET" | tr '[:upper:]' '[:lower:]')
     # 跳过图谱目录自身
@@ -49,7 +47,7 @@ case "$MODE" in
     exit 0
     ;;
   search)
-    CMD=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
+    CMD=$(echo "$INPUT" | json_get "command")
     if echo "$CMD" | grep -qE '(grep|ripgrep|rg |find |fd |ack |ag )'; then
       emit_nudge "$NUDGE_SEARCH"
     fi

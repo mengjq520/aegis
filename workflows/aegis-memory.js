@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = process.cwd();
-const frameworkRoot = fs.existsSync(path.join(root, ".claude"))
+const frameworkRoot = fs.existsSync(path.join(root, ".claude", "AEGIS.md"))
   ? path.join(root, ".claude")
   : root;
 

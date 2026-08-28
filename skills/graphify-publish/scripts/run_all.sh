@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # graphify-publish 端到端编排入口
 # 用法：bash scripts/run_all.sh [<repo1> <repo2> ...]
-# 不传参数时从 rules/graphify.md 读取仓库列表。
+# 不传参数时从 graphify.env 的 GRAPHIFY_REPOS 读取仓库列表。
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
