@@ -25,6 +25,7 @@
 | 主产出   | **设计方案** Markdown（G4）→ 回填 `design_description`                           |
 | Workflow | `design-task.yml`                                                                |
 | 禁止     | 改业务代码；用多题 P1 代替方案正文；**把生成 Excel/清单文件/代码当作本模式完成** |
+| run record | **不产生**（模式 A 不写业务 code/config/SQL，不触发 AEGIS §4 的 run record 边界；留痕 = G5 回填 dev-hub `design_description` 成功） |
 
 ### 2.1 design_description 空模板判定
 
