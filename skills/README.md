@@ -45,4 +45,4 @@ python3 skills/scripts/aegis_harness.py validate
 判断是否拆分 Skill 时，先问“它是否在解决另一类可独立复用的问题”，而不是“它是否有另一个
 步骤、命令或输出”。
 
-**控制：** 新建走 `/add-skill`（`add-capability.yml`）。落盘后 `python3 skills/scripts/aegis_harness.py validate` 硬拦——未进清单、多个 `responsibility`、已收拢的拆分路径复活，一律 FAIL。CI 已跑 validate。
+**控制：** 新建走 `workflows/add-capability.yml`。落盘后 `python3 skills/scripts/aegis_harness.py validate` 硬拦——未进清单、多个 `responsibility`、已收拢的拆分路径复活，一律 FAIL。CI 已跑 validate。

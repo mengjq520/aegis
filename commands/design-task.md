@@ -7,4 +7,4 @@ argument-hint: <任务编号 T…>
 任务编号为 `$ARGUMENTS`。
 
 - 主输入：需求背景 + 需求描述 → 主产出：设计方案
-- 见 `skills/decompose-story/references/task-modes.md` 与 `design-proposal.md`
+- 见 `skills/decompose-story` 模式 A（`task-modes.md`、`references/design-proposal.md`、`template/design-proposal.md`）

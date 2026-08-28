@@ -11,7 +11,7 @@ steps:
       主会话加载 `.claude/skills/decompose-story/SKILL.md`（任务分支 · 模式 A）。
       禁止跳过 Skill 盲调 MCP。
       G0–G5、处理模式 A（需求背景+描述 → 设计方案）、回填均由 Skill 执行
-      （`task-modes.md` / `gates.md` / `design-proposal.md`）。本文件不重复这些步骤。
+      （`task-modes.md` / `gates.md` / `design-proposal.md` / `template/design-proposal.md`）。本文件不重复这些步骤。
       标题实为「开发」→ 立即改道 `do-task.yml`。
       为 ${input.task_id} 创建或恢复 `.claude/.aegis/runs/${input.task_id}.md`。
       验收标准编号为 `AC-n`，写入运行记录变更契约；设计验证证据引用对应 AC。

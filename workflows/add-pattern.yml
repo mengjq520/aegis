@@ -40,7 +40,7 @@ steps:
 
   - name: 更新索引和教训库
     run: |
-      调用 .claude/workflows/aegis-memory.js（op=distill，task_id=${input.task_id}）查看现有经验上下文；
+      调用 .claude/workflows/scripts/aegis-memory.js（op=distill，task_id=${input.task_id}）查看现有经验上下文；
       人工确认后，同步更新：
       - .claude/.aegis/memory/lessons.md
       - .claude/.aegis/memory/patterns-index.md

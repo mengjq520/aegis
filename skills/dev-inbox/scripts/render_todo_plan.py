@@ -6,7 +6,7 @@ Library module only — imported in-process by fetch_todo.py, no standalone CLI.
 并把结果落盘成临时 JSON 再喂给本模块，绕开 fetch_todo.py 这个唯一入口。
 
 Field contract: ../references/api-contract.md
-Output contract: ../references/output-template.tmpl  （唯一输出模板；禁止在 Agent 侧改写）
+Output contract: ../template/output-template.tmpl  （唯一输出模板；禁止在 Agent 侧改写）
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ STATUS_RANK = {
     "已暂停": 4,
 }
 
-TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "references" / "output-template.tmpl"
+TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "template" / "output-template.tmpl"
 PLACEHOLDERS = (
     "{{整理时间}}",
     "{{产品线}}",

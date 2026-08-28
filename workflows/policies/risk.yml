@@ -13,7 +13,6 @@ levels:
       - ".claude/workflows/**"
       - ".claude/rules/**"
       - ".claude/commands/**"
-      - ".claude/output-styles/**"
       - ".claude/.aegis/**"
       - ".claude/AEGIS.md"
       - ".claude/.gitlab-ci.yml"

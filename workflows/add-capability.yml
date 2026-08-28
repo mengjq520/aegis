@@ -28,7 +28,8 @@ steps:
       agent：写清职责边界、P0/P1/P2 输出、禁止事项以及默认只报告的规则。
       skill：写清触发条件、执行步骤、依赖、输入输出、failure_codes 和 gates；可以包含解决该类
       问题所需的查询、分析、生成、验证、交付步骤及操作变体，但不得扩展到另一类问题。需要脚本时
-      放到 `skills/${input.name}/scripts/`；跨问题类组合才创建 Workflow。
+      放到 `skills/${input.name}/scripts/`；跨问题类组合才创建 Workflow。Workflow 确定性脚本放
+      `workflows/scripts/`，禁止与入口 yml 平级。
   - name: 更新 Skill 清单（条件步骤）
     run: |
       仅 skill 执行：所有开发人员必用的能力加入 `skills/install-manifest.json` core，其余加入
