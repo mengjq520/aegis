@@ -1,6 +1,6 @@
 # Aegis 任务运行记录
 
-> 文件路径：`.claude/.aegis/runs/<task_id>.md`（业务仓 `.claude/` 下，与常驻入口 `AGENTS.md` 所导入的框架目录同级；Aegis 源仓内为 `.aegis/runs/<task_id>.md`）
+> 文件路径：`.claude/.aegis/runs/<task_id>.md`（业务仓 `.claude/` 下，与常驻入口 `AGENTS.md` 所导入的框架目录同级；Aegis 源仓内为 `.aegis/runs/<task_id>.md`）。`COMPLETED` 且完成日早于今天的记录，由 SessionStart 移到 `runs/archive/`。`FAILED` 不归档，下次会话继续改。
 
 ## 基本信息
 

@@ -40,6 +40,7 @@
 - STATE: `PENDING → ANALYZING → PLANNING → EXECUTING → VALIDATING → REVIEWING → WAITING_GATE → COMPLETED`.
 - EXCEPTION: `FAILED`; missing decision/authorization: `WAITING_HUMAN`.
 - Every state transition MUST write evidence to `.claude/.aegis/runs/<task_id>.md`.
+- SessionStart MUST move `runs/*.md` whose 任务状态 is `COMPLETED` and whose 完成时间 calendar day is before today into `runs/archive/`. MUST NOT archive `FAILED`, in-progress records, or `<!-- aegis:sample-fixture -->`. Active Hooks MUST scan only `runs/*.md`, not `archive/`.
 - `completed=yes` IFF:
   - required stages are `done`, or `skipped` with reason;
   - verification has real command/result evidence;
@@ -133,6 +134,7 @@ bash hooks/tests/test-pre-commit-task.sh
 bash hooks/tests/test-e2e-task-lifecycle.sh
 bash hooks/tests/test-settings-matchers.sh
 bash hooks/tests/test-session-compact-restore.sh
+bash hooks/tests/test-archive-completed-runs.sh
 bash hooks/tests/test-ac-coverage.sh
 ```
 

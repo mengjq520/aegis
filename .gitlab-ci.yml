@@ -23,6 +23,7 @@ aegis-hook-smoke:
     - bash hooks/tests/test-e2e-task-lifecycle.sh
     - bash hooks/tests/test-settings-matchers.sh
     - bash hooks/tests/test-session-compact-restore.sh
+    - bash hooks/tests/test-archive-completed-runs.sh
     - bash hooks/tests/test-ac-coverage.sh
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"

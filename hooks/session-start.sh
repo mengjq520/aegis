@@ -37,8 +37,10 @@ Slash 命令：
 策略: AEGIS.md <policy id="aegis-policy">
 INFO
 
-# === 检测未完成任务 ===
 RUN_DIR="$(aegis_runs_dir "$AEGIS_DIR")"
+bash "${SCRIPT_DIR}/archive-completed-runs.sh" "$RUN_DIR" || true
+
+# === 检测未完成任务 ===
 if [[ ! -d "$RUN_DIR" ]]; then
   exit 0
 fi
@@ -59,7 +61,7 @@ for record in "${all_records[@]}"; do
   grep -q '<!-- aegis:sample-fixture -->' "$record" 2>/dev/null && continue
 
   in_progress=false
-  if grep -qE '当前阶段[[:space:]]*\|[[:space:]]*in-progress|状态：in-progress|\| in-progress|任务状态[[:space:]]*\|[[:space:]]*(PENDING|ANALYZING|PLANNING|EXECUTING|VALIDATING|REVIEWING|WAITING_GATE|WAITING_HUMAN)' "$record" 2>/dev/null; then
+  if grep -qE '当前阶段[[:space:]]*\|[[:space:]]*in-progress|状态：in-progress|\| in-progress|任务状态[[:space:]]*\|[[:space:]]*(PENDING|ANALYZING|PLANNING|EXECUTING|VALIDATING|REVIEWING|WAITING_GATE|WAITING_HUMAN|FAILED)|status:[[:space:]]*FAILED' "$record" 2>/dev/null; then
     in_progress=true
   fi
   [[ "$in_progress" == true ]] || continue
@@ -76,7 +78,9 @@ for record in "${all_records[@]}"; do
     fi
   fi
 
-  if grep -qE '\| blocked' "$record" 2>/dev/null; then
+  if grep -qE '任务状态[[:space:]]*\|[[:space:]]*FAILED|^status:[[:space:]]*FAILED' "$record" 2>/dev/null; then
+    pending_tasks+=("$task_id（FAILED，继续修复）")
+  elif grep -qE '\| blocked' "$record" 2>/dev/null; then
     blocked_stage=$(grep -E '\| blocked' "$record" 2>/dev/null | head -1 | awk -F'|' '{print $1}' | xargs)
     blocked_tasks+=("$task_id（阻断于：${blocked_stage}）")
   else

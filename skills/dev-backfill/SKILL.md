@@ -55,22 +55,23 @@ updated: 2026-08-13
 
 ## 字段说明与提取策略
 
-| 字段                  | 类型          | 必填 | 提取来源                                              |
-| --------------------- | ------------- | ---- | ----------------------------------------------------- |
-| `task_nums`           | string        | ✅   | 从用户消息中提取任务编号；若未提及，**必须询问用户**  |
-| `edit_description`    | string        |      | 从对话中提取：本次修改了什么、为什么修改              |
-| `design_description`  | string        |      | 从对话中提取：技术方案、实现思路、架构设计            |
-| `compatible_desc`     | string        |      | 提取：接口兼容性、数据格式变更、向下兼容说明          |
-| `publish_desc`        | string        |      | 提取：发布注意事项、部署说明、配置变更                |
-| `modify_summary`      | string        |      | 提取：补充说明、特殊情况、备注信息                    |
-| `suggestion`          | string        |      | 提取：测试建议、验证方法、测试用例关注点              |
-| `out_program`         | string        |      | 提取：涉及的输出程序、服务名、模块名                  |
-| `modified_file`       | string        |      | 提取：所有涉及修改的文件路径清单                      |
-| `integrate_attention` | string        |      | 提取：集成注意事项、依赖变更、接口调用方需注意的内容  |
-| `table_modify`        | string        |      | 提取：数据库表结构变更、新增字段、索引变更等          |
-| `switch_menu_config`  | string        |      | 提取：开关/菜单/配置项的变更内容                      |
-| `remark`              | string        |      | 提取：其他备注说明                                    |
-| `efficiency_type`     | array[string] |      | 固定值：`["aigcDesignOtherTools"]`（不可更改）        |
+| 字段                  | 类型          | 必填 | 提取来源                                                                                                                                             |
+| --------------------- | ------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task_nums`           | string        | ✅   | 从用户消息中提取任务编号；若未提及，**必须询问用户**                                                                                                 |
+| `edit_description`    | string        |      | 从对话中提取：本次修改了什么、为什么修改                                                                                                             |
+| `design_description`  | string        |      | 从对话中提取：技术方案、实现思路、架构设计                                                                                                           |
+| `compatible_desc`     | string        |      | 提取：接口兼容性、数据格式变更、向下兼容说明                                                                                                         |
+| `publish_desc`        | string        |      | 提取：发布注意事项、部署说明、配置变更                                                                                                               |
+| `modify_summary`      | string        |      | 提取：补充说明、特殊情况、备注信息                                                                                                                   |
+| `suggestion`          | string        |      | 提取：测试建议、验证方法、测试用例关注点                                                                                                             |
+| `self_test_desc`      | string        |      | 自测说明：按「自测说明模板」格式生成（见 template/self-test-template.txt），每个场景含 场景N： + 【操作步骤】/【影响范围】/【预期结果】              |
+| `out_program`         | string        |      | 提取：涉及的输出程序、服务名、模块名                                                                                                                 |
+| `modified_file`       | string        |      | 提取：所有涉及修改的文件路径清单                                                                                                                     |
+| `integrate_attention` | string        |      | 提取：集成注意事项、依赖变更、接口调用方需注意的内容                                                                                                 |
+| `table_modify`        | string        |      | 提取：数据库表结构变更、新增字段、索引变更等                                                                                                         |
+| `switch_menu_config`  | string        |      | 提取：开关/菜单/配置项的变更内容                                                                                                                     |
+| `remark`              | string        |      | 提取：其他备注说明                                                                                                                                   |
+| `efficiency_type`     | array[string] |      | 固定值：`["aigcDesignOtherTools"]`（不可更改）                                                                                                       |
 | `append_update`       | boolean       |      | 默认 `true`（追加模式）；若用户说"覆盖"则设为 `false`。**坑**：默认追加会让已有内容的文本字段在二次回填时重复，重复回填同一字段应传 `false` 整体覆盖 |
 
 ## 执行步骤
@@ -89,6 +90,7 @@ updated: 2026-08-13
 - **design_description**：总结技术方案和实现思路
 - **modified_file**：列出所有提及的修改文件
 - **suggestion**：根据改动内容给出测试建议
+- **self_test_desc**：按「自测说明模板」（`template/self-test-template.txt`）生成自测说明
 - 其余字段按需提取，若对话中无相关内容则留空（不传该字段）
 
 ### Step 3：展示给用户确认
@@ -110,16 +112,33 @@ mcp_servers: [
 ]
 
 // 调用 update_task_info，仅传入有值的字段
+// 【硬规则】edit_description / modified_file / suggestion / self_test_desc 四个字段必须各自单独调用一次，
+//           禁止在同一次调用里同时传其中任意两个及以上（同批混推会导致内容挤成一坨、无换行）。
+// 【硬规则】这四个字段值内用 <br/> 作为换行/分段符，多行内容逐条用 <br/> 分隔。
 tool: update_task_info
 params: {
   task_nums: "<从对话或用户输入获取>",
-  edit_description: "<整理的修改说明>",
-  design_description: "<技术方案>",
-  modified_file: "<文件清单>",
-  suggestion: "<测试建议>",
+  edit_description: "<修改说明，多行用 <br/> 分隔>",
   efficiency_type: ["aigcDesignOtherTools"],
   append_update: true,
-  // ... 其他有值的字段
+}
+// 再单独一次调用：
+tool: update_task_info
+params: {
+  task_nums: "<同上>",
+  modified_file: "<文件清单，逐条用 <br/> 分隔>",
+}
+// 再单独一次调用：
+tool: update_task_info
+params: {
+  task_nums: "<同上>",
+  suggestion: "<测试建议，逐条用 <br/> 分隔>",
+}
+// 再单独一次调用：
+tool: update_task_info
+params: {
+  task_nums: "<同上>",
+  self_test_desc: "<自测说明，按 self-test-template.txt 生成，场景间用 <br/> 分隔>",
 }
 ```
 
@@ -136,10 +155,53 @@ params: {
 - 成功：告知用户任务单已更新，显示任务编号
 - 失败：展示错误信息，提示用户检查 MCP 连接或字段内容
 
+## 自测说明模板
+
+`self_test_desc`（自测说明）必须按下方模板生成，模板文件：`template/self-test-template.txt`。
+
+每个自测场景的固定结构：
+
+```
+场景1：
+【操作步骤】
+<描述自测执行的操作>
+
+【影响范围】
+<描述该操作覆盖的范围>
+
+【预期结果】
+<描述预期结果>
+```
+
+- 每个场景以「场景N：」开头，后接 `【操作步骤】`、`【影响范围】`、`【预期结果】` 三段，缺一不可。
+- 多场景依序「场景1 / 场景2 / …」排列；推送时场景之间用 `<br/>` 分隔，段内换行也用 `<br/>`。
+- 只写实际执行过的自测动作，未执行的不写；未覆盖项可单独标注「未覆盖：…」。
+
+示例：
+
+```
+场景1：
+【操作步骤】执行 bash -n 检查全部 .sh 脚本
+【影响范围】pack/unpack/install/启停脚本
+【预期结果】无语法错误
+
+场景2：
+【操作步骤】走读 install.sh 安装逻辑（token 加载 / apollo jar 拉取 / 残留根适配 / app.host 本机 IP 适配）
+【影响范围】B 机安装流程核心逻辑
+【预期结果】逻辑正确，token/apollo/残留根/app.host 处理符合预期
+```
+
+推送时上述示例转为（`<br/>` 分隔）：
+
+```
+场景1：<br/>【操作步骤】执行 bash -n 检查全部 .sh 脚本<br/>【影响范围】pack/unpack/install/启停脚本<br/>【预期结果】无语法错误<br/><br/>场景2：<br/>【操作步骤】走读 install.sh 安装逻辑（token 加载 / apollo jar 拉取 / 残留根适配 / app.host 本机 IP 适配）<br/>【影响范围】B 机安装流程核心逻辑<br/>【预期结果】逻辑正确，token/apollo/残留根/app.host 处理符合预期
+```
+
 ## 注意事项
 
 - **只传有值的字段**，不要传空字符串或 null
 - `task_nums` 是唯一必填字段，其他字段均为可选
+- **格式化与分推（硬规则，违反即返工）**：`edit_description`（修改说明）、`modified_file`（修改文件）、`suggestion`（测试建议）、`self_test_desc`（自测说明）四个字段，其值内必须用 `<br/>` 作为换行/分段符，多行内容逐条用 `<br/>` 分隔，禁止挤成一长段纯文本；且这四个字段**禁止在同一次 `update_task_info` 调用里同时传其中任意两个及以上**，必须各自单独推送。其余字段（如 `design_description`、`efficiency_type` 等）可随其中一次附带。
 - `efficiency_type` 固定为 `["aigcDesignOtherTools"]`，不允许覆盖
 - 当前真实后端要求 `efficiency_type` 为数组；若 MCP 工具 schema 将该字段暴露为 string，则应优先使用直连 MCP 的方式传数组，或联系维护方修正 schema
 - MCP URL 中的 `***` 需替换为真实内部域名才能正常工作
