@@ -3,7 +3,7 @@ name: differential-review
 type: skill
 description: >
   对代码差异做证据化安全审查（PR/commit/diff）。触发：差异审查、安全差异审查、review this diff。
-  非安全的变更影响/爆炸半径走 graph-navigate；质量/性能审查走 workflows/review.yml（profile=code-readonly）。
+  非安全的变更影响/爆炸半径走 graph-navigate；质量/性能审查走 workflows/policies/review.yml（profile=code-readonly）。
 version: 2.0.0
 status: stable
 responsibility: 对指定代码差异生成证据化安全审查报告

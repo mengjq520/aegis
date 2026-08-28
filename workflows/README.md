@@ -11,12 +11,13 @@
 | `/create-feature` | `do-task.yml`      | `feature`，无任务单新功能                             |
 | `/hotfix`         | `hotfix.yml`       | 紧急修复                                              |
 
-提交走 `skills/git-commit`；回填走 `skills/dev-backfill`；只读审查走 `review.yml`；新增 Agent/Skill 走 `add-capability.yml`；沉淀 Pattern 走 `add-pattern.yml`；校验走 AEGIS §8 / CI。这些不是 Slash。
+提交走 `skills/git-commit`；回填走 `skills/dev-backfill`；审查策略走 `policies/review.yml`；新增 Agent/Skill 走 `add-capability.yml`；沉淀 Pattern 走 `add-pattern.yml`；校验走 AEGIS §8 / CI。这些不是 Slash。
 
 目录职责：
 
 - `policies/`：跨 Workflow 共用的验证、审查、交付、风险定义。
 - `patterns/`：可复用实现 Pattern。
+- `scripts/`：仅被 yml 调用的确定性收集脚本，不写编排。
 - `.aegis/templates/`：仅框架级、Hook 要扫的产出格式（运行记录）。Skill 自己的交付物格式放在该 Skill 的 `references/`，随 Skill 一起迁移。人工 dry-run 见 `hooks/tests/manual-dry-run.md`。
 
 改 Workflow 后运行：

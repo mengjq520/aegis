@@ -29,7 +29,7 @@ steps:
       grilling 闭合后若仍有 2+ 方案且用户明确要求对比实现：可选隔离探索——另开 git worktree 与独立运行记录；原业务工作树不得并行第二个执行 Workflow。未获「隔离探索」确认则 skipped。
   - name: Skill First、分类与经验检索
     run: |
-      读 install-manifest，匹配 Skill 优先加载。调用 aegis-do-task.js phase=classify。
+      读 install-manifest，匹配 Skill 优先加载。调用 `workflows/scripts/aegis-do-task.js` phase=classify。
       分类只作计划输入，不得声称已自动完成审查。
   - name: 确认开发计划
     run: |
@@ -48,7 +48,7 @@ steps:
       VALIDATING。默认 policies/verification.yml 的 standard profile。
       若变更契约「验证 Profile」为 tdd，或任一 AC 验证方式标明 TDD，改用 tdd profile。
   - name: 独立专家审查
-    run: REVIEWING；aegis-do-task.js phase=review + policies/review.yml standard；审查阶段不改业务代码。
+    run: REVIEWING；`workflows/scripts/aegis-do-task.js` phase=review + policies/review.yml standard；审查阶段不改业务代码。
   - name: 质量与安全 Gate
     run: Security/Permission/Test/Build/Review/Git；需授权时 WAITING_GATE；gate_bypassed=no。
   - name: 统一交付收口

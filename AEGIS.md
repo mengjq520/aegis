@@ -19,7 +19,7 @@
 ## 2. Architecture
 
 - `commands/`: slash entry → Workflow or Skill. MUST only contain the ENTRY names in §3.
-- `workflows/`: context, plan, state, retry, Gate, human checkpoint.
+- `workflows/`: context, plan, state, retry, Gate, human checkpoint. Deterministic helpers MUST live in `workflows/scripts/`. MUST NOT place executables next to entry `.yml`.
 - `skills/`: reusable professional capability.
 - `agents/`: decision/review criteria; report-only by default.
 - `rules/`: stable topic/path constraints.

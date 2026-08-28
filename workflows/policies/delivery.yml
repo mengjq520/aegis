@@ -45,5 +45,5 @@ commit:
   - 只有 profile 允许且用户明确请求或确认后，才能读取并执行 `.claude/skills/git-commit/SKILL.md`。
   - hotfix 提交说明必须带 `[hotfix]`；任何 profile 都不得自动 push、merge、rebase 或绕过 Hook。
 learning:
-  - 选择生成 Pattern 时调用 add-pattern.yml；只记录教训时调用 aegis-memory.js。
+  - 选择生成 Pattern 时调用 add-pattern.yml；只记录教训时调用 `workflows/scripts/aegis-memory.js`。
   - 不沉淀一次性调试噪声；用户选择跳过时在运行记录中标记 skipped。

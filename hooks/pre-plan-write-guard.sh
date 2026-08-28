@@ -220,7 +220,7 @@ if [[ "$plan_confirmed" == false ]]; then
 fi
 
 if [[ "$pattern_confirmed" == false ]]; then
-  json_deny "开发计划已确认，但尚未完成 Pattern 选用确认。请在 .claude/.aegis/runs/<task_id>.md 标记「Pattern 选用确认 | done（采用 xxx.yml / 不采用）」后再修改业务代码。可用：node workflows/aegis-do-task.js --phase=classify --query='任务摘要'"
+  json_deny "开发计划已确认，但尚未完成 Pattern 选用确认。请在 .claude/.aegis/runs/<task_id>.md 标记「Pattern 选用确认 | done（采用 xxx.yml / 不采用）」后再修改业务代码。可用：node workflows/scripts/aegis-do-task.js --phase=classify --query='任务摘要'"
   exit 0
 fi
 
