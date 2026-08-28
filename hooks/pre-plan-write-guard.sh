@@ -27,7 +27,7 @@ fi
 case "$FILE" in
   "$FRAMEWORK_DIR"/agents/*|"$FRAMEWORK_DIR"/skills/*|"$FRAMEWORK_DIR"/hooks/*|\
   "$FRAMEWORK_DIR"/workflows/*|"$FRAMEWORK_DIR"/rules/*|"$FRAMEWORK_DIR"/commands/*|\
-  "$FRAMEWORK_DIR"/output-styles/*|"$FRAMEWORK_DIR"/.aegis/*|\
+  "$FRAMEWORK_DIR"/.aegis/*|\
   "$FRAMEWORK_DIR"/guides/*|"$FRAMEWORK_DIR"/.cursor/*|\
   "$ROOT"/.aegis/*|"$ROOT"/guides/*|"$ROOT"/docs/*)
     exit 0 ;;

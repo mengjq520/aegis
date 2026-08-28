@@ -1,6 +1,6 @@
 # Aegis 经验教训库
 
-> 由 `/do-task` 或 `/add-pattern` 流程提示后人工维护；`aegis-memory.js` 只负责展示上下文。
+> 由 `/do-task` 或 `add-pattern.yml` 流程提示后人工维护；`aegis-memory.js` 只负责展示上下文。
 > 每次任务完成后，运行 `/do-task` 最后一步会提示是否提炼经验。
 
 ## 格式说明

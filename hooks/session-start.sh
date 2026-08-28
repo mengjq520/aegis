@@ -29,6 +29,7 @@ Slash 命令：
 - /dev-hub <需求编号或T编号>
 - /design-task <task_id>
 - /do-task <task_id>
+- /create-feature <功能描述>
 - /hotfix <问题描述>
 
 项目: $(basename "$PWD")

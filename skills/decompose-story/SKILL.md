@@ -158,7 +158,7 @@ get_story_list → 状态回报（编号/产品线/status；示例 `#20260810146
 task-query.md → 状态回报 → task-status.md
 → G0（gates.md）→ G1 start_task（待启动必须；进行中跳过）
 → task-modes.md 判定模式 A / 模式 B → G2
-→（A）G3 → G4 方案（design-proposal.md）→ G5 回填
+→（A）G3 → G4 方案（`references/design-proposal.md` + `template/design-proposal.md`）→ G5 回填
 →（B）G2 后交 do-task.yml（编码/验证/审查）；回填仍走 G5 / dev-backfill
 ```
 
@@ -170,16 +170,16 @@ task-query.md → 状态回报 → task-status.md
 
 ## 加载索引（按需，勿预读全部）
 
-| 何时           | 文件                                                     |
-| -------------- | -------------------------------------------------------- |
-| 架构 / Slash   | `references/execution-architecture.md`                   |
-| 需求任意       | `references/story-status.md`                             |
-| 需求·受理      | `references/story-handling-opinion.md`                   |
-| 需求·分解/安排 | `references/project-version-discovery.md` + 六类框架     |
-| 需求·建单      | `references/task-creation.md`                            |
-| 任务任意       | `references/task-query.md` → `references/task-status.md` |
-| 任务·类型      | `references/task-modes.md`                               |
-| 闸门文案       | `references/gates.md`                                    |
-| 模式 A 写方案  | `references/design-proposal.md`                          |
+| 何时           | 文件                                                            |
+| -------------- | --------------------------------------------------------------- |
+| 架构 / Slash   | `references/execution-architecture.md`                          |
+| 需求任意       | `references/story-status.md`                                    |
+| 需求·受理      | `references/story-handling-opinion.md`                          |
+| 需求·分解/安排 | `references/project-version-discovery.md` + 六类框架            |
+| 需求·建单      | `references/task-creation.md`                                   |
+| 任务任意       | `references/task-query.md` → `references/task-status.md`        |
+| 任务·类型      | `references/task-modes.md`                                      |
+| 闸门文案       | `references/gates.md`                                           |
+| 模式 A 写方案  | `references/design-proposal.md` + `template/design-proposal.md` |
 
 六类分解：`functional-development` / `deployment-implementation` / `data-migration` / `compliance-retrofit` / `platform-integration` / `fault-troubleshooting`。

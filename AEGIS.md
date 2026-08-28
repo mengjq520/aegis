@@ -18,7 +18,7 @@
 
 ## 2. Architecture
 
-- `commands/`: entry → Workflow or Skill.
+- `commands/`: slash entry → Workflow or Skill. MUST only contain the ENTRY names in §3.
 - `workflows/`: context, plan, state, retry, Gate, human checkpoint.
 - `skills/`: reusable professional capability.
 - `agents/`: decision/review criteria; report-only by default.
