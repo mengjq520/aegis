@@ -1,14 +1,14 @@
 ---
 name: git-convention
 type: rule
-description: Git 提交信息规范和分支管理约束
+description: Git 提交、分支、commit message、禁止 git commit -m 裸提交
 version: 0.1.0
-targets: [cursor, claude]
-alwaysApply: true
-priority: 50
+alwaysApply: false
 ---
 
 # Git 提交规范
+
+下列条款均为必须。未写出的习惯不作为闸门。
 
 ## 提交信息格式
 

@@ -4,10 +4,14 @@
 
 ## 1. Authority
 
-- MUST treat this file as the only Aegis policy source; this directory's `CLAUDE.md` (deployed as `.claude/CLAUDE.md`) only imports it and MUST NOT copy policy.
-- Business root owns `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`.
+- MUST treat this file as the only Aegis policy source. Always-on content MUST live in `AGENTS.md` and what it imports. `AGENTS.md` MUST import this file. `CLAUDE.md` MUST import `AGENTS.md` only, so a client that auto-loads `CLAUDE.md` gets the same set as one that auto-loads `AGENTS.md`. Neither MUST copy policy or add a second instruction set.
+- Always-on rules MUST apply to any AI coding client that loads `AGENTS.md` or `CLAUDE.md`. MUST NOT write team rules as exclusive to a named product.
+- One session MUST have at most one AI coding client active on this worktree. MUST NOT split the same task across a second client.
+- Framework `AGENTS.md` MUST import this file and `rules/INDEX.md` only. Business root `AGENTS.md` MUST import `.claude/AEGIS.md`, `.claude/rules/INDEX.md`, and business-root `rules/INDEX.md`.
+- Rule dispatch for the framework MUST exist only in framework `rules/INDEX.md`. Business dispatch MUST exist only in business-root `rules/INDEX.md`. Entry files MUST import them and MUST NOT copy either table. Business MUST NOT modify files under `.claude/rules/`.
+- Business root owns business `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`. `CLAUDE.md` MUST be a copy of framework `CLAUDE.md` (`@AGENTS.md` only). MUST NOT keep a second `CLAUDE.md` template. `CLAUDE.md` MUST NOT contain instructions that `AGENTS.md` does not already import.
 - Aegis owns `.claude/AEGIS.md` and all framework assets under `.claude/`.
-- `CLAUDE.local.md` MUST be gitignored; secrets MUST come from environment variables or a secret manager.
+- `CLAUDE.local.md` MUST be gitignored; secrets MUST come from environment variables or a secret manager. Team rules MUST NOT live only in `CLAUDE.local.md`.
 - Business facts MUST NOT override Hook, permissions, Gate, or CI.
 - Aegis MUST NOT define business schema, API, or deployment configuration.
 - Agent MUST NOT auto commit or push. Skill MUST NOT bypass Workflow Gate.
@@ -21,7 +25,7 @@
 - `rules/`: stable topic/path constraints.
 - MCP/Tool: external query/action; deterministic evidence preferred.
 - `hooks/` + `settings.json`: non-bypassable enforcement. Workflow, Skill, Agent, and Rule are soft constraints; Hook, permissions, and CI are hard constraints and MUST NOT be treated as documentation-only.
-- `.aegis/`: run evidence, lessons, patterns.
+- `.aegis/`: run evidence, lessons, patterns. `templates/` MUST only hold framework-wide output blanks that Hooks scan (e.g. run records). MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
 - Git/CI: reviewable, reversible delivery.
 - Workflow MUST orchestrate only. Business knowledge MUST live in business config, Skill, Pattern, or knowledge base.
 - Shared lifecycle rules MUST live in `workflows/policies/verification.yml`, `review.yml`, and `delivery.yml`; entry Workflows MUST reference them instead of copying retry, review, report, backfill, or commit rules.
@@ -63,11 +67,17 @@ Before business-file write, MUST record:
 - CHANGE_CONTRACT: current behavior, expected change, scope, non-goals, and numbered AC that a stranger can pass/fail; or record `AC 跳过原因`. Vague words like 正确/正常/完善/待定 are blocked before coding.
 - SCOPE: minimal required change only; no unrelated refactor, formatting, dependency upgrade, or API change.
 
+Before any file write, and before stating interface names, table names, status values, or task-ticket fields:
+
+- WORKING_SET: topic rules in force MUST be only INDEX-hit files Read this session. MUST NOT treat unread or unhit topic rules as loaded. Compact re-injection of this file and INDEX MUST NOT count as loading topic rules.
+- KNOWLEDGE: MUST load matching INDEX rules and Skill first, then obtain business facts from tool or MCP evidence, then source. Graph is an index only. If graph and source disagree, source wins.
+- CLAIM: those facts MUST cite evidence (file path, MCP result, or command output). If evidence is missing, MUST mark 未知 and stop. MUST NOT generate them from memory.
+
 MUST use search/tool before asking. Ask only for unavailable information that changes the solution.
 
 - Framework-only change: run record not required.
 - Business code/config/SQL: MUST create run record through an entry Workflow.
-- Mixed change: business part MUST pass all Gates.
+- Mixed change: business part MUST pass all Gates. MUST NOT put framework and business intent in one commit.
 
 ## 5. Gates
 
@@ -106,6 +116,7 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 - Agent: decision/review criteria; no embedded bulk business knowledge.
 - Hook: deterministic enforcement; risk policy change MUST update Hook and tests.
 - Stable framework policy MUST exist only here; other assets reference, not copy.
+- Topic rules: framework rules live only in this repo's `rules/`; business MUST add only under business-root `rules/` and `rules/INDEX.md`. MUST NOT edit `.claude/rules/`. Add a rule only after a repeated real error; write checkable behavior.
 - Source repo MUST contain framework assets only. New Agent/Skill MUST follow `workflows/add-capability.yml`; new Pattern MUST follow `workflows/add-pattern.yml`.
 - `settings.json` and `.mcp.json` are sensitive; real credentials MUST NOT be committed.
 
@@ -121,6 +132,7 @@ bash hooks/tests/test-pre-plan-write-guard.sh
 bash hooks/tests/test-pre-commit-task.sh
 bash hooks/tests/test-e2e-task-lifecycle.sh
 bash hooks/tests/test-settings-matchers.sh
+bash hooks/tests/test-session-compact-restore.sh
 bash hooks/tests/test-ac-coverage.sh
 ```
 

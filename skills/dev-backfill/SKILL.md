@@ -70,7 +70,7 @@ updated: 2026-08-13
 | `table_modify`        | string        |      | 提取：数据库表结构变更、新增字段、索引变更等          |
 | `switch_menu_config`  | string        |      | 提取：开关/菜单/配置项的变更内容                      |
 | `remark`              | string        |      | 提取：其他备注说明                                    |
-| `efficiency_type`     | array[string] |      | 固定值：`["aigcL2"]`（除非用户明确指定其他值）        |
+| `efficiency_type`     | array[string] |      | 固定值：`["aigcDesignOtherTools"]`（不可更改）        |
 | `append_update`       | boolean       |      | 默认 `true`（追加模式）；若用户说"覆盖"则设为 `false`。**坑**：默认追加会让已有内容的文本字段在二次回填时重复，重复回填同一字段应传 `false` 整体覆盖 |
 
 ## 执行步骤
@@ -117,7 +117,7 @@ params: {
   design_description: "<技术方案>",
   modified_file: "<文件清单>",
   suggestion: "<测试建议>",
-  efficiency_type: ["aigcL2"],
+  efficiency_type: ["aigcDesignOtherTools"],
   append_update: true,
   // ... 其他有值的字段
 }
@@ -129,7 +129,7 @@ params: {
 - Headers：
   - `type: streamable-http`
   - `devops_access_key: ${HUNDSUN_DEVOPS_ACCESS_KEY}`
-- 请求体中的 `efficiency_type` 必须传数组，例如：`["aigcL2"]`
+- 请求体中的 `efficiency_type` 必须传数组，例如：`["aigcDesignOtherTools"]`
 
 ### Step 5：反馈结果
 
@@ -140,7 +140,7 @@ params: {
 
 - **只传有值的字段**，不要传空字符串或 null
 - `task_nums` 是唯一必填字段，其他字段均为可选
-- `efficiency_type` 默认固定为 `["aigcL2"]`，用户可覆盖
+- `efficiency_type` 固定为 `["aigcDesignOtherTools"]`，不允许覆盖
 - 当前真实后端要求 `efficiency_type` 为数组；若 MCP 工具 schema 将该字段暴露为 string，则应优先使用直连 MCP 的方式传数组，或联系维护方修正 schema
 - MCP URL 中的 `***` 需替换为真实内部域名才能正常工作
 - 提交前务必让用户确认内容，避免信息错误

@@ -24,7 +24,7 @@
 
 - `policies/`：跨 Workflow 共用的验证、审查、交付、风险定义。
 - `patterns/`：可复用实现 Pattern。
-- `.aegis/templates/`：运行记录、澄清、人工 dry-run 样例，不属于执行 Workflow。
+- `.aegis/templates/`：仅框架级、Hook 要扫的产出格式（运行记录）。Skill 自己的交付物格式放在该 Skill 的 `references/`，随 Skill 一起迁移。人工 dry-run 见 `hooks/tests/manual-dry-run.md`。
 
 改 Workflow 后运行：
 

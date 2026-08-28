@@ -10,22 +10,29 @@
 
 ## 2. 配置
 
-在 `.claude/graphify.env` 配置：
+仓库列表是团队事实，不要写入框架规则或共享 `graphify.env`。
 
-```bash
-GRAPHIFY_REPOS="/abs/repo-a /abs/repo-b"
-GRAPHIFY_OUT=.claude/graphify
-```
-
-- `GRAPHIFY_REPOS`：至少两个仓库绝对路径，以空格分隔。
-- `GRAPHIFY_OUT`：业务仓局部图谱输出目录。
-- 不得在该文件保存密钥。
-
-也可以在调用时直接传仓库路径，覆盖 `GRAPHIFY_REPOS`：
+发布时传入本团队仓库绝对路径：
 
 ```text
 /graphify-publish /abs/repo-a /abs/repo-b
 ```
+
+或在本机会话中设置（不入库）：
+
+```bash
+export GRAPHIFY_REPOS="/abs/repo-a /abs/repo-b"
+```
+
+共享 `graphify.env` 只保留框架默认：
+
+```bash
+GRAPHIFY_OUT=.claude/graphify
+```
+
+- `GRAPHIFY_REPOS`：至少两个仓库绝对路径，空格分隔；未配置且未传参时必须停止。
+- `GRAPHIFY_OUT`：各仓局部图谱输出目录。
+- 不得在配置中保存密钥，不得把某团队仓名写成框架默认值。
 
 ## 3. 发布
 
@@ -47,8 +54,8 @@ bash skills/graphify-publish/scripts/run_all.sh
 
 ## 4. 开发人员使用
 
-1. 更新业务仓及 `.claude`。
-2. 启动 Claude Code；Bootstrap Hook 自动解压团队图谱。
-3. 直接询问架构、依赖或调用关系；无需执行 `/graphify-publish`。
+1. 更新业务仓及框架子模块。
+2. 打开 Agent 会话（Cursor / Claude Code 等均可）；Bootstrap Hook 自动解压团队图谱。
+3. 直接询问架构、依赖或调用关系；无需执行 `graphify-publish`。
 
 团队制品缺失或过期时，由架构师重新发布。

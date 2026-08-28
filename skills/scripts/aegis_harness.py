@@ -412,6 +412,8 @@ FORBIDDEN_PATHS = (
     "workflows/developer-growth-review.yml",
     "workflows/do-today.yml",
     "workflows/dry-run-cases.yml",
+    ".aegis/templates/clarification.yml",
+    ".aegis/templates/dry-run-cases.yml",
     "workflows/fetch-tasks.yml",
     "workflows/git-commit.yml",
     "workflows/graphify-publish.yml",
