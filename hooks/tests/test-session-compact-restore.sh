@@ -22,7 +22,7 @@ if ! printf '%s' "$out" | grep -q '<policy id="aegis-policy">'; then
 else
   echo "PASS: compact 注入 AEGIS.md"
 fi
-if ! printf '%s' "$out" | grep -q '共用本索引'; then
+if ! printf '%s' "$out" | grep -q 'common/git-convention.md'; then
   echo "FAIL: compact 未注入 rules/INDEX.md 正文"
   fail=1
 else

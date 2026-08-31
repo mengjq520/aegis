@@ -12,7 +12,7 @@ FILE=$(echo "$INPUT" | json_get "file_path")
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
 
 # shellcheck disable=SC1091
-source .claude/hooks/graphify-env.sh
+source "${SCRIPT_DIR}/graphify-env.sh"
 
 # 仅 Java 业务源码
 case "$FILE" in

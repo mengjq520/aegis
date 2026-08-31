@@ -8,7 +8,7 @@ source "${SCRIPT_DIR}/_json_utils.sh"
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
 
 # shellcheck disable=SC1091
-source .claude/hooks/graphify-env.sh
+source "${SCRIPT_DIR}/graphify-env.sh"
 
 MODE="${1:-read}"
 INPUT="$(cat)"

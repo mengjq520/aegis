@@ -56,3 +56,8 @@ graphify/20*/
 # Added by code-review-graph
 .code-review-graph/
 .gstack/
+.aegis/runs/
+.aegis/plans/
+.aegis/templates/
+.aegis/output/
+.aegis/memory/
