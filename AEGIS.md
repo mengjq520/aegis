@@ -7,8 +7,7 @@
 - MUST treat this file as the only Aegis policy source. Always-on content MUST live in `AGENTS.md` and what it imports. `AGENTS.md` MUST import this file. `CLAUDE.md` MUST import `AGENTS.md` only, so a client that auto-loads `CLAUDE.md` gets the same set as one that auto-loads `AGENTS.md`. Neither MUST copy policy or add a second instruction set.
 - Always-on rules MUST apply to any AI coding client that loads `AGENTS.md` or `CLAUDE.md`. MUST NOT write team rules as exclusive to a named product.
 - One session MUST have at most one AI coding client active on this worktree. MUST NOT split the same task across a second client.
-- Framework `AGENTS.md` MUST import this file and `rules/INDEX.md` only. Business root `AGENTS.md` MUST import `.claude/AEGIS.md`, `.claude/rules/INDEX.md`, and business-root `rules/INDEX.md`.
-- Rule dispatch for the framework MUST exist only in framework `rules/INDEX.md`. Business dispatch MUST exist only in business-root `rules/INDEX.md`. Entry files MUST import them and MUST NOT copy either table. Business MUST NOT modify files under `.claude/rules/`.
+- Framework `AGENTS.md` MUST import this file and `rules/INDEX.md` only. Business root `AGENTS.md` MUST import `.claude/AEGIS.md` and `.claude/rules/INDEX.md`. MUST NOT copy INDEX tables. MUST NOT add domain rows to INDEX.md.
 - Business root owns business `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`. `CLAUDE.md` MUST be a copy of framework `CLAUDE.md` (`@AGENTS.md` only). MUST NOT keep a second `CLAUDE.md` template. `CLAUDE.md` MUST NOT contain instructions that `AGENTS.md` does not already import.
 - Aegis owns `.claude/AEGIS.md` and all framework assets under `.claude/`.
 - `CLAUDE.local.md` MUST be gitignored; secrets MUST come from environment variables or a secret manager. Team rules MUST NOT live only in `CLAUDE.local.md`.
@@ -70,7 +69,7 @@ Before business-file write, MUST record:
 
 Before any file write, and before stating interface names, table names, status values, or task-ticket fields:
 
-- WORKING_SET: topic rules in force MUST be only INDEX-hit files Read this session. MUST NOT treat unread or unhit topic rules as loaded. Compact re-injection of this file and INDEX MUST NOT count as loading topic rules.
+- WORKING_SET: INDEX 专题 = 本会话命中 `rules/INDEX.md` 表且已 Read 的文件。domain = 本会话按文件名/别名匹配且已 Read 的 `rules/domain/<stem>.md`（排除 `_*.md`）。SessionStart 的 domain 文件名列表 ≠ 已加载正文。其余未加载。Compact 回注本文件与 INDEX ≠ 已加载 INDEX 专题。未加载条款禁止当事实输出；文件不存在标未知并停止。
 - KNOWLEDGE: MUST load matching INDEX rules and Skill first, then obtain business facts from tool or MCP evidence, then source. Graph is an index only. If graph and source disagree, source wins.
 - CLAIM: those facts MUST cite evidence (file path, MCP result, or command output). If evidence is missing, MUST mark 未知 and stop. MUST NOT generate them from memory.
 
@@ -117,7 +116,7 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 - Agent: decision/review criteria; no embedded bulk business knowledge.
 - Hook: deterministic enforcement; risk policy change MUST update Hook and tests.
 - Stable framework policy MUST exist only here; other assets reference, not copy.
-- Topic rules: framework rules live only in this repo's `rules/`; business MUST add only under business-root `rules/` and `rules/INDEX.md`. MUST NOT edit `.claude/rules/`. Add a rule only after a repeated real error; write checkable behavior.
+- Topic rules: INDEX 命中文件只在 `rules/` 且不在 `domain/`。domain 只在 `rules/domain/*.md`（排除 `_*.md`），禁止写入 INDEX.md。业务仓可写仓根 `rules/domain/`；产品 fork 可写框架 `rules/domain/`。禁止改 `.claude/rules/INDEX.md`。只在反复真错过之后新增条款。
 - Source repo MUST contain framework assets only. New Agent/Skill MUST follow `workflows/add-capability.yml`; new Pattern MUST follow `workflows/add-pattern.yml`.
 - `settings.json` and `.mcp.json` are sensitive; real credentials MUST NOT be committed.
 
@@ -134,6 +133,7 @@ bash hooks/tests/test-pre-commit-task.sh
 bash hooks/tests/test-e2e-task-lifecycle.sh
 bash hooks/tests/test-settings-matchers.sh
 bash hooks/tests/test-session-compact-restore.sh
+bash hooks/tests/test-session-start-domain.sh
 bash hooks/tests/test-archive-completed-runs.sh
 bash hooks/tests/test-ac-coverage.sh
 ```

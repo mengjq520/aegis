@@ -4,6 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/_json_utils.sh"
+source "${SCRIPT_DIR}/_domain_rules.sh"
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
 
@@ -37,6 +38,8 @@ Slash 命令：
 未提交改动: $CHANGES 个文件
 策略: AEGIS.md <policy id="aegis-policy">
 INFO
+
+aegis_emit_domain_rules "$ROOT"
 
 RUN_DIR="$(aegis_runs_dir "$AEGIS_DIR")"
 bash "${SCRIPT_DIR}/archive-completed-runs.sh" "$RUN_DIR" || true
