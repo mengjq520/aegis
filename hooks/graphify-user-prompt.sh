@@ -16,7 +16,7 @@ fi
 cd "$ROOT" 2>/dev/null || true
 
 # shellcheck disable=SC1091
-source .claude/hooks/graphify-env.sh
+source "${SCRIPT_DIR}/graphify-env.sh"
 
 [[ -f "${GRAPHIFY_OUT}/graph.json" ]] || exit 0
 

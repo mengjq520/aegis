@@ -2,10 +2,12 @@
 # SessionStart: 开发零配置 — 解压团队图谱 + 静默安装 graphifyy
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
 
 # shellcheck disable=SC1091
-source .claude/hooks/graphify-env.sh
+source "${SCRIPT_DIR}/graphify-env.sh"
 
 OUT="${GRAPHIFY_OUT}"
 mkdir -p "$OUT"

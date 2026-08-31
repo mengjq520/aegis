@@ -134,6 +134,7 @@ bash hooks/tests/test-e2e-task-lifecycle.sh
 bash hooks/tests/test-settings-matchers.sh
 bash hooks/tests/test-session-compact-restore.sh
 bash hooks/tests/test-session-start-domain.sh
+bash hooks/tests/test-graphify-hook-guard-path.sh
 bash hooks/tests/test-archive-completed-runs.sh
 bash hooks/tests/test-ac-coverage.sh
 ```
