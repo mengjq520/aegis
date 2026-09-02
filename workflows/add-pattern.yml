@@ -9,8 +9,10 @@ steps:
     run: |
       读取以下上下文（如存在）：
       - `.claude/.aegis/runs/${input.task_id}.md`（本次任务的完整运行记录）
-      - .claude/.aegis/memory/lessons.md（已有教训）
-      输出摘要：任务类型、主要操作步骤、遇到的问题，等待用户确认继续。
+      - `.claude/.aegis/wiki/index.md` 与 `skill-impact.md`（经验 Wiki；框架仓为 `.aegis/wiki/`）
+      - 旧 `.claude/.aegis/memory/lessons.md` 仅作迁移来源；有则提示「请把仍有效条目迁入 wiki/patterns/」
+      本轮只允许修改一个 Pattern 文件。
+      输出摘要：任务类型、主要操作步骤、遇到的问题、相关 wiki pattern 与 Rejected 提案，等待用户确认继续。
 
   - name: 确认 Pattern 基本信息
     type: confirm
@@ -42,11 +44,17 @@ steps:
     run: |
       调用 .claude/workflows/scripts/aegis-memory.js（op=distill，task_id=${input.task_id}）查看现有经验上下文；
       人工确认后，同步更新：
-      - .claude/.aegis/memory/lessons.md
-      - .claude/.aegis/memory/patterns-index.md
-      - `.aegis/memory/patterns-index.md` 中的 Pattern 列表表格。
+      - `.claude/.aegis/wiki/index.md`
+      - `.claude/.aegis/wiki/skill-impact.md`（追加一行 Accepted 或 Rejected）
+      - `.claude/.aegis/memory/patterns-index.md` 中的 Pattern 列表表格（开发 Pattern 索引，不是经验 Wiki）
+      旧 lessons.md 有仍有效条目时迁入 wiki/patterns/，不得把 lessons.md 当唯一知识库。
 
   - name: 验证
     run: |
       人工确认新 pattern 的文件路径、triggers 列表和步骤路径约束。
       输出新 pattern 的文件路径和 triggers 列表，供用户确认。
+      一次只允许改一个 `workflows/patterns/<name>.yml`。
+  - name: 记录 skill-impact
+    run: |
+      追加一行到 wiki/skill-impact.md。target 填 pattern 名。
+      用户确认采用 → Accepted；拒绝 → Rejected 且 reason 必填。禁止重写账本文件。

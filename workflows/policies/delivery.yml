@@ -45,5 +45,8 @@ commit:
   - 只有 profile 允许且用户明确请求或确认后，才能读取并执行 `.claude/skills/git-commit/SKILL.md`。
   - hotfix 提交说明必须带 `[hotfix]`；任何 profile 都不得自动 push、merge、rebase 或绕过 Hook。
 learning:
-  - 选择生成 Pattern 时调用 add-pattern.yml；只记录教训时调用 `workflows/scripts/aegis-memory.js`。
-  - 不沉淀一次性调试噪声；用户选择跳过时在运行记录中标记 skipped。
+  - 先加载并执行 `skills/wiki-maintain/SKILL.md`。无运行记录或用户明确跳过时在运行记录标记 skipped 及原因。
+  - 运行记录任务状态为 FAILED：必须执行 wiki-maintain。
+  - 否则执行 wiki-maintain 前询问用户；跳过须写原因。
+  - 选择生成或修改 Skill 时调用 add-capability.yml；选择生成开发 Pattern 时调用 add-pattern.yml。二者都必须先读 wiki/index.md 与 skill-impact.md。
+  - 不沉淀一次性调试噪声。

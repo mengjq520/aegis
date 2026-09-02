@@ -19,6 +19,7 @@ python3 skills/scripts/aegis_harness.py validate
 | `git-commit`          | core      | 符合公司规范的完整代码提交闭环                           |
 | `dev-retro`           | optional  | 从开发证据做编码复盘、学习行动和可选投递                 |
 | `grilling`            | optional  | 一个主题中开放决策的追问与闭合                           |
+| `wiki-maintain`       | optional  | 把任务轨迹编译为持久经验 Wiki                            |
 | `decompose-story`     | extension | 效能平台需求与任务工作项（受理/建单/启动/设计·开发分流） |
 | `differential-review` | extension | 代码差异的安全审查                                       |
 | `graphify`            | extension | 单个项目/语料知识图谱的构建、维护、查询与导出            |
@@ -38,6 +39,8 @@ python3 skills/scripts/aegis_harness.py validate
 | 谁调用了 / 影响范围 / 看懂架构 | `graph-navigate`                | `graphify` CLI                           |
 | 多仓统一图谱发布               | `graphify-publish`              | 单仓 `graphify`                          |
 | 安全差异审查                   | `differential-review`           | `graph-navigate` review 模式冒充安全报告 |
+| 把任务轨迹编译进经验 wiki      | `wiki-maintain`                 | `dev-retro`、`graphify`                  |
+| 个人编码成长复盘               | `dev-retro`                     | `wiki-maintain`                          |
 
 判断是否拆分 Skill 时，先问“它是否在解决另一类可独立复用的问题”，而不是“它是否有另一个
 步骤、命令或输出”。
