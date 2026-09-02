@@ -41,6 +41,22 @@ function main() {
     );
   }
   console.log("");
+  console.log("## Experience Wiki Index");
+  console.log(
+    readIfExists(frameworkRoot, ".aegis/wiki/index.md") || "(no wiki yet)",
+  );
+  console.log("");
+  console.log("## Wiki Evolution Log");
+  console.log(
+    readIfExists(frameworkRoot, ".aegis/wiki/logs.md") || "(no wiki log yet)",
+  );
+  console.log("");
+  console.log("## Skill Impact Ledger");
+  console.log(
+    readIfExists(frameworkRoot, ".aegis/wiki/skill-impact.md") ||
+      "(no skill-impact yet)",
+  );
+  console.log("");
   console.log("## Lessons");
   console.log(
     readIfExists(frameworkRoot, ".aegis/memory/lessons.md") ||

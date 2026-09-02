@@ -24,7 +24,9 @@
 - `rules/`: stable topic/path constraints.
 - MCP/Tool: external query/action; deterministic evidence preferred.
 - `hooks/` + `settings.json`: non-bypassable enforcement. Workflow, Skill, Agent, and Rule are soft constraints; Hook, permissions, and CI are hard constraints and MUST NOT be treated as documentation-only.
-- `.aegis/`: run evidence, lessons, patterns. `templates/` MUST only hold framework-wide output blanks that Hooks scan (e.g. run records). MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
+- `.aegis/`: Raw 为 `runs/`（不可变执行证据，gitignore）；Wiki 为 `wiki/`（Git 跟踪的经验知识，永不因 Skill 回滚而删除）；`memory/lessons.md` 不得再作为唯一知识库。`templates/` MUST only hold framework-wide output blanks that Hooks scan (e.g. run records). MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
+- Experience wiki (`wiki/`) MUST NOT be merged with graphify community wiki or `generate_wiki_tool` output.
+- During ANALYZING, PLANNING, EXECUTING, or VALIDATING, Agent MUST NOT Read experience wiki pages. Wiki access is allowed only for `wiki-maintain`, `add-capability`, `add-pattern`, or after the execution workflow has left those states.
 - Git/CI: reviewable, reversible delivery.
 - Workflow MUST orchestrate only. Business knowledge MUST live in business config, Skill, Pattern, or knowledge base.
 - Shared lifecycle rules MUST live in `workflows/policies/verification.yml`, `review.yml`, and `delivery.yml`; entry Workflows MUST reference them instead of copying retry, review, report, backfill, or commit rules.
@@ -71,6 +73,7 @@ Before any file write, and before stating interface names, table names, status v
 
 - WORKING_SET: INDEX 专题 = 本会话命中 `rules/INDEX.md` 表且已 Read 的文件。domain = 本会话按文件名/别名匹配且已 Read 的 `rules/domain/<stem>.md`（排除 `_*.md`）。SessionStart 的 domain 文件名列表 ≠ 已加载正文。其余未加载。Compact 回注本文件与 INDEX ≠ 已加载 INDEX 专题。未加载条款禁止当事实输出；文件不存在标未知并停止。
 - KNOWLEDGE: MUST load matching INDEX rules and Skill first, then obtain business facts from tool or MCP evidence, then source. Graph is an index only. If graph and source disagree, source wins.
+- Experience wiki is an index of validated-or-rejected working methods, not executable procedure. MUST NOT treat wiki pages as Skills. If wiki and Skill disagree, Skill wins during execution; the disagreement MUST be recorded into wiki on the next maintain pass.
 - CLAIM: those facts MUST cite evidence (file path, MCP result, or command output). If evidence is missing, MUST mark 未知 and stop. MUST NOT generate them from memory.
 
 MUST use search/tool before asking. Ask only for unavailable information that changes the solution.
@@ -103,7 +106,7 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 - Incident, verification failure, review finding, user change, or production signal MUST be written back into this task's AC, long-term docs, or a follow-up task; or recorded as none. MUST NOT auto-rewrite AC from metrics.
 - MUST NOT commit/push/merge/rebase without explicit request; MUST NOT Force Push or bypass CI.
 - Task backfill and Git commit are separate actions.
-- After completion, SHOULD persist only verified reusable Skill/Pattern/Snippet/Rule/Template/knowledge; exclude debug noise.
+- After completion or FAILED, MUST compile reusable failure modes and successful strategies into `.aegis/wiki/` via `wiki-maintain` (or record skip reason). MUST NOT persist debug noise. Skill updates MUST go through `add-capability` / `add-pattern` with wiki-informed atomic proposal and validation gating; rejected Skill edits MUST roll back Skill files while wiki `skill-impact.md` keeps the rejection.
 
 ## 7. Asset Contracts
 
@@ -137,6 +140,8 @@ bash hooks/tests/test-session-start-domain.sh
 bash hooks/tests/test-graphify-hook-guard-path.sh
 bash hooks/tests/test-archive-completed-runs.sh
 bash hooks/tests/test-ac-coverage.sh
+bash hooks/tests/test-wiki-exec-guard.sh
+bash hooks/tests/test-wiki-skill-rollback.sh
 ```
 
 - Hook deny: read reason → add evidence/confirmation → retry; MUST NOT brute-force.

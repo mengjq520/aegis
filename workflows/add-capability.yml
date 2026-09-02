@@ -10,6 +10,12 @@ input:
   - name: triggers
     description: Skill 使用；逗号分隔的触发短语
 steps:
+  - name: 读 Wiki 与影响账本
+    run: |
+      读取 `.claude/.aegis/wiki/index.md` 与 `skill-impact.md`（框架仓为 `.aegis/wiki/`）。
+      列出与 ${input.purpose} 相关的 pattern 与 outcome=Rejected 的历史提案。
+      已 Rejected 且同 target 的改法禁止原样再提。
+      本轮只允许一个 ${input.name}。禁止同一次创建或修改两个 Skill。
   - name: 校验类型并读取同类规范
     run: |
       type 只能是 agent 或 skill，name 必须为 kebab-case。
@@ -30,6 +36,8 @@ steps:
       问题所需的查询、分析、生成、验证、交付步骤及操作变体，但不得扩展到另一类问题。需要脚本时
       放到 `skills/${input.name}/scripts/`；跨问题类组合才创建 Workflow。Workflow 确定性脚本放
       `workflows/scripts/`，禁止与入口 yml 平级。
+      Skill frontmatter 可选 `wiki_patterns: [<pattern-id>]`，回指驱动本次变更的经验 Wiki 页。
+      不要新建 PURPOSE.md。正文必须是跨模型仍成立的一般程序，禁止写某模型私房避错。
   - name: 更新 Skill 清单（条件步骤）
     run: |
       仅 skill 执行：所有开发人员必用的能力加入 `skills/install-manifest.json` core，其余加入
@@ -37,4 +45,10 @@ steps:
   - name: 确认引用
     run: |
       对照 `skills/README.md` 入口边界表：已有问题类禁止再开 Skill。
-      运行 `python3 skills/scripts/aegis_harness.py validate`；非 0 不得声称完成。
+      运行 `workflows/scripts/aegis-skill-gate.sh`（参数为本次改动的 Skill/Agent 文件）。
+      失败则不得声称完成，并按下一步记 Rejected。
+  - name: 记录 skill-impact
+    run: |
+      追加一行到 `.claude/.aegis/wiki/skill-impact.md`（框架仓 `.aegis/wiki/skill-impact.md`），
+      禁止重写文件。用户确认采用且 gate 通过 → outcome=Accepted；用户拒绝或 gate 失败 →
+      outcome=Rejected，reason 必填。列：date, proposal, target, outcome, reason, diff_summary。
