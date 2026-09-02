@@ -2,14 +2,12 @@
   "version": 3,
   "updated": "2026-09-01",
   "core": ["dev-inbox", "dev-clarify", "dev-backfill", "git-commit"],
-  "optional": ["dev-retro", "sync-upstream", "grilling", "wiki-maintain"],
+  "optional": ["dev-retro", "grilling", "wiki-maintain"],
   "extension": [
     "decompose-story",
     "differential-review",
     "graphify",
     "graphify-publish",
-    "graph-navigate",
-    "rockyas-integration",
-    "tool-version-sync"
+    "graph-navigate"
   ]
 }
