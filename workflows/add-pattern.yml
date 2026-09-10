@@ -9,9 +9,10 @@ steps:
     run: |
       读取以下上下文（如存在）：
       - `.claude/.aegis/runs/${input.task_id}.md`（本次任务的完整运行记录）
+      - `.claude/.aegis/runs/raw/${input.task_id}/trace.jsonl`（不可变原始执行轨迹，按需 Read）
       - `.claude/.aegis/wiki/index.md` 与 `skill-impact.md`（经验 Wiki；框架仓为 `.aegis/wiki/`）
       - 旧 `.claude/.aegis/memory/lessons.md` 仅作迁移来源；有则提示「请把仍有效条目迁入 wiki/patterns/」
-      本轮只允许修改一个 Pattern 文件。
+      本轮只允许修改一个 Pattern 文件；先保存目标与配套索引的提案前快照/不存在标记，保留原有未提交改动。
       输出摘要：任务类型、主要操作步骤、遇到的问题、相关 wiki pattern 与 Rejected 提案，等待用户确认继续。
 
   - name: 确认 Pattern 基本信息
@@ -34,6 +35,11 @@ steps:
       4. 禁止修改的文件路径关键词（deny_keywords，逗号分隔）
       5. 操作说明
 
+  - name: 固定评测基线
+    run: |
+      按 `workflows/skill-evaluation.md` 固定 train/validation/holdout、评分标准、环境与预算，再取得旧版结果。
+      新 Pattern 用不采用该 Pattern 的结果作为 baseline。纯元数据修改记录 not_applicable 和理由。
+      无真实数据只生成候选草案，保持 PendingEvaluation。
   - name: 生成 Pattern 文件
     run: |
       根据上面确认的信息，生成符合 .claude/workflows/patterns/_template.md 格式的 .yml 文件。
@@ -45,16 +51,25 @@ steps:
       调用 .claude/workflows/scripts/aegis-memory.js（op=distill，task_id=${input.task_id}）查看现有经验上下文；
       人工确认后，同步更新：
       - `.claude/.aegis/wiki/index.md`
-      - `.claude/.aegis/wiki/skill-impact.md`（追加一行 Accepted 或 Rejected）
+      - 影响账本留到最终验证后统一追加，禁止在此预先写 Accepted
       - `.claude/.aegis/memory/patterns-index.md` 中的 Pattern 列表表格（开发 Pattern 索引，不是经验 Wiki）
       旧 lessons.md 有仍有效条目时迁入 wiki/patterns/，不得把 lessons.md 当唯一知识库。
 
   - name: 验证
     run: |
-      人工确认新 pattern 的文件路径、triggers 列表和步骤路径约束。
+      运行 `python3 skills/scripts/aegis_harness.py validate`（业务仓从 `.claude/` 执行），并核验路径、triggers 和步骤约束。
       输出新 pattern 的文件路径和 triggers 列表，供用户确认。
       一次只允许改一个 `workflows/patterns/<name>.yml`。
+  - name: 比较模式效果
+    run: |
+      按 AEGIS.md §6 和 `workflows/skill-evaluation.md` 使用旧版与候选 Pattern 执行同一验证集。
+      结构/路径约束核验不能替代任务效果。新 Pattern 使用不采用该 Pattern 的结果作 baseline。
+      缺少真实案例记 PendingEvaluation；Rejected/PendingEvaluation 或等待采用确认时，把候选草案移出正常发现路径，
+      恢复目标及开发 Pattern 索引的提案前状态。仅处理本次新增/修改，保留 Wiki、候选 diff 和报告。
+      结构、效果与采用确认均满足后才将候选放回正常发现路径。
   - name: 记录 skill-impact
     run: |
       追加一行到 wiki/skill-impact.md。target 填 pattern 名。
-      用户确认采用 → Accepted；拒绝 → Rejected 且 reason 必填。禁止重写账本文件。
+      结构通过、validation 效果 Accepted 且用户确认采用 → Accepted；拒绝或验证失败 → Rejected；缺数据 → PendingEvaluation。
+      reason 记录报告位置及 SHA-256、数据集/模型/两版能力版本、分数差、退化数和成本；diff_summary 关联提案 diff。
+      纯元数据修改可记 not_applicable 和理由。禁止重写账本文件。

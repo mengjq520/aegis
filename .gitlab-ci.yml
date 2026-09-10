@@ -24,8 +24,16 @@ aegis-hook-smoke:
     - bash hooks/tests/test-settings-matchers.sh
     - bash hooks/tests/test-session-compact-restore.sh
     - bash hooks/tests/test-session-start-domain.sh
+    - bash hooks/tests/test-graphify-hook-guard-path.sh
     - bash hooks/tests/test-archive-completed-runs.sh
     - bash hooks/tests/test-ac-coverage.sh
+    - bash hooks/tests/test-wiki-exec-guard.sh
+    - bash hooks/tests/test-wiki-skill-rollback.sh
+    - bash hooks/tests/test-raw-trace-capture.sh
+    - bash hooks/tests/test-raw-trace-evolution.sh
+    - bash hooks/tests/test-raw-trace-guard.sh
+    - bash hooks/tests/test-aegis-invoke-hook.sh
+    - python3 -m unittest discover -s workflows/scripts/tests -p 'test_aegis_*.py' -v
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH

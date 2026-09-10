@@ -62,7 +62,9 @@ updated: 2026-09-01
 ## 执行步骤
 
 1. **读轨迹**  
-   读取 `.aegis/runs/<task_id>.md`（或 `.claude/.aegis/runs/`）：任务状态、AC 覆盖、验证失败、审查 P0/P1、用户改计划。没有记录则 `MISSING_RUN_RECORD` 停止。没有可观察的成功/失败证据则 `EMPTY_TRACE` 停止。
+   读取 `.aegis/runs/<task_id>.md`（或 `.claude/.aegis/runs/`）：任务状态、AC 覆盖、验证失败、审查 P0/P1、用户改计划。  
+   若存在 `.aegis/runs/raw/<task_id>/trace.jsonl`，或 evolution rollout 的 `.aegis/runs/raw/evolutions/<evolution-id>/iter-<k>/cases/<case-id>/trace.jsonl` 与 `outcome.json`，按需 Read 做根因分析；禁止把完整轨迹写回 Wiki。  
+   没有记录则 `MISSING_RUN_RECORD` 停止。没有可观察的成功/失败证据则 `EMPTY_TRACE` 停止。
 
 2. **读现有 Wiki**  
    读取 `wiki/index.md` 与 `wiki/skill-impact.md`，找是否复发。

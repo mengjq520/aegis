@@ -16,6 +16,7 @@ steps:
       运行记录键：`${input.task_id}` 或 `feature-<slug>`。
       检查 `.claude/.aegis/runs/<run_key>.md`：不存在则新建；全 done 则停；blocked 则问后续；
       pending 且仍待启动未 start_task → 交 Skill 强制回 G0。同树其他 in-progress 则停。
+      Raw 轨迹由 Hook 自动写入 `.claude/.aegis/runs/raw/<run_key>/trace.jsonl`（append-only）；运行记录可增一行指向该路径。
   - name: 效能闸门（decompose-story）
     run: |
       feature → skipped（视为模式 B）。

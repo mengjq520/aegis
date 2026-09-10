@@ -24,7 +24,7 @@
 - `rules/`: stable topic/path constraints.
 - MCP/Tool: external query/action; deterministic evidence preferred.
 - `hooks/` + `settings.json`: non-bypassable enforcement. Workflow, Skill, Agent, and Rule are soft constraints; Hook, permissions, and CI are hard constraints and MUST NOT be treated as documentation-only.
-- `.aegis/`: Raw 为 `runs/`（不可变执行证据，gitignore）；Wiki 为 `wiki/`（Git 跟踪的经验知识，永不因 Skill 回滚而删除）；`memory/lessons.md` 不得再作为唯一知识库。`templates/` MUST only hold framework-wide output blanks that Hooks scan (e.g. run records). MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
+- `.aegis/`: Raw 分三层：`runs/<task_id>.md` 为任务治理摘要（生命周期可更新）；`runs/raw/<task_id>/trace.jsonl` 为单任务不可变逐步轨迹；`runs/raw/evolutions/<evolution-id>/iter-<k>/cases/<case-id>/` 为 Skill evolution 批量 rollout 的不可变轨迹（见 `workflows/skill-evolution-train.md`）。Hook 自动追加 tool call / tool output / user prompt；Agent 禁止 Write/Edit raw；全部 gitignore。Wiki 为 `wiki/`（Git 跟踪的经验知识，永不因 Skill 回滚而删除）；`memory/lessons.md` 不得再作为唯一知识库。`templates/` MUST only hold framework-wide output blanks that Hooks scan (e.g. run records). MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
 - Experience wiki (`wiki/`) MUST NOT be merged with graphify community wiki or `generate_wiki_tool` output.
 - During ANALYZING, PLANNING, EXECUTING, or VALIDATING, Agent MUST NOT Read experience wiki pages. Wiki access is allowed only for `wiki-maintain`, `add-capability`, `add-pattern`, or after the execution workflow has left those states.
 - Git/CI: reviewable, reversible delivery.
@@ -108,6 +108,9 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 - Task backfill and Git commit are separate actions.
 - After completion or FAILED, MUST compile reusable failure modes and successful strategies into `.aegis/wiki/` via `wiki-maintain` (or record skip reason). MUST NOT persist debug noise. Skill updates MUST go through `add-capability` / `add-pattern` with wiki-informed atomic proposal and validation gating; rejected Skill edits MUST roll back Skill files while wiki `skill-impact.md` keeps the rejection.
 
+- Skill/Pattern 行为演化 MUST 在结构验证之外提供任务级配对评测：学习、验证、留出案例隔离，同模型/环境/预算比较旧版与候选版；严格改善且无超阈值退化、无候选严重错误才可推荐采用。评测不替代用户采用确认。纯元数据修改或 Agent 资产可记 `not_applicable` 和理由；缺少真实案例的行为修改 MUST 记 `PendingEvaluation`，不得宣称收益或记 Accepted，候选 MUST NOT 留在正常发现/加载路径。
+- 评测报告 MUST 关联数据集版本、两版能力版本、逐例结果与原始证据；留出结果只用于最终核验，不得用来反复调优。拒绝提案保留 diff、报告与原因；回滚 MUST 只恢复本次提案前快照，禁止覆盖用户原有改动。结构检查通过不等于效果提升。
+
 ## 7. Asset Contracts
 
 - Workflow: atomic steps, state, retry, Gate; no business implementation.
@@ -142,6 +145,12 @@ bash hooks/tests/test-archive-completed-runs.sh
 bash hooks/tests/test-ac-coverage.sh
 bash hooks/tests/test-wiki-exec-guard.sh
 bash hooks/tests/test-wiki-skill-rollback.sh
+bash hooks/tests/test-raw-trace-capture.sh
+bash hooks/tests/test-raw-trace-evolution.sh
+bash hooks/tests/test-raw-trace-guard.sh
+bash hooks/tests/test-aegis-invoke-hook.sh
+python3 -m unittest discover -s workflows/scripts/tests -p 'test_aegis_*.py' -v
+python3 workflows/scripts/aegis_evolution_rollout.py status --help >/dev/null
 ```
 
 - Hook deny: read reason → add evidence/confirmation → retry; MUST NOT brute-force.

@@ -112,33 +112,17 @@ mcp_servers: [
 ]
 
 // 调用 update_task_info，仅传入有值的字段
-// 【硬规则】edit_description / modified_file / suggestion / self_test_desc 四个字段必须各自单独调用一次，
-//           禁止在同一次调用里同时传其中任意两个及以上（同批混推会导致内容挤成一坨、无换行）。
-// 【硬规则】这四个字段值内用 <br/> 作为换行/分段符，多行内容逐条用 <br/> 分隔。
+// 【硬规则】各文本字段值内用 <br/> 作为换行/分段符，多行内容逐条用 <br/> 分隔。
+// 实测：一次调用可传齐多个文本字段，各字段独立完整存储、<br/> 无损，无需拆多次。
 tool: update_task_info
 params: {
   task_nums: "<从对话或用户输入获取>",
   edit_description: "<修改说明，多行用 <br/> 分隔>",
+  modified_file: "<文件清单，逐条用 <br/> 分隔>",
+  suggestion: "<测试建议，逐条用 <br/> 分隔>",
+  self_test_desc: "<自测说明，按 self-test-template.txt 生成，场景间用 <br/> 分隔>",
   efficiency_type: ["aigcDesignOtherTools"],
   append_update: true,
-}
-// 再单独一次调用：
-tool: update_task_info
-params: {
-  task_nums: "<同上>",
-  modified_file: "<文件清单，逐条用 <br/> 分隔>",
-}
-// 再单独一次调用：
-tool: update_task_info
-params: {
-  task_nums: "<同上>",
-  suggestion: "<测试建议，逐条用 <br/> 分隔>",
-}
-// 再单独一次调用：
-tool: update_task_info
-params: {
-  task_nums: "<同上>",
-  self_test_desc: "<自测说明，按 self-test-template.txt 生成，场景间用 <br/> 分隔>",
 }
 ```
 
@@ -201,7 +185,7 @@ params: {
 
 - **只传有值的字段**，不要传空字符串或 null
 - `task_nums` 是唯一必填字段，其他字段均为可选
-- **格式化与分推（硬规则，违反即返工）**：`edit_description`（修改说明）、`modified_file`（修改文件）、`suggestion`（测试建议）、`self_test_desc`（自测说明）四个字段，其值内必须用 `<br/>` 作为换行/分段符，多行内容逐条用 `<br/>` 分隔，禁止挤成一长段纯文本；且这四个字段**禁止在同一次 `update_task_info` 调用里同时传其中任意两个及以上**，必须各自单独推送。其余字段（如 `design_description`、`efficiency_type` 等）可随其中一次附带。
+- **格式化（硬规则，违反即返工）**：`edit_description`（修改说明）、`modified_file`（修改文件）、`suggestion`（测试建议）、`self_test_desc`（自测说明）四个字段，其值内必须用 `<br/>` 作为换行/分段符，多行内容逐条用 `<br/>` 分隔，禁止挤成一长段纯文本。其余字段（如 `design_description`、`efficiency_type` 等）可同批附带。
 - `efficiency_type` 固定为 `["aigcDesignOtherTools"]`，不允许覆盖
 - 当前真实后端要求 `efficiency_type` 为数组；若 MCP 工具 schema 将该字段暴露为 string，则应优先使用直连 MCP 的方式传数组，或联系维护方修正 schema
 - MCP URL 中的 `***` 需替换为真实内部域名才能正常工作
@@ -211,3 +195,4 @@ params: {
 
 - **`update_task_info` 不改任务状态**：其 MCP schema 无 `modifyStatus` 字段；即使绕过 schema 直连底层 API 传 `modifyStatus`，服务端返回「更新成功」但**静默忽略该字段**，状态不变。平台 MCP 暴露的任务工具仅 7 个（get_task_info / update_task_info / get_task_list / audit_task / create_task / start_task / submit_task_workload），无任何「完成/改状态」工具。**状态流转（如进行中→已完成）只能平台界面手动操作**，禁止在回填里尝试改状态。
 - **二次回填重复**：`append_update` 默认 `true`，同一文本字段再次回填会拼接导致内容重复。修正方法：传 `append_update=false` 覆盖整体。
+- **多字段可一次传齐**：实测一次 `update_task_info` 传齐 edit_description / modified_file / suggestion / self_test_desc，后端各字段独立完整存储、`<br/>` 无损，无需拆多次调用。唯一需注意的仍是值内 `<br/>` 换行。

@@ -54,47 +54,24 @@ esac
 # === 读取运行记录：唯一确定当前任务，禁止用「最近修改时间」猜测 ===
 RUN_DIR="$(aegis_runs_dir "$FRAMEWORK_DIR")"
 shopt -s nullglob
-all_records=("$RUN_DIR"/*.md)
-records=()
-for record in "${all_records[@]}"; do
-  grep -q '<!-- aegis:sample-fixture -->' "$record" 2>/dev/null && continue
-  records+=("$record")
-done
+run_md_files=("$RUN_DIR"/*.md)
 shopt -u nullglob
-if [[ ${#records[@]} -eq 0 ]]; then
+if [[ ! -d "$RUN_DIR" ]] || [[ ${#run_md_files[@]} -eq 0 ]]; then
   json_deny "检测到业务文件修改，但 .claude/.aegis/runs/ 下没有任务运行记录。请先通过 /do-task、/create-feature 或 /hotfix 建立任务上下文。"
   exit 0
 fi
 
 selected_record=""
-if [[ ${#records[@]} -eq 1 ]]; then
-  selected_record="${records[0]}"
-else
-  in_progress_matches=()
-  for record in "${records[@]}"; do
-    if grep -qE '当前阶段[[:space:]]*\|[[:space:]]*in-progress|状态：in-progress|\| in-progress|任务状态[[:space:]]*\|[[:space:]]*(PENDING|ANALYZING|PLANNING|EXECUTING|VALIDATING|REVIEWING|WAITING_GATE|WAITING_HUMAN)' "$record" 2>/dev/null; then
-      in_progress_matches+=("$record")
-    fi
-  done
-  if [[ ${#in_progress_matches[@]} -eq 1 ]]; then
-    selected_record="${in_progress_matches[0]}"
-  else
-    # 紧急路径可用性：hotfix 优先于其他并行的 in-progress 任务，避免被遗忘/暂停
-    # 的旧任务记录挡住生产急修。仅当唯一一条 hotfix-*.md 处于 in-progress 时生效。
-    hotfix_matches=()
-    if [[ ${#in_progress_matches[@]} -gt 0 ]]; then
-      for record in "${in_progress_matches[@]}"; do
-        [[ "$(basename "$record")" == hotfix-* ]] && hotfix_matches+=("$record")
-      done
-    fi
-    if [[ ${#hotfix_matches[@]} -eq 1 ]]; then
-      selected_record="${hotfix_matches[0]}"
-    else
-      record_names=$(printf '%s\n' "${records[@]}" | xargs -n1 basename | paste -sd'、' -)
-      json_deny "检测到多条运行记录（${record_names}），无法唯一确定当前任务，已停止按最近修改时间猜测。请确保仅当前任务的「当前阶段/任务状态」标记为 in-progress，其余任务归档为 done/blocked/FAILED 后重试。"
-      exit 0
-    fi
+if ! selected_record="$(aegis_select_run_record "$RUN_DIR")"; then
+  shopt -s nullglob
+  record_names=$(printf '%s\n' "$RUN_DIR"/*.md | xargs -n1 basename 2>/dev/null | paste -sd'、' -)
+  shopt -u nullglob
+  if [[ -n "${AEGIS_TASK_ID:-}" ]]; then
+    json_deny "AEGIS_TASK_ID=${AEGIS_TASK_ID} 在 .claude/.aegis/runs/ 下找不到对应运行记录。请修正 task_id 或创建 ${AEGIS_TASK_ID}.md。"
+    exit 0
   fi
+  json_deny "检测到多条运行记录（${record_names}），无法唯一确定当前任务，已停止按最近修改时间猜测。请确保仅当前任务的「当前阶段/任务状态」标记为 in-progress，其余任务标记 COMPLETED 并归档；或 export AEGIS_TASK_ID=<当前任务编号> 后重试。"
+  exit 0
 fi
 
 plan_confirmed=false

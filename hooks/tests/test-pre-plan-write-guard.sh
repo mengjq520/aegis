@@ -165,6 +165,12 @@ out="$(run_hook)"
 assert_deny "$out" "ambiguous multi-record (two in-progress)"
 echo "$out" | grep -q '无法唯一确定当前任务' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
 
+export AEGIS_TASK_ID="$(basename "$RECORD2" .md)"
+write_multi_record "$RECORD" "in-progress"
+write_multi_record "$RECORD2" "in-progress"
+assert_allow "$(run_hook)" "multi-record resolved by AEGIS_TASK_ID"
+unset AEGIS_TASK_ID
+
 rm -f "$RECORD2"
 
 # --- 紧急路径可用性：hotfix 优先于其他并行 in-progress 任务 ---

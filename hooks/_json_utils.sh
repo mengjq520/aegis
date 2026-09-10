@@ -15,6 +15,89 @@ aegis_runs_dir() {
   fi
 }
 
+# ---- aegis_framework_dir <repo_root> ---------------------------------------
+# 解析框架资产目录（源码仓为 repo 根；业务仓部署形态为 .claude/）。
+aegis_framework_dir() {
+  local root="${1-}"
+  if [[ -d "$root/.claude/.aegis/runs" || -d "$root/.claude/workflows" ]]; then
+    printf '%s' "$root/.claude"
+  elif [[ -d "$root/.aegis" || -d "$root/workflows" || -d "$root/hooks" ]]; then
+    printf '%s' "$root"
+  elif [[ -d "$root/.claude" ]]; then
+    printf '%s' "$root/.claude"
+  else
+    printf '%s' "$root"
+  fi
+}
+
+# ---- aegis_raw_traces_dir <framework_dir> ------------------------------------
+aegis_raw_traces_dir() {
+  local framework_dir="${1-}"
+  printf '%s' "$(aegis_runs_dir "$framework_dir")/raw"
+}
+
+# ---- aegis_record_is_in_progress <record> ----------------------------------
+aegis_record_is_in_progress() {
+  local record="$1"
+  grep -qE '当前阶段[[:space:]]*\|[[:space:]]*in-progress|状态：in-progress|\|[[:space:]]*in-progress|任务状态[[:space:]]*\|[[:space:]]*(PENDING|ANALYZING|PLANNING|EXECUTING|VALIDATING|REVIEWING|WAITING_GATE|WAITING_HUMAN|FAILED)' "$record" 2>/dev/null
+}
+
+# ---- aegis_select_run_record <run_dir> ---------------------------------------
+# stdout 输出选中的运行记录路径。成功返回 0；无法唯一确定返回 1。
+# 优先级：AEGIS_TASK_ID → 仅一条记录 → 唯一 in-progress → 唯一 hotfix in-progress。
+aegis_select_run_record() {
+  local run_dir="$1"
+  local record="" records=() in_progress_matches=() hotfix_matches=()
+
+  shopt -s nullglob
+  for record in "$run_dir"/*.md; do
+    grep -q '<!-- aegis:sample-fixture -->' "$record" 2>/dev/null && continue
+    records+=("$record")
+  done
+  shopt -u nullglob
+
+  if [[ ${#records[@]} -eq 0 ]]; then
+    return 1
+  fi
+
+  if [[ -n "${AEGIS_TASK_ID:-}" ]]; then
+    local pinned="$run_dir/${AEGIS_TASK_ID}.md"
+    if [[ -f "$pinned" ]]; then
+      printf '%s' "$pinned"
+      return 0
+    fi
+    return 1
+  fi
+
+  if [[ ${#records[@]} -eq 1 ]]; then
+    printf '%s' "${records[0]}"
+    return 0
+  fi
+
+  in_progress_matches=()
+  for record in "${records[@]}"; do
+    aegis_record_is_in_progress "$record" && in_progress_matches+=("$record")
+  done
+
+  if [[ ${#in_progress_matches[@]} -eq 1 ]]; then
+    printf '%s' "${in_progress_matches[0]}"
+    return 0
+  fi
+
+  hotfix_matches=()
+  if [[ ${#in_progress_matches[@]} -gt 0 ]]; then
+    for record in "${in_progress_matches[@]}"; do
+      [[ "$(basename "$record")" == hotfix-* ]] && hotfix_matches+=("$record")
+    done
+  fi
+  if [[ ${#hotfix_matches[@]} -eq 1 ]]; then
+    printf '%s' "${hotfix_matches[0]}"
+    return 0
+  fi
+
+  return 1
+}
+
 # ---- aegis_ac_lint <record> [framework_dir] ----------------------------------
 # 验收条款歧义检查。无问题返回 0；有问题把原因打到 stdout 并返回 1。
 # 找不到 harness 脚本时返回 0，避免旧安装形态误伤。
