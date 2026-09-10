@@ -54,3 +54,31 @@
 需求「问题对接人」域账号明确且为团队内部人员时（如 @孟俊全 → `mengjq`），默认 `assignee_id`/`task_response_id` 取该账号；否则仍须每单确认，不臆断。
 
 仅当拆分粒度、优先级与默认不符时才自动套用。
+
+## 4. 「详细设计」(103) 建单专项补充（2026-09-03 实测中泰投监 202608030354）
+
+针对「按需求挂载版本面向详细设计」场景的约定，与 §1/§2 通用逻辑互补，不是新的平行逻辑（字段映射仍以 §1 为准）。
+
+### 4.1 任务名与类型
+
+- `task_name` 用中文**类型前缀**：`「详细设计」` + 需求标题。**禁止** `[详细设计]` 后缀（实测会与平台范式不一致）。
+- `task_type` = `103`（详细设计）。
+
+### 4.2 版本建单范围：默认全建（除非人工指定某版本）
+
+默认遍历 `story_version_list`，**每个挂载版本各建 1 张**（多版本 → 多张）。仅当人工明确指定「只建某个版本」时才建该版本；不指定即全建。
+
+### 4.3 版本 → 项目：反查 get_version_list
+
+`project-version-discovery.md` 是「先项目后 Version」的推断（用 imple_project/project_no）；此处按「版本建单」时更确定：对需求挂载的**每个 version** 调
+`get_version_list(product_nos, version_no)` 取该版本 `project_no`（version→project 唯一，无歧义）。若两种途径得到不同 project_no，以「按版本反查」为准（更直接）。
+
+### 4.4 description 与 design_description 是两个不同字段（关键，勿混）
+
+- `description`（任务描述）＝ 需求「需求描述/问题描述」+「处理意见」(HTML)，**不是**方案。
+- `design_description`（设计方案）＝ 技术方案内容。**`create_task` 无此参数**，须建单后 `update_task_info(task_nums, design_description=方案, append_update=false)` **单独回填**。
+
+### 4.5 estimate_* 必填
+
+- `estimate_finish_time` **必填**（缺失报「要求完成时间不能为空」）。
+- `estimate_start_time`、`estimate_workload`（缺省 1）建议填充。
