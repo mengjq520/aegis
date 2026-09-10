@@ -77,4 +77,18 @@ write_record "EXECUTING"
 assert_allow "$(run_hook '{"file_path":"/tmp/proj/graphify/GRAPH_REPORT.md"}')" \
   "EXECUTING Read graphify report"
 
+rm -f "$RECORD"
+export AEGIS_EVOLUTION_ID="fixture"
+export AEGIS_ITERATION="1"
+export AEGIS_CASE_ID="case1"
+assert_deny "$(run_hook '{"file_path":"/tmp/proj/.aegis/wiki/index.md"}')" \
+  "evolution without task summary Read wiki"
+assert_deny "$(run_hook '{"file_path":"/tmp/proj/.aegis/runs/raw/evolutions/fixture/iter-001/_grading/case1.json"}')" \
+  "evolution Read private grader"
+assert_allow "$(run_hook '{"file_path":"/tmp/proj/skills/example/SKILL.md"}')" \
+  "evolution Read Skill"
+unset AEGIS_EVOLUTION_ID AEGIS_ITERATION AEGIS_CASE_ID
+assert_allow "$(run_hook '{"file_path":"/tmp/proj/.aegis/wiki/index.md"}')" \
+  "Wiki maintenance after leaving evolution route"
+
 echo "All wiki-exec-guard tests passed."

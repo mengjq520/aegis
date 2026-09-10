@@ -123,7 +123,7 @@ class AegisEvolutionRolloutTests(unittest.TestCase):
             evolution_id="proposal-001",
             iteration=1,
             split="train",
-            skill_version="baseline",
+            skill_version="baseline", model="test-model", environment="test-env", budget="test-budget",
         )
         os.environ["AEGIS_EVOLUTION_ID"] = "proposal-001"
         os.environ["AEGIS_ITERATION"] = "1"

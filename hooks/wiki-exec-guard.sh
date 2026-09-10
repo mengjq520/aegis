@@ -17,6 +17,19 @@ is_wiki_target() {
   echo "$t" | grep -qE '(^|/)\.aegis/wiki(/|$)|(^|/)\.claude/\.aegis/wiki(/|$)'
 }
 
+# Evolution inference has no task-summary record. Do not infer permission
+# from an empty runs directory; leave the route before maintaining Wiki.
+evolution_active=false
+if [[ -n "${AEGIS_EVOLUTION_ID:-}${AEGIS_ITERATION:-}${AEGIS_CASE_ID:-}" ]]; then
+  evolution_active=true
+fi
+if [[ "$evolution_active" == true ]]; then
+  if is_wiki_target "$FILE" || is_wiki_target "$PAT" || is_wiki_target "$GLOB" ||
+     printf '%s\n' "$FILE" "$PAT" "$GLOB" | grep -qE '(^|/)_grading(/|$)'; then
+    json_deny "演化执行期间禁止读取经验 Wiki 与私有评分材料。维护 Wiki 前退出当前 case 路由。"
+    exit 0
+  fi
+fi
 is_wiki_target "$FILE" || is_wiki_target "$PAT" || is_wiki_target "$GLOB" || exit 0
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"

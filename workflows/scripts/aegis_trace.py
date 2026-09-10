@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -91,8 +92,14 @@ def normalize_iteration(value: str | int) -> str:
     return f"{number:03d}"
 
 
+def safe_id(value: str) -> str:
+    if not isinstance(value, str) or not value.strip() or value in {".", ".."} or any(c in value for c in ("/", "\\", "\0")):
+        raise ValueError("invalid path identifier")
+    return value
+
+
 def evolution_root(runs_dir: Path, evolution_id: str) -> Path:
-    return runs_dir / "raw" / "evolutions" / evolution_id
+    return runs_dir / "raw" / "evolutions" / safe_id(evolution_id)
 
 
 def iteration_dir(runs_dir: Path, evolution_id: str, iteration: str | int) -> Path:
@@ -105,11 +112,11 @@ def case_trace_dir(
     iteration: str | int,
     case_id: str,
 ) -> Path:
-    return iteration_dir(runs_dir, evolution_id, iteration) / "cases" / case_id
+    return iteration_dir(runs_dir, evolution_id, iteration) / "cases" / safe_id(case_id)
 
 
 def raw_trace_dir(runs_dir: Path, task_id: str) -> Path:
-    return runs_dir / "raw" / task_id
+    return runs_dir / "raw" / safe_id(task_id)
 
 
 def _list_run_records(runs_dir: Path) -> list[Path]:
@@ -315,7 +322,7 @@ def init_iteration(
 
     iter_path.mkdir(parents=True, exist_ok=False)
     for case_id in cases:
-        case_dir = iter_path / "cases" / case_id
+        case_dir = iter_path / "cases" / safe_id(case_id)
         case_dir.mkdir(parents=True, exist_ok=True)
 
     payload = {
@@ -344,11 +351,21 @@ def record_case_outcome(
     prediction: str | None = None,
     ground_truth: str | None = None,
     score: float | None = None,
+    critical_errors: int | None = None,
+    tokens: int | None = None,
+    duration_seconds: float | None = None,
 ) -> Path:
     trace_dir = case_trace_dir(runs_dir, evolution_id, iteration, case_id)
     if not trace_dir.is_dir():
         raise ValueError(f"unknown case: {evolution_id}/iter-{normalize_iteration(iteration)}/{case_id}")
 
+    if type(success) is not bool:
+        raise ValueError("success must be a boolean")
+    for name, value in (("critical_errors", critical_errors), ("tokens", tokens)):
+        if value is not None and (type(value) is not int or value < 0):
+            raise ValueError(f"{name} must be a nonnegative integer or null")
+    if duration_seconds is not None and (type(duration_seconds) not in (int, float) or not math.isfinite(duration_seconds) or duration_seconds < 0):
+        raise ValueError("duration_seconds must be finite and nonnegative")
     outcome_file = trace_dir / "outcome.json"
     if outcome_file.exists():
         raise ValueError(f"outcome already recorded: {case_id}")
@@ -359,6 +376,9 @@ def record_case_outcome(
         "iteration": int(normalize_iteration(iteration)),
         "case_id": case_id,
         "success": success,
+        "critical_errors": critical_errors,
+        "tokens": tokens,
+        "duration_seconds": duration_seconds,
         "recorded_at": _now_iso(),
         "immutable": True,
     }
@@ -591,6 +611,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     outcome_parser.add_argument("--prediction")
     outcome_parser.add_argument("--ground-truth")
     outcome_parser.add_argument("--score", type=float)
+    outcome_parser.add_argument("--critical-errors", type=int)
+    outcome_parser.add_argument("--tokens", type=int)
+    outcome_parser.add_argument("--duration-seconds", type=float)
 
     args = parser.parse_args(argv)
     if args.command == "resolve-task":
@@ -681,7 +704,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 success=args.success == "true",
                 prediction=args.prediction,
                 ground_truth=args.ground_truth,
-                score=args.score,
+                score=args.score, critical_errors=args.critical_errors,
+                tokens=args.tokens, duration_seconds=args.duration_seconds,
             )
         except ValueError as exc:
             print(str(exc), file=sys.stderr)

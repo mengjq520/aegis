@@ -301,17 +301,23 @@ def _validate_record(
     critical_errors = _require_nonnegative_int(
         record.get("critical_errors"), "%s.critical_errors" % field
     )
-    tool_calls = _require_nonnegative_int(record.get("tool_calls"), "%s.tool_calls" % field)
-    tokens = _require_nonnegative_int(record.get("tokens"), "%s.tokens" % field)
-    duration_seconds = _require_nonnegative_number(
-        record.get("duration_seconds"), "%s.duration_seconds" % field
-    )
+    costs = {}
+    for name in ("tool_calls", "tokens", "duration_seconds"):
+        if name not in record:
+            raise _invalid("%s.%s is required; use null for unmeasured cost" % (field, name))
+        value = record[name]
+        validate = _require_nonnegative_number if name == "duration_seconds" else _require_nonnegative_int
+        costs[name] = None if value is None else validate(value, "%s.%s" % (field, name))
+    tool_calls, tokens, duration_seconds = (costs[name] for name in ("tool_calls", "tokens", "duration_seconds"))
     evidence, evidence_path, evidence_hash, evidence_size = _evidence_file(
         record.get("evidence"),
         result_path,
         input_paths,
         "%s.evidence" % field,
     )
+    trace_status = record.get("trace_status", "unspecified")
+    if trace_status not in ("present", "missing", "unspecified"):
+        raise _invalid("%s.trace_status is invalid" % field)
     declared_hash = None
     if "evidence_sha256" in record:
         declared_hash = _validate_hash(record["evidence_sha256"], "%s.evidence_sha256" % field)
@@ -328,6 +334,7 @@ def _validate_record(
         "evidence_path": evidence_path,
         "evidence_sha256": evidence_hash,
         "evidence_size": evidence_size,
+        "trace_status": trace_status,
     }
 
 
@@ -378,7 +385,14 @@ def _validate_result(
             details.append("extra=%s" % ",".join(extra))
         raise _invalid("%s.records must exactly cover %s split (%s)" % (label, split, "; ".join(details)))
 
+    provenance = value.get("provenance", {})
+    if not isinstance(provenance, dict):
+        raise _invalid("%s.provenance must be an object" % label)
+    skill_hash = provenance.get("skill_sha256")
+    if skill_hash is not None:
+        skill_hash = _validate_hash(skill_hash, "%s.provenance.skill_sha256" % label)
     return {
+        "skill_sha256": skill_hash,
         "target": target,
         "skill_version": skill_version,
         "model": model,
@@ -407,30 +421,32 @@ def _assert_compatible(
     for field in ("environment", "budget"):
         if not _metadata_equal(baseline[field], candidate[field]):
             raise _invalid("baseline and candidate %s must match" % field)
+    if baseline.get("skill_sha256") and baseline["skill_sha256"] == candidate.get("skill_sha256"):
+        raise _invalid("baseline and candidate Skill content hashes are identical")
     if baseline["skill_version"] == candidate["skill_version"]:
         raise _invalid("baseline and candidate skill_version must differ")
 
 
 def _aggregate(records: Iterable[Mapping[str, Any]]) -> Dict[str, Any]:
     records_list = list(records)
-    success_count = sum(1 for record in records_list if record["success"])
+    success_count = sum(record["success"] for record in records_list)
+    costs = {}
+    for key in ("tool_calls", "tokens", "duration_seconds"):
+        values = [record[key] for record in records_list]
+        costs[key] = None if any(value is None for value in values) else sum(values)
+        if key == "duration_seconds" and costs[key] is not None and not math.isfinite(costs[key]):
+            raise _invalid("aggregate duration_seconds must be finite")
     return {
-        "cases": len(records_list),
-        "successes": success_count,
+        "cases": len(records_list), "successes": success_count,
         "success_rate": success_count / len(records_list),
         "critical_errors": sum(record["critical_errors"] for record in records_list),
-        "tool_calls": sum(record["tool_calls"] for record in records_list),
-        "tokens": sum(record["tokens"] for record in records_list),
-        "duration_seconds": sum(record["duration_seconds"] for record in records_list),
+        **costs,
     }
 
 
 def _cost_delta(candidate: Mapping[str, Any], baseline: Mapping[str, Any]) -> Dict[str, Any]:
-    return {
-        "tool_calls": candidate["tool_calls"] - baseline["tool_calls"],
-        "tokens": candidate["tokens"] - baseline["tokens"],
-        "duration_seconds": candidate["duration_seconds"] - baseline["duration_seconds"],
-    }
+    return {key: None if candidate[key] is None or baseline[key] is None else candidate[key] - baseline[key]
+            for key in ("tool_calls", "tokens", "duration_seconds")}
 
 
 def _comparison_report(
@@ -442,7 +458,12 @@ def _comparison_report(
     split = baseline["split"]
     baseline_aggregate = _aggregate(baseline["records"])
     candidate_aggregate = _aggregate(candidate["records"])
-    success_delta = candidate_aggregate["success_rate"] - baseline_aggregate["success_rate"]
+    # Compare counts exactly: 4/10 - 3/10 equals 0.1, never more than 0.1.
+    exact_delta = Fraction(
+        candidate_aggregate["successes"] - baseline_aggregate["successes"],
+        baseline_aggregate["cases"],
+    )
+    success_delta = float(exact_delta)
 
     per_case: List[Dict[str, Any]] = []
     regressions: List[Dict[str, Any]] = []
@@ -461,6 +482,7 @@ def _comparison_report(
                 "duration_seconds": base["duration_seconds"],
                 "evidence": base["evidence"],
                 "evidence_sha256": base["evidence_sha256"],
+                "trace_status": base["trace_status"],
             },
             "candidate": {
                 "success": cand["success"],
@@ -470,6 +492,7 @@ def _comparison_report(
                 "duration_seconds": cand["duration_seconds"],
                 "evidence": cand["evidence"],
                 "evidence_sha256": cand["evidence_sha256"],
+                "trace_status": cand["trace_status"],
             },
             "regression": regression,
             "improvement": improvement,
@@ -481,8 +504,8 @@ def _comparison_report(
     min_success_delta = manifest["min_success_delta"]
     max_regressions = manifest["max_regressions"]
     criteria = {
-        "strict_success_improvement": success_delta > 0,
-        "success_delta_strictly_above_minimum": success_delta > min_success_delta,
+        "strict_success_improvement": exact_delta > 0,
+        "success_delta_strictly_above_minimum": exact_delta > manifest["min_success_delta_fraction"],
         "regressions_within_limit": len(regressions) <= max_regressions,
         "candidate_critical_errors_zero": candidate_aggregate["critical_errors"] == 0,
     }
@@ -496,6 +519,7 @@ def _comparison_report(
             "version": manifest["dataset_version"],
         },
         "split": split,
+        "skill_content_sha256": {"baseline": baseline.get("skill_sha256"), "candidate": candidate.get("skill_sha256")},
         "skill_versions": {
             "baseline": baseline["skill_version"],
             "candidate": candidate["skill_version"],
@@ -506,6 +530,11 @@ def _comparison_report(
             "budget": baseline["budget"],
         },
         "input_sha256": dict(input_hashes),
+        "trace_coverage": {
+            label: {status: sum(record["trace_status"] == status for record in result["records"])
+                    for status in ("present", "missing", "unspecified")}
+            for label, result in (("baseline", baseline), ("candidate", candidate))
+        },
         "thresholds": {
             "min_success_delta": min_success_delta,
             "max_regressions": max_regressions,
@@ -522,6 +551,8 @@ def _comparison_report(
         "regression_count": len(regressions),
         "per_case": per_case,
         "cost": {
+            "complete": all(baseline_aggregate[k] is not None and candidate_aggregate[k] is not None
+                            for k in ("tool_calls", "tokens", "duration_seconds")),
             "baseline": {
                 "tool_calls": baseline_aggregate["tool_calls"],
                 "tokens": baseline_aggregate["tokens"],
@@ -564,11 +595,16 @@ def _ensure_output_destination(output_path: Path, protected_paths: Sequence[Path
 
 def _write_report(output_path: Path, report: Mapping[str, Any]) -> None:
     try:
-        # Exclusive creation closes the race between destination validation and
-        # writing while preserving the no-overwrite contract.
+        # Validate serialization before creating a file, so invalid output
+        # cannot leave a partial report that resembles a successful evaluation.
+        serialized = json.dumps(report, ensure_ascii=False, indent=2,
+                                sort_keys=True, allow_nan=False) + "\n"
+    except (ValueError, OverflowError) as exc:
+        raise _invalid("report cannot be represented as finite JSON: %s" % exc) from exc
+    try:
+        # Exclusive creation preserves previous evaluation reports.
         with output_path.open("x", encoding="utf-8", newline="\n") as handle:
-            json.dump(report, handle, ensure_ascii=False, indent=2, sort_keys=True)
-            handle.write("\n")
+            handle.write(serialized)
     except FileExistsError as exc:
         raise _invalid("output path already exists; refusing to overwrite: %s" % output_path) from exc
     except OSError as exc:

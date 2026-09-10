@@ -142,7 +142,7 @@
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/wiki-exec-guard.sh\""
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" wiki-exec-guard.sh; done; exit 0'"
           }
         ]
       },
@@ -155,7 +155,7 @@
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/wiki-exec-guard.sh\""
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" wiki-exec-guard.sh; done; exit 0'"
           }
         ]
       }

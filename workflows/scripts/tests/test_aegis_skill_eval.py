@@ -344,5 +344,73 @@ class AegisSkillEvalCliTests(unittest.TestCase):
         self.assertFalse(report["criteria"]["success_delta_strictly_above_minimum"])
 
 
+    def test_decimal_threshold_equality_is_rejected(self) -> None:
+        self._prepare(manifest_overrides={"min_success_delta": 0.1})
+        manifest = self._manifest(min_success_delta=0.1)
+        manifest["cases"] = [
+            {"id": "train-1", "split": "train"},
+            {"id": "holdout-1", "split": "holdout"},
+        ] + [{"id": f"validation-{i}", "split": "validation"} for i in range(10)]
+        self._write_json(self.manifest_path, manifest)
+        for path, successes in ((self.baseline_path, 3), (self.candidate_path, 4)):
+            result = json.loads(path.read_text())
+            template = result["records"][0]
+            result["records"] = [dict(template, case_id=f"validation-{i}", success=i < successes)
+                                 for i in range(10)]
+            self._write_json(path, result)
+        completed = self._run()
+        self.assertEqual(completed.returncode, 1, completed.stderr)
+        report = self._load_report()
+        self.assertEqual(report["success_rate"]["delta"], 0.1)
+        self.assertFalse(report["criteria"]["success_delta_strictly_above_minimum"])
+
+    def test_aggregate_duration_overflow_is_invalid_without_report(self) -> None:
+        self._prepare()
+        candidate = json.loads(self.candidate_path.read_text())
+        for record in candidate["records"]:
+            record["duration_seconds"] = 1e308
+        self._write_json(self.candidate_path, candidate)
+        completed = self._run()
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertFalse(self.output_path.exists())
+
+    def test_empty_metadata_is_invalid(self) -> None:
+        for metadata in ("", False, [], {}):
+            with self.subTest(metadata=metadata):
+                self._prepare(candidate_overrides={"environment": metadata})
+                completed = self._run()
+                self.assertEqual(completed.returncode, 2, completed.stderr)
+                self.assertFalse(self.output_path.exists())
+
+    def test_huge_duration_is_invalid_without_traceback(self) -> None:
+        self._prepare()
+        candidate = json.loads(self.candidate_path.read_text())
+        candidate["records"][0]["duration_seconds"] = 10 ** 400
+        self._write_json(self.candidate_path, candidate)
+        completed = self._run()
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertNotIn("Traceback", completed.stderr)
+        self.assertFalse(self.output_path.exists())
+
+    def test_relabelled_identical_skill_content_is_invalid(self) -> None:
+        self._prepare()
+        for path in (self.baseline_path, self.candidate_path):
+            result = json.loads(path.read_text())
+            result["provenance"] = {"skill_sha256": "a" * 64}
+            self._write_json(path, result)
+        completed = self._run()
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertFalse(self.output_path.exists())
+
+    def test_unknown_critical_error_assessment_is_invalid(self) -> None:
+        self._prepare()
+        result = json.loads(self.candidate_path.read_text())
+        result["records"][0]["critical_errors"] = None
+        self._write_json(self.candidate_path, result)
+        completed = self._run()
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertFalse(self.output_path.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

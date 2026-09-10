@@ -12,7 +12,7 @@ EVOLUTION_ID="$1"
 ITERATION="$2"
 CASE_ID="$3"
 
-if [[ ! "$ITERATION" =~ ^[0-9]+$ ]]; then
+if [[ ! "$ITERATION" =~ ^[0-9]+$ ]] || (( 10#$ITERATION < 1 )); then
   echo "iteration must be a positive integer" >&2
   exit 2
 fi
@@ -20,6 +20,7 @@ fi
 printf 'export AEGIS_EVOLUTION_ID=%q\n' "$EVOLUTION_ID"
 printf 'export AEGIS_ITERATION=%q\n' "$ITERATION"
 printf 'export AEGIS_CASE_ID=%q\n' "$CASE_ID"
+printf 'export AEGIS_EVOLUTION_ROLE=inference\n'
 printf 'unset AEGIS_TASK_ID\n'
-printf 'echo "Raw trace route: runs/raw/evolutions/%s/iter-%03d/cases/%s/trace.jsonl"\n' \
-  "$EVOLUTION_ID" "$ITERATION" "$CASE_ID"
+ROUTE="Raw trace route: runs/raw/evolutions/$EVOLUTION_ID/iter-$ITERATION/cases/$CASE_ID/trace.jsonl"
+printf 'printf "%%s\\n" %q\n' "$ROUTE"
