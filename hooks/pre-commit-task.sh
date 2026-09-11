@@ -37,7 +37,7 @@ if ! selected_record="$(aegis_select_run_record "$RUN_DIR")"; then
     json_deny "AEGIS_TASK_ID=${AEGIS_TASK_ID} 在 .claude/.aegis/runs/ 下找不到对应运行记录。"
     exit 0
   fi
-  json_deny "检测到多条运行记录（${record_names}），无法唯一确定当前任务，已停止按最近修改时间猜测。请确保仅当前任务标记为 in-progress 后再提交；或 export AEGIS_TASK_ID=<当前任务编号>。"
+  json_deny "检测到多条运行记录（${record_names}），且 .active-task 未绑定有效任务。请继续当前任务（会自动写入 .active-task）后再提交，或 export AEGIS_TASK_ID=<任务编号>。"
   exit 0
 fi
 

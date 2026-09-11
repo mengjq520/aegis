@@ -47,7 +47,7 @@ steps:
 2. 修改 name 和 triggers
 3. 定义步骤顺序：confirm（前置确认）→ code（按层次修改）→ confirm（验证）
 4. deny_keywords 比 allow_keywords 更重要，必须覆盖当前步骤不该碰的层
-5. 在 `.aegis/memory/patterns-index.md` 表格中登记
+5. 在 `workflows/patterns/README.md` 表格中登记
 
 ## 命名规范
 

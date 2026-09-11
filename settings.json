@@ -171,6 +171,15 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" post-push-archive-runs.sh; done; exit 0'"
+          }
+        ]
+      },
+      {
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
@@ -196,6 +205,10 @@
     "Stop": [
       {
         "hooks": [
+          {
+            "type": "command",
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" stop-transcript-capture.sh; done; exit 0'"
+          },
           {
             "type": "command",
             "command": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && bash .claude/hooks/stop-notify.sh 2>/dev/null || true"

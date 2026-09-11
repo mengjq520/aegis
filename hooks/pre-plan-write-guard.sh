@@ -24,11 +24,14 @@ else
 fi
 
 # === LOW RISK: 框架资产 + 文档 → 直接放行 ===
+# 源仓根与 .claude 部署副本都算框架路径，避免源仓同步后把 workflows/hooks 误判为业务文件。
 case "$FILE" in
   "$FRAMEWORK_DIR"/agents/*|"$FRAMEWORK_DIR"/skills/*|"$FRAMEWORK_DIR"/hooks/*|\
   "$FRAMEWORK_DIR"/workflows/*|"$FRAMEWORK_DIR"/rules/*|"$FRAMEWORK_DIR"/commands/*|\
   "$FRAMEWORK_DIR"/.aegis/*|\
   "$FRAMEWORK_DIR"/guides/*|"$FRAMEWORK_DIR"/.cursor/*|\
+  "$ROOT"/agents/*|"$ROOT"/skills/*|"$ROOT"/hooks/*|"$ROOT"/workflows/*|\
+  "$ROOT"/rules/*|"$ROOT"/commands/*|\
   "$ROOT"/.aegis/*|"$ROOT"/guides/*|"$ROOT"/docs/*)
     exit 0 ;;
   "$FRAMEWORK_DIR"/CLAUDE.md|"$FRAMEWORK_DIR"/CLAUDE.local.md|\
@@ -70,7 +73,7 @@ if ! selected_record="$(aegis_select_run_record "$RUN_DIR")"; then
     json_deny "AEGIS_TASK_ID=${AEGIS_TASK_ID} 在 .claude/.aegis/runs/ 下找不到对应运行记录。请修正 task_id 或创建 ${AEGIS_TASK_ID}.md。"
     exit 0
   fi
-  json_deny "检测到多条运行记录（${record_names}），无法唯一确定当前任务，已停止按最近修改时间猜测。请确保仅当前任务的「当前阶段/任务状态」标记为 in-progress，其余任务标记 COMPLETED 并归档；或 export AEGIS_TASK_ID=<当前任务编号> 后重试。"
+  json_deny "检测到多条运行记录（${record_names}），且 .active-task 未绑定有效任务。请继续当前任务（会自动写入 .active-task）、归档旧 record，或 export AEGIS_TASK_ID=<任务编号>。"
   exit 0
 fi
 

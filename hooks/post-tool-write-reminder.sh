@@ -17,6 +17,14 @@ fi
 RUN_DIR="$(aegis_runs_dir "$AEGIS_DIR")"
 
 case "$FILE" in
+  */.aegis/runs/*.md|*/.claude/.aegis/runs/*.md)
+    if [[ "$FILE" != *"/archive/"* ]] && [[ -f "$FILE" ]]; then
+      aegis_sync_active_task_from_record "$RUN_DIR" "$FILE"
+    fi
+    ;;
+esac
+
+case "$FILE" in
   */agents/*|*/skills/*|*/workflows/*|*/hooks/*|*/rules/*|*/commands/*|*/.aegis/*)
     echo '[Reminder] Aegis source asset edited. Confirm related command/workflow/hook paths still match business flow.'
     ;;

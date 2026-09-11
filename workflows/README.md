@@ -11,7 +11,7 @@
 | `/create-feature` | `do-task.yml`      | `feature`，无任务单新功能                             |
 | `/hotfix`         | `hotfix.yml`       | 紧急修复                                              |
 
-提交走 `skills/git-commit`；回填走 `skills/dev-backfill`；审查策略走 `policies/review.yml`；新增 Agent/Skill 走 `add-capability.yml`；沉淀 Pattern 走 `add-pattern.yml`；校验走 AEGIS §8 / CI。这些不是 Slash。
+提交走 `skills/git-commit`；回填走 `skills/dev-backfill`；审查策略走 `policies/review.yml`；新增 Agent/Skill 走 `add-capability.yml`；沉淀 Pattern 走 `add-pattern.yml`；Skill 行为演化走 `skill-evolve.yml`（闭环，再人工采纳）；校验走 AEGIS §8 / CI。这些不是 Slash。
 
 目录职责：
 

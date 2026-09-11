@@ -207,6 +207,12 @@ class AegisSkillEvalCliTests(unittest.TestCase):
         self.assertFalse(self.output_path.exists())
         self.assertIn("model", completed.stderr)
 
+    def test_identity_mismatch_blocks_same_condition(self) -> None:
+        self._prepare(candidate_overrides={"identity_mismatch": True, "observed_model": "other-model"})
+        completed = self._run()
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("same-condition", completed.stderr)
+
     def test_missing_case_is_invalid(self) -> None:
         self._prepare()
         candidate = json.loads(self.candidate_path.read_text(encoding="utf-8"))

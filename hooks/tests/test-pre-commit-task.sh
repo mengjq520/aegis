@@ -219,8 +219,11 @@ cat >"$RECORD2" <<EOF
 - Pattern 选用确认 | done（不采用）
 EOF
 touch "$RECORD" "$RECORD2"
+# Earlier single-record checks intentionally pin the active task. Remove that
+# fixture state so this case exercises the no-binding ambiguity branch.
+rm -f "$RUN_DIR/.active-task"
 out="$(run_hook)"
-assert_deny "$out" "ambiguous multi-record on commit" "无法唯一确定当前任务"
+assert_deny "$out" "ambiguous multi-record on commit" ".active-task 未绑定有效任务"
 rm -f "$RECORD2"
 
 # --- 紧急路径可用性：hotfix 优先于其他并行 in-progress 任务 ---

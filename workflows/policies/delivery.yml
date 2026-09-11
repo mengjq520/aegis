@@ -49,4 +49,5 @@ learning:
   - 运行记录任务状态为 FAILED：必须执行 wiki-maintain。
   - 否则执行 wiki-maintain 前询问用户；跳过须写原因。
   - 选择生成或修改 Skill 时调用 add-capability.yml；选择生成开发 Pattern 时调用 add-pattern.yml。二者都必须先读 wiki/index.md 与 skill-impact.md。
+  - wiki-maintain 之后按 `agents/evolution-steward.md` 判断是否建议 `skill-evolve.yml`；不得自动 adopt。
   - 不沉淀一次性调试噪声。

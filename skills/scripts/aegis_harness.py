@@ -442,6 +442,17 @@ FORBIDDEN_PATHS = (
     "workflows/task-dispatch.yml",
     "workflows/validate-harness.yml",
     "workflows/verification-policy.yml",
+    "workflows/skill-evaluation.yml",
+    "workflows/skill-evaluation.md",
+    "workflows/skill-evolution-train.yml",
+    "workflows/skill-evolution-train.md",
+    "workflows/scripts/aegis-memory.js",
+    "workflows/scripts/aegis-review.js",
+    "workflows/scripts/fixtures/evolution-dataset.template-20.json",
+    "workflows/scripts/fixtures/evolution-dataset.example.json",
+    "workflows/scripts/aegis-evolution-case.sh",
+    "workflows/scripts/aegis_client_matrix.py",
+    "workflows/scripts/aegis_evolution_stability.py",
 )
 
 
@@ -508,13 +519,13 @@ def check_patterns(root: Path, errors: list[str], warnings: list[str]) -> None:
     if not files:
         warnings.append("no pattern yml files under workflows/patterns/")
         return
-    index = root / ".aegis" / "memory" / "patterns-index.md"
+    index = root / "workflows" / "patterns" / "README.md"
     index_text = index.read_text(encoding="utf-8") if index.is_file() else ""
     if not index.is_file():
-        warnings.append(".aegis/memory/patterns-index.md missing")
+        warnings.append("workflows/patterns/README.md missing")
     for name in files:
         if name not in index_text:
-            warnings.append(f"pattern `{name}` not listed in patterns-index.md")
+            warnings.append(f"pattern `{name}` not listed in workflows/patterns/README.md")
     # require high-frequency set
     for required in ("add-db-field.yml", "add-api-endpoint.yml", "fix-bug.yml"):
         if required not in files:

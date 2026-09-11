@@ -391,6 +391,12 @@ def _validate_result(
     skill_hash = provenance.get("skill_sha256")
     if skill_hash is not None:
         skill_hash = _validate_hash(skill_hash, "%s.provenance.skill_sha256" % label)
+    mismatch = bool(value.get("identity_mismatch"))
+    observed = value.get("observed_model")
+    if isinstance(observed, str) and observed.strip() and observed != model:
+        mismatch = True
+    if any(isinstance(record, dict) and record.get("identity_mismatch") for record in records):
+        mismatch = True
     return {
         "skill_sha256": skill_hash,
         "target": target,
@@ -401,6 +407,7 @@ def _validate_result(
         "dataset_id": dataset_id,
         "dataset_version": dataset_version,
         "split": split,
+        "identity_mismatch": mismatch,
         "records": parsed_records,
         "record_by_case": {record["case_id"]: record for record in parsed_records},
     }
@@ -418,6 +425,8 @@ def _assert_compatible(
         raise _invalid("baseline and candidate split must match")
     if baseline["model"] != candidate["model"]:
         raise _invalid("baseline and candidate model must match")
+    if baseline.get("identity_mismatch") or candidate.get("identity_mismatch"):
+        raise _invalid("observed model differs from requested; cannot treat as same-condition")
     for field in ("environment", "budget"):
         if not _metadata_equal(baseline[field], candidate[field]):
             raise _invalid("baseline and candidate %s must match" % field)

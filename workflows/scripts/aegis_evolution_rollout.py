@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from aegis_evolution_sandbox import IsolationError, describe_isolation, run_isolated
 from aegis_trace import (
     SCHEMA_VERSION,
     case_trace_dir,
@@ -27,6 +28,7 @@ from aegis_trace import (
     normalize_iteration,
     record_case_outcome,
     safe_id,
+    _redact_text,
     _truncate,
 )
 
@@ -352,9 +354,55 @@ def next_pending_case(
     return None
 
 
+def _protected_paths(runs_dir: Path, evolution_id: str, iteration: str, case_id: str) -> list[Path]:
+    root = iteration_dir(runs_dir, evolution_id, iteration)
+    protected = [root / "_grading", root / "workspaces"]
+    wiki = runs_dir.parent / "wiki"
+    if wiki.is_dir():
+        protected.append(wiki)
+    home = Path.home()
+    protected.extend([home / ".ssh", home / ".aws", home / ".config"])
+    current = (root / "workspaces" / case_id).resolve()
+    return [path for path in protected if path.resolve() != current]
+
+
+def observe_call(env: Mapping[str, str] | None = None, payload: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    source = dict(env or {})
+    if payload:
+        for key, value in payload.items():
+            if value is not None:
+                source[str(key)] = value
+    requested = source.get("AEGIS_REQUESTED_MODEL") or source.get("requested_model")
+    observed = source.get("AEGIS_OBSERVED_MODEL") or source.get("observed_model") or source.get("model")
+    tokens = source.get("AEGIS_OBSERVED_TOKENS") or source.get("tokens")
+    request_id = source.get("AEGIS_REQUEST_ID") or source.get("request_id")
+    client = source.get("AEGIS_CLIENT_VERSION") or source.get("client_version")
+    retries = source.get("AEGIS_RETRIES") or source.get("retries")
+    cache = source.get("AEGIS_CACHE") or source.get("cache")
+    parsed_tokens = None
+    if tokens not in (None, "", "unknown"):
+        try:
+            parsed_tokens = int(tokens)
+        except (TypeError, ValueError):
+            parsed_tokens = None
+    mismatch = bool(requested and observed and str(requested) != str(observed))
+    return {
+        "requested_model": requested or None,
+        "observed_model": observed or None,
+        "request_id": _redact_text(str(request_id)) if request_id else None,
+        "client_version": client or None,
+        "tokens": parsed_tokens,
+        "retries": retries if retries not in (None, "") else None,
+        "cache": cache if cache not in (None, "") else None,
+        "identity_mismatch": mismatch,
+        "price_version": source.get("AEGIS_PRICE_VERSION") or None,
+        "cost": None,
+    }
+
+
 def run_batch(runs_dir: Path, repo_root: Path, *, evolution_id: str,
               iteration: str | int, runner: str | None, verify_only: bool,
-              timeout_seconds: float = 300) -> int:
+              timeout_seconds: float = 300, isolation: str = "sandbox") -> int:
     normalized = normalize_iteration(iteration)
     binding = _binding(runs_dir, evolution_id, normalized)
     if not verify_only and not runner:
@@ -383,15 +431,34 @@ def run_batch(runs_dir: Path, repo_root: Path, *, evolution_id: str,
             if binding.get("skill_path"):
                 env["AEGIS_SKILL_PATH"] = binding["skill_path"]
             started = time.monotonic()
+            isolation_status = describe_isolation(isolation)
+            allow = []
+            if binding.get("skill_path"):
+                allow.append(Path(binding["skill_path"]))
             try:
-                result = _run_command(runner, workspace, env=env, timeout=timeout_seconds)
+                result = run_isolated(
+                    runner,
+                    workspace,
+                    isolation=isolation,
+                    allow_read=allow,
+                    deny_read=_protected_paths(runs_dir, evolution_id, normalized, case_id),
+                    env=env,
+                    timeout=timeout_seconds,
+                )
                 returncode = result.returncode
-                output = result.stdout + result.stderr
+                output = (result.stdout or "") + (result.stderr or "")
+                isolation_status = result.isolation
             except subprocess.TimeoutExpired:
                 returncode, output = 124, "runner timeout"
+            except IsolationError as exc:
+                print(str(exc), file=sys.stderr)
+                return 2
+            observation = observe_call(env)
             _write_frozen(case_dir / "execution.json", {
                 "runner_returncode": returncode, "duration_seconds": time.monotonic() - started,
                 "output": _truncate(output)[0], "binding_sha256": _digest(iteration_dir(runs_dir, evolution_id, normalized) / "binding.json"),
+                "isolation": isolation_status,
+                "observation": observation,
             })
             if returncode != 0:
                 failed += 1
@@ -453,20 +520,29 @@ def export_eval_records(
             evidence = os.path.relpath(evidence_path, start=result_dir)
         else:
             evidence = os.path.relpath(evidence_path, start=runs_dir)
+        execution = _load_json(case_dir / "execution.json") if (case_dir / "execution.json").is_file() else {}
+        observation = execution.get("observation") if isinstance(execution.get("observation"), dict) else {}
+        tokens = outcome.get("tokens")
+        if tokens is None:
+            tokens = observation.get("tokens")
         records.append(
             {
                 "case_id": case_id,
                 "success": outcome["success"],
                 "critical_errors": outcome.get("critical_errors"),
                 "tool_calls": count_tool_calls(trace_file),
-                "tokens": outcome.get("tokens"),
+                "tokens": tokens,
                 "duration_seconds": outcome.get("duration_seconds"),
                 "trace_status": "present" if trace_file.is_file() and trace_file.stat().st_size else "missing",
                 "trace_sha256": _digest(trace_file) if trace_file.is_file() else None,
                 "evidence_sha256": _digest(outcome_file),
                 "evidence": evidence,
+                "requested_model": observation.get("requested_model"),
+                "observed_model": observation.get("observed_model"),
+                "identity_mismatch": bool(observation.get("identity_mismatch")),
             }
         )
+    mismatch = any(record.get("identity_mismatch") for record in records)
     return {
         "schema_version": SCHEMA_VERSION,
         "dataset_id": dataset["dataset_id"],
@@ -478,9 +554,11 @@ def export_eval_records(
         "budget": budget,
         "split": split,
         "records": records,
+        "identity_mismatch": mismatch,
         "provenance": {"binding_sha256": _digest(iteration_dir(runs_dir, evolution_id, normalized) / "binding.json"),
                        "dataset_sha256": binding["dataset_sha256"], "skill_sha256": binding["skill_sha256"],
-                       "identity_source": "frozen-configuration; provider identity not attested"},
+                       "identity_source": "frozen-configuration plus optional provider observation; missing usage stays unknown",
+                       "isolation": describe_isolation("sandbox")},
     }
 
 
@@ -537,6 +615,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     batch_parser.add_argument("--iteration", required=True)
     batch_parser.add_argument("--runner", help="Shell command invoked per case with evolution env vars.")
     batch_parser.add_argument("--timeout-seconds", type=float, default=300)
+    batch_parser.add_argument("--isolation", choices=["sandbox", "restricted"], default="sandbox")
     batch_parser.add_argument("--verify-only", action="store_true", help="Only run verify blocks.")
 
     export_parser = sub.add_parser("export-eval", help="Export aegis-skill-eval result JSON from outcomes.")
@@ -617,6 +696,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 iteration=args.iteration,
                 runner=args.runner,
                 verify_only=args.verify_only, timeout_seconds=args.timeout_seconds,
+                isolation=args.isolation,
             )
 
         if args.command == "export-eval":

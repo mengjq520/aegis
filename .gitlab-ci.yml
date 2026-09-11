@@ -33,6 +33,7 @@ aegis-hook-smoke:
     - bash hooks/tests/test-raw-trace-evolution.sh
     - bash hooks/tests/test-raw-trace-guard.sh
     - bash hooks/tests/test-aegis-invoke-hook.sh
+    - bash hooks/tests/test-post-push-archive-runs.sh
     - python3 -m unittest discover -s workflows/scripts/tests -p 'test_aegis_*.py' -v
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"

@@ -44,6 +44,28 @@ aegis_emit_domain_rules "$ROOT"
 RUN_DIR="$(aegis_runs_dir "$AEGIS_DIR")"
 bash "${SCRIPT_DIR}/archive-completed-runs.sh" "$RUN_DIR" || true
 
+shopt -s nullglob
+active_in_progress=()
+for _rec in "$RUN_DIR"/*.md; do
+  grep -q "<!-- aegis:sample-fixture -->" "$_rec" 2>/dev/null && continue
+  aegis_record_is_in_progress "$_rec" && active_in_progress+=("$_rec")
+done
+shopt -u nullglob
+if [[ ${#active_in_progress[@]} -eq 1 ]]; then
+  aegis_write_active_task "$RUN_DIR" "$(basename "${active_in_progress[0]}" .md)"
+fi
+
+TRACE_SCRIPT="$AEGIS_DIR/workflows/scripts/aegis_trace.py"
+if [[ -f "$TRACE_SCRIPT" ]]; then
+  health_out=""
+  if health_out="$(python3 "$TRACE_SCRIPT" healthcheck --runs-dir "$RUN_DIR" --repo-root "$ROOT" 2>/dev/null)"; then
+    if [[ -n "$health_out" ]]; then
+      echo ""
+      echo "$health_out"
+    fi
+  fi
+fi
+
 # === 检测未完成任务 ===
 if [[ ! -d "$RUN_DIR" ]]; then
   exit 0

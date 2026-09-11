@@ -12,6 +12,7 @@
 | `project_no`                       | 效能 `project_no`      | **非** `imple_project`（见 version 发现）         |
 | `version_no`                       | sprint versionNO       | 见 `project-version-discovery.md`                 |
 | `assignee_id` / `task_response_id` | 域账号                 | 建单前确认，不设默认（见 §3）                     |
+| `task_description`                 | 任务模式（开发单）     | 禁止出现「设计方案」字样/引用设计单，直接描述开发内容（见 `task-modes.md` §3） |
 
 ## 2. 排期前置闸门（create_task 前必查）
 

@@ -15,7 +15,7 @@ steps:
       读取 `.claude/.aegis/wiki/index.md` 与 `skill-impact.md`（框架仓为 `.aegis/wiki/`）。
       若上下文含 task_id、evolution-id 或最近 train iteration，按需 Read
       `.claude/.aegis/runs/raw/<task_id>/trace.jsonl` 或
-      `.claude/.aegis/runs/raw/evolutions/<evolution-id>/iter-<k>/cases/*/trace.jsonl` 分析失败步骤；禁止修改 raw 轨迹。rollout 流程见 `workflows/skill-evolution-train.md`。
+      `.claude/.aegis/runs/raw/evolutions/<evolution-id>/iter-<k>/cases/*/trace.jsonl` 分析失败步骤；禁止修改 raw 轨迹。行为演化入口见 `workflows/skill-evolve.yml`。
       列出与 ${input.purpose} 相关的 pattern 与 outcome=Rejected 的历史提案。
       已 Rejected 且同 target 的改法禁止原样再提。
       本轮只允许一个 ${input.name}。禁止同一次创建或修改两个 Skill。
@@ -27,9 +27,9 @@ steps:
   - name: 固定评测与变更基线
     run: |
       按 AEGIS.md §6 判断是否为 Skill 行为演化；纯元数据或 Agent 修改记录 not_applicable 和理由。
-      行为演化先按 `workflows/skill-evaluation.md` 固定案例划分、评分标准、预算和旧版结果；新 Skill 用无 Skill 结果作 baseline。
+      行为演化禁止在本步手搓案例划分或 compare，一律执行 `workflows/skill-evolve.yml`。
+      当前闭环仅框架域夹具；目标不匹配或无 defaults 记 PendingEvaluation。
       保存本次提案前目标文件、清单和索引的快照/不存在标记与 diff；已有未提交改动不得作为可丢弃内容。
-      无真实案例时仍可形成候选草案，但最终保持 PendingEvaluation。
   - name: 创建能力骨架
     run: |
       agent：创建 `agents/${input.name}.md`，frontmatter 包含 name、type=agent、description、
@@ -59,18 +59,18 @@ steps:
       当前工作区使用上述无副作用验证，失败则按提案前快照恢复本次修改，保留 Wiki 和评测证据，记 Rejected。
   - name: 比较真实任务效果
     run: |
-      Skill 行为演化执行 `workflows/skill-evaluation.md` 的 compare 命令；参数使用实际 manifest、旧版、候选版和报告路径。
-      验证结果 Accepted 仅表示满足效果条件；还需结构通过与用户确认采用。Rejected 则恢复本次提案前快照。
-      输入缺失或无效记 PendingEvaluation，不得当作评测通过；holdout 报告只作最终核验，不能替代 validation 报告。
-      Rejected/PendingEvaluation 或尚待采用确认时，将候选 diff/草案保留到 gitignored 评测目录，
-      恢复目标与配套清单/索引的提案前状态；新增文件仅移出本次新增路径，禁止影响原有文件。
-      仅在结构、效果和采用确认均满足后将候选放回正常发现路径。
-      元数据或 Agent 修改沿用 not_applicable，不编造评测结果。
-  - name: 记录 skill-impact
+      Skill 行为演化按 `workflows/skill-evolve.yml` 跑闭环；禁止手搓 sync / run-batch / compare。
+      验证结果 Accepted 仅表示满足效果条件，`publication_authorized` 永远为 false，不得当作已发布。
+      输入缺失或无效记 PendingEvaluation；holdout 报告只作最终核验，不能替代 validation 报告。
+      用 `workflows/scripts/aegis-capability-adopt.py prepare` 冻结候选到
+      `.aegis/runs/evaluations/<proposal-id>/`（正常发现路径之外），快照目标文件、清单/索引与提案前已有修改。
+      Rejected/PendingEvaluation 或尚待采用确认时执行 `reject`，只恢复本提案引入的变更。
+      元数据或 Agent 修改沿用 not_applicable，必须写明 change_class 与依据，禁止用豁免绕过行为评测。
+  - name: 记录 skill-impact 并执行采纳事务
     run: |
-      追加一行到 `.claude/.aegis/wiki/skill-impact.md`（框架仓 `.aegis/wiki/skill-impact.md`），
-      禁止重写文件。用户确认采用、结构通过且效果条件满足（或有理由的 not_applicable）→ Accepted；
-      用户拒绝、结构失败或效果 Rejected → Rejected；缺数据或输入无效 → PendingEvaluation。
-      沿用 date, proposal, target, outcome, reason, diff_summary 六列；reason 必填，包含 eval 报告位置及其 SHA-256、
-      数据集/模型/两版能力版本、分数差、退化数与成本摘要；不适用时写理由。diff_summary 关联保留的提案 diff。
-      Wiki 仅记可共享的摘要和证据标识，运行原文保留在 gitignored runs 下。
+      人工采纳记录必须绑定冻结候选 SHA-256；候选或证据变化后旧批准失效。
+      发布只允许通过 `python3 workflows/scripts/aegis-capability-adopt.py adopt`
+      （check/adopt/reject/recover/status）。账本由事务追加，禁止手工改写历史行。
+      无有效 validation 报告或政策允许的 not_applicable、且无匹配的人工采纳记录时不得 adopt。
+      中断后先 `recover`；发现无法合并的并发修改时保持现场并转人工。
+      回滚不得删除既有 Wiki 学习记录。Rejected/PendingEvaluation 候选不得回到 skills/ 或 install-manifest 发现路径。

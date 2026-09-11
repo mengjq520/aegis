@@ -134,6 +134,7 @@ out="$(printf '{"file_path":"%s"}' "$ROOT/AEGIS.md" | bash "$HOOK" || true)"
 assert_allow "$out" "framework asset"
 
 # --- F03 regression: 多条非样例运行记录时不得靠 mtime 猜测 ---
+rm -f "$RUN_DIR/.active-task"
 write_multi_record() {
   local file="$1"
   local step_state="$2"
@@ -153,7 +154,7 @@ write_multi_record "$RECORD" "done"
 write_multi_record "$RECORD2" "done"
 out="$(run_hook)"
 assert_deny "$out" "ambiguous multi-record (zero in-progress)"
-echo "$out" | grep -q '无法唯一确定当前任务' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
+echo "$out" | grep -q '.active-task' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
 
 write_multi_record "$RECORD" "in-progress"
 write_multi_record "$RECORD2" "done"
@@ -161,9 +162,10 @@ assert_allow "$(run_hook)" "multi-record resolved by unique in-progress"
 
 write_multi_record "$RECORD" "in-progress"
 write_multi_record "$RECORD2" "in-progress"
+rm -f "$RUN_DIR/.active-task"
 out="$(run_hook)"
 assert_deny "$out" "ambiguous multi-record (two in-progress)"
-echo "$out" | grep -q '无法唯一确定当前任务' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
+echo "$out" | grep -q '.active-task' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
 
 export AEGIS_TASK_ID="$(basename "$RECORD2" .md)"
 write_multi_record "$RECORD" "in-progress"
@@ -209,9 +211,26 @@ cat >"$RECORD_HOTFIX" <<EOF
 - 回写动作：已纳入本次变更契约
 EOF
 cp "$RECORD_HOTFIX" "$RUN_DIR/hotfix-11111111.md"
+rm -f "$RUN_DIR/.active-task"
 out="$(run_hook)"
 assert_deny "$out" "two concurrent hotfix records still ambiguous"
 rm -f "$RUN_DIR/hotfix-11111111.md"
+
+
+# --- .active-task pin resolves multiple COMPLETED records ---
+write_multi_record "$RECORD" "done"
+write_multi_record "$RECORD2" "done"
+printf '%s\n' "$(basename "$RECORD2" .md)" >"$RUN_DIR/.active-task"
+assert_allow "$(run_hook)" "multi completed resolved by .active-task"
+rm -f "$RUN_DIR/.active-task"
+
+# --- archived record still reachable via .active-task ---
+mkdir -p "$RUN_DIR/archive"
+write_multi_record "$RECORD2" "done"
+mv "$RECORD2" "$RUN_DIR/archive/"
+printf '%s\n' "$(basename "$RECORD2" .md)" >"$RUN_DIR/.active-task"
+assert_allow "$(run_hook)" "archived record resolved by .active-task"
+rm -f "$RUN_DIR/.active-task" "$RUN_DIR/archive/$(basename "$RECORD2")"
 
 rm -f "$RECORD" "$RECORD_HOTFIX"
 

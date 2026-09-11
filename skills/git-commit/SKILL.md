@@ -52,7 +52,7 @@ failure_codes:
 gates:
   - commit-confirm
 tags: [git, workflow]
-updated: 2026-08-01
+updated: 2026-09-11
 ---
 
 # Git 提交工作流
@@ -103,10 +103,10 @@ updated: 2026-08-01
 
 7. **提交更改**（必须使用模板）：
    1. 先定位当前 skill 的 base directory，记为 `SKILL_DIR`；不要假设当前工作目录下存在 `script/` 或 `template/`
-   2. 使用绝对路径复制模板文件：`cp "$SKILL_DIR/template/commit-template.txt" /tmp/commit-msg.txt`
-   3. 将步骤 5 中准备好的字段值写入 `/tmp/commit-msg.txt` 对应字段行的冒号后面；只能重建完整字段行，或仅替换冒号后的值，不能替换标签名本身
-   4. 提交前先自检 `/tmp/commit-msg.txt` 是否仍包含以下前缀：`[修改单编号]:`、`[缺陷编号]:`、`[任务编号]:`、`[需求编号]:`、`[修改补充说明]:`
-   5. 使用绝对路径执行提交脚本：`sh "$SKILL_DIR/script/git-commit.sh" -f /tmp/commit-msg.txt`
+   2. 在系统临时目录复制模板，不要在仓库里建 `.aegis/tmp`：`COMMIT_MSG="$(mktemp "${TMPDIR:-/tmp}/aegis-commit-XXXXXX")" && cp "$SKILL_DIR/template/commit-template.txt" "$COMMIT_MSG"`
+   3. 将步骤 5 中准备好的字段值写入 `$COMMIT_MSG` 对应字段行的冒号后面；只能重建完整字段行，或仅替换冒号后的值，不能替换标签名本身
+   4. 提交前先自检 `$COMMIT_MSG` 是否仍包含以下前缀：`[修改单编号]:`、`[缺陷编号]:`、`[任务编号]:`、`[需求编号]:`、`[修改补充说明]:`
+   5. 使用绝对路径执行提交脚本：`sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"`
 
 8. **推送更改**（可选）：如果需要，将提交推送到远程仓库：`git push origin <branch>`
 
@@ -143,9 +143,10 @@ git diff src/module_a.py
 # 5. 精确暂存更改（避免误提交）
 git add src/module_a.py src/module_b.py
 
-# 6. 复制模板并填充内容
-cp "$SKILL_DIR/template/commit-template.txt" /tmp/commit-msg.txt
-# 编辑 /tmp/commit-msg.txt，只填写每个字段冒号后面的值，保留标签名不变：
+# 6. 复制模板并填充内容（系统临时文件，不进仓库）
+COMMIT_MSG="$(mktemp "${TMPDIR:-/tmp}/aegis-commit-XXXXXX")"
+cp "$SKILL_DIR/template/commit-template.txt" "$COMMIT_MSG"
+# 编辑 $COMMIT_MSG，只填写每个字段冒号后面的值，保留标签名不变：
 # [修改单编号]:TF202601064868-10
 # [缺陷编号]:
 # [任务编号]:TASK-123
@@ -153,7 +154,7 @@ cp "$SKILL_DIR/template/commit-template.txt" /tmp/commit-msg.txt
 # [修改补充说明]:新增信息披露XBRL项目的skill技能
 
 # 7. 使用填充后的模板提交
-sh "$SKILL_DIR/script/git-commit.sh" -f /tmp/commit-msg.txt
+sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"
 
 # 8. 推送到远程
 git push origin develop

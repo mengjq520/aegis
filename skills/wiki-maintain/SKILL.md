@@ -49,6 +49,8 @@ updated: 2026-09-01
 
 把任务轨迹编译成可检索的失败模式与成功策略。本 Skill 只写 `.aegis/wiki/`（业务仓 `.claude/.aegis/wiki/`），不改 Skill。
 
+进化入口是 `workflows/skill-evolve.yml`。编译完成后按 `agents/evolution-steward.md` 给出是否跑闭环的 Verdict；本 Skill 仍不改 Skill。局部 Wiki 用 `aegis_wiki_compile.py` 写入进化工作区。`--persist-wiki` 只向持久 `logs.md` 追加演化实验行，不写 pattern 页，不发布 Skill。
+
 与 `dev-retro` 分工：本 Skill 编译组织级工作方法；`dev-retro` 做个人编码成长复盘。
 
 ## 何时执行
@@ -71,7 +73,8 @@ updated: 2026-09-01
 
 3. **编译（成功与失败都处理）**
    - 能对应到已有 `wiki/patterns/<id>.md`：只追加「证据」行和必要的已验证/已拒绝做法。禁止整页重写。
-   - 否则按 `wiki/patterns/_template.md` 新建一页，并在 `index.md` 追加一行。
+   - 否则按 `references/pattern-template.md`（仓内镜像：`wiki/patterns/_template.md`）新建一页，并在 `index.md` 追加一行。
+   - 新页必须填写：来源、适用条件、关联能力、证据标识、状态、失效日期。`expired` / `conflicted` 条目写入后不得再当有效经验使用。
    - 标题与做法必须是跨模型仍成立的一般程序。出现模型名、厂商口癖、一次性调试命令 → 丢掉该条；若全部如此则 `NOISE_ONLY`。
 
 4. **记账**  

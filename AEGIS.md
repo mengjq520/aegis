@@ -24,7 +24,7 @@
 - `rules/`: stable topic/path constraints.
 - MCP/Tool: external query/action; deterministic evidence preferred.
 - `hooks/` + `settings.json`: non-bypassable enforcement. Workflow, Skill, Agent, and Rule are soft constraints; Hook, permissions, and CI are hard constraints and MUST NOT be treated as documentation-only.
-- `.aegis/`: Raw 分三层：`runs/<task_id>.md` 为任务治理摘要（生命周期可更新）；`runs/raw/<task_id>/trace.jsonl` 为单任务不可变逐步轨迹；`runs/raw/evolutions/<evolution-id>/iter-<k>/cases/<case-id>/` 为 Skill evolution 批量 rollout 的不可变轨迹（见 `workflows/skill-evolution-train.md`）。Hook 自动追加 tool call / tool output / user prompt；Agent 禁止 Write/Edit raw；全部 gitignore。Wiki 为 `wiki/`（Git 跟踪的经验知识，永不因 Skill 回滚而删除）；`memory/lessons.md` 不得再作为唯一知识库。`templates/` MUST only hold framework-wide output blanks that Hooks scan (e.g. run records). MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
+- `.aegis/`: Raw 分三层：`runs/<task_id>.md` 为任务治理摘要（生命周期可更新）；`runs/raw/<task_id>/trace.jsonl` 为单任务不可变逐步轨迹；`runs/raw/evolutions/<evolution-id>/iter-<k>/cases/<case-id>/` 为 Skill evolution 批量 rollout 的不可变轨迹（见 `workflows/skill-evolve.yml`）。Hook 自动追加 tool call / tool output / user prompt；Agent 禁止 Write/Edit raw；全部 gitignore。Wiki 为 `wiki/`（Git 跟踪的经验知识，永不因 Skill 回滚而删除）。禁止另建 `.aegis/memory/`、`.aegis/plans/`、`.aegis/output/` 作为知识或计划库。`templates/` MUST only hold framework-wide output blanks that Hooks scan (e.g. run records). MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
 - Experience wiki (`wiki/`) MUST NOT be merged with graphify community wiki or `generate_wiki_tool` output.
 - During ANALYZING, PLANNING, EXECUTING, or VALIDATING, Agent MUST NOT Read experience wiki pages. Wiki access is allowed only for `wiki-maintain`, `add-capability`, `add-pattern`, or after the execution workflow has left those states.
 - Git/CI: reviewable, reversible delivery.
@@ -149,8 +149,10 @@ bash hooks/tests/test-raw-trace-capture.sh
 bash hooks/tests/test-raw-trace-evolution.sh
 bash hooks/tests/test-raw-trace-guard.sh
 bash hooks/tests/test-aegis-invoke-hook.sh
+bash hooks/tests/test-post-push-archive-runs.sh
 python3 -m unittest discover -s workflows/scripts/tests -p 'test_aegis_*.py' -v
 python3 workflows/scripts/aegis_evolution_rollout.py status --help >/dev/null
+bash workflows/scripts/aegis-sync-claude.sh --diff >/dev/null
 ```
 
 - Hook deny: read reason → add evidence/confirmation → retry; MUST NOT brute-force.

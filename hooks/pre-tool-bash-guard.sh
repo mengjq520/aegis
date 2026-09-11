@@ -78,9 +78,9 @@ if printf "%s" "${CMD}" | grep -qE '^git commit(\s|$)'; then
     echo "[GIT-COMMIT-GUARD] Recommended flow:"
     echo "  1) sh \"${UPDATE_SCRIPT}\""
     echo "  2) sh \"${STATUS_SCRIPT}\""
-    echo "  3) cp \"${COMMIT_TEMPLATE}\" /tmp/commit-msg.txt"
-    echo "  4) fill /tmp/commit-msg.txt"
-    echo "  5) sh \"${COMMIT_SCRIPT}\" -f /tmp/commit-msg.txt"
+    echo "  3) COMMIT_MSG=\$(mktemp \"\${TMPDIR:-/tmp}/aegis-commit-XXXXXX\") && cp \"${COMMIT_TEMPLATE}\" \"\$COMMIT_MSG\""
+    echo "  4) fill \"\$COMMIT_MSG\""
+    echo "  5) sh \"${COMMIT_SCRIPT}\" -f \"\$COMMIT_MSG\""
   } >&2
   exit 2
 fi
