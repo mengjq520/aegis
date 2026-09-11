@@ -1,0 +1,52 @@
+name: Skill 自助进化
+description: 跑闭环（学→提→比），再等人采纳。不发布、不写持久 Wiki。政策以 AEGIS.md §6 为准。
+used_by:
+  - add-capability.yml
+  - add-pattern.yml
+loop: workflows/scripts/aegis_wikiskill_loop.py
+defaults: workflows/scripts/fixtures/wiki-maintain-pilot/defaults.json
+boundaries:
+  - 禁止手搓 sync / run-batch / export-eval / compare；步骤只在 aegis_wikiskill_loop.py
+  - 当前闭环只证明框架域夹具，business_benefit_claimed 必须为 false
+  - publication_authorized 恒为 false；报告 Accepted 不等于已发布
+  - 更好只暂存工作区 current/SKILL.md，禁止自动写入 skills/
+  - 账本只由 aegis-capability-adopt.py 追加；--persist-wiki 只追加 logs.md
+  - 目标不是夹具或无 defaults 时记 PendingEvaluation，不得冒充已评测
+  - 先从 runs 导出数据集；不够 3 条完成态带轨迹的任务则退回夹具，不得报业务收益
+steps:
+  - name: 判断是否该进化
+    run: |
+      按 `.claude/agents/evolution-steward.md`（框架仓 `agents/evolution-steward.md`）给出 Verdict。
+      no_action 或 pending_evaluation：停止，不跑闭环。
+      run_loop：进入下一步，一次一个 target。
+      本 Agent 不得 Write skills/，不得 adopt。
+  - name: 跑闭环
+    run: |
+      工作目录与报告不得复用已有路径（脚本拒绝覆盖）。
+      python3 workflows/scripts/aegis_evolution_dataset.py export-from-runs \
+        --runs-dir .aegis/runs \
+        --target wiki-maintain \
+        --output .aegis/runs/evaluations/<proposal-id>/derived-dataset.json \
+        --report .aegis/runs/evaluations/<proposal-id>/derived-report.json
+      退出码 1 或 ready=false：用夹具 defaults 跑闭环。退出码 2：停止。
+      导出 ready=true：加 --dataset derived-dataset.json。两种情况 business_benefit 都是 false。
+      python3 workflows/scripts/aegis_wikiskill_loop.py \
+        --repo-root . \
+        --work .aegis/runs/evaluations/<proposal-id>/loop-work \
+        --defaults workflows/scripts/fixtures/wiki-maintain-pilot/defaults.json \
+        --persist-wiki .aegis/wiki \
+        --output .aegis/runs/evaluations/<proposal-id>/loop-report.json
+      无提案（action=no_action）或目标不是该夹具则停止，记 PendingEvaluation。
+      validation Accepted 时工作 Skill 进 loop-work/current/，skills/ 不变。
+      框架域夹具不得记业务收益，不得把夹具候选发布为业务 Skill。
+  - name: 人工采纳
+    run: |
+      展示 loop-report.json 的 validation / holdout。
+      仅当用户明确要求发布、validation 满足条件、且候选绑定 SHA-256 时：
+      python3 workflows/scripts/aegis-capability-adopt.py prepare \
+        --repo-root . --tx-dir .aegis/runs/evaluations/<proposal-id>/tx \
+        --proposal-id <proposal-id> --target <skill-or-pattern> \
+        --candidate-dir .aegis/runs/evaluations/<proposal-id>/loop-work/candidate \
+        --wiki-impact .aegis/wiki/skill-impact.md
+      发布：adopt；拒绝或待评测：reject；中断：recover。
+      夹具候选默认 reject，除非用户明确要把它作为框架试点资产。
