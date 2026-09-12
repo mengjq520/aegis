@@ -36,9 +36,9 @@ IN_PROGRESS_MARKER = re.compile(
 )
 FIXTURE_MARKER = "<!-- aegis:sample-fixture -->"
 REQUIRED_CAPTURE_HOOKS = (
-    ("UserPromptSubmit", "user-prompt-trace-capture"),
-    ("PostToolUse", "post-tool-trace-capture"),
-    ("Stop", "stop-transcript-capture"),
+    ("UserPromptSubmit", "user-prompt"),
+    ("PostToolUse", "post-tool"),
+    ("Stop", "stop"),
 )
 SEEN_EVENT_LIMIT = 2000
 
@@ -909,9 +909,9 @@ def diagnose_capture(runs_dir: Path, repo_root: Path) -> dict[str, Any]:
     fingerprints: dict[str, dict[str, str | None]] = {}
     stale = False
     for rel in (
-        "hooks/post-tool-trace-capture.sh",
-        "hooks/user-prompt-trace-capture.sh",
-        "hooks/stop-transcript-capture.sh",
+        "hooks/post-tool.sh",
+        "hooks/user-prompt.sh",
+        "hooks/stop.sh",
         "workflows/scripts/aegis_trace.py",
         "settings.json",
     ):
@@ -946,8 +946,8 @@ def diagnose_capture(runs_dir: Path, repo_root: Path) -> dict[str, Any]:
     task_id = resolve_active_task_id(runs_dir)
     target = resolve_trace_target(runs_dir)
     hook_candidates = [
-        repo_root / ".claude" / "hooks" / "post-tool-trace-capture.sh",
-        repo_root / "hooks" / "post-tool-trace-capture.sh",
+        repo_root / ".claude" / "hooks" / "post-tool.sh",
+        repo_root / "hooks" / "post-tool.sh",
     ]
 
     return {
@@ -976,7 +976,7 @@ def diagnose_capture(runs_dir: Path, repo_root: Path) -> dict[str, Any]:
         "hints": [
             "Claude Code PostToolUse 使用 tool_result；UserPromptSubmit 使用 user_prompt。",
             "无 evolution 环境变量时，需存在且可唯一解析的 .aegis/runs/<task_id>.md（in-progress 或仅一条记录）。",
-            "settings.json 必须按事件注册 user-prompt-trace-capture / post-tool-trace-capture / stop-transcript-capture。",
+            "settings.json 必须按事件注册 user-prompt / post-tool / stop。",
             "排查时可 export AEGIS_TRACE_DEBUG=1，查看 runs/raw/_capture.log。",
         ],
     }

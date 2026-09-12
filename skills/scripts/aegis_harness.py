@@ -368,12 +368,18 @@ def check_skills(root: Path, manifest: dict, errors: list[str], warnings: list[s
 
 # Retired splits that must not come back. One problem class stays one Skill/entry.
 FORBIDDEN_SKILLS = (
+    "dev-inbox",
+    "dev-clarify",
+    "dev-backfill",
     "devhub-task-detail",
     "requirement-decomposition",
+    "decompose-story",
+    "differential-review",
     "task-dispatch",
     "task-dispatch-router",
     "learning-resource-curation",
     "slack-message-delivery",
+    "dev-retro",
     "explore-codebase",
     "debug-issue",
     "review-changes",
@@ -386,6 +392,7 @@ FORBIDDEN_SKILLS = (
     "graphify-hook-config",
     "graphify-merge",
     "graphify-artifact-publish",
+    "graphify-publish",
     "git-template-commit",
     "git-commit-workflow",
 )
@@ -430,6 +437,9 @@ FORBIDDEN_PATHS = (
     "workflows/dry-run-cases.yml",
     ".aegis/templates/clarification.yml",
     ".aegis/templates/dry-run-cases.yml",
+    "templates/run-record.md",
+    "workflows/run-record.md",
+    "workflows/run-record.yml",
     "workflows/fetch-tasks.yml",
     "workflows/git-commit.yml",
     "workflows/graphify-publish.yml",
@@ -453,6 +463,11 @@ FORBIDDEN_PATHS = (
     "workflows/scripts/aegis-evolution-case.sh",
     "workflows/scripts/aegis_client_matrix.py",
     "workflows/scripts/aegis_evolution_stability.py",
+    "workflows/scripts/aegis_wiki_compile.py",
+    "workflows/scripts/aegis_wiki_lifecycle.py",
+    "workflows/scripts/aegis_evolution_sandbox.py",
+    "workflows/scripts/aegis-do-task.js",
+    "workflows/scripts/aegis-skill-gate.sh",
 )
 
 
@@ -863,7 +878,7 @@ def has_table_evidence_row(section: str) -> bool:
 
 def check_run_records(root: Path, errors: list[str], warnings: list[str]) -> None:
     """Regression guard for F12: `completed=yes` must be backed by real evidence,
-    matching the same rules hooks/pre-commit-task.sh enforces at commit time."""
+    matching the same rules hooks/pre-tool.sh enforces at commit time."""
     for runs in runs_dirs(root):
         for path in sorted(runs.glob("*.md")):
             if path.name.startswith("."):
@@ -930,6 +945,24 @@ def parse_metric_table(text: str) -> dict[str, str]:
         if m and m.group(1) not in ("指标",):
             metrics[m.group(1).strip()] = m.group(2).strip()
     return metrics
+
+
+def check_run_record_template(root: Path, errors: list[str]) -> None:
+    path = root / ".aegis" / "templates" / "run-record.md"
+    if not path.is_file():
+        errors.append("missing .aegis/templates/run-record.md")
+        return
+    text = path.read_text(encoding="utf-8")
+    for needle in (
+        "## 基本信息",
+        "## 度量",
+        "## 变更契约",
+        "## 用户确认记录",
+        "## 验证记录",
+        "## 审查记录",
+    ):
+        if needle not in text:
+            errors.append(f".aegis/templates/run-record.md missing `{needle}`")
 
 
 def runs_dirs(root: Path) -> list[Path]:
@@ -1025,6 +1058,7 @@ def cmd_validate(root: Path, manifest: dict, as_json: bool) -> int:
     check_commands(root, errors, warnings)
     check_hooks(root, errors, warnings)
     check_patterns(root, errors, warnings)
+    check_run_record_template(root, errors)
     check_run_records(root, errors, warnings)
 
     report = {

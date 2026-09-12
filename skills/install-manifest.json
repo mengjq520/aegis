@@ -1,13 +1,7 @@
 {
-  "version": 3,
-  "updated": "2026-09-01",
-  "core": ["dev-inbox", "dev-clarify", "dev-backfill", "git-commit"],
-  "optional": ["dev-retro", "grilling", "wiki-maintain"],
-  "extension": [
-    "decompose-story",
-    "differential-review",
-    "graphify",
-    "graphify-publish",
-    "graph-navigate"
-  ]
+  "version": 4,
+  "updated": "2026-09-12",
+  "core": ["dev-workitem", "git-commit"],
+  "optional": ["grilling", "wiki-maintain"],
+  "extension": ["security-review", "graphify", "graph-navigate"]
 }

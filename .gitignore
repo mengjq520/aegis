@@ -29,6 +29,7 @@ references/gstack/
 .env
 .env.*
 !.env.example
+maintainer/eval/dev-workitem/live/agent-env.local.sh
 
 # === 文档（不入仓）===
 docs/
@@ -43,9 +44,9 @@ skills/openclaw-workspace/
 
 # === graphify：团队统一图谱制品（架构师提交）===
 graphify/*
-!graphify/GRAPH_REPORT.md
 !graphify/graph.json.gz
 !graphify/team-manifest.json
+graphify/GRAPH_REPORT.md
 graphify/graph.json
 graphify/cache/
 graphify/.graphify_*
@@ -57,4 +58,3 @@ graphify/20*/
 .code-review-graph/
 .gstack/
 .aegis/runs/
-.aegis/templates/

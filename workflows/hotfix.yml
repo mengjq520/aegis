@@ -12,7 +12,7 @@ steps:
       - 触发条件（什么操作导致）：[待填写]
       - 是否已有临时缓解措施：[是/否]
       用户确认以上信息后继续；如果描述不足以定位问题，停止并要求补充。
-      确认后在 `.claude/.aegis/runs/hotfix-<timestamp>.md` 记录「问题确认：done」。
+      按 AEGIS RUN-RECORD 建立或恢复 `hotfix-<timestamp>`，记录「问题确认：done」。
       同时写入变更契约：当前故障行为、期望修复、范围/非目标、至少一条 AC（通常为「原故障不再复现」）、一条计划步骤、验证 Profile=hotfix。
       写入反馈回写：反馈来源=故障或生产指标，来源说明=现象摘要，回写动作=已纳入本次变更契约。
       无变更契约或反馈来源为无，不得进入修复。
@@ -43,7 +43,7 @@ steps:
       P0 默认阻断；P1 暴露给用户判断。
   - name: 可选任务单回填
     run: |
-      如用户提供关联任务单，读取并执行 .claude/skills/dev-backfill/SKILL.md 回填 hotfix 内容；
+      如用户提供关联任务单，读取 .claude/skills/dev-workitem/SKILL.md 并显式执行 mode=backfill 回填 hotfix 内容；
       回填成功后在 `.claude/.aegis/runs/hotfix-<timestamp>.md` 标记「回填任务单 | done」和「是否已回填：是」。
       如无关联任务单，记录「回填任务单 | skipped：无关联任务单」。
   - name: 提交（hotfix 场景默认询问）

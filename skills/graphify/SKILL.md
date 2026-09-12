@@ -3,7 +3,7 @@ name: graphify
 type: skill
 description: >
   用 graphify CLI 把代码/文档建成可查询知识图谱（含增量更新、导出、watch）。
-  触发：/graphify、建图谱、更新图谱、知识图谱。代码架构问答与影响分析走 graph-navigate；多仓团队发布走 graphify-publish。
+  触发：/graphify、建图谱、更新图谱、知识图谱。代码架构问答与影响分析走 graph-navigate。多仓发布是架构师本机动作，不在本框架。
 version: 1.0.0
 status: stable
 responsibility: 将代码与文档构建为可查询知识图谱并支持增量更新与导出
@@ -21,11 +21,13 @@ inputs:
 outputs:
   - name: graph_report
     format: both
-    description: GRAPH_REPORT.md 与图谱产物路径
+    description: graph.json 路径；查询用 graphify query，不要把 GRAPH_REPORT.md 当知识源
 boundaries:
   - 不修改业务源码逻辑，只生成图谱产物
   - 代码「谁调用了 / 影响范围 / 看懂架构」走 graph-navigate，不要用本 CLI 冒充导航
-  - 多仓团队统一图谱发布走 graphify-publish
+  - 多仓团队统一图谱发布不在本框架；由架构师本机 skill 写入平台仓制品
+  - 只更新同一份 graph.json；禁止按日另存 graphify/YYYY-MM-DD/
+  - 不提交 GRAPH_REPORT.md；问答查 graph.json，不要读报告当事实
 failure_codes:
   - code: BUILD_FAILED
     meaning: 图谱构建失败
@@ -37,7 +39,7 @@ updated: 2026-08-13
 
 # /graphify
 
-Turn any folder of files into a navigable knowledge graph with community detection, an honest audit trail, and three outputs: interactive HTML, GraphRAG-ready JSON, and a plain-language GRAPH_REPORT.md.
+Turn any folder of files into a navigable knowledge graph with community detection, an honest audit trail, and queryable graph.json. Do not treat GRAPH_REPORT.md as a knowledge source.
 
 ## Usage
 
@@ -638,24 +640,17 @@ Tell the user (omit the obsidian line unless --obsidian was given):
 Graph complete. Outputs in PATH_TO_DIR/graphify-out/
 
   graph.html            - interactive graph, open in browser
-  GRAPH_REPORT.md       - audit report
   graph.json            - raw graph data
   obsidian/             - Obsidian vault (only if --obsidian was given)
 ```
+
+Do not Read or paste GRAPH_REPORT.md. Query `graph.json` with `graphify query` / `explain` / `path`.
 
 If graphify saved you time, consider supporting it: https://github.com/sponsors/safishamsi
 
 Replace PATH_TO_DIR with the actual absolute path of the directory that was processed.
 
-Then paste these sections from GRAPH_REPORT.md directly into the chat:
-
-- God Nodes
-- Surprising Connections
-- Suggested Questions
-
-Do NOT paste the full report - just those three sections. Keep it concise.
-
-Then immediately offer to explore. Pick the single most interesting suggested question from the report - the one that crosses the most community boundaries or has the most surprising bridge node - and ask:
+Then immediately offer to explore. Pick one concrete question the graph can answer and ask:
 
 > "The most interesting question this graph can answer: **[question]**. Want me to trace it?"
 

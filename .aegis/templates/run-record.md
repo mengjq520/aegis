@@ -1,6 +1,6 @@
 # Aegis 任务运行记录
 
-> 文件路径：`.claude/.aegis/runs/<task_id>.md`（业务仓 `.claude/` 下，与常驻入口 `AGENTS.md` 所导入的框架目录同级；Aegis 源仓内为 `.aegis/runs/<task_id>.md`）。`COMPLETED` 且完成日早于今天的记录，由 SessionStart 移到 `runs/archive/`。`FAILED` 不归档，下次会话继续改。
+> 运行记录空白件。如何新建见 AEGIS RUN-RECORD。`COMPLETED` 且完成日早于今天的记录，由 SessionStart 移到 `runs/archive/`。`FAILED` 不归档。
 
 ## 基本信息
 
@@ -37,7 +37,7 @@
 | 回填任务单      | pending / done / blocked           |          |
 | 交付报告        | pending / done / blocked           |          |
 | 可选提交        | pending / done / skipped / blocked |          |
-| 经验提炼        | pending / done / skipped / blocked |          |
+| 经验提炼        | pending / done / skipped / blocked |          | <!-- COMPLETED 须 done 或 skipped+原因；FAILED 只能 done --> |
 | 设计确认        | pending / done / skipped / blocked |          |
 
 ## 度量（Metrics）
@@ -68,6 +68,8 @@
 | 可用 MCP/Tool     |      |
 
 ## 能力发现与影响分析
+
+> 「匹配 Skill」只写 Skill 名，按本任务 `raw/<id>/trace.jsonl` 回写；禁止写六类分类。
 
 - 匹配 Skill：
 - 匹配 Pattern：

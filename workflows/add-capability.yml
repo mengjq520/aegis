@@ -28,7 +28,7 @@ steps:
     run: |
       按 AEGIS.md §6 判断是否为 Skill 行为演化；纯元数据或 Agent 修改记录 not_applicable 和理由。
       行为演化禁止在本步手搓案例划分或 compare，一律执行 `workflows/skill-evolve.yml`。
-      当前闭环仅框架域夹具；目标不匹配或无 defaults 记 PendingEvaluation。
+      target 跟 pick-target；ready=false 且非 wiki-maintain 记 PendingEvaluation，禁止改跑夹具。
       保存本次提案前目标文件、清单和索引的快照/不存在标记与 diff；已有未提交改动不得作为可丢弃内容。
   - name: 创建能力骨架
     run: |
@@ -55,8 +55,7 @@ steps:
     run: |
       对照 `skills/README.md` 入口边界表：已有问题类禁止再开 Skill。
       运行 `python3 skills/scripts/aegis_harness.py validate`；部署业务仓时从 `.claude/` 执行。
-      原有 `aegis-skill-gate.sh` 失败时按 Git index 恢复文件，仅适用于已确认无原有改动的隔离工作区。
-      当前工作区使用上述无副作用验证，失败则按提案前快照恢复本次修改，保留 Wiki 和评测证据，记 Rejected。
+      失败则按提案前快照恢复本次修改，保留 Wiki 和评测证据，记 Rejected。禁止 git checkout Wiki。
   - name: 比较真实任务效果
     run: |
       Skill 行为演化按 `workflows/skill-evolve.yml` 跑闭环；禁止手搓 sync / run-batch / compare。

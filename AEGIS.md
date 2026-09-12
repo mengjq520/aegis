@@ -19,12 +19,13 @@
 
 - `commands/`: slash entry → Workflow or Skill. MUST only contain the ENTRY names in §3.
 - `workflows/`: context, plan, state, retry, Gate, human checkpoint. Deterministic helpers MUST live in `workflows/scripts/`. MUST NOT place executables next to entry `.yml`.
-- `skills/`: reusable professional capability.
+- `skills/`: reusable professional capability. MUST NOT contain eval harness, reports, or maintainer-only gates; those live only under `maintainer/eval/`.
+- `maintainer/`: framework maintainer-only assets that MUST NOT ship with Skill sync or business worktrees. Today: `maintainer/eval/` only — per-Skill offline/live exams, pilot fixtures, signed reports, and eval tests. One skill → one directory under `maintainer/eval/<skill-name>/`.
 - `agents/`: decision/review criteria; report-only by default.
 - `rules/`: stable topic/path constraints.
 - MCP/Tool: external query/action; deterministic evidence preferred.
 - `hooks/` + `settings.json`: non-bypassable enforcement. Workflow, Skill, Agent, and Rule are soft constraints; Hook, permissions, and CI are hard constraints and MUST NOT be treated as documentation-only.
-- `.aegis/`: Raw 分三层：`runs/<task_id>.md` 为任务治理摘要（生命周期可更新）；`runs/raw/<task_id>/trace.jsonl` 为单任务不可变逐步轨迹；`runs/raw/evolutions/<evolution-id>/iter-<k>/cases/<case-id>/` 为 Skill evolution 批量 rollout 的不可变轨迹（见 `workflows/skill-evolve.yml`）。Hook 自动追加 tool call / tool output / user prompt；Agent 禁止 Write/Edit raw；全部 gitignore。Wiki 为 `wiki/`（Git 跟踪的经验知识，永不因 Skill 回滚而删除）。禁止另建 `.aegis/memory/`、`.aegis/plans/`、`.aegis/output/` 作为知识或计划库。`templates/` MUST only hold framework-wide output blanks that Hooks scan (e.g. run records). MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
+- `.aegis/`: Raw 分三层：`runs/<task_id>.md` 为任务治理摘要（生命周期可更新）；`runs/raw/<task_id>/trace.jsonl` 为单任务不可变逐步轨迹；`runs/raw/evolutions/<evolution-id>/iter-<k>/cases/<case-id>/` 为 Skill evolution 批量 rollout 的不可变轨迹（见 `workflows/skill-evolve.yml`）。Hook 自动追加 tool call / tool output / user prompt；Agent 禁止 Write/Edit raw；全部 gitignore。Wiki 为 `wiki/`（Git 跟踪的经验知识，永不因 Skill 回滚而删除）。`templates/` 只放 §3 指定的运行记录空白件（Git 跟踪）。禁止另建 `.aegis/memory/`、`.aegis/plans/`、`.aegis/output/`。MUST NOT duplicate `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, or `rules/INDEX.md`. A Skill's own deliverable format MUST live under that Skill so the Skill can be moved as one unit.
 - Experience wiki (`wiki/`) MUST NOT be merged with graphify community wiki or `generate_wiki_tool` output.
 - During ANALYZING, PLANNING, EXECUTING, or VALIDATING, Agent MUST NOT Read experience wiki pages. Wiki access is allowed only for `wiki-maintain`, `add-capability`, `add-pattern`, or after the execution workflow has left those states.
 - Git/CI: reviewable, reversible delivery.
@@ -37,10 +38,10 @@
 
 - ENTRY: `/do-today` | `/dev-hub` | `/design-task` | `/do-task` | `/create-feature` | `/hotfix`。
 - FLOW: task → context/clarify → skill/impact → plan/gate → execute → validate → independent review → backfill → report → explicit commit → learn.
-- DEV-HUB: 效能**工作项**唯一 Slash 是 `/dev-hub`，主会话加载 `skills/decompose-story/SKILL.md`。效能**待办列表**唯一入口是 `skills/dev-inbox/SKILL.md`（`/do-today`）；MUST NOT 经工作项入口再拉列表。回填可用 `dev-backfill`。MUST NOT 跳过 Skill 盲调 `dev-hub` MCP；MUST NOT 另建效能编排 Skill 或专职子 Agent。见 `skills/decompose-story/references/execution-architecture.md`。
+- DEV-HUB: 效能需求与任务统一加载 `skills/dev-workitem/SKILL.md`，由 `inbox/detail/plan/workitem/backfill` 模式处理；公开 Slash 为 `/dev-hub`，`/do-today` 是 `inbox` 快捷入口。一个调用只进入一个模式并按需加载；只给编号时默认 `detail`，不得推定启动或写入。MUST NOT 跳过 Skill 盲调 `dev-hub` MCP；MUST NOT 另建效能编排 Skill 或专职子 Agent。见 `skills/dev-workitem/references/execution-architecture.md`。
 - STATE: `PENDING → ANALYZING → PLANNING → EXECUTING → VALIDATING → REVIEWING → WAITING_GATE → COMPLETED`.
 - EXCEPTION: `FAILED`; missing decision/authorization: `WAITING_HUMAN`.
-- Every state transition MUST write evidence to `.claude/.aegis/runs/<task_id>.md`.
+- RUN-RECORD：唯一入口。新建或恢复 MUST Read `.claude/.aegis/templates/run-record.md`（源仓 `.aegis/templates/run-record.md`）并原样拷贝到 `.claude/.aegis/runs/<task_id>.md`，只填空。MUST NOT 改标题、表头、删节或另起格式。MUST NOT 在 Workflow / Skill / README 再写一份拷贝规则或第二路径。Every state transition MUST write evidence to that run file.
 - SessionStart MUST move `runs/*.md` whose 任务状态 is `COMPLETED` and whose 完成时间 calendar day is before today into `runs/archive/`. MUST NOT archive `FAILED`, in-progress records, or `<!-- aegis:sample-fixture -->`. Active Hooks MUST scan only `runs/*.md`, not `archive/`.
 - `completed=yes` IFF:
   - required stages are `done`, or `skipped` with reason;
@@ -52,6 +53,7 @@
   - report contains run record, Git Diff, risks, open items;
   - long-term project docs are updated when public facts changed, or skip reason is recorded;
   - feedback from incidents, failed verification, review, or user change is absorbed into this contract, long-term docs, or a follow-up task; or recorded as none;
+  - 经验提炼 is `done`, or `skipped` with a non-empty reason; FAILED MUST be `done` via `wiki-maintain`;
   - `gate_bypassed=no`.
 - Any required `pending/blocked` MUST keep task non-complete.
 - Metrics command: `python3 skills/scripts/aegis_harness.py metrics`.
@@ -61,9 +63,9 @@
 Before business-file write, MUST record:
 
 - CONTEXT: repository, branch, Git Status, stack, build/test commands, module, project instructions.
-- DISCOVERY: matching Skill, Pattern, Agent, MCP/Tool; matched Skill MUST be loaded first.
-- 用户说「我的待办」「今天做什么」或使用 `/do-today` 时：MUST 只加载 `skills/dev-inbox/SKILL.md`；MUST NOT 经 `/dev-hub` 或 `decompose-story` 拉列表。
-- 用户消息含效能需求编号（12 位纯数字或 `#` 前缀）或任务编号（`T` 开头）或明确效能工作项意图时：MUST 先加载 `skills/decompose-story/SKILL.md`；MUST NOT 跳过 Skill 盲调 `dev-hub` MCP；MUST NOT 因需求描述关键词加载 apollo-config-extractor 等实施类 Skill。
+- DISCOVERY: matching Skill, Pattern, Agent, MCP/Tool; matched Skill MUST be loaded first. 「匹配 Skill」MUST only list Skill names. MUST be written back from that task's `raw/<task_id>/trace.jsonl`: `Skill.tool_input.skill`, Read of project `skills/<name>/SKILL.md`, or invoke `git-commit.sh`. MUST NOT use story-class names. MUST NOT count editing a Skill as using it.
+- 用户说「我的待办」「今天做什么」或使用 `/do-today` 时：MUST 只加载 `skills/dev-workitem/SKILL.md` 并进入 `mode=inbox`；MUST NOT 预读详情、计划、状态流转或回填模块。
+- 用户消息含效能需求编号（12 位纯数字或 `#` 前缀）、任务编号（`T` 开头）或明确效能工作项意图时：MUST 先加载 `skills/dev-workitem/SKILL.md`，按「明确意图 → 编号类型 → 必要平台状态」选模式；只有编号时走 `detail`。MUST NOT 跳过 Skill 盲调 `dev-hub` MCP；MUST NOT 因需求描述关键词加载 apollo-config-extractor 等实施类 Skill。
 - IMPACT: WHY/WHAT/IMPACT across files, dependencies, API, data, compatibility, security, rollback.
 - PLAN: ordered steps citing AC IDs, safe parallel work, verification, risk, Gate, completion criteria.
 - CHANGE_CONTRACT: current behavior, expected change, scope, non-goals, and numbered AC that a stranger can pass/fail; or record `AC 跳过原因`. Vague words like 正确/正常/完善/待定 are blocked before coding.
@@ -106,7 +108,7 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 - Incident, verification failure, review finding, user change, or production signal MUST be written back into this task's AC, long-term docs, or a follow-up task; or recorded as none. MUST NOT auto-rewrite AC from metrics.
 - MUST NOT commit/push/merge/rebase without explicit request; MUST NOT Force Push or bypass CI.
 - Task backfill and Git commit are separate actions.
-- After completion or FAILED, MUST compile reusable failure modes and successful strategies into `.aegis/wiki/` via `wiki-maintain` (or record skip reason). MUST NOT persist debug noise. Skill updates MUST go through `add-capability` / `add-pattern` with wiki-informed atomic proposal and validation gating; rejected Skill edits MUST roll back Skill files while wiki `skill-impact.md` keeps the rejection.
+- After completion or FAILED, MUST compile reusable failure modes and successful strategies into `.aegis/wiki/` via `wiki-maintain` (or record skip reason). `wiki-maintain` is the only writer of wiki pattern pages and `index.md`. Evolution MUST snapshot that Wiki and MUST NOT compile a second wiki from evaluation outcomes. MUST NOT persist debug noise. Skill updates MUST go through `add-capability` / `add-pattern` with wiki-informed atomic proposal and validation gating; rejected Skill edits MUST roll back Skill files while wiki `skill-impact.md` keeps the rejection.
 
 - Skill/Pattern 行为演化 MUST 在结构验证之外提供任务级配对评测：学习、验证、留出案例隔离，同模型/环境/预算比较旧版与候选版；严格改善且无超阈值退化、无候选严重错误才可推荐采用。评测不替代用户采用确认。纯元数据修改或 Agent 资产可记 `not_applicable` 和理由；缺少真实案例的行为修改 MUST 记 `PendingEvaluation`，不得宣称收益或记 Accepted，候选 MUST NOT 留在正常发现/加载路径。
 - 评测报告 MUST 关联数据集版本、两版能力版本、逐例结果与原始证据；留出结果只用于最终核验，不得用来反复调优。拒绝提案保留 diff、报告与原因；回滚 MUST 只恢复本次提案前快照，禁止覆盖用户原有改动。结构检查通过不等于效果提升。
@@ -133,24 +135,13 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 ```bash
 python3 skills/scripts/aegis_harness.py validate
 bash -n hooks/*.sh
-bash hooks/tests/test-pre-tool-bash-guard.sh
-bash hooks/tests/test-pre-plan-write-guard.sh
-bash hooks/tests/test-pre-commit-task.sh
-bash hooks/tests/test-e2e-task-lifecycle.sh
-bash hooks/tests/test-settings-matchers.sh
-bash hooks/tests/test-session-compact-restore.sh
-bash hooks/tests/test-session-start-domain.sh
-bash hooks/tests/test-graphify-hook-guard-path.sh
-bash hooks/tests/test-archive-completed-runs.sh
+bash hooks/tests/test-session.sh
+bash hooks/tests/test-pre-tool.sh
+bash hooks/tests/test-post-tool.sh
+bash hooks/tests/test-dispatch.sh
 bash hooks/tests/test-ac-coverage.sh
-bash hooks/tests/test-wiki-exec-guard.sh
-bash hooks/tests/test-wiki-skill-rollback.sh
-bash hooks/tests/test-raw-trace-capture.sh
-bash hooks/tests/test-raw-trace-evolution.sh
-bash hooks/tests/test-raw-trace-guard.sh
-bash hooks/tests/test-aegis-invoke-hook.sh
-bash hooks/tests/test-post-push-archive-runs.sh
 python3 -m unittest discover -s workflows/scripts/tests -p 'test_aegis_*.py' -v
+python3 -m unittest discover -s maintainer/eval/tests -p 'test_*.py' -v
 python3 workflows/scripts/aegis_evolution_rollout.py status --help >/dev/null
 bash workflows/scripts/aegis-sync-claude.sh --diff >/dev/null
 ```
@@ -158,6 +149,6 @@ bash workflows/scripts/aegis-sync-claude.sh --diff >/dev/null
 - Hook deny: read reason → add evidence/confirmation → retry; MUST NOT brute-force.
 - Wrong business edit: Git restore → mark blocked → reconfirm plan.
 - Wrong framework/Hook edit: Git restore → `bash -n hooks/*.sh` → verify `settings.json`.
-- P0 commit attempt: fix or obtain explicit release → rerun `pre-commit-task.sh`.
+- P0 commit attempt: fix or obtain explicit release → rerun `hooks/pre-tool.sh pre-commit-task`.
 
 </policy>

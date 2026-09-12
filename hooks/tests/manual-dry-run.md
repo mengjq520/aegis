@@ -36,10 +36,10 @@ mock：开发后审查发现安全或数据破坏风险。
 
 ## Hook 冒烟（直接跑脚本）
 
-| 场景                         | 脚本                                            |
-| ---------------------------- | ----------------------------------------------- |
-| Pattern 未确认不准改业务文件 | `bash hooks/tests/test-pre-plan-write-guard.sh` |
-| 无验证证据不准 commit        | `bash hooks/tests/test-pre-commit-task.sh`      |
-| 有 P0 未放行不准 commit      | 同上                                            |
-| 端到端闭环                   | `bash hooks/tests/test-e2e-task-lifecycle.sh`   |
-| Force Push / 破坏性命令      | `bash hooks/tests/test-pre-tool-bash-guard.sh`  |
+| 场景                         | 脚本                                |
+| ---------------------------- | ----------------------------------- |
+| Pattern 未确认不准改业务文件 | `bash hooks/tests/test-pre-tool.sh` |
+| 无验证证据不准 commit        | `bash hooks/tests/test-pre-tool.sh` |
+| 有 P0 未放行不准 commit      | 同上                                |
+| 端到端闭环                   | `bash hooks/tests/test-pre-tool.sh` |
+| Force Push / 破坏性命令      | `bash hooks/tests/test-pre-tool.sh` |

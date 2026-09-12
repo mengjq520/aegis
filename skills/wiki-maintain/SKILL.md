@@ -49,15 +49,14 @@ updated: 2026-09-01
 
 把任务轨迹编译成可检索的失败模式与成功策略。本 Skill 只写 `.aegis/wiki/`（业务仓 `.claude/.aegis/wiki/`），不改 Skill。
 
-进化入口是 `workflows/skill-evolve.yml`。编译完成后按 `agents/evolution-steward.md` 给出是否跑闭环的 Verdict；本 Skill 仍不改 Skill。局部 Wiki 用 `aegis_wiki_compile.py` 写入进化工作区。`--persist-wiki` 只向持久 `logs.md` 追加演化实验行，不写 pattern 页，不发布 Skill。
-
-与 `dev-retro` 分工：本 Skill 编译组织级工作方法；`dev-retro` 做个人编码成长复盘。
+写 `wiki/patterns/` 与 `wiki/index.md` 的唯一入口是本 Skill。`skill-evolve` 只快照已维护 Wiki，禁止从评测 outcome 另编 pattern。`--persist-wiki` 只向 `logs.md` 追加演化实验行，不写 pattern 页，不发布 Skill。编译完成后按 `agents/evolution-steward.md` 给出是否跑闭环的 Verdict；本 Skill 仍不改 Skill。
 
 ## 何时执行
 
-- 运行记录任务状态为 `FAILED`：必须执行。
-- 其他完成态：询问用户；跳过须在运行记录写原因。
+- 运行记录任务状态为 `FAILED`：必须执行；「经验提炼」只能 `done`。
+- 其他完成态：询问用户（选项必须含本 Skill）；跳过须在运行记录「经验提炼」写 skipped 及原因。
 - 用户显式说「编译经验 wiki / wiki-maintain」。
+- Hook 会拒绝没有「经验提炼」的 COMPLETED/FAILED。回填或工时不是本 Skill。
 
 执行本 Skill 时任务已离开 ANALYZING/PLANNING/EXECUTING/VALIDATING，因此可以 Read Wiki。
 

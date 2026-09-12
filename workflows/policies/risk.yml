@@ -1,6 +1,6 @@
 # 变更风险分级策略
-# 被 hooks/pre-plan-write-guard.sh 引用，自动判断写操作的风险等级和控制强度。
-# 修改分级规则时，需同步更新 pre-plan-write-guard.sh 中的 case 模式。
+# 被 hooks/pre-tool.sh 的 pre-plan-write-guard 引用，自动判断写操作的风险等级和控制强度。
+# 修改分级规则时，需同步更新 hooks/pre-tool.sh 里 pre-plan-write-guard 的 case 模式。
 
 levels:
   LOW:

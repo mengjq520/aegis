@@ -28,7 +28,6 @@
       "Bash(cp*)",
       "Bash(mv*)",
       "Bash(graphify*)",
-      "Bash(.claude/bin/graphify*)",
       "Bash(python3*)",
       "Read",
       "Write",
@@ -48,28 +47,10 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume|clear",
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-bootstrap.sh\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh\""
-          }
-        ]
-      },
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session-compact-restore.sh\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh\""
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/session.sh\" \"$R/.claude/hooks/session.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
           }
         ]
       }
@@ -79,11 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" user-prompt-trace-capture.sh; done; exit 0'"
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-user-prompt.sh\"",
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/user-prompt.sh\" \"$R/.claude/hooks/user-prompt.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'",
             "timeout": 25
           }
         ]
@@ -91,71 +68,11 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|Write|Edit|MultiEdit|Grep|Read|Glob",
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-commit-task.sh\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-tool-bash-guard.sh\""
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" raw-trace-guard.sh; done; exit 0'"
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-plan-write-guard.sh\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/xml-write-guard.sh\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-pre-edit-context.sh\""
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-hook-guard.sh\" search"
-          }
-        ]
-      },
-      {
-        "matcher": "Grep",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-hook-guard.sh\" grep"
-          },
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" wiki-exec-guard.sh; done; exit 0'"
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-hook-guard.sh\" read"
-          },
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" wiki-exec-guard.sh; done; exit 0'"
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/pre-tool.sh\" \"$R/.claude/hooks/pre-tool.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
           }
         ]
       }
@@ -166,38 +83,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" post-tool-trace-capture.sh; done; exit 0'"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" post-push-archive-runs.sh; done; exit 0'"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/post-tool-write-reminder.sh\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-post-edit-update.sh\""
-          }
-        ]
-      },
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'file=$(jq -r \".tool_input.file_path // .tool_response.filePath // empty\"); [ -z \"$file\" ] && exit 0; if [[ \"$file\" != /* ]]; then file=\"$PWD/$file\"; fi; case \"$file\" in \"$PWD\"/.claude/*.json|\"$PWD\"/.claude/**/*.js|\"$PWD\"/.claude/**/*.md|\"$PWD\"/.claude/**/*.yml|\"$PWD\"/.claude/**/*.yaml) npx prettier --write \"$file\" >/dev/null 2>&1 || true;; *) exit 0;; esac'"
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/post-tool.sh\" \"$R/.claude/hooks/post-tool.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
           }
         ]
       }
@@ -207,11 +93,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/aegis-invoke-hook.sh\" \"$R/.claude/hooks/aegis-invoke-hook.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\" stop-transcript-capture.sh; done; exit 0'"
-          },
-          {
-            "type": "command",
-            "command": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && bash .claude/hooks/stop-notify.sh 2>/dev/null || true"
+            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/stop.sh\" \"$R/.claude/hooks/stop.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
           }
         ]
       }

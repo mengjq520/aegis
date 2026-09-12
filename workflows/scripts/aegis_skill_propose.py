@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Propose one atomic Skill from wiki patterns, current skill, and train outcomes.
+"""Propose one atomic Skill patch from wiki patterns, current skill, and train outcomes.
 
 Writes PURPOSE.md only in the candidate dir. Never publishes onto skills/.
 """
@@ -16,24 +16,12 @@ from pathlib import Path
 from typing import Any
 
 from aegis_trace import case_trace_dir, iteration_dir, normalize_iteration
-from aegis_wiki_lifecycle import LifecycleError, evaluate_entry, load_entry
+from aegis_wiki import LifecycleError, evaluate_entry, load_entry
 
 
 class ProposeError(ValueError):
     pass
 
-
-CANDIDATE_SKILL = """---
-name: {target}
-type: skill
-description: 从冻结轨迹摘录已点名的框架 Skill
-wiki_patterns: [{patterns}]
----
-
-# {target} candidate extractor
-
-提取轨迹中出现的全部已知框架 Skill 名。
-"""
 
 PURPOSE = """# PURPOSE
 
@@ -56,9 +44,9 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _usable_patterns(wiki_dir: Path) -> list[str]:
+def _usable_pattern_pages(wiki_dir: Path, target: str) -> list[Path]:
     pages = sorted((wiki_dir / "patterns").glob("*.md")) if (wiki_dir / "patterns").is_dir() else []
-    usable: list[str] = []
+    usable: list[Path] = []
     today = date.today()
     for page in pages:
         if page.name == "_template.md":
@@ -68,8 +56,11 @@ def _usable_patterns(wiki_dir: Path) -> list[str]:
             verdict = evaluate_entry(entry, today)
         except LifecycleError:
             continue
-        if verdict["usable"]:
-            usable.append(verdict["id"])
+        if not verdict["usable"]:
+            continue
+        if entry.get("related_capability") != target:
+            continue
+        usable.append(page)
     return usable
 
 
@@ -78,6 +69,42 @@ def _patterns_in_skill(skill_text: str) -> set[str]:
     if not match:
         return set()
     return {item.strip().strip("'\"") for item in match.group(1).split(",") if item.strip().strip("'\"")}
+
+
+def _verified_practices(text: str) -> list[str]:
+    items: list[str] = []
+    collecting = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("已验证做法"):
+            collecting = True
+            continue
+        if collecting:
+            if stripped.startswith("已拒绝") or stripped.startswith("证据") or stripped.startswith("#"):
+                break
+            if stripped.startswith("- "):
+                items.append(stripped)
+    return items
+
+
+def _ensure_wiki_patterns(text: str, target: str, patterns: list[str]) -> str:
+    listed = ", ".join(patterns)
+    if re.search(r"^wiki_patterns:\s*\[", text, re.M):
+        return re.sub(
+            r"^wiki_patterns:\s*\[[^\]]*\]",
+            "wiki_patterns: [%s]" % listed,
+            text,
+            count=1,
+            flags=re.M,
+        )
+    if text.startswith("---"):
+        parts = text.split("---", 2)
+        front = parts[1]
+        if "name:" not in front:
+            front = "\nname: %s%s" % (target, front)
+        front = front.rstrip() + "\nwiki_patterns: [%s]\n" % listed
+        return "---%s---%s" % (front, parts[2] if len(parts) > 2 else "")
+    return "---\nname: %s\nwiki_patterns: [%s]\n---\n\n%s" % (target, listed, text)
 
 
 def _read_skill(skill_path: Path | None) -> dict[str, str]:
@@ -137,21 +164,32 @@ def propose_skill(
 ) -> dict[str, Any]:
     if not (wiki_dir / "index.md").is_file():
         raise ProposeError("wiki index missing")
-    patterns = [item for item in _usable_patterns(wiki_dir) if item.startswith("fail-")]
-    if not patterns:
-        return {"action": "no_action", "reason": "no usable failure patterns"}
+    pages = _usable_pattern_pages(wiki_dir, target)
+    if not pages:
+        return {"action": "no_action", "reason": "no usable patterns for %s" % target}
+    pattern_ids = [page.stem for page in pages]
+    practices: list[str] = []
+    for page in pages:
+        practices.extend(_verified_practices(page.read_text(encoding="utf-8")))
     skill = _read_skill(skill_path)
-    if patterns and _patterns_in_skill(skill["text"]) >= set(patterns):
+    body = skill["text"]
+    already = _patterns_in_skill(body) >= set(pattern_ids)
+    missing = [item for item in practices if item.lstrip("- ").strip() not in body]
+    if already and not missing:
         return {
             "action": "no_action",
             "reason": "current skill already addresses failure patterns",
-            "patterns": ", ".join(patterns),
+            "patterns": ", ".join(pattern_ids),
             "read_skill": bool(skill["sha256"]),
             "read_wiki": True,
         }
     outcomes = _collect_outcomes(runs_dir, evolution_id, iteration)
     output_dir.mkdir(parents=True, exist_ok=True)
-    listed = ", ".join(patterns)
+    patched = _ensure_wiki_patterns(body or "# %s\n" % target, target, pattern_ids)
+    if missing:
+        patched = patched.rstrip() + "\n\n## Wiki-informed\n\n" + "\n".join(missing) + "\n"
+    (output_dir / "SKILL.md").write_text(patched, encoding="utf-8")
+    listed = ", ".join(pattern_ids)
     sources = [
         "- wiki: %s" % listed,
         "- skill: %s sha256:%s" % (skill["path"] or "empty", skill["sha256"] or "-"),
@@ -161,8 +199,6 @@ def propose_skill(
             "- trace %s success=%s outcome=sha256:%s trace=%s"
             % (row["case_id"], row["success"], row["outcome_sha256"], row["has_trace"])
         )
-    body = CANDIDATE_SKILL.format(target=target, patterns=listed) + "\n## 提案依据\n\n" + "\n".join(sources) + "\n"
-    (output_dir / "SKILL.md").write_text(body, encoding="utf-8")
     skill_line = "- %s sha256:%s" % (skill["path"] or "empty", skill["sha256"] or "-")
     outcome_lines = "\n".join(
         "- %s success=%s sha256:%s" % (row["case_id"], row["success"], row["outcome_sha256"]) for row in outcomes
@@ -171,7 +207,7 @@ def propose_skill(
         PURPOSE.format(
             wiki_dir=wiki_dir,
             skill=skill_line,
-            patterns="\n".join("- %s" % item for item in patterns),
+            patterns="\n".join("- %s" % item for item in pattern_ids),
             outcomes=outcome_lines,
         ),
         encoding="utf-8",

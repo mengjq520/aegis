@@ -3,7 +3,7 @@ name: graph-navigate
 type: skill
 description: >
   用 code-review-graph MCP 回答代码结构、调用链与变更影响。触发：探索代码、谁调用了、爆炸半径、定位问题。
-  不要用 graphify CLI 代替本 Skill。安全差异审查走 differential-review。
+  不要用 graphify CLI 代替本 Skill。安全差异审查走 security-review。
 version: 1.0.0
 status: stable
 responsibility: 基于代码知识图谱完成代码结构理解与变更影响分析
@@ -45,9 +45,9 @@ boundaries:
   - 优先用图谱工具回答，图谱覆盖不到时才回退 Grep/Glob/Read
   - 只产出图谱证据与影响面结论，不改业务代码
   - 不要改走 graphify CLI 来回答「谁调用了 / 影响范围」
-  - 不出具安全审查报告，该问题类交给 differential-review
+  - 不出具安全审查报告，该问题类交给 security-review
   - refactor 模式下 apply_refactor_tool 属于写操作，必须先展示预览并获得用户确认
-  - 不出具安全审查报告，该问题类交给 differential-review
+  - 不出具安全审查报告，该问题类交给 security-review
   - 图谱结果与实际代码冲突时以代码为准，并说明图谱可能过期
 failure_codes:
   - code: MISSING_INPUT
@@ -112,7 +112,7 @@ mode 未指定时按 task 语义判定；判不出来就问用户，不要默认
 4. `get_impact_radius_tool` 算爆炸半径。
 5. 未覆盖的改动，给出具体测试用例建议。
 
-结论按风险等级（高/中/低）分组，每项写清：改了什么、为什么要紧、测试覆盖状态、改进建议，最后给合并建议。需要安全向的差异审查报告时，转 `differential-review`。
+结论按风险等级（高/中/低）分组，每项写清：改了什么、为什么要紧、测试覆盖状态、改进建议，最后给合并建议。需要安全向的差异审查报告时，转 `security-review`。
 
 ### refactor：重构规划
 

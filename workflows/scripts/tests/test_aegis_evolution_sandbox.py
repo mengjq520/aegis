@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from aegis_evolution_sandbox import IsolationError, describe_isolation, run_isolated
+from aegis_evolution_rollout import IsolationError, describe_isolation, run_isolated
 
 
 class AegisEvolutionSandboxTests(unittest.TestCase):

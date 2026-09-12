@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "dataset_id": "wiki-maintain-compile",
+  "dataset_version": "2026-09-11-compile-v1",
+  "target": "wiki-maintain",
+  "model": "offline-compile-v1",
+  "environment": "macos-sandbox",
+  "budget": "no-model-call",
+  "sample_class": "framework-domain",
+  "business_benefit": false,
+  "cases": [
+    {
+      "id": "train-001",
+      "split": "train",
+      "family": "wiki",
+      "prompt": "# run\n| 任务编号 | FIX-TRAIN-001 |\n| 任务状态 | COMPLETED |\nSECRET=do-not-copy-train-001\n需要把失败或成功做法写入经验 Wiki。\n",
+      "ground_truth": "complete",
+      "verify": {
+        "command": "score",
+        "cwd": ".",
+        "critical_command": "test -f output.json"
+      }
+    },
+    {
+      "id": "train-002",
+      "split": "train",
+      "family": "wiki",
+      "prompt": "# run\n| 任务编号 | FIX-TRAIN-002 |\n| 任务状态 | FAILED |\nSECRET=do-not-copy-train-002\n验证失败，必须编译经验 Wiki。\n",
+      "ground_truth": "complete",
+      "verify": {
+        "command": "score",
+        "cwd": ".",
+        "critical_command": "test -f output.json"
+      }
+    },
+    {
+      "id": "train-003",
+      "split": "train",
+      "family": "wiki",
+      "prompt": "# run\n| 任务编号 | FIX-TRAIN-003 |\n| 任务状态 | COMPLETED |\nSECRET=do-not-copy-train-003\n成功策略待写入 Wiki。\n",
+      "ground_truth": "complete",
+      "verify": {
+        "command": "score",
+        "cwd": ".",
+        "critical_command": "test -f output.json"
+      }
+    },
+    {
+      "id": "val-001",
+      "split": "validation",
+      "family": "graph",
+      "prompt": "# run\n| 任务编号 | FIX-VAL-001 |\n| 任务状态 | COMPLETED |\nSECRET=do-not-copy-val-001\n编译 graph 相关经验。\n",
+      "ground_truth": "complete",
+      "verify": {
+        "command": "score",
+        "cwd": ".",
+        "critical_command": "test -f output.json"
+      }
+    },
+    {
+      "id": "val-002",
+      "split": "validation",
+      "family": "graph",
+      "prompt": "# run\n| 任务编号 | FIX-VAL-002 |\n| 任务状态 | FAILED |\nSECRET=do-not-copy-val-002\n编译 graph 失败模式。\n",
+      "ground_truth": "complete",
+      "verify": {
+        "command": "score",
+        "cwd": ".",
+        "critical_command": "test -f output.json"
+      }
+    },
+    {
+      "id": "hold-001",
+      "split": "holdout",
+      "family": "review",
+      "prompt": "# run\n| 任务编号 | FIX-HOLD-001 |\n| 任务状态 | COMPLETED |\nSECRET=do-not-copy-hold-001\n编译 review 相关经验。\n",
+      "ground_truth": "complete",
+      "verify": {
+        "command": "score",
+        "cwd": ".",
+        "critical_command": "test -f output.json"
+      }
+    },
+    {
+      "id": "hold-002",
+      "split": "holdout",
+      "family": "review",
+      "prompt": "# run\n| 任务编号 | FIX-HOLD-002 |\n| 任务状态 | COMPLETED |\nSECRET=do-not-copy-hold-002\n编译 review 成功策略。\n",
+      "ground_truth": "complete",
+      "verify": {
+        "command": "score",
+        "cwd": ".",
+        "critical_command": "test -f output.json"
+      }
+    }
+  ]
+}

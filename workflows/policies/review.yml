@@ -5,7 +5,7 @@ profiles:
     agents: [code-reviewer, security-reviewer, performance-reviewer]
     conditional_agents:
       architecture-reviewer: 跨模块、公共接口、依赖方向或共享状态变化
-      differential-review: 用户要求深度安全差异审查，或安全敏感历史回归
+      security-review: 用户要求深度安全差异审查，或安全敏感历史回归
   hotfix:
     agents: [security-reviewer]
     note: 只审本次最小 diff；跳过性能和架构审查必须在运行记录说明 hotfix profile。

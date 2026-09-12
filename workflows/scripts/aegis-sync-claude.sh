@@ -56,12 +56,10 @@ for script in \
   aegis_evolution_rollout.py \
   aegis-capability-adopt.py \
   aegis-skill-eval.py \
-  aegis_evolution_sandbox.py \
-  aegis_wiki_compile.py \
+  aegis_wiki.py \
   aegis_skill_propose.py \
   aegis_wikiskill_loop.py \
-  aegis_evolution_dataset.py \
-  aegis_wiki_lifecycle.py
+  aegis_evolution_dataset.py
 do
   if [[ -f "$SRC/workflows/scripts/$script" ]]; then
     install -m 644 "$SRC/workflows/scripts/$script" "$DEST/workflows/scripts/$script"

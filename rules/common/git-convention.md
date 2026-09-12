@@ -55,5 +55,5 @@ refactor/<scope>-<short-desc>   # 重构
 
 ## 人工闸门
 
-- 提交前必须先执行 `dev-backfill` skill 回填任务单
+- 提交前必须先执行 `dev-workitem` 的 `backfill` 模式回填任务单
 - commit 信息由 `git-commit` skill 引导生成，不允许跳过

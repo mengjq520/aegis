@@ -425,15 +425,15 @@ class AegisTraceTests(unittest.TestCase):
         repo = self.runs_dir / "repo"
         hooks = repo / "hooks"
         hooks.mkdir(parents=True)
-        (hooks / "post-tool-trace-capture.sh").write_text("#!/bin/bash\n", encoding="utf-8")
-        (hooks / "user-prompt-trace-capture.sh").write_text("#!/bin/bash\n", encoding="utf-8")
+        (hooks / "post-tool.sh").write_text("#!/bin/bash\n", encoding="utf-8")
+        (hooks / "user-prompt.sh").write_text("#!/bin/bash\n", encoding="utf-8")
         settings = {
             "hooks": {
                 "UserPromptSubmit": [
-                    {"hooks": [{"type": "command", "command": "bash user-prompt-trace-capture.sh"}]}
+                    {"hooks": [{"type": "command", "command": "bash user-prompt.sh"}]}
                 ],
                 "PostToolUse": [
-                    {"hooks": [{"type": "command", "command": "bash post-tool-trace-capture.sh"}]}
+                    {"hooks": [{"type": "command", "command": "bash post-tool.sh"}]}
                 ],
             }
         }
@@ -451,9 +451,9 @@ class AegisTraceTests(unittest.TestCase):
         hooks.mkdir(parents=True)
         settings = {"hooks": {}}
         for event, script in (
-            ("UserPromptSubmit", "user-prompt-trace-capture"),
-            ("PostToolUse", "post-tool-trace-capture"),
-            ("Stop", "stop-transcript-capture"),
+            ("UserPromptSubmit", "user-prompt"),
+            ("PostToolUse", "post-tool"),
+            ("Stop", "stop"),
         ):
             path = hooks / ("%s.sh" % script)
             path.write_text("#!/bin/bash\n", encoding="utf-8")
@@ -472,9 +472,9 @@ class AegisTraceTests(unittest.TestCase):
     def test_source_capture_hooks_are_executable(self) -> None:
         root = Path(__file__).resolve().parents[3]
         for name in (
-            "user-prompt-trace-capture.sh",
-            "post-tool-trace-capture.sh",
-            "stop-transcript-capture.sh",
+            "user-prompt.sh",
+            "post-tool.sh",
+            "stop.sh",
         ):
             path = root / "hooks" / name
             self.assertTrue(path.is_file(), path)
@@ -484,14 +484,14 @@ class AegisTraceTests(unittest.TestCase):
         repo = self.runs_dir / "repo-order"
         src_hooks = {
             "UserPromptSubmit": [
-                {"hooks": [{"type": "command", "command": "bash user-prompt-trace-capture.sh"}]}
+                {"hooks": [{"type": "command", "command": "bash user-prompt.sh"}]}
             ],
             "PostToolUse": [
-                {"matcher": ".*", "hooks": [{"type": "command", "command": "bash post-tool-trace-capture.sh"}]},
+                {"matcher": ".*", "hooks": [{"type": "command", "command": "bash post-tool.sh"}]},
                 {"matcher": "Bash", "hooks": [{"type": "command", "command": "bash other.sh"}]},
             ],
             "Stop": [
-                {"hooks": [{"type": "command", "command": "bash stop-transcript-capture.sh"}]}
+                {"hooks": [{"type": "command", "command": "bash stop.sh"}]}
             ],
         }
         dest_hooks = {
@@ -506,9 +506,9 @@ class AegisTraceTests(unittest.TestCase):
             (repo / rel_hooks).mkdir(parents=True, exist_ok=True)
             (repo / Path(rel_trace).parent).mkdir(parents=True, exist_ok=True)
             for name in (
-                "user-prompt-trace-capture.sh",
-                "post-tool-trace-capture.sh",
-                "stop-transcript-capture.sh",
+                "user-prompt.sh",
+                "post-tool.sh",
+                "stop.sh",
             ):
                 path = repo / rel_hooks / name
                 path.write_text("#!/bin/bash\n", encoding="utf-8")
@@ -535,7 +535,7 @@ class AegisTraceTests(unittest.TestCase):
                     "permissions": {"allow": ["Bash(from-source)"]},
                     "hooks": {
                         "Stop": [
-                            {"hooks": [{"type": "command", "command": "bash stop-transcript-capture.sh"}]}
+                            {"hooks": [{"type": "command", "command": "bash stop.sh"}]}
                         ]
                     },
                 }

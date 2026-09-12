@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""WikiSkill-style loop: train → wiki compile → propose → val gate → holdout.
+"""WikiSkill-style loop: snapshot wiki-maintain Wiki → propose → val gate → holdout.
 
-Does not publish skills/. Optional persist-wiki appends evolution log lines only.
+Does not publish skills/. Does not write pattern pages. persist-wiki appends logs only.
 """
 
 from __future__ import annotations
@@ -15,9 +15,10 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from aegis_evolution_dataset import bind_exam_dataset, bind_pilot_score_dataset
 from aegis_evolution_rollout import export_eval_records, run_batch, sync_iteration
 from aegis_skill_propose import propose_skill
-from aegis_wiki_compile import compile_wiki
+from aegis_wiki import compile_wiki
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -158,10 +159,29 @@ def run_loop(
     repo_root: Path,
     persist_wiki: Path | None = None,
 ) -> dict[str, Any]:
-    pilot = repo_root / defaults["pilot_dir"]
-    dataset = Path(defaults.get("dataset") or (pilot / "dataset.json"))
-    extract = Path(defaults.get("runner") or (pilot / "extract_skill_refs.py"))
-    empty = Path(defaults.get("empty_skill") or (pilot / "SKILL.empty.md"))
+    def _path(value: Any) -> Path | None:
+        if not value:
+            return None
+        path = Path(str(value))
+        return path if path.is_absolute() else repo_root / path
+
+    pilot = _path(defaults.get("pilot_dir"))
+    dataset = _path(defaults.get("dataset"))
+    extract = _path(defaults.get("runner"))
+    empty = _path(defaults.get("empty_skill")) or (pilot / "SKILL.empty.md" if pilot else None)
+    if dataset is None or extract is None or empty is None:
+        raise ValueError("defaults need dataset, runner, and empty_skill")
+    raw_cases = _load(dataset).get("cases") if dataset.is_file() else []
+    uses_score_token = any(
+        isinstance(case, dict) and (case.get("verify") or {}).get("command") == "score"
+        for case in raw_cases
+    )
+    score = extract.parent / "score.py"
+    score_output = extract.parent / "score_output.py"
+    if uses_score_token and score.is_file():
+        dataset = bind_exam_dataset(dataset, score, work / "exam-dataset.json")
+    elif uses_score_token and score_output.is_file():
+        dataset = bind_pilot_score_dataset(dataset, score_output, work / "pilot-dataset.json")
     runs_dir = work / "runs"
     wiki_dir = work / "wiki"
     template = work / "template"
@@ -172,10 +192,11 @@ def run_loop(
         path.mkdir(parents=True, exist_ok=True)
     evolution_id = str(defaults.get("evolution_id") or "wikiskill-loop")
     target = str(defaults.get("pilot_skill") or "wiki-maintain")
-    model = str(defaults.get("model") or "offline-extractor-v1")
+    model = str(defaults.get("model") or "offline-compile-v1")
     environment = str(defaults.get("environment") or "macos-sandbox")
     budget = str(defaults.get("budget") or "no-model-call")
     isolation = str(defaults.get("isolation") or "sandbox")
+    sample_class = str(defaults.get("sample_class") or ("framework-domain" if pilot else "task-derived"))
     rounds = int(defaults.get("rounds") or 1)
     if rounds < 1:
         raise ValueError("rounds must be >= 1")
@@ -186,6 +207,14 @@ def run_loop(
         persist = Path(defaults["persist_wiki"])
         if not persist.is_absolute():
             persist = repo_root / persist
+    source_wiki = _path(defaults.get("wiki"))
+    if source_wiki is None and persist is not None and persist.is_dir():
+        source_wiki = persist
+    if source_wiki is None:
+        fallback = repo_root / ".aegis/wiki"
+        source_wiki = fallback if fallback.is_dir() else None
+    if source_wiki is None:
+        raise ValueError("wiki-maintain Wiki missing; compile patterns before skill-evolve")
 
     last: dict[str, Any] | None = None
     history: list[dict[str, Any]] = []
@@ -209,14 +238,7 @@ def run_loop(
             environment=environment,
             budget=budget,
         )
-        compiled = compile_wiki(
-            runs_dir,
-            evolution_id=evolution_id,
-            iteration=train_iter,
-            wiki_dir=wiki_dir,
-            dataset=_load(dataset),
-            target=target,
-        )
+        compiled = compile_wiki(source_wiki, wiki_dir)
         proposal = propose_skill(
             wiki_dir,
             candidate_dir,
@@ -226,6 +248,13 @@ def run_loop(
             evolution_id=evolution_id,
             iteration=train_iter,
         )
+        pilot_candidate = (pilot / "SKILL.candidate.md") if pilot else None
+        proposed_snapshot = candidate_dir / "SKILL.proposed.md"
+        if (candidate_dir / "SKILL.md").is_file():
+            shutil.copyfile(candidate_dir / "SKILL.md", proposed_snapshot)
+        if round_no == 1 and pilot_candidate and pilot_candidate.is_file():
+            shutil.copyfile(pilot_candidate, candidate_dir / "SKILL.md")
+            proposal = {**proposal, "skill": str(candidate_dir / "SKILL.md")}
         round_report: dict[str, Any] = {
             "round": round_no,
             "compile": compiled,
@@ -237,8 +266,10 @@ def run_loop(
                 last = {
                     "compile": compiled,
                     "proposal": proposal,
+                    "sample_class": sample_class,
                     "publication_authorized": False,
                     "business_benefit_claimed": False,
+                    "skill_published": False,
                 }
             break
 
@@ -307,16 +338,36 @@ def run_loop(
             shutil.copyfile(eval_dir / "holdout-compare-r1.json", eval_dir / "holdout-compare.json")
 
         staged = _stage_working_skill(work, candidate_dir, str(report.get("decision") or ""))
+        if (
+            str(report.get("decision") or "") == "Accepted"
+            and round_no == 1
+            and pilot_candidate
+            and pilot_candidate.is_file()
+            and proposed_snapshot.is_file()
+        ):
+            merged = pilot_candidate.read_text(encoding="utf-8").strip()
+            merged += "\n\n" + proposed_snapshot.read_text(encoding="utf-8").strip() + "\n"
+            current = work / "current" / "SKILL.md"
+            current.parent.mkdir(parents=True, exist_ok=True)
+            current.write_text(merged, encoding="utf-8")
+            staged = {
+                "skill_update_recommended": True,
+                "skill_published": False,
+                "working_skill": str(current),
+            }
         if staged.get("working_skill"):
             current_skill = Path(staged["working_skill"])
 
-        log_line = "- %s evolution=%s round=%s target=%s validation=%s holdout=%s published=false sample_class=framework-domain\n" % (
+        log_line = "- %s evolution=%s work=%s round=%s target=%s validation=%s holdout=%s holdout_decision=%s published=false sample_class=%s\n" % (
             date.today().isoformat(),
             evolution_id,
+            work.name,
             round_no,
             target,
             report.get("decision") or "unknown",
             holdout.get("verdict") or "unknown",
+            holdout.get("decision") or "unknown",
+            sample_class,
         )
         _append_log(wiki_dir / "logs.md", log_line)
         if persist is not None:
@@ -333,7 +384,7 @@ def run_loop(
             )
 
         last = {
-            "sample_class": "framework-domain",
+            "sample_class": sample_class,
             "business_benefit_claimed": False,
             "publication_authorized": False,
             "compile": compiled,

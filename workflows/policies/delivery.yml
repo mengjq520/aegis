@@ -27,7 +27,7 @@ rules:
   - 对照运行记录验收条款：每个 AC 至少对应一个计划步骤和一条验证证据，或填写 AC 跳过原因。
   - 若变更影响项目长期事实（技术栈、模块边界、公共接口、构建命令、部署方式），必须更新 AGENTS.md 或对应设计/接口文档，并在「长期文档回写」记录已更新文件；否则标否。
   - 故障、验证失败、审查发现、用户变更或生产指标必须写入「反馈回写」：纳入本次变更契约、更新长期文档或另开任务；无此类来源标无。hotfix 来源不能为无。禁止生产指标自动改 AC。
-  - 需要回填时读取并执行 `.claude/skills/dev-backfill/SKILL.md`；调用 MCP 前展示非空字段并获得用户确认。
+  - 需要回填时读取 `.claude/skills/dev-workitem/SKILL.md` 并显式执行 `mode=backfill`；调用 MCP 前展示非空字段并获得用户确认。
   - 需要 Git 证据时采集 git status、git diff 和变更文件列表；不得混入范围外改动。
   - 任一必需项 pending/blocked 时保持 FAILED、WAITING_GATE 或 WAITING_HUMAN，completed 必须为 no。
   - 所有 Gate 都通过后才能标记 COMPLETED 和 completed=yes；gate_bypassed 必须为 no。
@@ -45,9 +45,10 @@ commit:
   - 只有 profile 允许且用户明确请求或确认后，才能读取并执行 `.claude/skills/git-commit/SKILL.md`。
   - hotfix 提交说明必须带 `[hotfix]`；任何 profile 都不得自动 push、merge、rebase 或绕过 Hook。
 learning:
-  - 先加载并执行 `skills/wiki-maintain/SKILL.md`。无运行记录或用户明确跳过时在运行记录标记 skipped 及原因。
-  - 运行记录任务状态为 FAILED：必须执行 wiki-maintain。
-  - 否则执行 wiki-maintain 前询问用户；跳过须写原因。
+  - 先加载并执行 `skills/wiki-maintain/SKILL.md`。写 pattern / index 的唯一入口。无运行记录或用户明确跳过时在运行记录标记 skipped 及原因。
+  - 运行记录任务状态为 FAILED：必须执行 wiki-maintain，「经验提炼」只能 done。
+  - 否则执行 wiki-maintain 前询问用户（选项必须含「编译经验 wiki」）；跳过须写原因。回填/工时/结束不得顶替该问。
+  - Hook `hooks/pre-tool.sh` 的 learning-complete-guard 在写 COMPLETED/FAILED 时检查「经验提炼」；未写不得标记完成。
   - 选择生成或修改 Skill 时调用 add-capability.yml；选择生成开发 Pattern 时调用 add-pattern.yml。二者都必须先读 wiki/index.md 与 skill-impact.md。
   - wiki-maintain 之后按 `agents/evolution-steward.md` 判断是否建议 `skill-evolve.yml`；不得自动 adopt。
   - 不沉淀一次性调试噪声。

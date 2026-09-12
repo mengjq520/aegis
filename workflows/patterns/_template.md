@@ -38,7 +38,7 @@ steps:
    - 禁止路径关键词：keyword3,keyword4
    - 状态：in-progress
    ```
-2. `hooks/pre-plan-write-guard.sh` 读取此字段
+2. `hooks/pre-tool.sh` 的 pre-plan-write-guard 读取此字段
 3. 写文件时校验路径 → 不匹配则 deny
 
 ## 创建新 Pattern 步骤

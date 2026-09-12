@@ -37,7 +37,7 @@ steps:
   - name: 固定评测基线
     run: |
       行为演化执行 `workflows/skill-evolve.yml`。禁止手搓基线或 compare。
-      当前闭环仅框架域夹具；无对应数据集记 PendingEvaluation。纯元数据修改记录 not_applicable 和理由。
+      target 跟 pick-target；ready=false 且非 wiki-maintain 记 PendingEvaluation，禁止改跑夹具。纯元数据修改记录 not_applicable 和理由。
   - name: 生成 Pattern 文件
     run: |
       根据上面确认的信息，生成符合 .claude/workflows/patterns/_template.md 格式的 .yml 文件。
