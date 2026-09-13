@@ -8,7 +8,39 @@ fi
 
 project="$(basename "$PWD")"
 if [[ -n "$branch" ]]; then
-  printf "Aegis | %s | %s\n" "$project" "$branch"
+  printf "Aegis | %s | %s" "$project" "$branch"
 else
-  printf "Aegis | %s\n" "$project"
+  printf "Aegis | %s" "$project"
+fi
+
+# Claude Code sends session JSON on stdin; a manual terminal run has no input.
+percentage=""
+if [[ ! -t 0 ]] && command -v jq >/dev/null 2>&1; then
+  percentage="$(jq -ser '
+    if length == 1 then
+      .[0].context_window.used_percentage
+      | select(type == "number")
+      | if . < 0 then 0 elif . > 100 then 100 else floor end
+    else empty end
+  ' 2>/dev/null || true)"
+fi
+
+color=90
+if [[ "$percentage" =~ ^[0-9]+$ ]]; then
+  if (( percentage >= 85 )); then
+    color=31
+  elif (( percentage >= 70 )); then
+    color=33
+  fi
+  bar=""
+  for (( i=0; i<10; i++ )); do
+    if (( i < percentage / 10 )); then
+      bar+="▓"
+    else
+      bar+="░"
+    fi
+  done
+  printf ' | \033[%smctx [%s] %s%%\033[0m\n' "$color" "$bar" "$percentage"
+else
+  printf ' | \033[%smctx N/A\033[0m\n' "$color"
 fi
