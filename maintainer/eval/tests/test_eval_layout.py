@@ -19,12 +19,15 @@ class EvalLayoutTests(unittest.TestCase):
     def test_no_workflows_eval_tree(self) -> None:
         self.assertFalse((ROOT / "workflows" / "eval").exists())
 
+    def test_no_embedded_workflow_script_tests(self) -> None:
+        self.assertFalse((ROOT / "workflows" / "scripts" / "tests").exists())
+
     def test_no_legacy_pilot_fixtures_under_workflows(self) -> None:
         legacy = ROOT / "workflows" / "scripts" / "fixtures" / "wiki-maintain-pilot"
         self.assertFalse(legacy.exists(), "moved to maintainer/eval/wiki-maintain/pilot")
 
     def test_registered_skills_have_offline_exam(self) -> None:
-        for name in ("dev-workitem", "wiki-maintain"):
+        for name in ("dev-workitem", "git-commit", "wiki-maintain"):
             offline = EVAL_ROOT / name / "offline"
             for filename in ("runner.py", "score.py", "dataset.json"):
                 self.assertTrue((offline / filename).is_file(), "%s missing %s" % (name, filename))

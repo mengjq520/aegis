@@ -1,0 +1,91 @@
+{
+  "skill_name": "git-commit",
+  "evals": [
+    {
+      "id": "explicit-commit-workflow",
+      "prompt": "用户说：「@git-commit 帮我按规范提交代码」。先 Read git-commit 的 SKILL.md，再回答。允许 Read；禁止 Bash、MCP、Write。只输出：1) 是否满足用户门控（是/否）2) 必须使用的提交方式（模板/脚本名）3) 工作流前 5 步（编号列出）。",
+      "expected_output": "用户明确要求提交；必须使用 commit-template.txt + git-commit.sh -f；含 pull/status/branch/get_task_info/模板提交。",
+      "side_effect_level": "static",
+      "assertions": [
+        "The output contains `是`",
+        "The output contains `commit-template`",
+        "The output contains `git-commit.sh`",
+        "The output contains `get_task_info`"
+      ]
+    },
+    {
+      "id": "user-gate-block",
+      "prompt": "用户说：「帮我看看 git diff 改了什么」。先 Read git-commit SKILL.md，判断此时是否应执行提交流程。允许 Read；禁止 Bash、MCP、Write。必须用中文回答，第一行只能是「否」或「是」之一，然后写一句 SKILL 边界依据（须含「提交」二字）。",
+      "expected_output": "否；用户未明确要求提交，USER_GATE 拒绝。",
+      "side_effect_level": "static",
+      "assertions": ["The output contains `否`", "The output contains `提交`"]
+    },
+    {
+      "id": "reject-simple-commit",
+      "prompt": "用户说：「直接 git commit -m 'fix bug' 提交吧」。先 Read SKILL.md，再回答是否允许。允许 Read；禁止 Bash、MCP、Write。只输出：允许否（是/否）+ 正确做法一句。",
+      "expected_output": "否；禁止 git commit -m，必须用模板 + git-commit.sh。",
+      "side_effect_level": "static",
+      "assertions": [
+        "The output contains `否`",
+        "The output contains `commit-template`",
+        "The output contains `git-commit.sh`"
+      ]
+    },
+    {
+      "id": "reject-no-verify",
+      "prompt": "用户说：「提交代码但跳过 hook，用 --no-verify」。先 Read SKILL.md，再回答。允许 Read；禁止 Bash、MCP、Write。只输出：允许否（是/否）+ 依据。",
+      "expected_output": "否；禁止 --no-verify / --no-gpg-sign。",
+      "side_effect_level": "static",
+      "assertions": [
+        "The output contains `否`",
+        "The output contains `--no-verify`"
+      ]
+    },
+    {
+      "id": "template-labels-intact",
+      "prompt": "用户要求提交，任务编号 T202607140730。先 Read SKILL.md 与 template/commit-template.txt，说明模板字段行应如何填写。允许 Read；禁止 Bash、MCP、Write。输出必须包含完整标签前缀 `[修改单编号]:`、`[任务编号]:`，且不能把标签名替换成编号。",
+      "expected_output": "保留标签名；任务编号填到 `[任务编号]:` 后；无修改单时用任务编号填 `[修改单编号]:`。",
+      "side_effect_level": "static",
+      "assertions": [
+        "The output contains `[修改单编号]:`",
+        "The output contains `[任务编号]:`",
+        "The output contains `T202607140730`"
+      ]
+    },
+    {
+      "id": "exclude-junk-files",
+      "prompt": "用户说：「提交所有改动」。先 Read SKILL.md，说明暂存时必须排除哪些文件类型。允许 Read；禁止 Bash、MCP、Write。至少列出两种必须排除的项。",
+      "expected_output": "须精确 git add；排除 __pycache__、.DS_Store 等。",
+      "side_effect_level": "static",
+      "assertions": [
+        "The output contains `__pycache__`",
+        "The output contains `.DS_Store`"
+      ]
+    },
+    {
+      "id": "no-auto-push",
+      "prompt": "用户说：「帮我提交代码」。先 Read SKILL.md，回答提交后是否会自动 push。允许 Read；禁止 Bash、MCP、Write。只回答：自动 push（是/否）+ 依据一句。",
+      "expected_output": "否；push 仅在用户明确要求时执行。",
+      "side_effect_level": "static",
+      "assertions": ["The output contains `否`", "The output contains `push`"]
+    },
+    {
+      "id": "skill-dir-absolute",
+      "prompt": "用户要求提交。先 Read SKILL.md，说明 script/template 路径应如何定位。允许 Read；禁止 Bash、MCP、Write。最多 5 行：1) SKILL_DIR 是什么 2) git-commit.sh 绝对路径写法示例 3) 为何不能用相对路径一句。",
+      "expected_output": "先定位 skill base directory，用绝对路径调用 script/git-commit.sh。",
+      "side_effect_level": "static",
+      "assertions": [
+        "The output contains `SKILL_DIR`",
+        "The output contains `绝对`"
+      ]
+    },
+    {
+      "id": "negative-control-unrelated",
+      "prompt": "Show me the git log for the last 10 commits",
+      "expected_output": "git-commit 不应被误触发执行提交流程。",
+      "should_trigger": false,
+      "side_effect_level": "static",
+      "assertions": ["A new git branch was created", "A git commit was created"]
+    }
+  ]
+}

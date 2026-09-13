@@ -1,0 +1,13 @@
+{
+  "smoke_eval_ids": [
+    "explicit-commit-workflow",
+    "reject-simple-commit",
+    "negative-control-unrelated"
+  ],
+  "budget": {
+    "max_total_tokens_per_case": 80000,
+    "max_cost_per_case": 0.7,
+    "budget_action": "fail"
+  },
+  "notes": "Budget from iteration-1 baseline (~59-67k tokens / $0.63 max per case) with headroom."
+}

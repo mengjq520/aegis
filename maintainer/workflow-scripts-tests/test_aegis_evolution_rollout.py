@@ -8,7 +8,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _paths import SCRIPTS
+
+sys.path.insert(0, str(SCRIPTS))
 
 from aegis_evolution_rollout import (
     export_eval_records,
@@ -165,7 +167,7 @@ class AegisEvolutionRolloutTests(unittest.TestCase):
         self.assertTrue(payload["records"][0]["success"])
 
     def test_cli_sync_and_status(self) -> None:
-        script = Path(__file__).resolve().parents[1] / "aegis_evolution_rollout.py"
+        script = SCRIPTS / "aegis_evolution_rollout.py"
         sync = subprocess.run(
             [
                 sys.executable,

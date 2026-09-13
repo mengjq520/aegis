@@ -18,13 +18,21 @@
 - `policies/`：跨 Workflow 共用的验证、审查、交付、风险定义。
 - `patterns/`：可复用实现 Pattern。
 - `scripts/`：仅被 yml 调用的确定性收集脚本，不写编排。
-- Skill 自己的交付物格式放在该 Skill 的 `references/`。人工 dry-run 见 `hooks/tests/manual-dry-run.md`。运行记录见 AEGIS RUN-RECORD。
+- Skill 自己的交付物格式放在该 Skill 的 `references/`。人工 dry-run 见 `maintainer/hooks-tests/manual-dry-run.md`。运行记录见 AEGIS RUN-RECORD。
 
 改 Workflow 后运行：
 
 ```bash
 python3 skills/scripts/aegis_harness.py validate
-bash hooks/tests/test-pre-tool.sh
+bash maintainer/hooks-tests/test-pre-tool.sh
+```
+
+业务仓 commit 前会自动跑 `aegis_verify_exec.py`（真实 compile/test，结果写入运行记录 `[verify-exec]` 行）。跳过：`verification_skipped=yes` + 原因，或 `AEGIS_VERIFY_EXEC=0`（维护者）。
+
+改 `workflows/scripts/*.py` 后运行：
+
+```bash
+python3 -m unittest discover -s maintainer/workflow-scripts-tests -p 'test_aegis_*.py' -v
 ```
 
 月度回顾：`python3 skills/scripts/aegis_harness.py metrics`。GitLab CI 在 MR/分支流水线强制 validate。

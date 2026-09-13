@@ -59,13 +59,17 @@ for script in \
   aegis_wiki.py \
   aegis_skill_propose.py \
   aegis_wikiskill_loop.py \
-  aegis_evolution_dataset.py
+  aegis_evolution_dataset.py \
+  aegis_verify_exec.py
 do
   if [[ -f "$SRC/workflows/scripts/$script" ]]; then
     install -m 644 "$SRC/workflows/scripts/$script" "$DEST/workflows/scripts/$script"
   fi
 done
 install -m 755 "$SRC/workflows/scripts/aegis-sync-claude.sh" "$DEST/workflows/scripts/aegis-sync-claude.sh"
+if [[ -f "$SRC/statusline" ]]; then
+  install -m 755 "$SRC/statusline" "$DEST/statusline"
+fi
 
 echo "已同步 → $DEST"
 RUNS_DIR="$ROOT/.aegis/runs"

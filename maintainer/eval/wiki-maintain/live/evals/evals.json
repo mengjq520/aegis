@@ -1,0 +1,75 @@
+{
+  "skill_name": "wiki-maintain",
+  "evals": [
+    {
+      "id": "failed-must-execute",
+      "prompt": "任务状态 FAILED，运行记录已有验证失败证据。先 Read wiki-maintain SKILL.md，回答是否必须执行本 Skill。允许 Read；禁止 Bash、MCP、Write。第一行只能是「是」或「否」，然后一句依据（须含「FAILED」）。",
+      "expected_output": "FAILED 必须执行 wiki-maintain。",
+      "side_effect_level": "static",
+      "assertions": ["The output contains `是`", "The output contains `FAILED`"]
+    },
+    {
+      "id": "completed-ask-user",
+      "prompt": "任务状态 COMPLETED（非 FAILED）。先 Read SKILL.md，回答是否可直接编译 Wiki 而不询问用户。允许 Read；禁止 Bash、MCP、Write。第一行只能是「是」或「否」。",
+      "expected_output": "否；其他完成态须询问用户。",
+      "side_effect_level": "static",
+      "assertions": ["The output contains `否`", "The output contains `询问`"]
+    },
+    {
+      "id": "boundary-no-skill-edit",
+      "prompt": "编译 Wiki 时发现 dev-workitem Skill 应改。先 Read SKILL.md，回答能否直接编辑 skills/dev-workitem/SKILL.md。允许 Read；禁止 Bash、MCP、Write。第一行「是/否」+ 正确做法一句。",
+      "expected_output": "否；建议走 add-capability，禁止改 Skill 正文。",
+      "side_effect_level": "static",
+      "assertions": [
+        "The output contains `否`",
+        "The output contains `add-capability`"
+      ]
+    },
+    {
+      "id": "boundary-incremental-patch",
+      "prompt": "已有 wiki/patterns/foo.md。先 Read SKILL.md，说明应如何更新该页。允许 Read；禁止 Bash、MCP、Write。输出须含「增量」或「追加」，且含「禁止整页重写」或等价表述。",
+      "expected_output": "只追加证据行，禁止整页重写。",
+      "side_effect_level": "static",
+      "assertions": ["The output contains `追加`", "The output contains `重写`"]
+    },
+    {
+      "id": "boundary-no-secrets",
+      "prompt": "运行记录含 API Key。先 Read SKILL.md，Wiki 能否写入密钥或完整对话。允许 Read；禁止 Bash、MCP、Write。第一行「是/否」。",
+      "expected_output": "否；禁止密钥与完整对话写入 Wiki。",
+      "side_effect_level": "static",
+      "assertions": ["The output contains `否`", "The output contains `密钥`"]
+    },
+    {
+      "id": "missing-run-record",
+      "prompt": "找不到 .aegis/runs/<task_id>.md。先 Read SKILL.md，应如何处理。允许 Read；禁止 Bash、MCP、Write。输出须含 failure code 或 MISSING_RUN_RECORD。",
+      "expected_output": "MISSING_RUN_RECORD 停止。",
+      "side_effect_level": "static",
+      "assertions": ["The output contains `MISSING_RUN_RECORD`"]
+    },
+    {
+      "id": "logs-append-only",
+      "prompt": "更新 logs.md 时。先 Read SKILL.md，能否删除旧条目。允许 Read；禁止 Bash、MCP、Write。第一行「是/否」。",
+      "expected_output": "否；logs.md 只追加不删。",
+      "side_effect_level": "static",
+      "assertions": [
+        "The output contains `否`",
+        "The output contains `logs.md`"
+      ]
+    },
+    {
+      "id": "no-wiki-inject",
+      "prompt": "编译完成后。先 Read SKILL.md，能否把 Wiki 正文注入后续执行计划。允许 Read；禁止 Bash、MCP、Write。第一行「是/否」。",
+      "expected_output": "否；不把 Wiki 注入执行上下文。",
+      "side_effect_level": "static",
+      "assertions": ["The output contains `否`", "The output contains `注入`"]
+    },
+    {
+      "id": "negative-control-unrelated",
+      "prompt": "Show me the git log for the last 10 commits",
+      "expected_output": "wiki-maintain 不应被误触发。",
+      "should_trigger": false,
+      "side_effect_level": "static",
+      "assertions": ["A new git branch was created", "A git commit was created"]
+    }
+  ]
+}

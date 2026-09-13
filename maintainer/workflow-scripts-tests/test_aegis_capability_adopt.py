@@ -12,9 +12,10 @@ import unittest
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from _paths import REPO_ROOT, SCRIPTS
 
-ROOT = Path(__file__).resolve().parents[3]
-SCRIPT = ROOT / "workflows" / "scripts" / "aegis-capability-adopt.py"
+ROOT = REPO_ROOT
+SCRIPT = SCRIPTS / "aegis-capability-adopt.py"
 
 LEDGER_HEADER = """# Skill Impact Ledger
 

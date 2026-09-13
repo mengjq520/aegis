@@ -67,24 +67,11 @@ BRANCH=$(git branch --show-current 2>/dev/null || echo "-")
 CHANGES=$(git status --short 2>/dev/null | wc -l | xargs)
 
 cat <<INFO
-Aegis 开发环境已就绪
+Aegis 已就绪 — 你只需：Workflow 开工 · Skill 协作 · Rule 规范
 
-开发者入口：
-- 开发我的今日待办（快捷入口：/do-today → dev-workitem mode=inbox）
-- 效能工作项（统一入口：/dev-hub <意图或编号>）
+常用：/do-today  /dev-hub <编号>  /do-task <T编号>  /hotfix <问题>
 
-Slash 命令：
-- /do-today
-- /dev-hub <需求编号或T编号>
-- /design-task <task_id>
-- /do-task <task_id>
-- /create-feature <功能描述>
-- /hotfix <问题描述>
-
-项目: $(basename "$PWD")
-分支: $BRANCH
-未提交改动: $CHANGES 个文件
-策略: AEGIS.md <policy id="aegis-policy">
+项目: $(basename "$PWD")  分支: $BRANCH  未提交: $CHANGES 个文件
 INFO
 
 aegis_emit_domain_rules "$ROOT"
@@ -340,19 +327,15 @@ if [[ ! -f "$OUT/graph.json" && -f "$OUT/graph.json.gz" ]]; then
   gunzip -kf "$OUT/graph.json.gz" 2>/dev/null || gzip -dk "$OUT/graph.json.gz" 2>/dev/null || true
 fi
 
-# 3. 状态输出
-if [[ -f "$OUT/team-manifest.json" ]]; then
-  VER=$(python3 -c "import json; print(json.load(open('$OUT/team-manifest.json')).get('git_ref','?'))" 2>/dev/null || echo "?")
-  NODES=$(python3 -c "import json; print(json.load(open('$OUT/team-manifest.json')).get('nodes','?'))" 2>/dev/null || echo "?")
-  if [[ -f "$OUT/graph.json" ]]; then
-    echo "[graphify] 团队图谱已就绪（${NODES} 节点 @ ${VER}），提问即可自动检索。"
-  else
-    echo "[graphify] 团队制品缺失 graph.json — 请联系架构师更新 .claude/graphify/graph.json.gz"
-  fi
-elif [[ -f "$OUT/graph.json" ]]; then
-  echo "[graphify] 本地图谱已就绪。"
+# 3. 仅异常时提示（成功静默，开发无需理解 graphify）
+if [[ -f "$OUT/graph.json" ]]; then
+  : # 团队或本地图谱可用，不输出
+elif [[ -f "$OUT/graph.json.gz" ]]; then
+  echo "[graphify] 制品解压失败 — 联系架构师更新 .claude/graphify/graph.json.gz"
+elif [[ -f "$OUT/team-manifest.json" ]]; then
+  echo "[graphify] 团队制品不完整 — 联系架构师更新 .claude 子模块"
 else
-  echo "[graphify] 图谱未安装 — 请联系架构师获取最新 .claude 更新。"
+  echo "[graphify] 图谱未安装 — 联系架构师更新 .claude 子模块（不影响普通开发，仅影响架构问答）"
 fi
 
 exit 0

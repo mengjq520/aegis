@@ -10,6 +10,9 @@ profiles:
   tdd:
     required: [失败用例先红, 实现后转绿, Git Diff]
     note: 仅当变更契约「验证 Profile」为 tdd，或任一 AC 验证方式标明 TDD。先有失败测试再改实现；禁止先写实现再补测试。不作为所有任务默认。
+  integration:
+    required: [单元测试, 集成测试或联调反馈环, Git Diff]
+    note: 跨模块、SQL、MQ、外部 API 或部署配置变更时使用；commit 前 verify-exec 优先 mvn verify / gradlew integrationTest（若项目已配置）。
   design:
     required: [任务事实核对, 代码现状证据, 外部来源核对]
     note: 不执行代码构建；无外部来源时把该项标记 skipped 并说明原因。

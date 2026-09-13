@@ -996,7 +996,7 @@ echo "All raw trace guard tests passed."
 echo "===== graphify-hook-guard-path ====="
 (
 set -euo pipefail
-# graphify-env 必须按脚本目录 source，git 根在框架仓（无 .claude/hooks）时也不能炸。
+# graphify 默认路径解析：git 根在框架仓（无 .claude/hooks）时 hook-guard 也不能炸。
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 HOOK="$ROOT/hooks/pre-tool.sh"
@@ -1009,10 +1009,10 @@ if [[ "$status" -ne 0 ]]; then
   printf '%s\n' "$out"
   fail=1
 elif printf '%s' "$out" | grep -q 'No such file or directory'; then
-  echo "FAIL: 仍在 source 相对路径 .claude/hooks/graphify-env.sh"
+  echo "FAIL: graphify 环境解析仍依赖缺失的外部 env 文件"
   fail=1
 else
-  echo "PASS: 框架仓根可 source graphify-env.sh"
+  echo "PASS: 框架仓根 graphify hook-guard 正常"
 fi
 
 if [[ "$fail" -ne 0 ]]; then

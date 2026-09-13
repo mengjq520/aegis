@@ -8,12 +8,14 @@ import unittest
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _paths import REPO_ROOT, SCRIPTS
+
+sys.path.insert(0, str(SCRIPTS))
 
 from aegis_evolution_dataset import export_from_runs, make_loop_defaults
 from aegis_wikiskill_loop import run_loop
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = REPO_ROOT
 DEFAULTS = ROOT / "maintainer/eval/wiki-maintain/pilot/defaults.json"
 
 DERIVED_RECORD = """# task

@@ -367,20 +367,78 @@ aegis_emit_domain_rules() {
   fi
 }
 
-aegis_graphify_bin() {
-  local candidate=""
-  candidate="$(command -v graphify 2>/dev/null || true)"
-  if [[ -n "$candidate" && -x "$candidate" ]]; then
+# Resolve an on-disk executable (supports Windows Git Bash/MSYS .exe suffix).
+aegis_resolve_executable() {
+  local candidate="$1" resolved=""
+  [[ -n "$candidate" ]] || return 1
+  if [[ -x "$candidate" ]]; then
     printf '%s' "$candidate"
     return 0
   fi
+  if [[ "$candidate" != *.exe && -f "${candidate}.exe" && -x "${candidate}.exe" ]]; then
+    printf '%s' "${candidate}.exe"
+    return 0
+  fi
+  return 1
+}
+
+aegis_graphify_bin() {
+  local candidate="" resolved="" os=""
+  os="$(uname -s 2>/dev/null || echo unknown)"
+
+  if [[ -n "${GRAPHIFY_BIN:-}" ]]; then
+    resolved="$(aegis_resolve_executable "$GRAPHIFY_BIN" || true)"
+    if [[ -n "$resolved" ]]; then
+      printf '%s' "$resolved"
+      return 0
+    fi
+  fi
+
   for candidate in \
-    "${HOME}/.local/bin/graphify" \
-    /opt/homebrew/bin/graphify \
-    /usr/local/bin/graphify
+    "$(command -v graphify 2>/dev/null || true)" \
+    "$(command -v graphify.exe 2>/dev/null || true)"
   do
-    if [[ -x "$candidate" ]]; then
-      printf '%s' "$candidate"
+    [[ -n "$candidate" ]] || continue
+    resolved="$(aegis_resolve_executable "$candidate" || true)"
+    if [[ -n "$resolved" ]]; then
+      printf '%s' "$resolved"
+      return 0
+    fi
+  done
+
+  local -a fallbacks=()
+  fallbacks+=("${HOME}/.local/bin/graphify")
+  fallbacks+=("/usr/local/bin/graphify")
+
+  case "$os" in
+    Darwin)
+      fallbacks+=("/opt/homebrew/bin/graphify")
+      ;;
+    Linux)
+      fallbacks+=("/usr/bin/graphify")
+      ;;
+    MINGW*|MSYS*|CYGWIN*)
+      fallbacks+=("${HOME}/scoop/shims/graphify")
+      fallbacks+=("/c/ProgramData/chocolatey/bin/graphify")
+      if [[ -n "${APPDATA:-}" ]]; then
+        local nullglob_was=""
+        nullglob_was="$(shopt -p nullglob || true)"
+        shopt -s nullglob
+        local py_script=""
+        for py_script in "$APPDATA"/Python/Python*/Scripts/graphify.exe; do
+          fallbacks+=("$py_script")
+        done
+        eval "$nullglob_was"
+      fi
+      ;;
+  esac
+
+  local item=""
+  for item in "${fallbacks[@]}"; do
+    [[ -n "$item" ]] || continue
+    resolved="$(aegis_resolve_executable "$item" || true)"
+    if [[ -n "$resolved" ]]; then
+      printf '%s' "$resolved"
       return 0
     fi
   done
@@ -389,11 +447,15 @@ aegis_graphify_bin() {
 
 aegis_load_graphify_env() {
   cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
-  if [[ -f .claude/graphify.env ]]; then
-    set -a
-    # shellcheck disable=SC1091
-    source .claude/graphify.env
-    set +a
+  if [[ -n "${GRAPHIFY_OUT:-}" ]]; then
+    export GRAPHIFY_OUT
+    return 0
   fi
-  export GRAPHIFY_OUT="${GRAPHIFY_OUT:-.claude/graphify}"
+  if [[ -d .claude/graphify ]] || [[ -f .claude/graphify/graph.json.gz ]]; then
+    export GRAPHIFY_OUT=".claude/graphify"
+  elif [[ -d graphify ]] && { [[ -f graphify/graph.json.gz ]] || [[ -f graphify/team-manifest.json ]]; }; then
+    export GRAPHIFY_OUT="graphify"
+  else
+    export GRAPHIFY_OUT=".claude/graphify"
+  fi
 }

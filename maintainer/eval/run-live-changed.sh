@@ -16,7 +16,8 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BASE_REF="${1:-origin/main}"
 ITERATION="${2:-1}"
 TIER_OR_ID="${3:-${AEGIS_EVAL_TIER:-smoke}}"
-WORKSPACE="${AEGIS_EVAL_WORKSPACE:-$ROOT/.aegis/runs/evaluations/dev-workitem-cds-static}"
+DEFAULT_WORKSPACE="$ROOT/.aegis/runs/evaluations/dev-workitem-cds-static"
+WORKSPACE="${AEGIS_EVAL_WORKSPACE:-$DEFAULT_WORKSPACE}"
 
 cd "$ROOT"
 
@@ -35,6 +36,16 @@ for path in "${changed_files[@]}"; do
         skills+=(dev-workitem)
       fi
       ;;
+    skills/git-commit/*|maintainer/eval/git-commit/*)
+      if [[ " ${skills[*]} " != *" git-commit "* ]]; then
+        skills+=(git-commit)
+      fi
+      ;;
+    skills/wiki-maintain/*|maintainer/eval/wiki-maintain/*)
+      if [[ " ${skills[*]} " != *" wiki-maintain "* ]]; then
+        skills+=(wiki-maintain)
+      fi
+      ;;
   esac
 done
 
@@ -51,6 +62,10 @@ for skill in "${skills[@]}"; do
     echo "Skip $skill: no executable live runner at $runner" >&2
     continue
   fi
+  skill_workspace="$ROOT/.aegis/runs/evaluations/${skill}-cds-static"
+  if [[ -n "${AEGIS_EVAL_WORKSPACE:-}" && "${#skills[@]}" -eq 1 ]]; then
+    skill_workspace="$WORKSPACE"
+  fi
   echo "=== Live eval: $skill (tier=$TIER_OR_ID iteration=$ITERATION) ===" >&2
-  bash "$runner" "$WORKSPACE" "$ITERATION" "$TIER_OR_ID"
+  bash "$runner" "$skill_workspace" "$ITERATION" "$TIER_OR_ID"
 done

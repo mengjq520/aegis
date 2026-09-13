@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _paths import REPO_ROOT, SCRIPTS
+
+sys.path.insert(0, str(SCRIPTS))
 
 from aegis_evolution_dataset import (
     DatasetError,
@@ -339,21 +341,22 @@ class AegisEvolutionDatasetTests(unittest.TestCase):
     def test_make_loop_defaults_requires_task_exam(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             runs = Path(raw)
-            self._write_task(runs, "T-001", "git-commit")
-            self._write_task(runs, "T-002", "git-commit")
-            self._write_task(runs, "T-003", "git-commit")
-            exported = export_from_runs(runs, target="git-commit")
+            target = "graphify"
+            self._write_task(runs, "T-001", target)
+            self._write_task(runs, "T-002", target)
+            self._write_task(runs, "T-003", target)
+            exported = export_from_runs(runs, target=target)
             dataset = runs / "derived.json"
             dataset.write_text(json.dumps(exported["dataset"], ensure_ascii=False), encoding="utf-8")
             with self.assertRaises(DatasetError) as caught:
                 make_loop_defaults(
-                    target="git-commit",
+                    target=target,
                     dataset=dataset,
                     output_dir=runs / "loop-defaults",
-                    repo_root=Path(__file__).resolve().parents[3],
+                    repo_root=REPO_ROOT,
                 )
             self.assertIn("PendingEvaluation", str(caught.exception))
-            self.assertIn("git-commit", str(caught.exception))
+            self.assertIn(target, str(caught.exception))
 
     def test_make_loop_defaults_uses_wiki_maintain_exam(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -369,7 +372,7 @@ class AegisEvolutionDatasetTests(unittest.TestCase):
                 target="wiki-maintain",
                 dataset=dataset,
                 output_dir=out,
-                repo_root=Path(__file__).resolve().parents[3],
+                repo_root=REPO_ROOT,
             )
             self.assertEqual(defaults["pilot_skill"], "wiki-maintain")
             self.assertNotIn("pilot_dir", defaults)

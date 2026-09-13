@@ -2,9 +2,9 @@
 
 import re
 import unittest
-from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[1]
+from _paths import SCRIPTS
+
 SYNC = SCRIPTS / "aegis-sync-claude.sh"
 
 REQUIRED_SYNC_SCRIPTS = (
@@ -16,6 +16,7 @@ REQUIRED_SYNC_SCRIPTS = (
     "aegis_skill_propose.py",
     "aegis_wikiskill_loop.py",
     "aegis_evolution_dataset.py",
+    "aegis_verify_exec.py",
 )
 
 

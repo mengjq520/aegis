@@ -12,9 +12,10 @@ import unittest
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+from _paths import REPO_ROOT, SCRIPTS
 
-ROOT = Path(__file__).resolve().parents[3]
-SCRIPT = ROOT / "workflows" / "scripts" / "aegis-skill-eval.py"
+ROOT = REPO_ROOT
+SCRIPT = SCRIPTS / "aegis-skill-eval.py"
 
 
 class AegisSkillEvalCliTests(unittest.TestCase):

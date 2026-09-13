@@ -222,22 +222,6 @@ echo "[graphify] 已在后台触发图谱增量更新（AST，无 API 费用）�
       Write|Edit|MultiEdit)
         run_leaf post-tool-write-reminder
         run_leaf graphify-post-edit-update
-        file="$(printf '%s' "$payload" | json_get "file_path")"
-        [[ -z "$file" ]] && file="$(printf '%s' "$payload" | json_get "filePath")"
-        if [[ -n "$file" ]]; then
-          if [[ "$file" != /* ]]; then
-            file="${PWD}/${file}"
-          fi
-          case "$file" in
-            "${PWD}"/.claude/*)
-              case "$file" in
-                *.json|*.js|*.md|*.yml|*.yaml)
-                  npx prettier --write "$file" >/dev/null 2>&1 || true
-                  ;;
-              esac
-              ;;
-          esac
-        fi
         ;;
     esac
     if [[ -n "$last_json" ]]; then

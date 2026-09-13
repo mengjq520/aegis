@@ -8,13 +8,14 @@ from datetime import date
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _paths import FIXTURES, SCRIPTS
+
+sys.path.insert(0, str(SCRIPTS))
 
 from aegis_skill_propose import propose_skill
 from aegis_wiki import CompileError, LifecycleError, check_evidence_retention, compile_wiki, evaluate_entry, load_entry
 
-
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "wiki-lifecycle"
+WIKI_FIXTURES = FIXTURES / "wiki-lifecycle"
 
 
 class AegisWikiCompileTests(unittest.TestCase):
@@ -70,9 +71,9 @@ class AegisWikiCompileTests(unittest.TestCase):
 
 class AegisWikiLifecycleTests(unittest.TestCase):
     def test_expired_and_conflicted_are_not_usable(self) -> None:
-        expired = evaluate_entry(load_entry(FIXTURES / "expired.md"), today=date(2026, 9, 11))
-        conflicted = evaluate_entry(load_entry(FIXTURES / "conflicted.md"), today=date(2026, 9, 11))
-        active = evaluate_entry(load_entry(FIXTURES / "active.md"), today=date(2026, 9, 11))
+        expired = evaluate_entry(load_entry(WIKI_FIXTURES / "expired.md"), today=date(2026, 9, 11))
+        conflicted = evaluate_entry(load_entry(WIKI_FIXTURES / "conflicted.md"), today=date(2026, 9, 11))
+        active = evaluate_entry(load_entry(WIKI_FIXTURES / "active.md"), today=date(2026, 9, 11))
         self.assertFalse(expired["usable"])
         self.assertFalse(conflicted["usable"])
         self.assertTrue(active["usable"])

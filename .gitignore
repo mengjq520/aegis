@@ -30,6 +30,8 @@ references/gstack/
 .env.*
 !.env.example
 maintainer/eval/dev-workitem/live/agent-env.local.sh
+maintainer/eval/git-commit/live/agent-env.local.sh
+maintainer/eval/wiki-maintain/live/agent-env.local.sh
 
 # === 文档（不入仓）===
 docs/

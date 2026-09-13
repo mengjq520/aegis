@@ -53,4 +53,5 @@ python3 -m unittest discover -s maintainer/eval/tests -p 'test_*.py' -v
 | Skill           | 离线 | Live | Pilot |
 | --------------- | ---- | ---- | ----- |
 | `dev-workitem`  | ✅   | ✅   | —     |
-| `wiki-maintain` | ✅   | —    | ✅    |
+| `git-commit`    | ✅   | ✅   | —     |
+| `wiki-maintain` | ✅   | ✅   | ✅    |

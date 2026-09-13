@@ -12,7 +12,9 @@ import time
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _paths import SCRIPTS
+
+sys.path.insert(0, str(SCRIPTS))
 
 from aegis_evolution_rollout import IsolationError, describe_isolation, run_isolated
 

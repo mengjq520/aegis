@@ -7,7 +7,8 @@ import sys
 import tempfile
 import unittest
 
-SCRIPTS = Path(__file__).resolve().parents[1]
+from _paths import SCRIPTS
+
 sys.path.insert(0, str(SCRIPTS))
 import aegis_evolution_rollout as rollout
 from aegis_trace import record_case_outcome

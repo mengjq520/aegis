@@ -583,13 +583,23 @@ if grep -qE '^## 变更契约' "$selected_record"; then
 fi
 
 if [[ ${#missing[@]} -eq 0 ]]; then
+  verify_script="${FRAMEWORK_DIR}/workflows/scripts/aegis_verify_exec.py"
+  if [[ -f "$verify_script" && "${AEGIS_VERIFY_EXEC:-1}" != "0" ]]; then
+    verify_msg=""
+    verify_status=0
+    verify_msg=$(python3 "$verify_script" gate --record "$selected_record" --repo-root "$ROOT" 2>&1) || verify_status=$?
+    if [[ "$verify_status" -ne 0 ]]; then
+      json_deny "verify-exec 未通过：${verify_msg}。请修复后重试；验证 Profile 为 integration 时会跑集成测试；无法自动化验证时在运行记录设 verification_skipped=yes 并写原因。"
+      exit 0
+    fi
+  fi
   exit 0
 fi
 
 missing_text=$(printf '%s\n' "${missing[@]}" | awk 'NF && !seen[$0]++' | paste -sd'、' -)
 record_name=$(basename "$selected_record")
 
-json_deny "当前任务运行记录 ${record_name} 尚未完成以下提交闸门：${missing_text}。验证须有「验证记录」实操行，或 verification_skipped=yes 且填写原因；若 p0_count>0 须标记「P0已确认放行 | done」；若有变更契约，每个 AC 须出现在计划步骤、验证记录和 AC 覆盖审查，并填写长期文档回写与反馈回写；hotfix 记录必须有变更契约，反馈来源不能为无。"
+json_deny "当前任务运行记录 ${record_name} 尚未完成以下提交闸门：${missing_text}。验证须有「验证记录」实操行，或 verification_skipped=yes 且填写原因；若 p0_count>0 须标记「P0已确认放行 | done」；若有变更契约，每个 AC 须出现在计划步骤、验证记录和 AC 覆盖审查，并填写长期文档回写与反馈回写；hotfix 记录必须有变更契约，反馈来源不能为无。业务代码提交前还会执行 verify-exec（真实 compile/test）。"
 exit 0
     ;;
 

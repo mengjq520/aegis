@@ -17,12 +17,13 @@ aegis-hook-smoke:
   before_script:
     - apk add --no-cache git bash python3
   script:
-    - bash hooks/tests/test-session.sh
-    - bash hooks/tests/test-pre-tool.sh
-    - bash hooks/tests/test-post-tool.sh
-    - bash hooks/tests/test-dispatch.sh
-    - bash hooks/tests/test-ac-coverage.sh
-    - python3 -m unittest discover -s workflows/scripts/tests -p 'test_aegis_*.py' -v
+    - bash maintainer/hooks-tests/test-session.sh
+    - bash maintainer/hooks-tests/test-pre-tool.sh
+    - bash maintainer/hooks-tests/test-post-tool.sh
+    - bash maintainer/hooks-tests/test-dispatch.sh
+    - bash maintainer/hooks-tests/test-graphify-bin.sh
+    - bash maintainer/hooks-tests/test-ac-coverage.sh
+    - python3 -m unittest discover -s maintainer/workflow-scripts-tests -p 'test_aegis_*.py' -v
     - python3 -m unittest discover -s maintainer/eval/tests -p 'test_*.py' -v
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"

@@ -232,6 +232,13 @@ vague = """## 变更契约
 """
 assert_has(ac_ambiguity_errors("vague.md", vague), "可观察结果", "vague criterion 功能正常")
 
+weak_method = """## 变更契约
+### 验收条款
+| ID | 验收标准 | 验证方式 |
+| AC-1 | 非法输入返回 400 | 看一下 |
+"""
+assert_has(ac_ambiguity_errors("weak-method.md", weak_method), "可执行命令", "weak verification method")
+
 placeholder = """## 变更契约
 ### 验收条款
 | ID | 验收标准 | 验证方式 |

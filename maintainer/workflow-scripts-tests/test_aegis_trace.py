@@ -8,7 +8,9 @@ from pathlib import Path
 
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _paths import REPO_ROOT, SCRIPTS
+
+sys.path.insert(0, str(SCRIPTS))
 
 from aegis_trace import (
     append_event,
@@ -470,7 +472,7 @@ class AegisTraceTests(unittest.TestCase):
         self.assertIn("不可执行", text)
 
     def test_source_capture_hooks_are_executable(self) -> None:
-        root = Path(__file__).resolve().parents[3]
+        root = REPO_ROOT
         for name in (
             "user-prompt.sh",
             "post-tool.sh",

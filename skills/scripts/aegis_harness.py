@@ -616,6 +616,12 @@ _PLACEHOLDER_RE = re.compile(
     r"^(tbd|todo|xxx+|n/?a|待定|待补充|待填写|待确认|占位|\.{2,}|…|/|／|无|-)$",
     re.I,
 )
+_EXECUTABLE_METHOD_RE = re.compile(
+    r"(mvn|gradle|gradlew|npm|pnpm|yarn|pytest|python\s+-m\s+pytest|"
+    r"-Dtest=|#test|curl|dev-hub|用例|T\d{8,}|人工验证|manual|verify-exec|"
+    r"integration|冒烟|单测|集成测试|mvn test|gradlew test|复现|回归|TDD)",
+    re.I,
+)
 _REVIEW_CONCLUSION = {"覆盖", "偏离", "未验证", "未涉及", "结论"}
 
 
@@ -655,6 +661,22 @@ def _criterion_ambiguous(criterion: str) -> str | None:
     return None
 
 
+def _verification_method_weak(method: str) -> str | None:
+    t = method.strip()
+    if _field_placeholder(t):
+        return "验证方式为空或占位符"
+    if t.lower() in {"人工", "审查", "manual", "review"}:
+        return None
+    if _EXECUTABLE_METHOD_RE.search(t):
+        return None
+    if len(t) >= 12 and re.search(r"(步骤|检查|访问|调用|执行|确认|页面|接口)", t):
+        return None
+    return (
+        "验证方式须为可执行命令（mvn test、gradlew test、pytest、-Dtest=…、curl…）"
+        "或写清人工验证步骤"
+    )
+
+
 def ac_ambiguity_errors(path_name: str, text: str) -> list[str]:
     """Deterministic AC quality lint. Skip when there is no contract or AC skip reason."""
     if not re.search(r"^## 变更契约", text, re.M):
@@ -674,8 +696,9 @@ def ac_ambiguity_errors(path_name: str, text: str) -> list[str]:
         reason = _criterion_ambiguous(criterion)
         if reason:
             errors.append(f"{path_name}: {ac_id} {reason}")
-        if _field_placeholder(method):
-            errors.append(f"{path_name}: {ac_id} 验证方式为空或占位符")
+        method_reason = _verification_method_weak(method)
+        if method_reason:
+            errors.append(f"{path_name}: {ac_id} {method_reason}")
         key = re.sub(r"\s+", "", criterion)
         if key:
             prev = seen_criteria.get(key)

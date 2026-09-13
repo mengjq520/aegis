@@ -20,7 +20,8 @@
 - `commands/`: slash entry → Workflow or Skill. MUST only contain the ENTRY names in §3.
 - `workflows/`: context, plan, state, retry, Gate, human checkpoint. Deterministic helpers MUST live in `workflows/scripts/`. MUST NOT place executables next to entry `.yml`.
 - `skills/`: reusable professional capability. MUST NOT contain eval harness, reports, or maintainer-only gates; those live only under `maintainer/eval/`.
-- `maintainer/`: framework maintainer-only assets that MUST NOT ship with Skill sync or business worktrees. Today: `maintainer/eval/` only — per-Skill offline/live exams, pilot fixtures, signed reports, and eval tests. One skill → one directory under `maintainer/eval/<skill-name>/`.
+- `maintainer/`: framework maintainer-only assets that MUST NOT ship with Skill sync or business worktrees. Today: `maintainer/eval/` (per-Skill offline/live exams, pilot fixtures, signed reports, and eval tests; one skill → one directory under `maintainer/eval/<skill-name>/`), `maintainer/hooks-tests/` (Hook regression scripts and manual dry-run checklist), and `maintainer/workflow-scripts-tests/` (unit tests for `workflows/scripts/*.py`).
+- `docs/`: help manuals for humans (e.g. onboarding). MUST NOT be imported by `AGENTS.md` / `CLAUDE.md` or referenced as runtime assets in SessionStart. Architects MAY publish links out-of-band (Wiki, GitLab Pages); MUST NOT require developers to Read docs during execution.
 - `agents/`: decision/review criteria; report-only by default.
 - `rules/`: stable topic/path constraints.
 - MCP/Tool: external query/action; deterministic evidence preferred.
@@ -99,6 +100,7 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 - VALIDATE: `Modify → Compile → Test → Analyze → Fix → Retest`; max automatic retry = 3; then `FAILED/WAITING_HUMAN`.
 - Verification profile defaults to `standard`; `tdd` only when the change contract selects it or an AC names TDD. TDD MUST NOT be the default for all tasks.
 - Verification skip MUST record reason. No command/test/diff evidence means not complete.
+- When staged business files exist and verification is not skipped, pre-commit MUST run `workflows/scripts/aegis_verify_exec.py gate` (compile + unit test, or integration profile when selected) and append a `[verify-exec]` row to the run record. Hand-written pass rows alone are insufficient.
 - REVIEW MUST be independent and cover correctness, security, performance, concurrency, transaction, database, compatibility, maintainability, observability.
 - REVIEW MUST write an AC coverage conclusion for each numbered AC.
 - P0 = block; P1 = expose to user; P2 = record.
@@ -135,12 +137,13 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 ```bash
 python3 skills/scripts/aegis_harness.py validate
 bash -n hooks/*.sh
-bash hooks/tests/test-session.sh
-bash hooks/tests/test-pre-tool.sh
-bash hooks/tests/test-post-tool.sh
-bash hooks/tests/test-dispatch.sh
-bash hooks/tests/test-ac-coverage.sh
-python3 -m unittest discover -s workflows/scripts/tests -p 'test_aegis_*.py' -v
+bash maintainer/hooks-tests/test-session.sh
+bash maintainer/hooks-tests/test-pre-tool.sh
+bash maintainer/hooks-tests/test-post-tool.sh
+bash maintainer/hooks-tests/test-dispatch.sh
+bash maintainer/hooks-tests/test-graphify-bin.sh
+bash maintainer/hooks-tests/test-ac-coverage.sh
+python3 -m unittest discover -s maintainer/workflow-scripts-tests -p 'test_aegis_*.py' -v
 python3 -m unittest discover -s maintainer/eval/tests -p 'test_*.py' -v
 python3 workflows/scripts/aegis_evolution_rollout.py status --help >/dev/null
 bash workflows/scripts/aegis-sync-claude.sh --diff >/dev/null
