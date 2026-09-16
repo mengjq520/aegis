@@ -1,25 +1,29 @@
 name: 统一交付策略
-description: 所有 Workflow 共用的闭环检查、任务回填、Git 证据、报告、提交和经验提炼规则
+description: 所有 Workflow 共用的闭环检查、任务回填、工时填报、Git 证据、报告、提交和经验提炼规则
 profiles:
   task:
     backfill: required
     git_evidence: required
     commit: explicit-user-request
+    workload: required
     learning: ask
   feature:
     backfill: linked-task-or-explicit-skipped
     git_evidence: required
     commit: explicit-user-request
+    workload: linked-task-or-explicit-skipped
     learning: ask
   hotfix:
     backfill: linked-task-or-explicit-skipped
     git_evidence: required
     commit: ask-after-completion-with-hotfix-prefix
+    workload: linked-task-or-explicit-skipped
     learning: optional
   design:
     backfill: required
     git_evidence: not-applicable
     commit: not-applicable
+    workload: ask
     learning: optional
 rules:
   - 对照 AEGIS.md 检查当前 profile 的必需阶段；每一阶段必须 done，或 skipped 且有原因。
@@ -28,6 +32,7 @@ rules:
   - 若变更影响项目长期事实（技术栈、模块边界、公共接口、构建命令、部署方式），必须更新 AGENTS.md 或对应设计/接口文档，并在「长期文档回写」记录已更新文件；否则标否。
   - 故障、验证失败、审查发现、用户变更或生产指标必须写入「反馈回写」：纳入本次变更契约、更新长期文档或另开任务；无此类来源标无。hotfix 来源不能为无。禁止生产指标自动改 AC。
   - 需要回填时读取并执行 `.claude/skills/dev-backfill/SKILL.md`；调用 MCP 前展示非空字段并获得用户确认。
+  - 工时填报是交付收口的必需阶段，不是收尾动作：profile 的 `workload` 为 required，或为 linked-task-or-explicit-skipped 且存在关联任务单时，必须按 `workload` 节填报，或在运行记录「工时填报」行记 skipped 及原因；不得静默跳过，不得只做任务单回填就宣称交付完成。
   - 需要 Git 证据时采集 git status、git diff 和变更文件列表；不得混入范围外改动。
   - 任一必需项 pending/blocked 时保持 FAILED、WAITING_GATE 或 WAITING_HUMAN，completed 必须为 no。
   - 所有 Gate 都通过后才能标记 COMPLETED 和 completed=yes；gate_bypassed 必须为 no。
@@ -39,11 +44,26 @@ report:
     - 使用的 Skill/Agent/MCP/Tool
     - 验证命令、结果、证据、AC 覆盖和未验证项
     - P0/P1/P2 审查结论、AC 覆盖审查及处理状态
-    - Gate、任务回填、长期文档回写、Git Diff、剩余风险和待确认项
+    - Gate、任务回填、工时填报、长期文档回写、Git Diff、剩余风险和待确认项
     - 可沉淀资产和下一步
 commit:
   - 只有 profile 允许且用户明确请求或确认后，才能读取并执行 `.claude/skills/git-commit/SKILL.md`。
   - hotfix 提交说明必须带 `[hotfix]`；任何 profile 都不得自动 push、merge、rebase 或绕过 Hook。
+workload:
+  # 工时填报（平台 MCP submit_task_workload）。放在 commit 与 learning 之间是刻意的：
+  # profile 的键序即执行顺序，Agent 自上而下读到的就是「提交之后补工时」。
+  tool: submit_task_workload。本仓 `.mcp.json` 声明的 `dev-hub` 与用户级 `hundsun` 指向同一效能平台，工具同构。
+  trigger: 交付收口执行。本 profile 实际执行了 commit 时，必须在 commit 成功之后填报；未 commit 则在收口时填报。任何情况下不得先填工时再提交代码。
+  defaults:
+    work_date: 当天
+    real_workload: 任务单 estimate_workload；任务单无该值、为 0 或大于 24（平台上限）时改由用户指定，不得自行编造
+    finish_percentage: 100（除非用户指定）
+  confirm: 提交前展示 task_number、work_date、real_workload、finish_percentage；用户无异议即提交，用户指定数值时以用户为准。
+  no_ticket: 无关联任务单 → 不填报，在运行记录「工时填报」行记 `skipped：无关联任务单`；用户拒绝填报 → 记 `skipped：用户拒绝`。
+  order: 独立于任务单字段回填，单独一次 MCP 调用，不并入 G5 / dev-backfill 的 update_task_info 批次。
+  dedup: 平台对同一 work_date 是追加而非覆盖（同日重复填报会累加两笔）。平台无查询历史工时的工具，无法自动判重，因此展示环节必须提示「若今日已填过该任务工时，请先核对平台合计」，由用户决定是否改用 real_workload="0" 只修正完成度。
+  status: submit_task_workload 不改任务状态；平台无改状态工具，状态流转仍由人工在平台界面操作。
+  scope: 版本同步场景（`.claude/skills/sync-requirement-versions/SKILL.md` Step 6）沿用该 Skill 自身的取值，不受本节默认值约束。
 learning:
   - 先加载并执行 `skills/wiki-maintain/SKILL.md`。无运行记录或用户明确跳过时在运行记录标记 skipped 及原因。
   - 运行记录任务状态为 FAILED：必须执行 wiki-maintain。

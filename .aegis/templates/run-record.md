@@ -37,6 +37,7 @@
 | 回填任务单      | pending / done / blocked           |          |
 | 交付报告        | pending / done / blocked           |          |
 | 可选提交        | pending / done / skipped / blocked |          |
+| 工时填报        | pending / done / skipped / blocked |          |
 | 经验提炼        | pending / done / skipped / blocked |          |
 | 设计确认        | pending / done / skipped / blocked |          |
 

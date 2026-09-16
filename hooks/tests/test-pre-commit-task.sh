@@ -98,6 +98,23 @@ EOF
 touch "$RECORD"
 assert_allow "$(run_hook)" "verify row present"
 
+# 2b) 工时填报未 done 不得成为提交闸门（policies/delivery.yml 的 workload 是软策略：
+#     触发点在提交之后，故刻意不做成 pre-commit 硬闸门；此断言防止将来被"顺手"加固）
+{
+  base_gates
+  cat <<EOF
+| 工时填报 | pending |
+## 验证记录
+| 命令/方式 | 结果 | 说明 |
+| mvn test -Dtest=Foo | pass | ok |
+## 审查记录
+| 等级 | 问题 | 处理状态 |
+| P0 | | |
+EOF
+} >"$RECORD"
+touch "$RECORD"
+assert_allow "$(run_hook)" "workload stage pending must not gate commit"
+
 # 3) skipped=yes 无原因 → deny
 {
   base_gates
