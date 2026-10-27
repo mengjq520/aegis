@@ -18,6 +18,7 @@ alwaysApply: false
 - Service 返回 `RpcResultDTO<T>`，ServiceImpl 使用 `ResponseUtils.success()`。
 - Service 只做 RPC 包装和转换，复杂业务下沉 Manage。
 - 跨模块调用优先经当前模块 moduleApi，不默认直接 `@CloudReference` 其他模块 Service。
+- 对外报文契约与落库列解耦：落库列改名（如 `PROD_CODE`→`FUND_CODE`）不得顺带改对外 JSON 字段名或接口文档，除非需求明确要求并同步接口文档版本。
 - Excel 导入接收前端解析后的对象列表，后端不解析 Excel 文件。
 - 前端业务错误使用 `IsmsBizExceptions.error(...)`。
 - DTO、Req、Response、Entity 的非显而易见字段必须补业务说明。

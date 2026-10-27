@@ -15,11 +15,14 @@ alwaysApply: false
 - 先识别模块边界，再生成代码。不区分 *-api 和 *-server 子模块直接落代码
 - 优先沿用现有主调用链（统一网关 → @CloudService → @CloudComponent → Manage → Mapper → Entity），不把其他项目的默认架构直接套进来
 - 公共能力归属 pubmodu，禁止塞进错误模块
+- 【强制】引入 jrescloud 中间件 starter（如 `jrescloud-starter-lock-redis`）时，必须三处同步：模块 pom 依赖、`src/main/resources/application.properties`、`deploy/template/server/middleware.properties`。配置键与写法对齐同仓既有模块（pubmodu/montmodu），哨兵模式另补 `hs.lock.redis.mode`/`hs.lock.redis.masterName`；禁止只加依赖不补参数。
+- 【强制】方案、回归方案、说明类 Markdown 文档禁止提交到 `deploy/` 等部署目录；放 `docs/`（已 gitignore）或团队指定文档库。
 
 [常见错误]
 - 忽略统一网关，误加 Controller
 - 不区分 *-api 和 *-server 子模块直接落代码
 - 混淆模块职责，把公共能力塞进错误模块
+- 只加 starter 依赖、不补 `hs.lock.*` 参数，服务起来后分布式锁拿不到 Redis 地址（已发生：fundmodu 引入 lock-redis）
 
 ---
 

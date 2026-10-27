@@ -13,6 +13,7 @@ paths: **/*.sql
 ## 命名规范
 
 - 【强制】禁止使用数据库关键字和保留字
+- 【强制】新增字段先查 `isms6-ares` 的 `元数据/metadata/stdfield.stdfield` 是否已有同义标准字段（如 `fund_code`/`fund_name`），有则复用其名称与类型；禁止自造 `prod_code`/`prod_name` 这类同义字段。
 
 ## 设计规范
 
