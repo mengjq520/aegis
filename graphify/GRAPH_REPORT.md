@@ -1,785 +1,785 @@
-# Graph Report - isms6-system  (2026-09-07)
+# Graph Report - isms6-system  (2026-10-26)
 
 ## Corpus Check
-- 2896 files · ~634,289 words
+- 2927 files · ~648,470 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 21919 nodes · 67441 edges · 891 communities (755 shown, 136 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 3477 edges (avg confidence: 0.8)
+- 22228 nodes · 68528 edges · 900 communities (768 shown, 132 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 3555 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cf469723`
+- Built from commit: `fd501a63`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - DataOperateInfo
-- MontModuStarter
-- PlanFundReq
-- fundmanage/service/FundInfoServiceImpl.java
+- ContractMatchParam
+- InstInnerCredit
+- LocalDateUtils
 - OutsideFundReadStatusStreamExportService
-- ExcelModel
-- DataRepTmplMapper
-- .execute
-- RuleModelRepe
-- RuleBaseServiceImpl
+- IndexSetDataAa0804.java
+- PromptBuildContext
+- HsMybatisParameterUtils.java
+- IndexCalcParam
+- Pair
 - QueryParam
-- PromptServiceImpl
-- RuleDraftServiceImpl
+- PromptServiceImpl.java
+- RuleModelRepe
 - RiskMonitorResultModel
 - FundTreeInfoServiceImpl.java
-- .success
-- MonitorResultsServiceImpl
+- ExcelModel
+- .getNowTime
+- LamdaQueryToSql.java
 - DateRange
-- IndexCalcParam
 - PlanMappingResult
 - IsmsJedisConnectionFactory
 - HtmlToExcelUtil
 - EmailKeywordEnum
-- RuleMontIndexParam
-- EmailResultModel
-- ContractMatchParam
+- .importInstRelateInfo
+- FundStockClearingModel
+- ImportModel
 - RuleParseFlowServiceImpl.java
 - ModelEnum
 - GlobalSequence
-- TradeModel
+- FinancialProductServiceImpl.java
 - InstructionInfoServiceImpl
-- MontResult
-- ContractServiceImpl
+- RuleAutoCreateService
+- .success
 - InstructionMontResultTempServiceImpl.java
 - RuleAutoCreateModel
 - InstRelateImportWorkbookIntegrationTest
-- CovtBondInfoModel
+- CovtBondInfoServiceImpl.java
 - FundInfoServiceImpl
 - InstructionMontResultModel
-- RealFundInfoModel
+- EmailTemplateServiceImpl
 - BaseReq
-- ReportServiceImpl.java
+- IsmsReportBuilder.java
 - RealFundBatch
-- ReturnSwapFlowBDServiceImpl
+- FundTreeRelaInfo
 - TfOutFundExtModel
 - TfGzbCheckSubjModel
-- RiskMonitorResultMapper
+- MonitorResultArchiveimpl.java
 - InstructionInfoModel
 - SecurityPoolServiceImpl
 - ReturnInfo
-- InstRelateServiceImpl
-- RuleDraftService
+- .execute
+- RuleDraftServiceImpl
 - Change
-- SecurityModel
+- ContractMonitorExtractManage
 - IsmsCacheConfig.java
-- DataRepAa1504
+- ConstructRuleRepo.java
 - UnifiedDiffFile
-- RuleDescMappingModel
+- RuleMontIndexParam
 - FundInfoService
-- InstFinaIndexModel
+- InstFinaIndexServiceImpl.java
 - AbstractDelta
 - FundOutsideModel
 - FundModelEnum
 - OptionOtcFlowModel
-- VamConfigGenerator.java
-- FundStockClearingServiceImpl.java
-- PlanFundManage
-- SpecialSecurityServiceImpl
+- CalculateRateListener.java
+- PromptRiskStrategyModel
+- .notNull
+- SpecialSecurityServiceImpl.java
 - SecurityTypeServiceImpl.java
-- RuleController
-- FundInfoModel
+- CommonFileUploadController.java
+- CreditAssetInfoModel
 - TfGzbCodeMap
-- TfGzbTemplateServiceImpl
+- Rule
 - FundEmailBuildHelper
-- ModelEmptyAspect.java
+- TfGzbModel
 - HomePageServiceImpl
-- ErrorInstRelateModel
-- QuoteManageServiceImpl.java
+- RuleApprovalQueryReq
+- MajorAssetNewServiceImpl
 - .execute
-- CovtBondChgInfoModel
-- RuleService
+- CovtBondChgInfoServiceImpl.java
+- CommonUtil
 - RepTempExcelName
 - TfGzbSubjModel
-- EmailResultServiceImpl
+- EmailResultModel
 - ReturnSwapInfoModel
-- TradeCounterModel
-- BillBalanceService.java
-- RuleCreateDetail
+- FundTradeInfoServiceImpl
+- FinancialProductInfoServiceImpl.java
+- BaseSubReportData.java
 - DepositInfoModel
 - GlobalSequence.java
-- FundConpInfo
+- ContractMonitorExtract
 - DataVerificationModel
-- PromptResult
-- MajorAssetNew
+- .cutInParameterNotEmpty
+- CtFundNavInfoServiceImpl.java
 - ManagerRiskCtrl
-- LocalDateUtils
+- UsufructInfoModel
 - RedisUtil
-- ComplexOperateInfo
-- ExchangeRepoPledgeInfoModel
-- BondInvestBalanceService.java
+- ParamCodeEnum
+- RepoInfoModel
+- CtAccountEquity
 - BondInvestInfoServiceImpl
-- OptionOtcInfoServiceImpl
-- OutsideFundReadStatusManageTest
-- RelateResult
-- FileTypeEnum
-- EmailProcessEnum
-- EquityQuoteModel
+- OptionOtcInfoModel
+- CreditAssetBalanceModel
+- RelateFundResult
+- InstRelateImportBatchWriter
+- MontResult
+- .checkOrderFiled
 - RuleExtendColumnManage
 - TfGzbCheckFailModel
-- DataRepAa0805
-- RuleTreeModel
+- BondInvestBalanceService.java
+- OperateInfo
 - TsysTrans
 - Builder
 - InstRelateModel
 - WorKFlowContext
-- OutsideFundReadStatusReq
+- OutsideFundReadStatusResponse
 - CodeMapServiceImpl
 - TfGzbParseRuleModel
-- StockInvestInfoModel
+- BondInstInfoServiceImpl.java
 - FundConpInfoServiceImpl
 - CheckCycleWorker.java
-- EmailTemplateServiceImpl
+- EmailTemplateModel
 - InstAssestInfoServiceImpl
-- RepoInfoModel
+- MontIndexModel
 - DateUtils
-- FundConpInfoServiceImpl.java
-- IssrTypeCodeInfo
+- FundQuoteModel
+- IssrTypeCodeInfoServiceImpl
 - FundOutsideController
 - Patch
 - InstRelateImportManage
-- FundConpInfoModel
-- LoanInfo
-- TMailsendmessage
-- PublicOfferingManagerService
+- FundConpInfoService
+- InstModel
+- SecurityModel
+- PublicOfferingManagerModel
 - InvestpoolServiceImpl
-- CreditTypeCodeInfoServiceImpl
+- CreditTypeCodeInfoModel
 - DataDict
 - AbstractIDGenerator
 - CustomController.java
 - CustomColumnServiceImpl.java
-- ReportServiceImpl
-- FundTradeInfoServiceImpl
-- TfGzbSubjIgnoreModel
-- IndexSetDataAa0804.java
-- EmailTemplateModel
-- TranslatorTypeEnum
+- ReportServiceImpl.java
+- Dict
+- OutsideFundReadStatusManageTest
+- TradeModel
+- QAHelper
+- DataDicUtil
 - PromptSendStrategy
 - CompareContext
 - FundRiskCtrl
-- FinancialProductInfoModel
-- .getInstByCode
-- QAHelper
+- OpenIndexInfoModel
+- CounterPartyTypeCodeInfoServiceImpl
+- RuleBaseKeyWordModel
 - BaseDTO
-- BondBreachModel
-- BondGuarantorModel
+- BondBreachServiceImpl.java
+- BondGuarantorServiceImpl.java
 - DiffComparatorManager.java
-- BondSizeChgModel
-- InstCapitalModel
+- BondSizeChgServiceImpl.java
+- InstCapitalServiceImpl.java
 - EquityInfoModel
-- CdrTransRatioModel
-- UsufructInfoModel
-- FutureInfoModel
-- OptionAdjInfoModel
-- OptionInfoModel
-- InstQualModel
-- PenetrateDataModel
-- RuleCaclModel
+- CdrTransRatioServiceImpl.java
+- CtFundHoldTargetManage
+- InstRelate
+- OptionAdjInfoServiceImpl.java
+- AbsRuleAutoHandleServiceStrategy
+- InstCreditServiceImpl.java
+- RuleExpressionScriptGenerator
+- ReturnSwapBalanceService.java
 - IndexFacadeInfo
 - HistoryInfoServiceImpl
 - DeclareRiskCtrlServiceImpl
-- FundOutside
-- InstructionInfoController.java
-- .execute
+- FundStockClearingServiceImpl.java
+- TfGzbCheckConfirm
+- InstRelateServiceImpl
 - FundAlertCloseLineInfoServiceImpl
-- FundNavInfoModel
+- PlanFundReq
 - InvestpoolService
 - CustomizeConfigModel
-- pubmodu/interfacemanage/aop/OuterInterfaceAspect.java
-- SecurityTypeEnum
-- InstructmentInfo
+- InterfaceRequest
+- ILicenseRunnerMontService
+- SecurityTypeDictEnum
 - StampManageServiceImpl.java
 - DiffRowGenerator
-- LoanInfoServiceImpl
-- FundContactController.java
+- FundAlertCloseLineInfo
+- RuleController
 - FundFrequency
-- .checkOrderStr
+- DimDivideDetailService
 - Field
 - TableRelateServiceImpl.java
-- MetaData
+- StockInvestInfoModel
 - SubProPmapServiceImpl
 - MajorAssetServiceImpl
 - ModifyBase
-- HomePageService
-- InstInfoServiceImpl
-- InstTypeModel
-- FundGradeInfoModel
+- BusinessInitiator
+- AgentInst
+- InstTypeServiceImpl.java
+- FundGradeInfoServiceImpl.java
 - DimDivideInfo
-- MajorAssetNewModel
+- OptionsOTCflow
 - FileInputStream
 - TestStreamExportService
-- IFieldConverter
-- CtFundHoldSharesServiceImpl.java
+- DataRepAa1502
+- ServiceHsImpl
 - InstructionTypeTreeModel
-- RuleApprovalQueryReq
+- UploadFileModel
 - InstructionTypeEnum
 - BizData
-- CommonFileUploadController.java
-- GfCustomizedController
-- InstRelateImportManageTest
-- TfTradecounter
-- CreditAssetInfoModel
-- ThsSubjcheckModel
-- TradeTypeTreeModel
-- CtFundNavInfoServiceImpl.java
-- CondUseList
-- FundConpInfoModify
-- CtMainAssetModel.java
+- ExcelUtil.java
 - CounterPartyTypeCodeInfoModel
-- RuleBaseKeyWordModel
-- InvestPoolLinkModel
+- RuleBaseVerifyServiceImpl.java
+- SecurityInfoModule
+- DataRepAa0805
+- ThsSubjcheckService
+- IssrTypeInfo
+- ForwardRequest
+- .doMockCalcParallel
+- FundConpInfo
+- SequenceService.java
+- ContractMonitorExtractServiceImpl
+- RuleCreateDetailModel
+- InvestPoolLinkInfo
 - RuleBaseApprovalQueryReq
-- CtNonstandardInfo
-- HsMybatisParameterUtils
+- PlanMappingResultReq
+- .streamExcelAction
 - FundHoldRiskInfoResp
 - ReturnIRSInfoModel
-- SequenceService.java
-- ReturnSwapBalanceService.java
-- FundAuthorityServiceImpl
+- ContractInfoModel
+- MajorAssetNewModel
+- FundAuthorityService
 - ProcessTableModel
-- ContractMatchResult
-- FundAlertCloseLineInfoModel
-- DownloadRiskMonitorResultModel
+- CustomerNoEnum
+- FundAlertCloseLineInfoService
+- ExportKey
 - CondIndexClass
-- CalculateRateListener.java
-- CtFundCodeMap
+- .execute
+- ContractDocParamController.java
 - MutableJedisClientConfiguration
 - OldSystemMybatisParameterUtils
-- RuleAutoCreateServiceImpl
-- SubInfo
-- LicenseRunnerReport
-- .getModifyMapper
+- RuleAutoCreate
+- InstRelateImportManageTest
+- VamConfigGenerator.java
+- ReturnSwapflowInfo
 - TfGzbCheckModel
-- RuleBaseServiceImpl.java
+- MontResultUnionTempModel
 - BenchmarkService
-- FinancialProductInfoServiceImpl
-- FundCycleModel
+- LicenseRunnerSubject
+- .success
 - RulePlanServiceImpl.java
-- .getByIdxCode
+- FrequencyModel
 - BondTypeModel
 - AbstractStreamExportService
 - InfoMybatisParameterUtils
 - CondIndexInfo
 - IssrTypeInfoModel
-- ActualControllerModel
+- ActualControllerServiceImpl.java
 - ResponseRpcFilter.java
-- RuleAutoCreateService
-- PlanFund
-- EmailTemplateBindModel
+- ContractDocResultServiceImpl
+- EmailUtil2
+- RepoPledgeInfoModel
 - TfOutFundHoldModel
-- TfGzbModel
+- OpenIndexInfo
 - ComplexConInfoModel
-- ReturnSwapFlowModel
-- OpenIndexInfoModel
-- InstCreditModel
+- AiPrompt
+- FundTreeRelaInfoModel
+- RuleBaseClass
 - ZxMonitorResultsModel
-- FinancialProductModel
+- PromptModel
 - TestPromptManage
 - AbstractXmlPojo
 - ServiceResult
 - Task
-- .generateRootWordLibrary
-- LicenseRunnerColumn.java
+- RefinanceInfoServiceImpl
+- ComplianceMonitoringLogModel
 - DownloadIndexElemModel
 - LicenseRunnerMontServiceImpl.java
 - InstructionQuickInfoModel
 - IssrTypeCodeInfoModel
-- SysParameterModel
+- FundNavInfoModel
 - RealTimeTradePushManage
-- InstructionReq
+- CreditTypeInfoModel
 - RedisConnectionConfiguration
-- StockInvestInfo
-- FrequencyServiceImpl
+- RuleEventListener
+- RuleCalcResultServiceImpl
 - FundHoldRiskInfo
-- CounterPartyTypeCodeInfoModify
+- MajorAssetSubjectModel
 - IndexModel
 - PlanExclRule
-- TradeCounterServiceImpl
-- CtAccountEquity
-- PubModuStarter
-- DimDivideDetailServiceImpl
-- Dict
-- OpenIndexInfo
-- OpenIndexDataModel
-- ManagerMember
-- InstInnerCreditModel
-- PromptThreadConfig.java
-- .streamExcelAction
-- FundQuoteModel
-- ActualControllerServiceImpl
-- FrequencyModel
-- InstRelateModify
-- TfGzbTemplateModel
-- EmailUtil2
-- MontActionCode
-- RuleAutoStrategyInit
-- TpEmailtemplateBind
-- ComplexConInfoServiceImpl
-- RefinanceInfo
-- WordModel
-- MonitorResultsServiceImpl.java
-- DetailEnum
-- CounterPartyTypeInfoModel
-- FundTypeAuthServiceImpl
-- FundAuthority
-- DimensionalityClassServiceImpl
-- BusinessInitiator
-- HsHuToolUtils
-- .doMockCalcParallel
-- FundTypeAuthModel
-- DictSerialize
-- ModuleVerifyServiceImpl.java
-- MySqlInjector.java
+- CtNonstandardInfo
 - BondQuoteModel
+- PubModuStarter
+- RuleFundDetailRelateManage.java
+- StringUtils
+- TpEmailtemplateBindServiceImpl
+- RelateFundResultModel
+- ManagerMember
+- FrequencyServiceImpl
+- PromptThreadConfig.java
+- FundAlertCloseLineInfoServiceImpl.java
 - IndexQuoteModel
-- ContractRequest
-- CreditTypeInfo
-- ExportKey
-- CreditTypeCodeInfoModel
+- .validateAndNormalize
+- RuleBaseService
+- RuleRemindInfo
+- InstructionTypeHandlerManage.java
+- OpenIndexDataModel
+- SqlQueryManage
+- LoanInfoModel
+- DimDivideDetailServiceImpl.java
+- ComplexConInfoServiceImpl
+- CeReportCalcProxyImpl.java
+- MetaData
+- DataRepAa0903
+- DetailEnum
+- CounterPartyTypeInfoServiceImpl
+- FundTypeAuthModel
+- GuangFaDataReceiver
+- DimensionalityClassServiceImpl
+- RuleBaseMapper
+- ProcessManageService
+- .parse
+- MonitorResultsModel
+- DictSerialize
+- ModuleVerifyServiceImpl
+- HsInsert.java
+- RuleBaseServiceImpl
+- TfGzbSubj
+- LicenseRunnerColumn.java
+- ModelEmptyAspect.java
+- TfGzbTemplateServiceImpl
+- TsysSubTrans
 - ContractInfo
-- SysParameterModule
-- RuleCalcResultServiceImpl
+- BondLendInfoModel
+- RuleFundRelateManage.java
 - BenchmarkServiceImpl
 - JedisConnectionConfiguration.java
-- IssrTypeInfo
-- FutureQuoteModel
+- SecurityOperateInfo
+- InstructionSecurity
 - PromptBuildHasAlertHandler.java
-- RuleBaseClass
-- CreditTypeInfoModel
-- ResultCompareQueryModel
-- AiPromptServiceImpl.java
+- FundConfirmDateService
+- TbizSwapDetailInfo
+- MontResultCompareLog
+- TmInvestpoolsecuinfo
 - MontThrsTypeEnum
 - EmailUtil
-- SubInfoService.java
+- .executeQuery
 - FtpUtil
-- BondInnerCreditService
-- PromptService
-- MontIndexModel
-- RpcResultDTO
-- ReportFundRelate
-- RelateResultModel
-- CondIndexParam
+- TfGzbTemplateModel
+- DataRepAa1508
+- TMailsendmessageModel
+- TradeCounterServiceImpl
+- TmSpecialRemark
+- ReturnIRSBalanceModel
+- ComplexOperateInfoModel
 - SnowflakeIdCommWorker
-- ComplexConInfo
+- InvestpoolSecuParamModel
 - FundTreeInfoService
 - SubProPmapModel
-- FundHoldSharesModel
+- UnifiedDiff
 - IndexElemWeightParamModel
-- RefinanceInfoModel
-- MonitorResultsModel
-- ReturnSwapflowInfo
-- OptionOtcBalance
-- LocalDateUtils
-- FinancialInfoModel
+- ForwardBalanceServiceImpl.java
+- OldMonitorResultsServiceImpl
+- TmPromptStatistics
+- OptionOtcBalanceServiceImpl
+- SecurityPoolModify
+- StockInvestInfoServiceImpl
 - OperateDetailInfoServiceImpl.java
-- CreditAssetBalanceModel
+- DepositInfo
 - ProcessFundServiceImpl
-- FundInfoStreamExportService.java
-- FundOpenInfoModel
+- RuleCaclModel
+- SecurityTypeEnum
 - LicenseManageProvider
 - SnowflakeInitiator
-- PlanFundModify
+- OdsNotNull
 - FundHoldInfoServiceImpl.java
-- ReturnIRSBalanceModel
+- BondInnerCreditModel
 - ReturnSwapFlowBDModel
-- ReturnSwapFlow
-- FundCloseInfoModel
-- RuleSrcFundRelateService
-- WordModelResponse
-- TmInvestpoolsecuinfo
-- IssrTypeCodeInfoModify
-- TmSpecialRemark
-- RuleFundDetailRelateTemp
-- TmpValueService
-- TbizSwapDetailInfo
-- RuleRecordDetailModel
-- ForwardBalanceServiceImpl.java
-- ManagerRiskCtrlModel
-- DimensionalityClassService
-- MontResultQueryWrapperBuilder
 - DepositBalanceModel
-- IncomeVoucherflowInfo
+- .parseExcelForFile
+- RuleSrcFundRelateService
+- .cutInParameter
+- RepoPledgeInfoServiceImpl
+- RuleBaseMontIndexParamModelList
 - RepoBalanceModel
-- TfGzbTemplate
-- TsysSubTrans
-- RuleCreateDetailServiceImpl
-- ProcessEmailResultServiceImpl.java
-- SqlColumnModel
-- TmPromptStatistics
+- RuleFundDetailRelateTemp
+- MontMybatisParameterUtils
+- SubInfo
+- InstRelateModify
+- RuleCalcRecord
+- FundHoldInfo
+- ComplexOperateInfo
+- MontResultQueryTypeEnum
+- ManagerRiskCtrlModel
+- RuleScriptController.java
+- InstIndustryModel
+- CreditTypeInfo
+- InstructionTypeAbsHandler
+- CeMontModule
+- PenetrateDataModel
+- SysParameterModule
+- ReturnDataVO
 - RuleBaseCheckModel
-- OperateInfo
+- TradeTypeTreeModel
 - ContractComplex
-- RuleBaseVerifyServiceImpl.java
+- CondIndexInfoModel
 - TmInvestpoolsecuinfoModify
-- TpStampinfo
-- MontClassModel
-- .splitComplexTemp
-- FundTypeModel
-- .success
+- LicenseRunnerReport
+- AccountEquity
+- FundHoldShare
+- CalcSubSqlReport.java
+- OperateInfoParam
 - AbstractXmlPojo
-- PlanInfo
-- RealFundInfo
+- PlanMappingHelper
+- FundMybatisParameterClean
 - WebAutoConfiguration.java
-- UnifiedDiff
+- RuleDescMappingServiceImpl
 - BondInvestBalance
 - BondLendBalance
-- BondLendBalanceModel
-- IncomeVoucherInfoInfoModel
-- InvestpoolSecuParamModel
+- TradeCounter
+- TfGzbTemplateColServiceImpl.java
+- DownloadMarginBalanceModel
 - BaseConfig
 - TfGzbTemplateCol
-- DownloadMarginBalanceModel
+- PlanFundModify
 - TfGzbAutoLog
-- ILicenseRunnerMontService
-- WorkFlowRequestTableServicesFactory.java
-- CounterPartyCollectionModel
-- TbHkstockconnectModel
-- RepoInfo
-- ProcessAssetServiceImpl
-- ContractSpiltDimModel
-- FundConpInfoTransferModel
-- WFTaskManage
-- PromptMapper
-- MarginBalance
+- FundHoldSharesModel
+- TfGzbTemplate
+- FundAlertCloseLineGrade
+- BenchmarkComponentListModel
+- WordModelResponse
+- RuleBatchImportServiceImpl
+- ContractSpiltDim
 - oldsystemmodu/interfacemanage/aop/OuterInterfaceAspect.java
+- CounterPartyTypeInfoModel
+- FundOutside
+- InstructionInfoController.java
+- RuleRemindInfoService
 - AutoBuildFundModel
 - CtFundHoldTargetModel
-- BenchmarkServiceImpl.java
-- FundConfirmDateServiceImpl
+- .existXSS
+- CtFundCodeMap
 - IndexElem
-- FundTreeDimInfoModel
-- NonTradingDays
-- FundAuthorityModify
-- FundMybatisParameterClean
-- IndexSetDate
-- FundHoldInfo
+- InstructmentInfo
+- ReturnSwapFlowInfoServiceImpl
+- MontResultCompare
 - TpEmailTemplateSpecialBindModel
-- MontSqlExecutorImpl.java
-- SqlQueryManage
-- ComplianceMonitoringLogModel
-- EquityCapital
+- HistoryInfoModel
+- ReturnSwapFlowModel
+- TestRule
+- FundContactController.java
 - MajorAsset
-- ReturnDataVO
+- ParameterManage
+- SftpUtils
+- FinancialInfoServiceImpl.java
+- OutsideFundReadStatusReq
 - NonTradingDaysModel
-- ReflectUtils
-- DepositInfo
-- RuleCalcRecord
-- CtFundCodeMapServiceImpl.java
-- BondCreditModel
+- AutoBuildFund
+- InstCapitalModel
+- InstFinaIndexModel
+- AgentInstModel
+- BondCreditServiceImpl.java
 - RuleSrcFundRelate
-- SecurityOperateInfo
-- ThresholdModel
+- CdrInfoModel
+- OptionAdjInfoModel
 - SqlGenerateTransfer
 - com.hundsun.isms6:isms6-common
-- ContractComplexModel
-- HistoryInfoModel
-- InstRelateImportBatchWriter
-- FundAlertCloseLineGrade
-- RepoPledgeInfo
+- RuleTreeModel
+- InstInnerCreditModel
+- RelateResult
+- InterfaceInfo
+- TextDiffReq
 - TbHkstockconnect
-- FundTypeAuth
-- CtFundHoldTargetManage
-- Rule
-- ParameterManage
 - FundSettle
-- DimDivideDetailService
-- RuleRemindInfoService
-- CodeMapUpdateModel
-- RpcResultDTO
-- AssetClassCheck
+- DimensionalityClassService
+- OutsideFundReadStatusSummary
+- FtpApche
+- RuleFundRelateModel.java
+- MontResultCompareServiceImpl
+- RuleBaseCheck
+- WFTaskManage
+- UsufructInfoService
+- DataState
 - CronExpressionParser
-- ReturnSwapFlowInfoModel
-- RuleScriptController.java
-- AccountEquity
-- TbizOptionInfo
-- TbFundnav
-- TbizSwapInfo
-- UserModel
-- FundHoldShare
-- AtomContentListHandler
-- EquityTransLevelModel
+- BondLendBalanceModel
+- SqlQueryManageTest.java
+- MontResultCompareService.java
+- InstInnerCreditServiceImpl
+- RuleAutoExpireModel
+- MontModuStarter
+- RuleCreateDetailAutoHandlerTest
+- OuterInterfaceAspect
+- IssrTreeModel
+- EquityCapitalServiceImpl.java
 - FundCloseInfoServiceImpl
 - FundHoldRiskInfoReq
-- TradeCounter
-- FundTreeRelaInfoModel
-- AutoBuildFund
-- SpecialTradeModel
+- FundInfoModule
+- TbizSwapInfo
+- ErrorCode
+- FundHoldRiskInfoServiceImpl.java
 - DataPackHeader
-- FundTradeInfoModel
-- EquityCapitalServiceImpl
-- AlertShowEnum
-- FtpApche
-- FundAlertCloseLineInfo
+- AtomContentListHandler
+- BondInnerCredit
+- OptionOtcBalanceModel
+- DownloadUsufructBalanceModel
+- TradeDate
 - AssetField
 - TextDiffServiceImpl
-- IsmsCacheService
-- UnifiedDiffUtils
-- OdsNotNull
-- RepoBalance
-- FundRuleController.java
-- MontResultAlertClose
+- SecurityTypeDictEnum.java
+- Margin
+- ComplexAssertQueryEnum
+- MontResultCompareManager.java
+- FundManagerServiceImpl.java
+- RuleRecordDetailModel
 - RuleEvent
-- ContractDocResultServiceImpl
-- FundTreeDimInfo
+- TbizOptionInfo
+- FundTreeDimInfoServiceImpl.java
 - BaseMapper
-- MajorAssetService
-- EquityTransLevelServiceImpl
-- SpecialTradeServiceImpl
+- .listRepoPledgeInfo
+- TmMontresultmock
+- DimTreeModel
 - BondInvestInfo
 - FundNav
-- RuleBaseFundRelate
+- RuleBaseFundRelateModelTemp
 - GzbTemplateColEnum
-- FundSynOpenInfo
-- SubProPmap
+- DataRepAa1802
+- ForwardBalanceModel
 - BondInnerCreditServiceImpl
-- ComplexOperateInfoModel
-- .validateAndNormalize
+- ComplexOperateDetailInfo
+- OutsideFundReadStatusServiceImpl.java
 - DictValueCheckAspect.java
-- EquityCapitalModel
+- FundMaturityDate
 - LicenseRunnerIndexParams.java
 - ReportHisresults
-- ContractDocResult
-- RuleBaseCheck
-- CtMainAssetQueryServiceImpl.java
-- RuleBase
-- FundTypeAuthModify
-- CustomTargetColumn
-- TbFundshare
-- RuleCreateDetailAutoHandlerTest
-- MontResultQueryTypeEnum
-- ReturnSwapBalance
+- BondLendInfo
+- FundTreeDimInfo
+- SysParameterModel
+- BillInfoModel
+- OptionOtcInfo
+- LoanInfo
+- ComplexOperateDetailInfoModel
+- CreditAssetInfo
+- StockInvestBalance
+- ReturnSwapFlow
 - UsufructBalance
 - CreditAssetBalance
-- PromptBuildDimensionEnum
+- OptionOtcBalance
 - DepositBalance
-- SettlementQueryAlertModel
-- FundStockClearingModel
+- StandardQuestionDeleteRequestModel
+- RuleExtendColumn
 - FundMaturityDateModel
-- PlanMappingResultServiceImpl
+- TbHkstockconnectModel
 - LoanBalance
-- InstructionSecurityMapper
-- Margin
-- OldMonitorResultsServiceImpl
-- TbFundManager
-- IndexElemWeight
-- StockInvestBalance
-- ExcelFilterUtil
-- DimTreeModel
-- CodeMap
+- MarginBalance
+- SpecialClass
+- SpecialSecurityPool
+- ReturnSwapBalance
+- SpecialSecurityPoolModify
+- OptionOtcFlow
+- .getPromptQueryWrapper
+- MonitorResultsServiceImpl.java
+- SubProPmap
 - ServiceImpl
-- OptionOtcBalanceModel
-- FundOpenInfo
+- RefinanceInfo
+- FundOpenInfoServiceImpl.java
 - BillBalance
-- InstInnerCredit
-- PromptSendStrategyEnum
-- FundMaturityDate
+- FundInfoReqModel
+- RepoBalance
+- StockInvestInfo
 - TmInvestpoolinfo
-- BillInfo
+- StringUtilsBc
 - TestRulebase
 - TpBenchmarkclass
 - TpBenchmarkcomponent
 - TpBenchmarkinfo
 - UploadResult
-- FundTradeInfo
-- OptionOtcFlowInfo
-- GuangFaDataReceiver.java
-- TestRule
-- AccountEquityModel
-- UnderwriterModel
+- TpIncrementList
+- NonTradingDays
+- UserServiceImpl
+- IssrTypeCodeInfoModify
+- UsufructInfo
+- IndexElemWeight
 - ProcessManageServiceImpl
-- EquityTransLevel
-- IsmsRpcEventFilter.java
+- LicenseRunnerParam
+- MontActionCode
 - LicenseAspect.java
-- KeyWordHelper.java
+- ExcelExportAspect.java
 - OperateTypeEnum
-- ComplexAssertQueryEnum
+- UnderwriterServiceImpl.java
 - DataCheckServiceImpl
 - FundModuStarter
-- InstructionPledgeInfo
-- IncomeVoucherflow
-- SpecialTrade
-- BondInstInfo
-- RuleExtendColumn
-- FinancialProduct
-- DimDivideDetail
+- RuleCalcResultService
+- AssetClassCheck
+- ThsSubjcheck
+- DataCheckType
+- DataVerification
+- ResultCompareQueryModel
+- AiPromptServiceImpl.java
 - IndexInfo
 - IndexQuote
 - InfoModuStarter
-- DownloadVisualCondDetailModel
+- IsmsRpcEventFilter.java
 - CeQuote
-- InvestPoolLinkInfo
+- HsFactorySupport
 - CounterPartyTreeModel
-- ImportModel
-- TodoListConfig
+- CustomTargetColumn
+- RestTemplateUtil
 - CiticFundInfoMapper
 - ComplexModelEnum
 - ContractStatusEnum
-- ReportCalc
-- RuleExtendEnum
-- TsysRuleUserServiceImpl
+- BizExceptionHandler.java
+- MySqlInjector.java
+- DownloadMajorAssetNewModel
 - StateEnum
-- ContractInfoModel
-- CalcStatusEnum
+- RuleExtendEnum
+- AbolishStockInvestInfoModel
 - HSUserCheckService
 - R
-- AtomBaseParam
-- RecordStatusEnum
-- RuleBaseMontIndexParamModel.java
+- XstreamFactory
+- QuoteManageServiceImpl.java
+- CdrInfo
 - OldSystemModuServerStarter
 - ReportFunds
-- UserServiceImpl
+- HsHuToolUtils
 - TodoList
 - RepModuStarter
-- BondLendInfo
-- ErrorCode
-- CalcStatusEnum
-- TMailsendmessageModel
-- EqualDelta
-- ThsSubjcheck
-- AutoBuildStatusEnum.java
-- FundInfoReqModel
-- IssrTreeModel
-- CdrInfo
-- TmInvestpoolclassMapper
-- OptionOtcFlow
-- MagicEnum
-- .downloadFundConpInfo
+- UsufructBalanceServiceImpl
+- ForwardBalance
 - FutureInfo
+- TMailsendmessage
+- EqualDelta
+- CreditTreeModel
+- AutoBuildStatusEnum.java
+- RuleBaseMontIndexParamModel.java
 - OptionInfo
-- OdsPjjgmc
+- CalcStatusEnum
+- TmInvestpoolclassMapper
+- CtMainAssetQueryServiceImpl.java
+- MagicEnum
+- DownloadFundConpInfoModel
+- IndexElemWeightServiceImpl.java
+- PromptMapper
+- OptionOtcFlowInfo
 - MyMetaObjectHandler
-- IndexInfoService
+- ComplexConInfoMapper
 - RedisConfig.java
 - CurrencyUtils
 - DataPackMsgBody
 - api
 - GlobalConfig.java
-- UsufructInfo
-- CeMontModule
-- RuleBaseFundRelateModelRepe
-- DimCollectionModel
+- MontMybatisParameterClean.java
+- ContractInfoModel
+- SendEnum
+- DownloadVisualCondDetailModel
 - ErrorInvestPoolSecuInfoModel
 - FundManageErrorEnum.java
-- FundAlertCloseLineInfoModify
-- EquityInfo
-- SendEnum
+- FundForbid
+- MontResultAlertClose
+- DmBscInstitutionprofile
 - InvestPoolCompleteEnum
 - SqlQueryCrypto
-- StateEnum
+- RuleServiceImpl.java
 - DimDepthEnum
-- SubInfoMap
+- SubInfoServiceImpl.java
 - UploadBizEnum
+- GfCustomizedController
 - GfManagerRatingMapper
-- .importInstRelateInfo
 - ExportExcelHandler
-- VifGzbInfo
+- BondInfo
 - InvestScopeLimitEnum
-- LicenseRunnerFundServiceImpl.java
-- FundForbid
+- MontResultAlertCloseModel
+- RuleAnalysisRecordModel
 - Cache
-- CheckFundAlertCloseLineInfoModel
+- DimCollectionModel
 - ZypMapper
-- FundTreeQueryModeEnum
-- DataState
-- InvestpoolNodeModel
-- WorkFlowProcessTableServicesFactory.java
+- UploadFileRecord
+- CtAccountEquityService
+- MybatisConfiguration
+- OnlineBondPurchaseHandler.java
 - DesensitizedUtil
 - CounterPartyDepthEnum
 - CreditDepthEnum
-- BondInfo
+- PrivateAcctPurchaseHandler.java
 - RuleExecutePool.java
-- ReturnSwapFlowInfo
-- .importFundAlertCloseLineInfo
+- ContractServiceImpl.java
+- WorkFlowProcessTableServicesFactory.java
 - InvestPoolClassLevelEnum
 - IssrDepthEnum
 - Data
-- PromptSendRateEnum
-- EmailResult
+- BondIssueInfoServiceImpl.java
+- ComplexOperateInfoServiceImpl.java
 - CopyRuleEnum
-- ComplianceMonitoringLogService.java
+- SettlementInstructionStatusModel
 - McTransferRslt.java
 - McTransferRsltCond.java
 - RestTemplateConfig.java
-- PageEnum
+- DpzGmtzfwMapper
 - ArrayUtil
-- FinancialInfo
+- NewThreeBoardStrategicPurchaseHandler.java
 - BM25Matcher
 - RuleMontIndexParamModel.java
 - NodesWorker
-- WordToPdfUtil.java
+- TfTradecounter
 - CondUseParamListModel.java
-- FilterTypeEnum
-- FilterTypeEnum
-- FilterTypeEnum
-- FilterTypeEnum
-- BizExceptionHandler.java
-- TaskExecutorConfig.java
-- FilterTypeEnum
-- MontResultExcelModel
-- DpzGmtzfwMapper
-- MatchModel
-- FastJsonConfiguration.java
-- TargetModel.java
-- XstreamFactory
-- Whether.java
+- HkStockConnectServiceImpl.java
+- .queryComplianceMonitoringLogList
+- OnlineStockPurchaseHandler.java
+- MontResultParallelManager.java
 - ZjAlertCloseServiceMapper.java
-- InstructionMontResultTempService
-- FundRelateExtendModel
-- FundAlertCloseLineBatchVerifyReq
-- InvestPoolNodeTypeEnum
-- FilterTypeEnum
+- TaskExecutorConfig.java
+- FundHoldRiskInfoService.java
+- InvestpoolNodeModel
+- InstructionInfoMapper
+- InstAssestInfoManage.java
+- FastJsonConfiguration.java
+- ReturnSwapFlowBD
+- OutOfCountertopOptionHandler.java
+- Whether.java
+- PrivateFundPurchaseHandler.java
+- ReitsOutOfCountertopHandler.java
+- NonTradingDaysServiceImpl
+- CalcStatusEnum
+- RuleBaseFundRelateModel.java
+- CounterPartyTypeCodeInfoMapper
 - RuleBaseQueryTypeEnum
-- InstructionTypeHandler.java
+- PromptSendRateEnum
 - CopyRuleMemoEnum
 - RuleManageEnum
 - FundTreeInfoServiceImpl
 - ConvertType
-- .listAlert
+- RuleCalcUnionResult.java
 - OrderEnum
-- RsaUtils
-- DimDivideTypeEnum
+- RelateFundResultServiceImpl.java
+- StateEnum
 - AppDataBaseBooter
-- DataRepAa1202.java
+- OldMailResultsServiceImpl.java
 - MonitorRefundServiceImpl.java
 - Alias
-- TimeSegment
-- RuleBaseFundRelateModel.java
+- RuleFundDetailRelateServiceImpl.java
+- CounterPartyCollectionModel
 - OptValueCalModel.java
-- FundTradeInfoRetModel
-- HkStockConnectServiceImpl
-- ComplexOperateDetailInfoService.java
-- DynamicDsAspect.java
-- CommonUtil
+- HomePageHelper.java
+- SqlQueryDialect
 - RuleBaseFlagEnum
-- HomePageInfoEnum
-- DataOperateInfoModel
-- SettlementInstructionStatusModel
+- PdfUtil
+- CommonUtil
+- RuleDraftServiceImpl.java
+- CondIndexInfoService
+- BankInterRepoPurchaseHandler
+- PageEnum
 - InstructionMontResultTempModel.java
-- RuleCalcUnionResult.java
-- LamdaQueryToSql.java
-- MontMybatisParameterClean.java
+- OutsideFundReadStatusPageResponse
+- QuoteManageService
+- DownloadBondInnerCreditModel
 - TreeEnum
 - Function6
-- DownloadFundAlertCloseLineInfoModel
-- DownloadInstructionInfoModel
+- DownloadInstInnerCreditModel
+- CondIndexClassService
 - FileUploadRequest.java
 - LicenseManageModelModel.java
-- PageBaseReq
+- BankInterBondSaleHandler
 - KnapsackSolver
 - TemplateUtils
 - value_object.groovy
-- PromptResultModel
+- CounterPartyErrorModel
 - ThresholdService.java
 - LocalDateTimeUtil
 - ISMSAppStarter
-- DimensionFilterModel
+- BenchmarkModel
 - UnifiedDiffParserException
 - isms6-system
 - build.sh
@@ -855,17 +855,26 @@
 - oldsystemmodu
 - pubmodu
 - repmodu
-- SettlementResultAlertModel
-- ErrorFundModel
+- BankInterBondPurchaseHandler
+- StockAgencyPurchaseHandler
 - AiPromptModel.java
-- RuleFundRelateModel.java
+- YiTuoShuanHandler
+- MunicipalFundPurchaseHandler
+- PromptResultModel
+- WorkFlowRequestTableServicesFactory.java
+- ErrorFundModel
+- DynamicDsAspect.java
+- ExcelHandler
+- UploadUtil.java
+- FundConpInfoBatchModel.java
+- HoldingFundInfo
+- FundHoldRiskInfoMapper
+- DownloadCounterPartyTypeCodeInfoModel
 - FundModelEnum.java
 - .setOperatePrsn
-- FundContactsModel
-- CalcDataParallelReq
-- NumberUtil
-- .selectSynInfo
-- TradeCounterParamModel
+- StandardQuestionDeleteResponseModel
+- BondIssueInfo
+- SearchEnum
 - hooks
 - 升级说明
 - Aegis Framework
@@ -892,16 +901,16 @@
 - statusline
 
 ## God Nodes (most connected - your core abstractions)
-1. `QueryParam` - 716 edges
-2. `ExcelModel` - 461 edges
-3. `StringUtils` - 428 edges
-4. `GlobalSequence` - 415 edges
-5. `QueryParam` - 376 edges
-6. `CommonConstant` - 345 edges
-7. `FundInfoService` - 225 edges
-8. `FundInfoModel` - 196 edges
-9. `RiskMonitorResultModel` - 192 edges
-10. `Rule` - 177 edges
+1. `QueryParam` - 721 edges
+2. `ExcelModel` - 463 edges
+3. `StringUtils` - 433 edges
+4. `GlobalSequence` - 421 edges
+5. `QueryParam` - 379 edges
+6. `CommonConstant` - 349 edges
+7. `FundInfoService` - 228 edges
+8. `FundInfoModel` - 197 edges
+9. `RiskMonitorResultModel` - 197 edges
+10. `Rule` - 179 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `ReturnIRSBalanceModel` --inherits--> `QueryParam`  [EXTRACTED]
@@ -910,99 +919,91 @@
   isms6-system-apps/fundmodu/isms6-fundmodu-api/src/main/java/com/hundsun/isms6/fundmodu/api/IRSInfomanage/model/ReturnIRSInfoModel.java → isms6-system-support/src/main/java/com/hundsun/isms6/common/model/QueryParam.java
 - `AutoBuildFundModel` --inherits--> `QueryParam`  [EXTRACTED]
   isms6-system-apps/fundmodu/isms6-fundmodu-api/src/main/java/com/hundsun/isms6/fundmodu/api/autobuildfundmanage/model/AutoBuildFundModel.java → isms6-system-support/src/main/java/com/hundsun/isms6/common/model/QueryParam.java
-- `BillBalanceModel` --inherits--> `QueryParam`  [EXTRACTED]
-  isms6-system-apps/fundmodu/isms6-fundmodu-api/src/main/java/com/hundsun/isms6/fundmodu/api/billbalancemanage/model/BillBalanceModel.java → isms6-system-support/src/main/java/com/hundsun/isms6/common/model/QueryParam.java
 - `BillInfoModel` --inherits--> `QueryParam`  [EXTRACTED]
   isms6-system-apps/fundmodu/isms6-fundmodu-api/src/main/java/com/hundsun/isms6/fundmodu/api/billinfomanage/model/BillInfoModel.java → isms6-system-support/src/main/java/com/hundsun/isms6/common/model/QueryParam.java
+- `BondInvestBalanceModel` --inherits--> `QueryParam`  [EXTRACTED]
+  isms6-system-apps/fundmodu/isms6-fundmodu-api/src/main/java/com/hundsun/isms6/fundmodu/api/bondinvestbalancemanage/model/BondInvestBalanceModel.java → isms6-system-support/src/main/java/com/hundsun/isms6/common/model/QueryParam.java
 
 ## Import Cycles
 - None detected.
 
-## Communities (891 total, 136 thin omitted)
+## Communities (900 total, 132 thin omitted)
 
 ### Community 0 - "DataOperateInfo"
-Cohesion: 0.02
-Nodes (172): DataOperateDetailInfo, Accessors, Data, KeySequence, TableName, DataOperateInfo, Accessors, Data (+164 more)
+Cohesion: 0.05
+Nodes (82): DataOperateInfo, Accessors, Data, KeySequence, TableName, DataOperateInfoManage, Component, DataOperateInfo (+74 more)
 
-### Community 1 - "MontModuStarter"
-Cohesion: 0.33
-Nodes (8): CloudApplication, ComponentScan, EnableAspectJAutoProxy, EnableCaching, EnableCloudDataSource, EnableConfigurationProperties, MapperScan, MontModuStarter
+### Community 1 - "ContractMatchParam"
+Cohesion: 0.08
+Nodes (20): ContractComplexModel, Accessors, AllArgsConstructor, Builder, Data, NoArgsConstructor, ContractMatchModel, Accessors (+12 more)
 
-### Community 2 - "PlanFundReq"
-Cohesion: 0.13
-Nodes (10): Data, EqualsAndHashCode, PlanFundReq, Data, PlanFundResponse, CloudService, PageInfo, RpcResultDTO (+2 more)
-
-### Community 3 - "fundmanage/service/FundInfoServiceImpl.java"
-Cohesion: 0.03
-Nodes (77): EnvTypeEnum, privateEnv, publicEnv, Getter, DataOperateInfoParam, AllArgsConstructor, Builder, Data (+69 more)
+### Community 2 - "InstInnerCredit"
+Cohesion: 0.29
+Nodes (9): InstInnerCredit, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, InstInnerCreditMapper, Mapper (+1 more)
 
 ### Community 4 - "OutsideFundReadStatusStreamExportService"
-Cohesion: 0.13
-Nodes (11): DownloadOutsideFundReadStatusModel, Accessors, Data, HoldingFundInfo, Accessors, Data, Component, JSONObject (+3 more)
+Cohesion: 0.16
+Nodes (8): DownloadOutsideFundReadStatusModel, Accessors, Data, Component, JSONObject, Override, PageInfo, OutsideFundReadStatusStreamExportService
 
-### Community 5 - "ExcelModel"
-Cohesion: 0.02
-Nodes (97): BillInfoModel, Accessors, Data, DownloadBillInfoModel, Accessors, Data, BillInfoService, CloudService (+89 more)
-
-### Community 6 - "DataRepTmplMapper"
-Cohesion: 0.48
-Nodes (5): DataRepTmplMapper, Mapper, Repository, DataRepTmplServiceImpl, Service
-
-### Community 7 - ".execute"
+### Community 5 - "IndexSetDataAa0804.java"
 Cohesion: 0.04
-Nodes (59): GzbExeParam, Data, GzbExeResult, AllArgsConstructor, Data, NoArgsConstructor, Accessors, Data (+51 more)
+Nodes (49): Slf4j, IndexSetDataAa0904, Override, Slf4j, StandardCalcRetData, BaseDataRep, Accessors, Data (+41 more)
 
-### Community 8 - "RuleModelRepe"
-Cohesion: 0.03
-Nodes (73): InstanceIdDTO, ContractDocModel, Accessors, Data, ContractDocResultService, CloudService, PageInfo, RpcResultDTO (+65 more)
+### Community 6 - "PromptBuildContext"
+Cohesion: 0.05
+Nodes (27): Accessors, Data, TableName, MontResultUnionModel, AllArgsConstructor, Getter, ResultLevelEnum, RESULT_DETAIL (+19 more)
 
-### Community 9 - "RuleBaseServiceImpl"
+### Community 7 - "HsMybatisParameterUtils.java"
+Cohesion: 0.17
+Nodes (12): Insert, HsMybatisParameterUtils, Data, Mapper, NoArgsConstructor, Repository, Slf4j, TableName (+4 more)
+
+### Community 8 - "IndexCalcParam"
 Cohesion: 0.02
-Nodes (113): CondUselistModelRepe, Accessors, Data, Accessors, Data, MontActionCodeModel, RpcResultDTO, MontActionCodeService (+105 more)
+Nodes (105): IService, ICeStandardCalcService, DataIdxTmpl, Accessors, Data, KeySequence, TableName, DataIdxTmplMapper (+97 more)
+
+### Community 9 - "Pair"
+Cohesion: 0.07
+Nodes (26): Accessors, Data, RuleBaseOperateDetailInfoModel, PageInfo, RpcResultDTO, Accessors, Data, RuleOperateDetailInfoModel (+18 more)
 
 ### Community 10 - "QueryParam"
-Cohesion: 0.02
-Nodes (131): ContractInfoModel, Accessors, Data, TableName, CtMainAssetQueryModel, Accessors, Data, Accessors (+123 more)
+Cohesion: 0.03
+Nodes (104): BillBalanceModel, Accessors, Data, CtMainAssetQueryModel, Accessors, Data, Accessors, Data (+96 more)
 
-### Community 11 - "PromptServiceImpl"
+### Community 11 - "PromptServiceImpl.java"
 Cohesion: 0.08
-Nodes (22): Accessors, Data, PromptModel, Accessors, Data, KeySequence, TableName, Prompt (+14 more)
+Nodes (23): PromptOperateTypeConst, PromptStatusConst, SendStatusConst, Accessors, Data, KeySequence, TableName, Prompt (+15 more)
 
-### Community 12 - "RuleDraftServiceImpl"
-Cohesion: 0.02
-Nodes (89): FundRelateExtendDateRangeModelTemp, Data, FundRelateExtendModelTemp, Data, Accessors, Data, RuleFundRelateModelTemps, RuleModelTemp (+81 more)
+### Community 12 - "RuleModelRepe"
+Cohesion: 0.03
+Nodes (79): CurrentTaskObjResDTO, CondUselistModelRepe, Accessors, Data, FundRelateExtendDateRangeModelTemp, Data, FundRelateExtendModel, Data (+71 more)
 
 ### Community 13 - "RiskMonitorResultModel"
-Cohesion: 0.05
-Nodes (19): DisposeTypeModel, Accessors, Data, RiskMonitorResultModel, Accessors, Data, TmSpecialRemarkModel, CloudService (+11 more)
+Cohesion: 0.04
+Nodes (36): DisposeTypeModel, Accessors, Data, DownloadRiskMonitorResultModel, Accessors, Data, Accessors, Data (+28 more)
 
 ### Community 14 - "FundTreeInfoServiceImpl.java"
-Cohesion: 0.11
-Nodes (34): FindTodoTasksInDTO, FundTreeModel, Override, FundTreeModel, TreeUtil, QueryWrapperIn, TreeUtil, TreeUtil (+26 more)
+Cohesion: 0.04
+Nodes (73): FindTodoTasksInDTO, FundTreeModel, Override, FundTreeModel, TreeUtil, FundTreeQueryModeEnum, queryMonitorFlag, queryNoMontResult (+65 more)
 
-### Community 15 - ".success"
-Cohesion: 0.02
-Nodes (131): IMonitorRuleCalcService, Accessors, Data, TableName, PublicOfferingManagerModel, CloudComponent, Override, PageInfo (+123 more)
+### Community 15 - "ExcelModel"
+Cohesion: 0.07
+Nodes (19): Override, Override, PageInfo, RpcResultDTO, Override, Override, Accessors, Data (+11 more)
 
-### Community 16 - "MonitorResultsServiceImpl"
+### Community 16 - ".getNowTime"
 Cohesion: 0.05
-Nodes (18): Builder, Data, PromptFailInfoModel, Component, PromptFailInfoManage, CloudComponent, FundInfoModel, ICeCacheService (+10 more)
+Nodes (19): Builder, Data, PromptFailInfoModel, Component, PromptFailInfoManage, CloudComponent, FundInfoModel, HttpHeaders (+11 more)
 
-### Community 17 - "DateRange"
+### Community 18 - "DateRange"
 Cohesion: 0.02
-Nodes (136): ICeStandardCalcService, Slf4j, LocalDateUtils, SysParameter, Mapper, Repository, SysParameterMapper, CeReportCalcProxyImpl (+128 more)
-
-### Community 18 - "IndexCalcParam"
-Cohesion: 0.02
-Nodes (113): IService, ICeStandardCalcService, DataIdxTmpl, Accessors, Data, KeySequence, TableName, DataIdxTmplMapper (+105 more)
+Nodes (138): ICeStandardCalcService, Slf4j, LocalDateUtils, SysParameterService, SysParameter, Mapper, Repository, SysParameterMapper (+130 more)
 
 ### Community 19 - "PlanMappingResult"
-Cohesion: 0.09
-Nodes (19): Data, EqualsAndHashCode, PlanMappingResultReq, Accessors, Data, EqualsAndHashCode, KeySequence, TableName (+11 more)
+Cohesion: 0.07
+Nodes (24): ApplicationEvent, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanMappingResult, RuleCreateEvent (+16 more)
 
 ### Community 20 - "IsmsJedisConnectionFactory"
-Cohesion: 0.08
-Nodes (17): ClusterCommandExecutor, ClusterTopologyProvider, IsmsJedisConnectionFactory, Deprecated, JedisCluster, Override, Pool, RedisNode (+9 more)
+Cohesion: 0.07
+Nodes (22): ClusterCommandExecutor, ClusterTopologyProvider, IsmsJedisConnectionFactory, Deprecated, JedisCluster, JedisPoolConfig, Override, Pool (+14 more)
 
 ### Community 21 - "HtmlToExcelUtil"
 Cohesion: 0.09
@@ -1010,795 +1011,795 @@ Nodes (14): Font, GridCell, HtmlToExcelUtil, CellStyle, Document, Element, Node,
 
 ### Community 22 - "EmailKeywordEnum"
 Cohesion: 0.03
-Nodes (87): EmailKeywordEnum, ALERT_CLASS, ALERT_CLOSE_LINE, ALERT_CLOSE_LINE_TYPE, ALERT_DAYS_CAP, ALERT_LINE_FORMULA, ALERT_LINE_TYPE, BUY_VALUE (+79 more)
+Nodes (89): EmailKeywordEnum, ALERT_CLASS, ALERT_CLOSE_LINE, ALERT_CLOSE_LINE_TYPE, ALERT_DAYS_CAP, ALERT_LINE_FORMULA, ALERT_LINE_TYPE, BUY_VALUE (+81 more)
 
-### Community 23 - "RuleMontIndexParam"
-Cohesion: 0.04
-Nodes (49): Accessors, Data, RuleBaseOperateInfoModel, CloudService, PageInfo, RpcResultDTO, RuleBaseOperateInfoService, Accessors (+41 more)
+### Community 24 - "FundStockClearingModel"
+Cohesion: 0.31
+Nodes (6): FundStockClearingModel, Accessors, Data, FundStockClearingService, CloudService, RpcResultDTO
 
-### Community 24 - "EmailResultModel"
-Cohesion: 0.13
-Nodes (11): InstructionInfoAsyncServiceImpl, Async, CloudComponent, RpcResultDTO, EmailResultModel, Accessors, Data, EmailResultService (+3 more)
-
-### Community 25 - "ContractMatchParam"
+### Community 25 - "ImportModel"
 Cohesion: 0.10
-Nodes (11): ContractMatchModel, Accessors, Data, ContractMatchParam, Accessors, Data, ContractService, CloudService (+3 more)
+Nodes (8): CloudComponent, Slf4j, RuleCreateDetailServiceImpl, RuleCreateDetailServiceImplTest, ImportModel, Accessors, Data, PlatformTransactionManager
 
 ### Community 26 - "RuleParseFlowServiceImpl.java"
 Cohesion: 0.04
-Nodes (49): Accessors, Data, RuleBaseRuleFundRelateModel, Accessors, Data, ReqAiClassifyModel, Accessors, Data (+41 more)
+Nodes (55): Accessors, Data, RuleBaseRuleFundRelateModel, Accessors, Data, RuleBaseDetailCompareModel, Accessors, Data (+47 more)
 
 ### Community 27 - "ModelEnum"
 Cohesion: 0.02
 Nodes (97): getModel(), Getter, ModelEnum, ACTUAL_CONTROLLER_ID, ALERT_MAX_VALUE, ALERT_MIN_VALUE, COND_FUNC_EXP, COND_USE_CN_VALUE (+89 more)
 
 ### Community 28 - "GlobalSequence"
-Cohesion: 0.06
-Nodes (47): BaseTypeHandler, CallableStatement, FundCycle, Accessors, Data, KeySequence, TableName, Accessors (+39 more)
+Cohesion: 0.05
+Nodes (59): BaseTypeHandler, CallableStatement, ContractDocParam, Accessors, Data, KeySequence, TableName, FundCycle (+51 more)
 
-### Community 29 - "TradeModel"
-Cohesion: 0.08
-Nodes (25): Accessors, Data, TradeDateModel, Accessors, Data, TradeModel, CloudService, RpcResultDTO (+17 more)
+### Community 29 - "FinancialProductServiceImpl.java"
+Cohesion: 0.05
+Nodes (54): FinancialProductInfoModel, Accessors, Data, FinancialProductInfoService, CloudService, RpcResultDTO, DownloadFinancialProductModel, Accessors (+46 more)
 
 ### Community 30 - "InstructionInfoServiceImpl"
 Cohesion: 0.08
-Nodes (20): Accessors, Data, SettlementResultInstructionInfoModel, Override, InstructionInfo, Accessors, Data, KeySequence (+12 more)
+Nodes (18): Override, InstructionInfo, Accessors, Data, KeySequence, TableName, InstructionInfoServiceImpl, CloudComponent (+10 more)
 
-### Community 31 - "MontResult"
+### Community 31 - "RuleAutoCreateService"
+Cohesion: 0.14
+Nodes (15): Data, LiquidationRuleBindParam, CloudService, RpcResultDTO, RuleAutoCreateService, Data, MontResultPreBusinessDayModel, Data (+7 more)
+
+### Community 32 - ".success"
 Cohesion: 0.05
-Nodes (31): Accessors, Data, TableName, MontResultUnionModel, Accessors, Data, KeySequence, TableName (+23 more)
-
-### Community 32 - "ContractServiceImpl"
-Cohesion: 0.08
-Nodes (11): BaseBizException, SneakyThrows, ContractServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j (+3 more)
+Nodes (28): BaseBizException, SneakyThrows, ContractMatchResult, AllArgsConstructor, Builder, Data, EqualsAndHashCode, KeySequence (+20 more)
 
 ### Community 33 - "InstructionMontResultTempServiceImpl.java"
-Cohesion: 0.06
-Nodes (45): InstructionMontResultTemp, Accessors, Data, KeySequence, TableName, Accessors, Data, KeySequence (+37 more)
+Cohesion: 0.05
+Nodes (51): InstructionMontResultTempService, CloudService, RpcResultDTO, IncomeVoucherflow, Accessors, Data, KeySequence, TableName (+43 more)
 
 ### Community 34 - "RuleAutoCreateModel"
 Cohesion: 0.08
-Nodes (23): AllArgsConstructor, Builder, Data, NoArgsConstructor, RuleAutoCreateModel, AbsRuleAutoHandleServiceStrategy, CloudComponent, Slf4j (+15 more)
+Nodes (21): AllArgsConstructor, Builder, Data, NoArgsConstructor, RuleAutoCreateModel, CloudComponent, Override, Slf4j (+13 more)
 
-### Community 36 - "CovtBondInfoModel"
-Cohesion: 0.12
+### Community 36 - "CovtBondInfoServiceImpl.java"
+Cohesion: 0.13
 Nodes (21): CovtBondInfoModel, Accessors, Data, CovtBondInfoService, CloudService, PageInfo, RpcResultDTO, CovtBondInfo (+13 more)
 
 ### Community 37 - "FundInfoServiceImpl"
-Cohesion: 0.08
-Nodes (19): FundInfoServiceImpl, CloudComponent, DataOperateInfo, DataOperateInfoMapper, FundInfo, FundInfoMapper, FundInfoModel, FundTreeModel (+11 more)
+Cohesion: 0.07
+Nodes (24): DataOperateInfoModel, Accessors, Data, FundInfoServiceImpl, CloudComponent, DataOperateInfo, DataOperateInfoMapper, FundInfo (+16 more)
 
 ### Community 38 - "InstructionMontResultModel"
 Cohesion: 0.06
-Nodes (37): DownloadInstructionMontResultModel, Accessors, Data, InstructionMontResultModel, Accessors, Data, InstructionMontResultService, CloudService (+29 more)
+Nodes (38): AddressModel, Accessors, Data, DownloadInstructionMontResultModel, Accessors, Data, InstructionMontResultModel, Accessors (+30 more)
 
-### Community 39 - "RealFundInfoModel"
-Cohesion: 0.17
-Nodes (12): Accessors, Data, RealFundBatchModel, Accessors, Data, RealFundInfoModel, CloudService, RpcResultDTO (+4 more)
+### Community 39 - "EmailTemplateServiceImpl"
+Cohesion: 0.16
+Nodes (13): EmailTemplate, Accessors, Data, KeySequence, TableName, EmailTemplateMapper, Mapper, Repository (+5 more)
 
 ### Community 40 - "BaseReq"
-Cohesion: 0.06
-Nodes (44): BaseReq, Data, BaseReq, Data, FundContactsReq, Data, Data, QsFundContactsReq (+36 more)
+Cohesion: 0.04
+Nodes (58): BaseReq, Data, Data, PageBaseReq, BaseReq, Data, FundContactsModel, Data (+50 more)
 
-### Community 41 - "ReportServiceImpl.java"
-Cohesion: 0.02
-Nodes (109): DataInputSet, AllArgsConstructor, Builder, Data, NoArgsConstructor, ReportCalcParamModel, ClassUtil, CalcParam (+101 more)
+### Community 41 - "IsmsReportBuilder.java"
+Cohesion: 0.04
+Nodes (64): CellCopyPolicy, DataInputSet, AllArgsConstructor, Builder, Data, NoArgsConstructor, ReportCalcParamModel, Accessors (+56 more)
 
 ### Community 42 - "RealFundBatch"
-Cohesion: 0.16
-Nodes (15): Accessors, Data, KeySequence, TableName, RealFundBatch, Component, Slf4j, RealFundBatchManage (+7 more)
+Cohesion: 0.06
+Nodes (41): Accessors, Data, RealFundBatchModel, Accessors, Data, RealFundInfoModel, CloudService, RpcResultDTO (+33 more)
 
-### Community 43 - "ReturnSwapFlowBDServiceImpl"
-Cohesion: 0.05
-Nodes (34): CloudComponent, Override, PageInfo, RpcResultDTO, SneakyThrows, Transactional, OptionOtcFlowInfoServiceImpl, CloudComponent (+26 more)
+### Community 43 - "FundTreeRelaInfo"
+Cohesion: 0.10
+Nodes (19): Deprecated, QueryWrapper, FundTreeRelaInfo, Accessors, Data, EqualsAndHashCode, TableName, FundTreeRelaInfoMapper (+11 more)
 
 ### Community 44 - "TfOutFundExtModel"
-Cohesion: 0.07
-Nodes (26): FileCheckModel, Accessors, Data, Accessors, Data, TfOutFundExtModel, CloudService, PageInfo (+18 more)
+Cohesion: 0.14
+Nodes (16): Accessors, Data, TfOutFundExtModel, CloudService, PageInfo, RpcResultDTO, TfOutFundExtService, Accessors (+8 more)
 
 ### Community 45 - "TfGzbCheckSubjModel"
 Cohesion: 0.18
 Nodes (12): Accessors, Data, TfGzbCheckSubjModel, CloudService, PageInfo, RpcResultDTO, TfGzbCheckSubjService, CloudComponent (+4 more)
 
-### Community 46 - "RiskMonitorResultMapper"
-Cohesion: 0.06
-Nodes (45): FundDateResultAggSearch, Data, FundDateResultAggService, CloudService, PageInfo, RpcResultDTO, CloudService, MonitorResultArchive (+37 more)
+### Community 46 - "MonitorResultArchiveimpl.java"
+Cohesion: 0.07
+Nodes (33): FundDateResultAggSearch, Data, FundDateResultAggService, CloudService, PageInfo, RpcResultDTO, CloudService, MonitorResultArchive (+25 more)
 
 ### Community 47 - "InstructionInfoModel"
-Cohesion: 0.09
-Nodes (19): InstructionInfoModel, Accessors, Data, InstructionInfoService, CloudService, PageInfo, RpcResultDTO, PostMapping (+11 more)
+Cohesion: 0.07
+Nodes (31): Accessors, Data, SettlementQueryAlertModel, Accessors, Data, SettlementResultAlertModel, InstructionInfoModel, Accessors (+23 more)
 
 ### Community 48 - "SecurityPoolServiceImpl"
 Cohesion: 0.10
-Nodes (22): DownloadSecurityPoolModel, Accessors, Data, Accessors, Data, SecurityPoolModel, CloudService, PageInfo (+14 more)
+Nodes (23): DownloadSecurityPoolModel, Accessors, Data, Accessors, Data, SecurityPoolModel, CloudService, PageInfo (+15 more)
 
 ### Community 49 - "ReturnInfo"
-Cohesion: 0.07
-Nodes (35): PageInfoResp, ReturnInfo, HttpServletRequest, PostMapping, HttpServletRequest, PageInfoResp, PostMapping, EmailModel (+27 more)
+Cohesion: 0.04
+Nodes (51): Accessors, Data, RuleCalcRecordModel, CloudService, RpcResultDTO, RuleCalcRecordService, Override, RpcResultDTO (+43 more)
 
-### Community 50 - "InstRelateServiceImpl"
-Cohesion: 0.18
-Nodes (9): InstRelateServiceImpl, CloudComponent, ICeCacheService, Log4j2, Override, PageInfo, QueryWrapper, RpcResultDTO (+1 more)
+### Community 50 - ".execute"
+Cohesion: 0.04
+Nodes (61): Accessors, Data, KeySequence, TfGzb, Accessors, AllArgsConstructor, Builder, Data (+53 more)
 
-### Community 51 - "RuleDraftService"
-Cohesion: 0.05
-Nodes (34): Accessors, Data, DownloadRuleDraftModel, Accessors, Data, Accessors, Data, RuleDraftModel (+26 more)
+### Community 51 - "RuleDraftServiceImpl"
+Cohesion: 0.04
+Nodes (45): DownloadRuleDraftModel, Accessors, Data, Accessors, Data, RuleDraftModel, CloudFunction, CloudService (+37 more)
 
 ### Community 52 - "Change"
 Cohesion: 0.06
 Nodes (20): Change, DiffAlgorithmFactory, DiffAlgorithmI, DiffAlgorithmListener, Override, MyersDiff, DiffData, Override (+12 more)
 
-### Community 53 - "SecurityModel"
-Cohesion: 0.05
-Nodes (43): Component, SecurityInfoModule, FundTypeService, IndexService, CloudService, PageInfo, RpcResultDTO, DownloadSecurityModel (+35 more)
+### Community 53 - "ContractMonitorExtractManage"
+Cohesion: 0.07
+Nodes (24): ContractDocProcessResult, Accessors, Data, ContractModel, Accessors, Data, ContractRequest, Accessors (+16 more)
 
 ### Community 54 - "IsmsCacheConfig.java"
-Cohesion: 0.13
-Nodes (20): CacheManager, CachingConfigurerSupport, IsmsCacheServiceImpl, CacheEvict, CloudComponent, RpcResultDTO, Slf4j, Around (+12 more)
+Cohesion: 0.09
+Nodes (27): CacheManager, CachingConfigurerSupport, IsmsCacheModule, Component, IsmsCacheModule, Component, IsmsCacheService, CloudService (+19 more)
 
-### Community 55 - "DataRepAa1504"
-Cohesion: 0.11
-Nodes (17): DataRepAa1504, Accessors, AllArgsConstructor, Builder, Data, NoArgsConstructor, Override, DataRepAa1508 (+9 more)
+### Community 55 - "ConstructRuleRepo.java"
+Cohesion: 0.83
+Nodes (3): ConstructRuleRepo, Accessors, Data
 
 ### Community 56 - "UnifiedDiffFile"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (8): UnifiedDiffFile, InternalUnifiedDiffReader, Logger, Override, Pattern, UnifiedDiffLine, UnifiedDiffReader, MatchResult
 
-### Community 57 - "RuleDescMappingModel"
-Cohesion: 0.21
-Nodes (10): ErrorRuleDescMappingModel, Accessors, Data, Accessors, Data, RuleDescMappingModel, CloudService, PageInfo (+2 more)
+### Community 57 - "RuleMontIndexParam"
+Cohesion: 0.04
+Nodes (50): Accessors, Data, RuleBaseOperateInfoModel, CloudService, CloudService, PageInfo, RpcResultDTO, RuleBaseOperateInfoService (+42 more)
 
 ### Community 58 - "FundInfoService"
 Cohesion: 0.06
-Nodes (18): FundInfoService, CloudService, FundInfoModel, FundTreeModel, ManagerModel, PageInfo, RpcResultDTO, FundInfoUtil (+10 more)
+Nodes (19): FundInfoService, CloudService, FundInfoModel, FundTreeModel, ManagerModel, PageInfo, RpcResultDTO, CloudComponent (+11 more)
 
-### Community 59 - "InstFinaIndexModel"
-Cohesion: 0.07
-Nodes (40): InstFinaIndexModel, Accessors, Data, InstFinaIndexService, CloudService, PageInfo, RpcResultDTO, InstIndustryModel (+32 more)
+### Community 59 - "InstFinaIndexServiceImpl.java"
+Cohesion: 0.20
+Nodes (14): InstFinaIndex, Accessors, Data, TableName, InstFinaIndexMapper, Mapper, Repository, InstFinaIndexServiceImpl (+6 more)
 
 ### Community 60 - "AbstractDelta"
 Cohesion: 0.07
 Nodes (15): AbstractDelta, Override, SuppressWarnings, ChangeDelta, Override, Chunk, Override, DeleteDelta (+7 more)
 
 ### Community 61 - "FundOutsideModel"
-Cohesion: 0.08
-Nodes (25): ErrorFundOutsideModel, Accessors, Data, FundOutsideModel, Accessors, Data, FundOutsideAllModel, Accessors (+17 more)
+Cohesion: 0.05
+Nodes (35): ErrorFundOutsideModel, Accessors, Data, FundOutsideModel, Accessors, Data, FileCheckModel, Accessors (+27 more)
 
 ### Community 62 - "FundModelEnum"
 Cohesion: 0.03
 Nodes (62): FundModelEnum, APPLY_END_DATE, DATA_SOURCE, DATA_STATUS, DISTRIBUTION_FLAG, EIGHTEENTH, EIGHTH, ELEVENTH (+54 more)
 
 ### Community 63 - "OptionOtcFlowModel"
+Cohesion: 0.07
+Nodes (29): DownloadOptionOtcFlowInfoModel, Accessors, Data, DownloadOptionOtcFlowModel, Accessors, Data, Accessors, Data (+21 more)
+
+### Community 64 - "CalculateRateListener.java"
+Cohesion: 0.19
+Nodes (9): Data, RuleBaseCalcModel, Component, Data, ZSCalculateConfigModel, CalculateRateListener, EnableBinding, MessageBinding (+1 more)
+
+### Community 65 - "PromptRiskStrategyModel"
 Cohesion: 0.09
-Nodes (24): DownloadOptionOtcFlowInfoModel, Accessors, Data, DownloadOptionOtcFlowModel, Accessors, Data, Accessors, Data (+16 more)
+Nodes (26): Accessors, Data, PromptRiskStrategyModel, CloudService, PageInfo, RpcResultDTO, PromptRiskStrategyService, Accessors (+18 more)
 
-### Community 64 - "VamConfigGenerator.java"
-Cohesion: 0.09
-Nodes (17): Charset, Document, Element, NodeList, Slf4j, VamConfigGenerator, AllArgsConstructor, Builder (+9 more)
+### Community 66 - ".notNull"
+Cohesion: 0.10
+Nodes (11): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanFund, ApplicationEventPublisher, Component (+3 more)
 
-### Community 65 - "FundStockClearingServiceImpl.java"
-Cohesion: 0.24
-Nodes (11): FundStockClearing, Accessors, Data, TableName, FundStockClearingMapper, Mapper, Repository, FundStockClearingServiceImpl (+3 more)
-
-### Community 66 - "PlanFundManage"
-Cohesion: 0.09
-Nodes (6): ApplicationEventPublisher, Component, Slf4j, Transactional, PlanFundManage, QueryWrapper
-
-### Community 67 - "SpecialSecurityServiceImpl"
-Cohesion: 0.08
-Nodes (29): Accessors, Data, SpecialClassModel, Accessors, Data, SpecialSecurityPoolModel, CloudService, PageInfo (+21 more)
+### Community 67 - "SpecialSecurityServiceImpl.java"
+Cohesion: 0.11
+Nodes (17): Accessors, Data, SpecialClassModel, Accessors, Data, SpecialSecurityPoolModel, CloudService, PageInfo (+9 more)
 
 ### Community 68 - "SecurityTypeServiceImpl.java"
-Cohesion: 0.09
-Nodes (24): BondLendInfoModel, Accessors, Data, BondLendInfoService, CloudService, PageInfo, RpcResultDTO, ForwardInfoModel (+16 more)
+Cohesion: 0.18
+Nodes (11): Accessors, Data, SecurityUnionModel, CloudService, RpcResultDTO, SecurityTypeService, CloudComponent, Override (+3 more)
 
-### Community 69 - "RuleController"
-Cohesion: 0.10
-Nodes (19): Data, RuleCreateReq, Data, RuleExpireReq, Data, RuleOperateReq, Data, WarnValueBatchModifyRequest (+11 more)
+### Community 69 - "CommonFileUploadController.java"
+Cohesion: 0.19
+Nodes (14): CommonFileUploadController, CrossOrigin, MultipartFile, PostMapping, Resource, ResponseEntity, RestController, RpcResultDTO (+6 more)
 
-### Community 70 - "FundInfoModel"
-Cohesion: 0.03
-Nodes (77): Assert, CeVisualCompuTrace, DateFormat, FundInfoModel, FundConfirmDateService, FundNavInfoServiceImpl, CloudComponent, FundInfoModule (+69 more)
+### Community 70 - "CreditAssetInfoModel"
+Cohesion: 0.13
+Nodes (16): CreditAssetInfoModel, Accessors, Data, DownloadCreditnfoModel, Accessors, Data, CreditAssetInfoService, CloudService (+8 more)
 
 ### Community 71 - "TfGzbCodeMap"
 Cohesion: 0.08
 Nodes (26): Accessors, Data, TfGzbCodeMapModel, Data, EqualsAndHashCode, TfGzbCodeMapUpdateReq, CloudService, PageInfo (+18 more)
 
-### Community 72 - "TfGzbTemplateServiceImpl"
-Cohesion: 0.22
-Nodes (8): Accessors, Data, TfGzbTemplateWithColModel, CloudComponent, Override, PageInfo, RpcResultDTO, TfGzbTemplateServiceImpl
+### Community 72 - "Rule"
+Cohesion: 0.02
+Nodes (89): BatchRuleModel, Accessors, Data, ExemptConditionModel, Data, RuleFundRelateModel, Accessors, Data (+81 more)
 
 ### Community 73 - "FundEmailBuildHelper"
 Cohesion: 0.05
 Nodes (22): DisposeType, Accessors, Data, KeySequence, TableName, FundEmailBuildHelper, Component, RpcResultDTO (+14 more)
 
-### Community 74 - "ModelEmptyAspect.java"
-Cohesion: 0.12
-Nodes (18): Around, Aspect, Component, Pointcut, ProceedingJoinPoint, Slf4j, ModelEmptyAspect, ExcelImport (+10 more)
+### Community 74 - "TfGzbModel"
+Cohesion: 0.16
+Nodes (12): Accessors, Data, TfGzbModel, CloudService, PageInfo, RpcResultDTO, TfGzbService, CloudComponent (+4 more)
 
 ### Community 75 - "HomePageServiceImpl"
-Cohesion: 0.13
-Nodes (13): Accessors, Data, ToDoListModel, HomePageServiceImpl, CloudComponent, Override, RpcResultDTO, Slf4j (+5 more)
+Cohesion: 0.05
+Nodes (39): AlertListModel, Accessors, Data, HomePageModel, Accessors, Data, Accessors, Data (+31 more)
 
-### Community 76 - "ErrorInstRelateModel"
-Cohesion: 0.20
-Nodes (8): ErrorInstRelateModel, Accessors, Data, ImportMode, FULL, INCREMENTAL, ImportResult, ImportStats
-
-### Community 77 - "QuoteManageServiceImpl.java"
+### Community 76 - "RuleApprovalQueryReq"
 Cohesion: 0.07
-Nodes (38): CloudService, RpcResultDTO, QuoteManageService, BondQuote, Accessors, Data, TableName, BondQuoteMapper (+30 more)
+Nodes (38): ApprovalQueryScopeEnum, APPROVAL_TASK, MY_REQUEST, DownloadRuleApprovalModel, Accessors, Data, Accessors, Data (+30 more)
+
+### Community 77 - "MajorAssetNewServiceImpl"
+Cohesion: 0.14
+Nodes (15): CtFundCodeMapManage, Component, SneakyThrows, Accessors, Data, KeySequence, TableName, MajorAssetNew (+7 more)
 
 ### Community 78 - ".execute"
-Cohesion: 0.06
-Nodes (31): Data, Override, TableName, TfFunddatadateinfo, Component, TfFunddatadateinfoManage, Mapper, Repository (+23 more)
-
-### Community 79 - "CovtBondChgInfoModel"
 Cohesion: 0.07
-Nodes (37): BondIssueInfo, Accessors, Data, TableName, BondIssueInfoService, CloudService, PageInfo, RpcResultDTO (+29 more)
+Nodes (29): Data, Override, TableName, TfFunddatadateinfo, Component, TfFunddatadateinfoManage, Mapper, Repository (+21 more)
 
-### Community 80 - "RuleService"
-Cohesion: 0.05
-Nodes (23): CeVisualCompuTraceModel, Data, CheckRelateModel, Data, EndDateCheckModel, Accessors, Data, FundRuleModel (+15 more)
+### Community 79 - "CovtBondChgInfoServiceImpl.java"
+Cohesion: 0.10
+Nodes (28): BondIssueInfoService, CloudService, PageInfo, RpcResultDTO, CovtBondChgInfoModel, Accessors, Data, CovtBondChgInfoService (+20 more)
+
+### Community 80 - "CommonUtil"
+Cohesion: 0.08
+Nodes (3): CommonUtil, QueryWrapper, Slf4j
 
 ### Community 81 - "RepTempExcelName"
 Cohesion: 0.02
-Nodes (147): Accessors, Data, DataRepAa0201, Accessors, Data, Override, DataRepAa0202, Accessors (+139 more)
+Nodes (164): DataRepAa0101, Accessors, Data, Override, DataRepAa0201, Accessors, Data, Override (+156 more)
 
 ### Community 82 - "TfGzbSubjModel"
-Cohesion: 0.10
-Nodes (22): Accessors, Data, TfGzbSubjModel, CloudService, PageInfo, RpcResultDTO, TfGzbSubjService, Accessors (+14 more)
-
-### Community 83 - "EmailResultServiceImpl"
 Cohesion: 0.16
-Nodes (7): EmailResultServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j, SneakyThrows
+Nodes (12): Accessors, Data, TfGzbSubjModel, CloudService, PageInfo, RpcResultDTO, TfGzbSubjService, CloudComponent (+4 more)
+
+### Community 83 - "EmailResultModel"
+Cohesion: 0.05
+Nodes (40): DownloadEmailResultModel, Accessors, Data, EmailResultModel, Accessors, Data, EmailResultService, CloudService (+32 more)
 
 ### Community 84 - "ReturnSwapInfoModel"
-Cohesion: 0.10
-Nodes (24): DownloadReturnSwapInfoModel, Accessors, Data, Accessors, Data, ReturnSwapInfoModel, CloudService, PageInfo (+16 more)
+Cohesion: 0.08
+Nodes (28): DownloadReturnSwapInfoModel, Accessors, Data, Accessors, Data, ReturnSwapInfoModel, CloudService, PageInfo (+20 more)
 
-### Community 85 - "TradeCounterModel"
-Cohesion: 0.26
-Nodes (7): Accessors, Data, TradeCounterModel, ITradeCounterService, CloudService, PageInfo, RpcResultDTO
+### Community 85 - "FundTradeInfoServiceImpl"
+Cohesion: 0.11
+Nodes (19): DownloadFundTradeInfoModel, Accessors, Data, FundTradeInfoModel, Accessors, Data, FundTradeInfoRetModel, Accessors (+11 more)
 
-### Community 86 - "BillBalanceService.java"
-Cohesion: 0.23
-Nodes (10): BillBalanceModel, Accessors, Data, DownloadBillBalanceModel, Accessors, Data, BillBalanceService, CloudService (+2 more)
+### Community 86 - "FinancialProductInfoServiceImpl.java"
+Cohesion: 0.17
+Nodes (16): FinancialProductInfo, Accessors, Data, TableName, FinancialProductInfoMapper, Mapper, Repository, Select (+8 more)
 
-### Community 87 - "RuleCreateDetail"
-Cohesion: 0.10
-Nodes (16): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleCreateDetail, Component, Slf4j (+8 more)
+### Community 87 - "BaseSubReportData.java"
+Cohesion: 0.06
+Nodes (37): ClassUtil, IndexSetInfo, Accessors, Data, TableName, Accessors, Data, KeySequence (+29 more)
 
 ### Community 88 - "DepositInfoModel"
-Cohesion: 0.11
-Nodes (19): DepositInfoModel, Accessors, Data, DownloadDepositInfoModel, Accessors, Data, DepositInfoService, CloudService (+11 more)
+Cohesion: 0.10
+Nodes (21): DepositInfoModel, Accessors, Data, DownloadDepositInfoModel, Accessors, Data, DepositInfoService, CloudService (+13 more)
 
 ### Community 89 - "GlobalSequence.java"
 Cohesion: 0.14
 Nodes (15): Accessors, Data, TfGzbCheckCycleModel, CloudService, PageInfo, RpcResultDTO, TfGzbCheckCycleService, CloudComponent (+7 more)
 
-### Community 90 - "FundConpInfo"
-Cohesion: 0.19
-Nodes (10): FundConpInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, FundConpInfoMapper, Delete (+2 more)
+### Community 90 - "ContractMonitorExtract"
+Cohesion: 0.10
+Nodes (16): ContractMonitorExtract, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, AlertLCloseLineHelper, Component (+8 more)
 
 ### Community 91 - "DataVerificationModel"
-Cohesion: 0.08
-Nodes (30): DataVerificationModel, Accessors, Data, Accessors, Data, Override, TaskTypeTreeModel, DataVerificationService (+22 more)
+Cohesion: 0.12
+Nodes (16): DataVerificationModel, Accessors, Data, Accessors, Data, Override, TaskTypeTreeModel, DataVerificationService (+8 more)
 
-### Community 92 - "PromptResult"
-Cohesion: 0.24
+### Community 92 - ".cutInParameterNotEmpty"
+Cohesion: 0.15
 Nodes (11): Accessors, Data, KeySequence, TableName, PromptResult, Component, Slf4j, PromptResultManager (+3 more)
 
-### Community 93 - "MajorAssetNew"
+### Community 93 - "CtFundNavInfoServiceImpl.java"
 Cohesion: 0.13
-Nodes (17): Accessors, Data, KeySequence, TableName, MajorAssetNew, Accessors, Data, KeySequence (+9 more)
+Nodes (21): CtFundNavInfo, AllArgsConstructor, Builder, Data, EqualsAndHashCode, KeySequence, NoArgsConstructor, TableName (+13 more)
 
 ### Community 94 - "ManagerRiskCtrl"
 Cohesion: 0.07
 Nodes (13): KeySequence, TableName, ManagerRiskCtrl, Mapper, Repository, ManagerRiskCtrlMapper, Cell, CloudComponent (+5 more)
 
-### Community 95 - "LocalDateUtils"
-Cohesion: 0.06
-Nodes (11): Slf4j, LocalDateUtils, DataRepAa1201, Data, Override, Override, Slf4j, SubReportDataAa1201 (+3 more)
+### Community 95 - "UsufructInfoModel"
+Cohesion: 0.28
+Nodes (8): Accessors, Data, UsufructInfoModel, CloudComponent, Override, PageInfo, RpcResultDTO, UsufructInfoServiceImpl
 
 ### Community 96 - "RedisUtil"
 Cohesion: 0.08
 Nodes (5): Autowired, Autowired, RedisTemplate, Repository, RedisUtil
 
-### Community 97 - "ComplexOperateInfo"
-Cohesion: 0.15
-Nodes (17): ComplexOperateInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ComplexOperateInfoManage, Component (+9 more)
+### Community 97 - "ParamCodeEnum"
+Cohesion: 0.05
+Nodes (44): AllArgsConstructor, Getter, ParamCodeEnum, ASSET_MATCH_THRESHOLD, AUTOCHECK_IGNORE_RULES, BIG_MODEL_MATCH_WAY, CONTRACTS_AUTO_SPLIT_FLAG, DISPOSE_SUPPORT_CC (+36 more)
 
-### Community 98 - "ExchangeRepoPledgeInfoModel"
-Cohesion: 0.16
-Nodes (13): DownloadRepoPledgeInfoModel, Accessors, Data, ExchangeRepoPledgeInfoModel, Accessors, Data, Accessors, Data (+5 more)
+### Community 98 - "RepoInfoModel"
+Cohesion: 0.14
+Nodes (16): DownloadRepoInfoModel, Accessors, Data, Accessors, Data, RepoInfoModel, CloudService, PageInfo (+8 more)
 
-### Community 99 - "BondInvestBalanceService.java"
-Cohesion: 0.08
-Nodes (30): BondInvestBalanceModel, Accessors, Data, DownloadBondInvestBalanceModel, Accessors, Data, BondInvestBalanceService, CloudService (+22 more)
+### Community 99 - "CtAccountEquity"
+Cohesion: 0.13
+Nodes (20): AccountEquityModel, Accessors, Data, CtAccountEquity, Accessors, Data, EqualsAndHashCode, TableName (+12 more)
 
 ### Community 100 - "BondInvestInfoServiceImpl"
-Cohesion: 0.13
-Nodes (17): BondInvestInfoModel, Accessors, Data, DownloadBondInvestInfoModel, Accessors, Data, BondInvestInfoService, CloudService (+9 more)
-
-### Community 101 - "OptionOtcInfoServiceImpl"
-Cohesion: 0.09
-Nodes (25): DownloadOptionOtcInfoModel, Accessors, Data, Accessors, Data, OptionOtcInfoModel, CloudService, PageInfo (+17 more)
-
-### Community 103 - "RelateResult"
-Cohesion: 0.07
-Nodes (38): CloudService, PageInfo, RpcResultDTO, RelateFundResultService, Accessors, Data, KeySequence, TableName (+30 more)
-
-### Community 104 - "FileTypeEnum"
-Cohesion: 0.14
-Nodes (14): CellCopyPolicy, convert(), FileTypeEnum, FILE_TYPE_ENUM_EXCEL_03, FILE_TYPE_ENUM_EXCEL_07, FILE_TYPE_ENUM_HTML, of(), IsmsExcelReportUtil (+6 more)
-
-### Community 105 - "EmailProcessEnum"
 Cohesion: 0.12
-Nodes (10): EmailProcessEnum, EIGHT, FIVE, FOUR, ONE, SEVEN, SIX, THREE (+2 more)
+Nodes (18): BondInvestInfoModel, Accessors, Data, DownloadBondInvestInfoModel, Accessors, Data, BondInvestInfoService, CloudService (+10 more)
 
-### Community 106 - "EquityQuoteModel"
-Cohesion: 0.08
-Nodes (28): EquityQuoteEchartModel, Accessors, Data, EquityQuoteModel, Accessors, Data, EquityQuoteService, CloudService (+20 more)
+### Community 101 - "OptionOtcInfoModel"
+Cohesion: 0.12
+Nodes (15): DownloadOptionOtcInfoModel, Accessors, Data, Accessors, Data, OptionOtcInfoModel, CloudService, PageInfo (+7 more)
+
+### Community 102 - "CreditAssetBalanceModel"
+Cohesion: 0.23
+Nodes (10): CreditAssetBalanceModel, Accessors, Data, DownloadCreditBalanceModel, Accessors, Data, CreditAssetBalanceService, CloudService (+2 more)
+
+### Community 103 - "RelateFundResult"
+Cohesion: 0.23
+Nodes (11): Accessors, Data, KeySequence, TableName, RelateFundResult, Component, Slf4j, RelateFundResultManager (+3 more)
+
+### Community 104 - "InstRelateImportBatchWriter"
+Cohesion: 0.10
+Nodes (15): InstRelateImportBatchWriter, Autowired, Component, DataSource, FunctionalInterface, JdbcTemplate, Log4j2, PreparedStatement (+7 more)
+
+### Community 105 - "MontResult"
+Cohesion: 0.09
+Nodes (20): Accessors, Data, KeySequence, TableName, MontResult, Data, VMontResultAgg, Component (+12 more)
+
+### Community 106 - ".checkOrderFiled"
+Cohesion: 0.05
+Nodes (41): EquityQuoteEchartModel, Accessors, Data, EquityQuoteModel, Accessors, Data, EquityQuoteService, CloudService (+33 more)
 
 ### Community 107 - "RuleExtendColumnManage"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (9): Component, Transactional, RuleExtendColumnManage, Data, RuleExtendModel, AllArgsConstructor, Data, NoArgsConstructor (+1 more)
 
 ### Community 108 - "TfGzbCheckFailModel"
-Cohesion: 0.09
-Nodes (30): Accessors, Data, TfGzbCheckFailModel, CloudService, PageInfo, RpcResultDTO, TfGzbCheckFailService, Accessors (+22 more)
+Cohesion: 0.06
+Nodes (40): Accessors, Data, TfGzbCheckFailModel, Accessors, Data, TfGzbSubjIgnoreModel, CloudService, PageInfo (+32 more)
 
-### Community 109 - "DataRepAa0805"
-Cohesion: 0.11
-Nodes (18): IndexSetDataAa0905, Override, Slf4j, StandardCalcRetData, DataRepAa0805, Accessors, Data, EqualsAndHashCode (+10 more)
+### Community 109 - "BondInvestBalanceService.java"
+Cohesion: 0.08
+Nodes (30): BondInvestBalanceModel, Accessors, Data, DownloadBondInvestBalanceModel, Accessors, Data, BondInvestBalanceService, CloudService (+22 more)
 
-### Community 110 - "RuleTreeModel"
-Cohesion: 0.09
-Nodes (18): CloudService, Accessors, Data, RuleBaseClassInfoModel, Accessors, Data, RuleBaseClassModel, Accessors (+10 more)
+### Community 110 - "OperateInfo"
+Cohesion: 0.23
+Nodes (11): Accessors, Data, KeySequence, TableName, OperateInfo, Mapper, Repository, OperateInfoMapper (+3 more)
 
 ### Community 111 - "TsysTrans"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (11): Data, TableName, TsysTrans, TsysTransMapper, Service, TargetDataSource, TsysTransServiceImpl, Component (+3 more)
 
 ### Community 112 - "Builder"
 Cohesion: 0.03
-Nodes (78): AllArgsConstructor, Builder, Data, NoArgsConstructor, ReportFileModel, Accessors, Data, ReportFundRelateModel (+70 more)
+Nodes (62): AllArgsConstructor, Builder, Data, NoArgsConstructor, ReportFileModel, Accessors, Data, ReportFundRelateModel (+54 more)
 
 ### Community 113 - "InstRelateModel"
 Cohesion: 0.08
 Nodes (26): DownloadInstRelateModel, Accessors, Data, InstRelateModel, Accessors, Data, Accessors, Data (+18 more)
 
 ### Community 114 - "WorKFlowContext"
-Cohesion: 0.19
-Nodes (11): AbsProcessHandler, Component, Component, Override, Slf4j, SubmitEmailProcessHandler, Data, WorKFlowContext (+3 more)
+Cohesion: 0.14
+Nodes (13): AbsProcessHandler, Component, Component, Override, Slf4j, SubmitEmailProcessHandler, Data, WorKFlowContext (+5 more)
 
-### Community 115 - "OutsideFundReadStatusReq"
-Cohesion: 0.08
-Nodes (32): Accessors, Data, PageInfo, OutsideFundReadStatusPageResponse, Accessors, Data, EqualsAndHashCode, OutsideFundReadStatusReq (+24 more)
+### Community 115 - "OutsideFundReadStatusResponse"
+Cohesion: 0.17
+Nodes (10): Accessors, Data, OutsideFundReadStatusResponse, Component, PageInfo, Slf4j, OutsideFundReadStatusManage, Mapper (+2 more)
 
 ### Community 116 - "CodeMapServiceImpl"
-Cohesion: 0.25
-Nodes (9): CodeMapModel, Accessors, Data, CodeMapServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO (+1 more)
+Cohesion: 0.10
+Nodes (25): CodeMapModel, Accessors, Data, CodeMapUpdateModel, Accessors, Data, CodeMapService, CloudService (+17 more)
 
 ### Community 117 - "TfGzbParseRuleModel"
 Cohesion: 0.11
 Nodes (21): Accessors, Data, TfGzbParseRuleModel, CloudService, PageInfo, RpcResultDTO, TfGzbParseRuleService, Accessors (+13 more)
 
-### Community 118 - "StockInvestInfoModel"
-Cohesion: 0.10
-Nodes (18): AbolishStockInvestInfoModel, Accessors, Data, AbolishStockInvestInfoModelSingle, Accessors, Data, Accessors, Data (+10 more)
+### Community 118 - "BondInstInfoServiceImpl.java"
+Cohesion: 0.12
+Nodes (20): BondInstInfoModel, Accessors, Data, CloudService, PageInfo, RpcResultDTO, BondInstInfo, Accessors (+12 more)
 
 ### Community 119 - "FundConpInfoServiceImpl"
-Cohesion: 0.14
-Nodes (8): FundConpInfoServiceImpl, CloudComponent, Override, QueryWrapper, RpcResultDTO, Slf4j, SneakyThrows, Transactional
+Cohesion: 0.13
+Nodes (11): FundConpInfoModel, Accessors, Data, FundConpInfoServiceImpl, CloudComponent, Override, PageInfo, QueryWrapper (+3 more)
 
 ### Community 120 - "CheckCycleWorker.java"
 Cohesion: 0.13
 Nodes (16): Accessors, Data, KeySequence, TfGzbCheckCycle, Service, TfGzbCheckCycleManage, Mapper, Repository (+8 more)
 
-### Community 121 - "EmailTemplateServiceImpl"
-Cohesion: 0.16
-Nodes (13): EmailTemplate, Accessors, Data, KeySequence, TableName, EmailTemplateMapper, Mapper, Repository (+5 more)
+### Community 121 - "EmailTemplateModel"
+Cohesion: 0.12
+Nodes (12): EmailTemplateName, Component, Override, EmailTemplateModel, Accessors, Data, EmailTemplateService, CloudService (+4 more)
 
 ### Community 122 - "InstAssestInfoServiceImpl"
-Cohesion: 0.06
-Nodes (36): AgentInstModel, Accessors, Data, AgentInstService, CloudService, PageInfo, RpcResultDTO, DownloadInstAssestInfoModel (+28 more)
+Cohesion: 0.11
+Nodes (18): DownloadInstAssestInfoModel, Data, ErrorInstAssestModel, Accessors, Data, InstAssestInfoModel, Accessors, Data (+10 more)
 
-### Community 123 - "RepoInfoModel"
-Cohesion: 0.14
-Nodes (16): DownloadRepoInfoModel, Accessors, Data, Accessors, Data, RepoInfoModel, CloudService, PageInfo (+8 more)
+### Community 123 - "MontIndexModel"
+Cohesion: 0.12
+Nodes (16): Accessors, Data, MontIndexModel, CloudService, PageInfo, RpcResultDTO, MontIndexService, Component (+8 more)
 
 ### Community 124 - "DateUtils"
-Cohesion: 0.07
-Nodes (5): FastDateFormat, DateFormatUtils, DateUtils, Logger, TimeZone
+Cohesion: 0.06
+Nodes (6): FastDateFormat, EsbAuthUtil, DateFormatUtils, DateUtils, Logger, TimeZone
 
-### Community 125 - "FundConpInfoServiceImpl.java"
-Cohesion: 0.02
-Nodes (98): AutoBuildFundServiceImpl, CloudComponent, FundInfoModel, Override, PageInfo, RpcResultDTO, Slf4j, SneakyThrows (+90 more)
+### Community 125 - "FundQuoteModel"
+Cohesion: 0.16
+Nodes (15): FundQuoteEchartModel, Accessors, Data, FundQuoteModel, Accessors, Data, FundQuoteService, CloudService (+7 more)
 
-### Community 126 - "IssrTypeCodeInfo"
-Cohesion: 0.19
-Nodes (10): ErrorIssrTypeCodeModel, Accessors, Data, Accessors, Data, IssrTypeCodeInfo, Accessors, Data (+2 more)
+### Community 126 - "IssrTypeCodeInfoServiceImpl"
+Cohesion: 0.15
+Nodes (14): ErrorIssrTypeCodeModel, Accessors, Data, IssrTypeCodeInfo, Accessors, Data, KeySequence, TableName (+6 more)
 
 ### Community 127 - "FundOutsideController"
-Cohesion: 0.07
-Nodes (19): GzbExeParamModel, Data, GzbWorkerService, CloudService, RpcResultDTO, FundOutsideController, Cell, CrossOrigin (+11 more)
+Cohesion: 0.06
+Nodes (25): GzbExeParamModel, Data, Accessors, Data, TfGzbAutoLogModel, GzbWorkerService, CloudService, RpcResultDTO (+17 more)
 
 ### Community 128 - "Patch"
-Cohesion: 0.13
-Nodes (5): ConflictOutput, FunctionalInterface, Override, Patch, PatchApplyingContext
+Cohesion: 0.09
+Nodes (7): ConflictOutput, FunctionalInterface, Override, Patch, PatchApplyingContext, Pattern, UnifiedDiffUtils
 
 ### Community 129 - "InstRelateImportManage"
+Cohesion: 0.10
+Nodes (15): ErrorInstRelateModel, Accessors, Data, ImportMode, FULL, INCREMENTAL, ImportResult, ImportStats (+7 more)
+
+### Community 130 - "FundConpInfoService"
 Cohesion: 0.09
-Nodes (15): InstRelate, Accessors, Data, KeySequence, TableName, BusinessKey, InstRelateImportManage, Component (+7 more)
+Nodes (15): FundConpsModel, Accessors, Data, FundConpInfoService, CloudService, PageInfo, RpcResultDTO, FundContactsController (+7 more)
 
-### Community 130 - "FundConpInfoModel"
-Cohesion: 0.14
-Nodes (10): FundConpInfoModel, Accessors, Data, FundConpsModel, Accessors, Data, FundConpInfoService, CloudService (+2 more)
+### Community 131 - "InstModel"
+Cohesion: 0.04
+Nodes (47): InstInfoUtil, Component, ErrorInstModel, Accessors, Data, InstModel, Accessors, Data (+39 more)
 
-### Community 131 - "LoanInfo"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, LoanInfo, Mapper, Repository, LoanInfoMapper
+### Community 132 - "SecurityModel"
+Cohesion: 0.04
+Nodes (44): IndexService, CloudService, PageInfo, RpcResultDTO, CloudService, DownloadSecurityModel, Accessors, Data (+36 more)
 
-### Community 132 - "TMailsendmessage"
-Cohesion: 0.09
-Nodes (28): DmBscInstitutionprofile, Data, TableName, Data, TableName, TMailsendmessage, DmBscInstitutionprofileManage, Component (+20 more)
-
-### Community 133 - "PublicOfferingManagerService"
-Cohesion: 0.33
-Nodes (4): CloudService, PageInfo, RpcResultDTO, PublicOfferingManagerService
+### Community 133 - "PublicOfferingManagerModel"
+Cohesion: 0.13
+Nodes (17): Accessors, Data, TableName, PublicOfferingManagerModel, CloudService, PageInfo, RpcResultDTO, PublicOfferingManagerService (+9 more)
 
 ### Community 134 - "InvestpoolServiceImpl"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (11): InvestpoolInfoModel, Accessors, Data, InvestpoolServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO (+3 more)
 
-### Community 135 - "CreditTypeCodeInfoServiceImpl"
-Cohesion: 0.10
-Nodes (24): DownloadCreditTypeCodeInfoModel, Accessors, Data, ErrorCreditTypeCodeModel, Accessors, Data, CreditTypeCodeInfo, Accessors (+16 more)
+### Community 135 - "CreditTypeCodeInfoModel"
+Cohesion: 0.08
+Nodes (28): CreditTypeCodeInfoModel, Accessors, Data, DownloadCreditTypeCodeInfoModel, Accessors, Data, ErrorCreditTypeCodeModel, Accessors (+20 more)
 
 ### Community 136 - "DataDict"
-Cohesion: 0.10
-Nodes (21): DataDict, Data, TableName, DataDictMapper, Mapper, Repository, DataDictServiceImpl, CloudComponent (+13 more)
+Cohesion: 0.12
+Nodes (15): DataDict, Data, TableName, DataDictMapper, Mapper, Repository, InitUtils, Component (+7 more)
 
 ### Community 137 - "AbstractIDGenerator"
 Cohesion: 0.07
-Nodes (29): GenProviderConfig, Data, Override, Data, SequenceConfig, Data, SequenceEntity, AbstractIDGenerator (+21 more)
+Nodes (28): GenProviderConfig, Data, Override, Data, SequenceConfig, Data, SequenceEntity, AbstractIDGenerator (+20 more)
 
 ### Community 138 - "CustomController.java"
-Cohesion: 0.13
-Nodes (21): AlertCloseResp, AlertCloseRespModel, Data, Data, ZjAlertCloseModel, CloudService, PageInfo, RpcResultDTO (+13 more)
+Cohesion: 0.17
+Nodes (17): AlertCloseResp, AlertCloseRespModel, Data, Data, ZjAlertCloseModel, CloudService, PageInfo, RpcResultDTO (+9 more)
 
 ### Community 139 - "CustomColumnServiceImpl.java"
 Cohesion: 0.18
 Nodes (15): CustomColumnListModel, Accessors, Data, CustomColumnModel, Accessors, Data, CustomColumnService, CloudService (+7 more)
 
-### Community 140 - "ReportServiceImpl"
-Cohesion: 0.05
-Nodes (47): Accessors, Data, ReportEmailGroupDetailModel, Accessors, Data, ReportEmailGroupModel, AllArgsConstructor, Builder (+39 more)
+### Community 140 - "ReportServiceImpl.java"
+Cohesion: 0.03
+Nodes (77): Accessors, Data, ReportEmailGroupDetailModel, Accessors, Data, ReportEmailGroupModel, AllArgsConstructor, Builder (+69 more)
 
-### Community 141 - "FundTradeInfoServiceImpl"
-Cohesion: 0.19
-Nodes (9): DownloadFundTradeInfoModel, Accessors, Data, FundTradeInfoServiceImpl, CloudComponent, ICeMontService, ICeStandardCalcService, Override (+1 more)
-
-### Community 142 - "TfGzbSubjIgnoreModel"
-Cohesion: 0.17
-Nodes (12): Accessors, Data, TfGzbSubjIgnoreModel, CloudService, PageInfo, RpcResultDTO, TfGzbSubjIgnoreService, CloudComponent (+4 more)
-
-### Community 143 - "IndexSetDataAa0804.java"
-Cohesion: 0.04
-Nodes (53): IndexSetDataAa0804, Override, Slf4j, StandardCalcRetData, IndexSetDataAa0904, Override, Slf4j, StandardCalcRetData (+45 more)
-
-### Community 144 - "EmailTemplateModel"
-Cohesion: 0.14
-Nodes (9): EmailTemplateModel, Accessors, Data, EmailTemplateService, CloudService, RpcResultDTO, EmailTemplateUtil, Component (+1 more)
-
-### Community 145 - "TranslatorTypeEnum"
+### Community 141 - "Dict"
 Cohesion: 0.10
-Nodes (19): TranslatorTypeEnum, ACTION_CODE, DATA_DIC, DATA_DIC_ARRAY, DEFAULT, DataDicArrayTranslator, Component, Override (+11 more)
+Nodes (28): DownloadInstructionInfoModel, Accessors, Data, FileInstructionInfoModel, Accessors, Data, IncomeVoucherDataModel, Data (+20 more)
+
+### Community 143 - "TradeModel"
+Cohesion: 0.13
+Nodes (15): Accessors, Data, TradeDateModel, Accessors, Data, TradeModel, CloudService, RpcResultDTO (+7 more)
+
+### Community 144 - "QAHelper"
+Cohesion: 0.08
+Nodes (24): Component, Data, QAConfig, CloudComponent, Slf4j, QAHelper, AllArgsConstructor, Data (+16 more)
+
+### Community 145 - "DataDicUtil"
+Cohesion: 0.07
+Nodes (27): TranslatorTypeEnum, ACTION_CODE, DATA_DIC, DATA_DIC_ARRAY, DEFAULT, ActionCodeTranslator, Component, Override (+19 more)
 
 ### Community 146 - "PromptSendStrategy"
-Cohesion: 0.09
-Nodes (19): Accessors, Data, KeySequence, TableName, PromptSendStrategy, CloudService, PageInfo, RpcResultDTO (+11 more)
+Cohesion: 0.13
+Nodes (16): Accessors, Data, KeySequence, TableName, PromptSendStrategy, CloudService, PageInfo, RpcResultDTO (+8 more)
 
 ### Community 147 - "CompareContext"
 Cohesion: 0.11
 Nodes (16): CompareContext, Data, Override, RuleBaseCompareContext, Data, Override, RuleCompareContext, MainTableTypeEnum (+8 more)
 
 ### Community 148 - "FundRiskCtrl"
-Cohesion: 0.13
-Nodes (16): FundRiskCtrlModel, Accessors, Data, FundRiskCtrlService, CloudService, PageInfo, RpcResultDTO, FundRiskCtrl (+8 more)
+Cohesion: 0.09
+Nodes (22): FundRiskCtrlModel, Accessors, Data, FundRiskCtrlService, CloudService, PageInfo, RpcResultDTO, FundRiskCtrl (+14 more)
 
-### Community 149 - "FinancialProductInfoModel"
+### Community 149 - "OpenIndexInfoModel"
 Cohesion: 0.20
-Nodes (10): FinancialProductInfoModel, Accessors, Data, FinancialProductInfoService, CloudService, RpcResultDTO, Override, PageInfo (+2 more)
+Nodes (9): Accessors, Data, OpenIndexInfoModel, CloudService, PageInfo, RpcResultDTO, OpenIndexInfoService, Data (+1 more)
 
-### Community 150 - ".getInstByCode"
+### Community 150 - "CounterPartyTypeCodeInfoServiceImpl"
+Cohesion: 0.16
+Nodes (12): CounterPartyTypeCodeInfo, Accessors, Data, KeySequence, TableName, CounterPartyTypeCodeInfoServiceImpl, CloudComponent, Log4j2 (+4 more)
+
+### Community 151 - "RuleBaseKeyWordModel"
 Cohesion: 0.11
-Nodes (18): CounterPartyErrorModel, Accessors, Data, CounterPartyTypeCodeInfo, Accessors, Data, KeySequence, TableName (+10 more)
-
-### Community 151 - "QAHelper"
-Cohesion: 0.14
-Nodes (14): Component, Data, QAConfig, CloudComponent, Slf4j, QAHelper, AllArgsConstructor, Data (+6 more)
+Nodes (17): FieldNameConstants, Data, RuleBaseComparator, Component, KeyWordHelper, Accessors, Data, EqualsAndHashCode (+9 more)
 
 ### Community 152 - "BaseDTO"
-Cohesion: 0.08
-Nodes (4): BaseDTO, Convert, CloudFunction, CloudService
+Cohesion: 0.07
+Nodes (3): AtomBaseParam, BaseDTO, Convert
 
-### Community 153 - "BondBreachModel"
-Cohesion: 0.12
+### Community 153 - "BondBreachServiceImpl.java"
+Cohesion: 0.13
 Nodes (21): BondBreachModel, Accessors, Data, BondBreachService, CloudService, PageInfo, RpcResultDTO, BondBreach (+13 more)
 
-### Community 154 - "BondGuarantorModel"
-Cohesion: 0.12
+### Community 154 - "BondGuarantorServiceImpl.java"
+Cohesion: 0.13
 Nodes (21): BondGuarantorModel, Accessors, Data, BondGuarantorService, CloudService, PageInfo, RpcResultDTO, BondGuarantor (+13 more)
 
 ### Community 155 - "DiffComparatorManager.java"
 Cohesion: 0.09
-Nodes (18): CombineItemParam, Data, CommonItemParam, Data, CompareResult, DiffComparatorManager, ApplicationContext, Component (+10 more)
+Nodes (21): CommonItemParam, Data, CompareResult, DiffComparatorManager, ApplicationContext, Component, Data, JSONObject (+13 more)
 
-### Community 156 - "BondSizeChgModel"
-Cohesion: 0.12
+### Community 156 - "BondSizeChgServiceImpl.java"
+Cohesion: 0.13
 Nodes (21): BondSizeChgModel, Accessors, Data, BondSizeChgService, CloudService, PageInfo, RpcResultDTO, BondSizeChg (+13 more)
 
-### Community 157 - "InstCapitalModel"
-Cohesion: 0.12
-Nodes (21): InstCapitalModel, Accessors, Data, InstCapitalService, CloudService, PageInfo, RpcResultDTO, InstCapital (+13 more)
+### Community 157 - "InstCapitalServiceImpl.java"
+Cohesion: 0.20
+Nodes (14): InstCapital, Accessors, Data, TableName, InstCapitalMapper, Mapper, Repository, InstCapitalServiceImpl (+6 more)
 
 ### Community 158 - "EquityInfoModel"
-Cohesion: 0.17
-Nodes (11): DownloadEquityInfoModel, Accessors, Data, EquityInfoModel, Accessors, Data, Override, EquityInfoService (+3 more)
+Cohesion: 0.10
+Nodes (23): DownloadEquityInfoModel, Accessors, Data, EquityInfoModel, Accessors, Data, Override, EquityInfoService (+15 more)
 
-### Community 159 - "CdrTransRatioModel"
-Cohesion: 0.12
+### Community 159 - "CdrTransRatioServiceImpl.java"
+Cohesion: 0.13
 Nodes (21): CdrTransRatioModel, Accessors, Data, CdrTransRatioService, CloudService, PageInfo, RpcResultDTO, CdrTransRatio (+13 more)
 
-### Community 160 - "UsufructInfoModel"
-Cohesion: 0.12
-Nodes (20): DownloadUsufructInfoModel, Accessors, Data, Accessors, Data, UsufructInfoModel, CloudService, PageInfo (+12 more)
+### Community 160 - "CtFundHoldTargetManage"
+Cohesion: 0.15
+Nodes (13): CtFundHoldTarget, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, CtFundHoldTargetManage, Component (+5 more)
 
-### Community 161 - "FutureInfoModel"
-Cohesion: 0.17
-Nodes (11): DownloadFutureInfoModel, Accessors, Data, FutureInfoModel, Accessors, Data, Override, FutureInfoService (+3 more)
+### Community 161 - "InstRelate"
+Cohesion: 0.15
+Nodes (8): InstRelate, Accessors, Data, KeySequence, TableName, BusinessKey, Override, RecordKey
 
-### Community 162 - "OptionAdjInfoModel"
-Cohesion: 0.12
-Nodes (21): Accessors, Data, OptionAdjInfoModel, CloudService, PageInfo, RpcResultDTO, OptionAdjInfoService, Accessors (+13 more)
+### Community 162 - "OptionAdjInfoServiceImpl.java"
+Cohesion: 0.21
+Nodes (14): Accessors, Data, TableName, OptionAdjInfo, Mapper, Repository, OptionAdjInfoMapper, CloudComponent (+6 more)
 
-### Community 163 - "OptionInfoModel"
-Cohesion: 0.17
-Nodes (11): DownloadOptionInfoModel, Accessors, Data, Accessors, Data, Override, OptionInfoModel, CloudService (+3 more)
+### Community 163 - "AbsRuleAutoHandleServiceStrategy"
+Cohesion: 0.11
+Nodes (14): AbsRuleAutoHandleServiceStrategy, CloudComponent, Slf4j, TransactionTemplate, AutoCreateRuleContext, Data, Component, Override (+6 more)
 
-### Community 164 - "InstQualModel"
-Cohesion: 0.12
-Nodes (21): InstQualModel, Accessors, Data, InstQualService, CloudService, PageInfo, RpcResultDTO, InstQual (+13 more)
+### Community 164 - "InstCreditServiceImpl.java"
+Cohesion: 0.06
+Nodes (49): InstCreditModel, Accessors, Data, InstCreditService, CloudService, PageInfo, RpcResultDTO, InstQualModel (+41 more)
 
-### Community 165 - "PenetrateDataModel"
-Cohesion: 0.17
-Nodes (16): FundNavInfoModel, Accessors, Data, Accessors, Data, PenetrateDataModel, CtFundNavInfoService, CloudService (+8 more)
+### Community 165 - "RuleExpressionScriptGenerator"
+Cohesion: 0.09
+Nodes (18): CondIndexParam, Accessors, Data, EqualsAndHashCode, TableName, CondIndexParamMapper, Mapper, Repository (+10 more)
 
-### Community 166 - "RuleCaclModel"
-Cohesion: 0.19
-Nodes (11): Data, KeySequence, TableName, RuleCaclModel, CloudService, PageInfo, RpcResultDTO, RuleCalcImportService (+3 more)
+### Community 166 - "ReturnSwapBalanceService.java"
+Cohesion: 0.23
+Nodes (10): DownloadReturnSwapBalanceModel, Accessors, Data, CloudService, PageInfo, RpcResultDTO, ReturnSwapBalanceService, Accessors (+2 more)
 
 ### Community 167 - "IndexFacadeInfo"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (13): IndexFacadeInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, IndexFacadeInfoManage, Component (+5 more)
 
 ### Community 168 - "HistoryInfoServiceImpl"
-Cohesion: 0.16
-Nodes (13): HistoryInfo, Accessors, Data, KeySequence, TableName, HistoryInfoMapper, Select, HistoryInfoServiceImpl (+5 more)
+Cohesion: 0.14
+Nodes (14): HistoryInfo, Accessors, Data, KeySequence, TableName, HistoryInfoMapper, Select, HistoryInfoServiceImpl (+6 more)
 
 ### Community 169 - "DeclareRiskCtrlServiceImpl"
 Cohesion: 0.10
 Nodes (21): DeclareRiskCtrlModel, Accessors, Data, DeclareRiskCtrlService, CloudService, PageInfo, RpcResultDTO, DeclareRiskCtrl (+13 more)
 
-### Community 170 - "FundOutside"
-Cohesion: 0.14
-Nodes (12): FundOutside, Accessors, Data, KeySequence, TableName, FundOutsideInfoManage, Component, FundOutsideMapper (+4 more)
+### Community 170 - "FundStockClearingServiceImpl.java"
+Cohesion: 0.24
+Nodes (11): FundStockClearing, Accessors, Data, TableName, FundStockClearingMapper, Mapper, Repository, FundStockClearingServiceImpl (+3 more)
 
-### Community 171 - "InstructionInfoController.java"
-Cohesion: 0.11
-Nodes (18): ChannelSftp, ConfigurationProperties, Controller, InstructionInfoController, CrossOrigin, HttpServletRequest, HttpServletResponse, MultipartFile (+10 more)
-
-### Community 172 - ".execute"
+### Community 171 - "TfGzbCheckConfirm"
 Cohesion: 0.15
-Nodes (14): Accessors, Data, KeySequence, TfGzbCheckSubj, Service, SneakyThrows, TfGzbCheckSubjManage, Mapper (+6 more)
+Nodes (15): Data, KeySequence, Override, TableName, TfGzbCheckConfirm, Service, TfGzbCheckConfirmManage, Mapper (+7 more)
+
+### Community 172 - "InstRelateServiceImpl"
+Cohesion: 0.19
+Nodes (9): InstRelateServiceImpl, CloudComponent, ICeCacheService, Log4j2, Override, PageInfo, QueryWrapper, RpcResultDTO (+1 more)
 
 ### Community 173 - "FundAlertCloseLineInfoServiceImpl"
-Cohesion: 0.16
-Nodes (10): FundAlertCloseLineInfoServiceImpl, CloudComponent, FundInfoModel, FundNavInfoModel, Override, PageInfo, RpcResultDTO, Slf4j (+2 more)
+Cohesion: 0.11
+Nodes (19): FundAlertCloseLineBatchVerifyReq, Accessors, Data, FundAlertCloseLineErrorModel, Accessors, Data, FundAlertCloseLineInfoModel, Accessors (+11 more)
 
-### Community 174 - "FundNavInfoModel"
-Cohesion: 0.14
-Nodes (15): DownloadFundNavInfoModel, Accessors, Data, FundNavInfoModel, Accessors, Data, FundNavInfoService, CloudService (+7 more)
+### Community 174 - "PlanFundReq"
+Cohesion: 0.08
+Nodes (24): Data, EqualsAndHashCode, PlanFundAddReq, Data, EqualsAndHashCode, PlanFundBatchModifyReq, Data, EqualsAndHashCode (+16 more)
 
 ### Community 175 - "InvestpoolService"
-Cohesion: 0.12
-Nodes (13): InvestpoolSecuInfoModel, Accessors, Data, InvestpoolService, CloudService, PageInfo, RpcResultDTO, InvestController (+5 more)
+Cohesion: 0.14
+Nodes (7): InvestpoolSecuInfoModel, Accessors, Data, InvestpoolService, RpcResultDTO, HttpServletRequest, PostMapping
 
 ### Community 176 - "CustomizeConfigModel"
 Cohesion: 0.12
 Nodes (22): CustomizeConfigModel, Accessors, Data, CustomizeConfigService, CloudService, RpcResultDTO, CustomizeConfig, Accessors (+14 more)
 
-### Community 177 - "pubmodu/interfacemanage/aop/OuterInterfaceAspect.java"
-Cohesion: 0.08
-Nodes (32): Around, Aspect, Component, HttpServletRequest, ProceedingJoinPoint, Slf4j, OuterInterfaceAspect, InterfaceInfo (+24 more)
+### Community 177 - "InterfaceRequest"
+Cohesion: 0.15
+Nodes (15): InterfaceRequest, Accessors, Data, KeySequence, TableName, InterfaceRequestManage, Component, InterfaceRequestMapper (+7 more)
 
-### Community 178 - "SecurityTypeEnum"
-Cohesion: 0.12
-Nodes (13): SecurityTypeEnum, BOND_INVESTMENT, BOND_LENDING, DEPOSIT, EQUITY_INVESTMENT, FUTURES_CONTRACT, INTEREST_RATE_SWAP, NON_EXISTENT_SECURITY (+5 more)
+### Community 178 - "ILicenseRunnerMontService"
+Cohesion: 0.15
+Nodes (11): ILicenseRunnerMontService, CloudService, RpcResultDTO, Component, Override, Slf4j, LicenseRunnerIndex, Component (+3 more)
 
-### Community 179 - "InstructmentInfo"
-Cohesion: 0.03
-Nodes (92): BeanNameAware, InstructionSecurity, Accessors, Data, TableName, InstructmentInfo, Accessors, Data (+84 more)
+### Community 179 - "SecurityTypeDictEnum"
+Cohesion: 0.07
+Nodes (30): SecurityTypeDictEnum, BOND, BORROW, CASH, CREDIT_DEBT, DEBT_INVESTMENT, DEPOSIT, DEPOSITORY_FUND (+22 more)
 
 ### Community 180 - "StampManageServiceImpl.java"
-Cohesion: 0.11
-Nodes (20): Accessors, Data, StampInfoModel, Accessors, Data, StampParamModel, CloudService, PageInfo (+12 more)
+Cohesion: 0.07
+Nodes (36): Accessors, Data, StampInfoModel, Accessors, Data, StampParamModel, CloudService, PageInfo (+28 more)
 
 ### Community 181 - "DiffRowGenerator"
 Cohesion: 0.10
 Nodes (9): DiffRow, Override, Tag, CHANGE, DELETE, EQUAL, INSERT, DiffRowGenerator (+1 more)
 
-### Community 182 - "LoanInfoServiceImpl"
-Cohesion: 0.12
-Nodes (20): DownloadLoanInfoModel, Accessors, Data, Accessors, Data, LoanInfoModel, CloudService, PageInfo (+12 more)
-
-### Community 183 - "FundContactController.java"
+### Community 182 - "FundAlertCloseLineInfo"
 Cohesion: 0.09
-Nodes (8): FundContactController, PostMapping, RequestMapping, RestController, Slf4j, Data, ReturnDataFundConpVO, TportContactDto
+Nodes (20): FundAlertCloseLineInfo, Accessors, Data, KeySequence, TableName, FundAlertCloseLineInfoModify, Accessors, Data (+12 more)
+
+### Community 183 - "RuleController"
+Cohesion: 0.10
+Nodes (19): Data, RuleCreateReq, Data, RuleExpireReq, Data, RuleOperateReq, Data, WarnValueBatchModifyRequest (+11 more)
 
 ### Community 184 - "FundFrequency"
 Cohesion: 0.15
 Nodes (15): FundFrequency, Accessors, Data, KeySequence, TableName, FundFrequencyService, CloudService, RpcResultDTO (+7 more)
 
-### Community 185 - ".checkOrderStr"
-Cohesion: 0.10
-Nodes (20): Deprecated, FundTreeRelaInfo, Accessors, Data, EqualsAndHashCode, TableName, FundTreeRelaInfoMapper, Mapper (+12 more)
+### Community 185 - "DimDivideDetailService"
+Cohesion: 0.13
+Nodes (14): DimensionName, Component, Override, Component, DimDivideDetailModel, Accessors, Data, DimDivideInfoModel (+6 more)
 
 ### Community 186 - "Field"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (5): SqlGenerate, ReflectUtil, Field, Override, XStreamAlias
 
 ### Community 187 - "TableRelateServiceImpl.java"
-Cohesion: 0.14
-Nodes (20): Accessors, Data, RelateModel, CloudService, PageInfo, RpcResultDTO, TableRelateService, Accessors (+12 more)
+Cohesion: 0.08
+Nodes (31): EmailTemplateBindModel, Accessors, Data, EmailTemplateBindService, CloudService, RpcResultDTO, EmailTemplateBindServiceImpl, CloudComponent (+23 more)
 
-### Community 188 - "MetaData"
-Cohesion: 0.09
-Nodes (11): DataPacket, Override, XStreamAlias, Override, XStreamAlias, MetaData, AtomUtil, Logger (+3 more)
+### Community 188 - "StockInvestInfoModel"
+Cohesion: 0.18
+Nodes (10): Accessors, Data, StockInvestInfoModel, CloudService, PageInfo, RpcResultDTO, StockInvestInfoService, Override (+2 more)
 
 ### Community 189 - "SubProPmapServiceImpl"
-Cohesion: 0.22
-Nodes (9): ElementIndexService, CloudComponent, JdbcTemplate, Override, PageInfo, RpcResultDTO, Slf4j, Transactional (+1 more)
+Cohesion: 0.12
+Nodes (18): ElementIndexService, Accessors, Data, SqlModel, CloudComponent, Override, RpcResultDTO, Slf4j (+10 more)
 
 ### Community 190 - "MajorAssetServiceImpl"
-Cohesion: 0.18
-Nodes (11): Accessors, Data, MajorAssetModel, CloudComponent, ICeCacheService, Override, PageInfo, RpcResultDTO (+3 more)
+Cohesion: 0.12
+Nodes (15): Accessors, Data, MajorAssetModel, CloudService, PageInfo, RpcResultDTO, MajorAssetService, CloudComponent (+7 more)
 
 ### Community 191 - "ModifyBase"
-Cohesion: 0.06
-Nodes (25): CreditTypeCodeInfoModify, Accessors, Data, KeySequence, TableName, CreditTypeCodeInfoModifyMapper, Mapper, Repository (+17 more)
+Cohesion: 0.08
+Nodes (19): FundAuthorityModify, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, FundAuthorityModifyMapper, Mapper (+11 more)
 
-### Community 192 - "HomePageService"
-Cohesion: 0.30
-Nodes (3): HomePageService, CloudService, RpcResultDTO
+### Community 192 - "BusinessInitiator"
+Cohesion: 0.17
+Nodes (13): ApplicationListener, BusinessEvent, ContextRefreshedEvent, BusinessInitiator, Component, KeyValue, Override, Slf4j (+5 more)
 
-### Community 193 - "InstInfoServiceImpl"
-Cohesion: 0.11
-Nodes (19): ErrorInstModel, Accessors, Data, InstInfo, Accessors, Data, TableName, InstInfoMapper (+11 more)
+### Community 193 - "AgentInst"
+Cohesion: 0.18
+Nodes (14): AgentInst, Accessors, Data, TableName, AgentInstManage, Component, AgentInstMapper, Mapper (+6 more)
 
-### Community 194 - "InstTypeModel"
-Cohesion: 0.12
+### Community 194 - "InstTypeServiceImpl.java"
+Cohesion: 0.13
 Nodes (21): InstTypeModel, Accessors, Data, InstTypeService, CloudService, PageInfo, RpcResultDTO, InstType (+13 more)
 
-### Community 195 - "FundGradeInfoModel"
+### Community 195 - "FundGradeInfoServiceImpl.java"
 Cohesion: 0.10
 Nodes (25): DownloadFundGradeInfoModel, Accessors, Data, FundGradeInfoModel, Accessors, Data, FundGradeInfoService, CloudService (+17 more)
 
 ### Community 196 - "DimDivideInfo"
-Cohesion: 0.12
-Nodes (19): DimDivideInfo, Accessors, Data, KeySequence, TableName, DimDivideInfoManage, Component, DimDivideInfoMapper (+11 more)
+Cohesion: 0.17
+Nodes (14): DimDivideInfo, Accessors, Data, KeySequence, TableName, DimDivideInfoManage, Component, DimDivideInfoMapper (+6 more)
 
-### Community 197 - "MajorAssetNewModel"
-Cohesion: 0.06
-Nodes (38): DownloadMajorAssetNewModel, Accessors, Data, ImportMajorAssetNewModel, Accessors, Data, Accessors, Data (+30 more)
+### Community 197 - "OptionsOTCflow"
+Cohesion: 0.11
+Nodes (24): Accessors, Data, KeySequence, TableName, OptionsOTCflow, Accessors, Data, KeySequence (+16 more)
 
 ### Community 198 - "FileInputStream"
-Cohesion: 0.11
-Nodes (12): FileInputStream, ConvertXlsxAndXlsUtils, FileUtil, HttpServletRequest, HttpServletResponse, Slf4j, IoUtil, MultipartFile (+4 more)
+Cohesion: 0.13
+Nodes (9): FileInputStream, ConvertXlsxAndXlsUtils, FileUtil, HttpServletRequest, HttpServletResponse, Slf4j, IoUtil, ZipUtils (+1 more)
 
 ### Community 199 - "TestStreamExportService"
 Cohesion: 0.15
 Nodes (5): AbstractStreamExportServiceTest, DownloadRow, ResultRow, TestQuery, TestStreamExportService
 
-### Community 200 - "IFieldConverter"
+### Community 200 - "DataRepAa1502"
 Cohesion: 0.13
-Nodes (13): IFieldConverter, DimensionName, Component, Override, EmailTemplateName, Component, Override, FundTreeName (+5 more)
+Nodes (15): DataRepAa0303, AllArgsConstructor, Builder, Data, NoArgsConstructor, Override, DataRepAa1502, Accessors (+7 more)
 
-### Community 201 - "CtFundHoldSharesServiceImpl.java"
-Cohesion: 0.09
-Nodes (27): CtNonstandardInfoModel, Accessors, Data, CtNonstandardInfoService, CloudService, RpcResultDTO, CtFundHoldShares, Accessors (+19 more)
+### Community 201 - "ServiceHsImpl"
+Cohesion: 0.18
+Nodes (7): Log, QueryWrapper, SuppressWarnings, Transactional, ServiceHsImpl, SqlMethod, SqlSession
 
 ### Community 202 - "InstructionTypeTreeModel"
 Cohesion: 0.11
 Nodes (19): InstructionTypeModel, Accessors, Data, InstructionTypeTreeModel, Accessors, Data, Override, InstructionTypeVerifyModel (+11 more)
 
-### Community 203 - "RuleApprovalQueryReq"
-Cohesion: 0.07
-Nodes (35): DownloadRuleApprovalModel, Accessors, Data, Accessors, Data, EqualsAndHashCode, RuleApprovalQueryReq, Accessors (+27 more)
+### Community 203 - "UploadFileModel"
+Cohesion: 0.18
+Nodes (11): Data, MultipartFile, UploadFileModel, CloudService, RpcResultDTO, UploadFileService, CloudComponent, Override (+3 more)
 
 ### Community 204 - "InstructionTypeEnum"
-Cohesion: 0.07
-Nodes (24): InstructionTypeEnum, BANK_INTER_BOND_DISTRIBUTION, BANK_INTER_BOND_PURCHASE, BANK_INTER_BOND_SALE, BANK_INTER_REPO, BANK_INTER_REPO_PURCHASE, INCOME_CERTIFICATE, MUNICIPAL_FUND_PURCHASE (+16 more)
+Cohesion: 0.09
+Nodes (18): InstructionTypeEnum, BANK_INTER_BOND_DISTRIBUTION, BANK_INTER_BOND_PURCHASE, BANK_INTER_BOND_SALE, BANK_INTER_REPO, BANK_INTER_REPO_PURCHASE, INCOME_CERTIFICATE, MUNICIPAL_FUND_PURCHASE (+10 more)
 
 ### Community 205 - "BizData"
 Cohesion: 0.12
 Nodes (15): BizData, Data, FundHoldData, Data, DataCheckService, DataRollbackService, Override, Service (+7 more)
 
-### Community 206 - "CommonFileUploadController.java"
-Cohesion: 0.07
-Nodes (33): Data, MultipartFile, UploadFileModel, CloudService, RpcResultDTO, UploadFileService, CommonFileUploadController, CrossOrigin (+25 more)
-
-### Community 207 - "GfCustomizedController"
-Cohesion: 0.11
-Nodes (20): Data, MontResultAlertCloseModel, FundForbidService, CloudService, PageInfo, RpcResultDTO, CloudService, PageInfo (+12 more)
-
-### Community 209 - "TfTradecounter"
-Cohesion: 0.52
-Nodes (6): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, TfTradecounter
-
-### Community 210 - "CreditAssetInfoModel"
-Cohesion: 0.10
-Nodes (25): CreditAssetInfoModel, Accessors, Data, DownloadCreditnfoModel, Accessors, Data, CreditAssetInfoService, CloudService (+17 more)
-
-### Community 211 - "ThsSubjcheckModel"
-Cohesion: 0.19
-Nodes (11): Accessors, Data, ThsSubjcheckModel, CloudService, PageInfo, RpcResultDTO, ThsSubjcheckService, Override (+3 more)
-
-### Community 212 - "TradeTypeTreeModel"
-Cohesion: 0.11
-Nodes (18): Accessors, Data, Override, TradeTypeTreeModel, CloudService, RpcResultDTO, TradeTypeInfoService, Accessors (+10 more)
-
-### Community 213 - "CtFundNavInfoServiceImpl.java"
-Cohesion: 0.11
-Nodes (24): CtFundNavInfo, Accessors, AllArgsConstructor, Builder, Data, EqualsAndHashCode, KeySequence, NoArgsConstructor (+16 more)
-
-### Community 214 - "CondUseList"
-Cohesion: 0.06
-Nodes (41): CondUseList, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, CondUseParamList, Accessors (+33 more)
-
-### Community 215 - "FundConpInfoModify"
+### Community 206 - "ExcelUtil.java"
 Cohesion: 0.12
-Nodes (12): FundConpInfoModify, Accessors, Data, EqualsAndHashCode, KeySequence, Override, TableName, FundConpInfoModifyMapper (+4 more)
+Nodes (15): HorizontalAlignment, HSSFColor, ColumnModel, Accessors, AllArgsConstructor, Data, NoArgsConstructor, CellStyle (+7 more)
 
-### Community 216 - "CtMainAssetModel.java"
-Cohesion: 0.23
-Nodes (10): CtMainAssetModel, Accessors, AllArgsConstructor, Builder, Data, NoArgsConstructor, CtMainAssetQueryService, CloudService (+2 more)
-
-### Community 217 - "CounterPartyTypeCodeInfoModel"
+### Community 207 - "CounterPartyTypeCodeInfoModel"
 Cohesion: 0.17
-Nodes (10): CounterPartyTypeCodeInfoModel, Accessors, Data, DownloadCounterPartyTypeCodeInfoModel, Accessors, Data, CounterPartyTypeCodeInfoService, CloudService (+2 more)
+Nodes (9): CounterPartyTypeCodeInfoModel, Accessors, Data, CounterPartyTypeCodeInfoService, CloudService, PageInfo, RpcResultDTO, CloudService (+1 more)
 
-### Community 218 - "RuleBaseKeyWordModel"
+### Community 208 - "RuleBaseVerifyServiceImpl.java"
+Cohesion: 0.13
+Nodes (21): StringUtil, CloudService, RpcResultDTO, RuleBaseVerifyService, RuleFundRelateService, DownloadRuleVerifyModel, Accessors, Data (+13 more)
+
+### Community 209 - "SecurityInfoModule"
+Cohesion: 0.11
+Nodes (10): CloudService, RpcResultDTO, Component, SecurityInfoModule, Override, Page, PageInfo, RpcResultDTO (+2 more)
+
+### Community 210 - "DataRepAa0805"
+Cohesion: 0.11
+Nodes (18): IndexSetDataAa0805, Override, Slf4j, StandardCalcRetData, DataRepAa0805, Accessors, Data, EqualsAndHashCode (+10 more)
+
+### Community 211 - "ThsSubjcheckService"
+Cohesion: 0.33
+Nodes (6): CloudService, PageInfo, RpcResultDTO, ThsSubjcheckService, CloudComponent, ThsSubjcheckServiceImpl
+
+### Community 212 - "IssrTypeInfo"
+Cohesion: 0.23
+Nodes (11): IssrTypeInfo, Accessors, Data, KeySequence, TableName, IssrTypeInfoManage, Component, Slf4j (+3 more)
+
+### Community 213 - "ForwardRequest"
+Cohesion: 0.10
+Nodes (24): ForwardInfoModel, Data, ForwardRequest, Accessors, Data, ForwardInfoService, CloudService, PageInfo (+16 more)
+
+### Community 214 - ".doMockCalcParallel"
+Cohesion: 0.17
+Nodes (9): Data, MockCalcData, Data, MockCalcParallelReq, Data, RuleCalcResultResp, HttpServletRequest, PageInfoResp (+1 more)
+
+### Community 215 - "FundConpInfo"
+Cohesion: 0.09
+Nodes (22): FundConpInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, FundConpInfoModify, Accessors (+14 more)
+
+### Community 216 - "SequenceService.java"
+Cohesion: 0.08
+Nodes (27): InitializingBean, GeneratorConfig, Data, GeneratorTypeEnum, Custom, DATABASE, Local, Redis (+19 more)
+
+### Community 217 - "ContractMonitorExtractServiceImpl"
+Cohesion: 0.08
+Nodes (15): ContractDocModel, Accessors, Data, ContractDocParamModel, Accessors, Data, ContractDocResultService, CloudService (+7 more)
+
+### Community 218 - "RuleCreateDetailModel"
+Cohesion: 0.07
+Nodes (21): Accessors, Data, RuleCreateDetailModel, CloudService, PageInfo, RpcResultDTO, RuleCreateDetailService, Accessors (+13 more)
+
+### Community 219 - "InvestPoolLinkInfo"
 Cohesion: 0.12
-Nodes (14): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleBaseKeyWordModel, Component, RuleBaseKeyWordHelper (+6 more)
-
-### Community 219 - "InvestPoolLinkModel"
-Cohesion: 0.22
-Nodes (9): InvestPoolLinkModel, Accessors, Data, InvestPoolLinkService, CloudService, RpcResultDTO, Override, RpcResultDTO (+1 more)
+Nodes (21): InvestPoolLinkModel, Accessors, Data, InvestPoolLinkService, CloudService, RpcResultDTO, InvestPoolLinkInfo, Accessors (+13 more)
 
 ### Community 220 - "RuleBaseApprovalQueryReq"
-Cohesion: 0.09
-Nodes (25): ApprovalQueryScopeEnum, APPROVAL_TASK, MY_REQUEST, Accessors, Data, EqualsAndHashCode, RuleBaseApprovalQueryReq, Accessors (+17 more)
+Cohesion: 0.07
+Nodes (35): DownloadRuleBaseApprovalModel, Accessors, Data, Accessors, Data, EqualsAndHashCode, RuleBaseApprovalQueryReq, Accessors (+27 more)
 
-### Community 221 - "CtNonstandardInfo"
-Cohesion: 0.14
-Nodes (16): CtNonstandardInfo, Accessors, Data, EqualsAndHashCode, TableName, CtNonstandardInfoManager, Component, Slf4j (+8 more)
+### Community 221 - "PlanMappingResultReq"
+Cohesion: 0.23
+Nodes (9): Data, EqualsAndHashCode, PlanMappingResultReq, Data, PlanMappingResultResponse, CloudService, PageInfo, RpcResultDTO (+1 more)
 
-### Community 222 - "HsMybatisParameterUtils"
-Cohesion: 0.10
-Nodes (17): Insert, HsMybatisParameterUtils, Data, Mapper, NoArgsConstructor, QueryWrapper, Repository, Slf4j (+9 more)
+### Community 222 - ".streamExcelAction"
+Cohesion: 0.17
+Nodes (9): Override, PageInfo, RpcResultDTO, ExcelExportUtil, HttpServletResponse, FunctionalInterface, StreamDataProvider, SXSSFSheet (+1 more)
 
 ### Community 223 - "FundHoldRiskInfoResp"
 Cohesion: 0.08
@@ -1808,93 +1809,93 @@ Nodes (4): FundHoldRiskInfoResp, Accessors, AllArgsConstructor, NoArgsConstructo
 Cohesion: 0.13
 Nodes (18): Accessors, Data, EqualsAndHashCode, TableName, ReturnIRSInfoModel, CloudService, PageInfo, RpcResultDTO (+10 more)
 
-### Community 225 - "SequenceService.java"
-Cohesion: 0.13
-Nodes (16): InitializingBean, GeneratorConfig, Data, GeneratorTypeEnum, Custom, DATABASE, Local, Redis (+8 more)
+### Community 225 - "ContractInfoModel"
+Cohesion: 0.33
+Nodes (7): ContractInfoModel, Accessors, Data, TableName, Accessors, Data, RuleRecIdModel
 
-### Community 226 - "ReturnSwapBalanceService.java"
-Cohesion: 0.11
-Nodes (20): DownloadReturnSwapBalanceModel, Accessors, Data, Accessors, Data, ReturnSwapBalanceModel, CloudService, PageInfo (+12 more)
+### Community 226 - "MajorAssetNewModel"
+Cohesion: 0.15
+Nodes (12): Accessors, Data, MajorAssetNewModel, CloudService, PageInfo, RpcResultDTO, MajorAssetNewService, MultipartFile (+4 more)
 
-### Community 227 - "FundAuthorityServiceImpl"
-Cohesion: 0.16
-Nodes (9): FundAuthorityServiceImpl, CloudComponent, IRpcProxyFactory, Logger, Override, RpcResultDTO, SneakyThrows, Transactional (+1 more)
+### Community 227 - "FundAuthorityService"
+Cohesion: 0.06
+Nodes (35): FundAuthorityModel, Accessors, Data, FundAuthorityService, CloudService, PageInfo, RpcResultDTO, FundAuthority (+27 more)
 
 ### Community 228 - "ProcessTableModel"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (22): Accessors, Data, ProcessTableModel, CloudService, PageInfo, RpcResultDTO, TodoTaskResDTO, ProcessTableManageService (+14 more)
 
-### Community 229 - "ContractMatchResult"
-Cohesion: 0.09
-Nodes (20): ContractMatchResult, AllArgsConstructor, Builder, Data, EqualsAndHashCode, KeySequence, NoArgsConstructor, TableName (+12 more)
+### Community 229 - "CustomerNoEnum"
+Cohesion: 0.10
+Nodes (18): CustomerNoEnum, CHANGSHA_SEE_NO, GUANGDA_SEE_NO, GUANGFA_SEE_NO, GUOJUN_SEE_NO, GUOTOU_SEE_NO, HUAFU_SEE_NO, HUATAI_SEE_NO (+10 more)
 
-### Community 230 - "FundAlertCloseLineInfoModel"
-Cohesion: 0.18
-Nodes (7): FundAlertCloseLineInfoModel, Accessors, Data, FundAlertCloseLineInfoService, CloudService, PageInfo, RpcResultDTO
+### Community 230 - "FundAlertCloseLineInfoService"
+Cohesion: 0.13
+Nodes (10): CheckFundAlertCloseLineInfoModel, Accessors, Data, DownloadFundAlertCloseLineInfoModel, Accessors, Data, FundAlertCloseLineInfoService, CloudService (+2 more)
 
-### Community 231 - "DownloadRiskMonitorResultModel"
-Cohesion: 0.09
-Nodes (25): DownloadRiskMonitorResultModel, Accessors, Data, Accessors, Data, TableName, MontResultUnionTempModel, Accessors (+17 more)
+### Community 231 - "ExportKey"
+Cohesion: 0.10
+Nodes (21): ExportKey, FINANCIAL_PRODUCT, FUND_HOLD, FUND_INFO, INST_RELATE, INVESTPOOL, MONT_RESULT, MONT_RESULT_TEMP (+13 more)
 
 ### Community 232 - "CondIndexClass"
 Cohesion: 0.24
 Nodes (10): CondIndexClass, Accessors, Data, EqualsAndHashCode, TableName, CondIndexClassMapper, Mapper, Repository (+2 more)
 
-### Community 233 - "CalculateRateListener.java"
-Cohesion: 0.10
-Nodes (21): HttpHeaders, Accessors, Data, RuleCalcResultModel, CloudService, PageInfo, RpcResultDTO, RuleCalcResultService (+13 more)
+### Community 233 - ".execute"
+Cohesion: 0.15
+Nodes (14): Accessors, Data, KeySequence, TfGzbCheckSubj, Service, SneakyThrows, TfGzbCheckSubjManage, Mapper (+6 more)
 
-### Community 234 - "CtFundCodeMap"
-Cohesion: 0.21
-Nodes (12): CtFundCodeMap, Accessors, AllArgsConstructor, Builder, Data, EqualsAndHashCode, KeySequence, NoArgsConstructor (+4 more)
+### Community 234 - "ContractDocParamController.java"
+Cohesion: 0.10
+Nodes (25): ContractDocMainRecordModel, Accessors, Data, ContractDocSaveDimension, Accessors, Data, ContractDocScopeReq, Accessors (+17 more)
 
 ### Community 235 - "MutableJedisClientConfiguration"
-Cohesion: 0.09
-Nodes (15): DataAccessException, DisposableBean, ExceptionTranslationStrategy, GenericObjectPoolConfig, HostnameVerifier, JedisClientConfiguration, JedisPoolConfig, Log (+7 more)
+Cohesion: 0.12
+Nodes (10): DataAccessException, DisposableBean, ExceptionTranslationStrategy, GenericObjectPoolConfig, HostnameVerifier, JedisClientConfiguration, Log, MutableJedisClientConfiguration (+2 more)
 
 ### Community 236 - "OldSystemMybatisParameterUtils"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (12): Bean, Configuration, TmpValueService, OldSystemMybatisConfiguration, Data, NoArgsConstructor, QueryWrapper, TableName (+4 more)
 
-### Community 237 - "RuleAutoCreateServiceImpl"
-Cohesion: 0.10
-Nodes (18): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleAutoCreate, Component, SneakyThrows (+10 more)
+### Community 237 - "RuleAutoCreate"
+Cohesion: 0.13
+Nodes (13): SneakyThrows, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleAutoCreate, Component (+5 more)
 
-### Community 238 - "SubInfo"
-Cohesion: 0.21
-Nodes (14): Data, KeySequence, TableName, SubInfo, Mapper, Repository, SubInfoMapper, CloudComponent (+6 more)
+### Community 239 - "VamConfigGenerator.java"
+Cohesion: 0.09
+Nodes (17): Charset, Document, Element, NodeList, Slf4j, VamConfigGenerator, AllArgsConstructor, Builder (+9 more)
 
-### Community 239 - "LicenseRunnerReport"
-Cohesion: 0.25
-Nodes (7): Component, Override, Slf4j, LicenseRunnerReport, ILicenseRunnerReportService, CloudService, RpcResultDTO
+### Community 240 - "ReturnSwapflowInfo"
+Cohesion: 0.17
+Nodes (16): Accessors, Data, KeySequence, TableName, ReturnSwapflow, Accessors, Data, KeySequence (+8 more)
 
 ### Community 241 - "TfGzbCheckModel"
 Cohesion: 0.18
 Nodes (12): Accessors, Data, TfGzbCheckModel, CloudService, PageInfo, RpcResultDTO, TfGzbCheckService, CloudComponent (+4 more)
 
-### Community 242 - "RuleBaseServiceImpl.java"
-Cohesion: 0.03
-Nodes (91): Accessors, Data, RuleBaseFundRelateModelTemp, Accessors, Data, RuleBaseOperateDetailInfoModel, CloudService, PageInfo (+83 more)
+### Community 242 - "MontResultUnionTempModel"
+Cohesion: 0.17
+Nodes (15): Accessors, Data, TableName, MontResultUnionTempModel, Accessors, Data, KeySequence, TableName (+7 more)
 
 ### Community 243 - "BenchmarkService"
 Cohesion: 0.14
-Nodes (6): BenchmarkInfoModel, Accessors, Data, BenchmarkService, CloudService, RpcResultDTO
+Nodes (9): BenchmarkClassModel, Accessors, Data, BenchmarkInfoModel, Accessors, Data, BenchmarkService, CloudService (+1 more)
 
-### Community 244 - "FinancialProductInfoServiceImpl"
-Cohesion: 0.16
-Nodes (16): FinancialProductInfo, Accessors, Data, TableName, FinancialProductInfoMapper, Mapper, Repository, Select (+8 more)
+### Community 244 - "LicenseRunnerSubject"
+Cohesion: 0.26
+Nodes (7): ILicenseRunnerFundService, CloudService, RpcResultDTO, Component, Override, Slf4j, LicenseRunnerSubject
 
-### Community 245 - "FundCycleModel"
-Cohesion: 0.30
-Nodes (7): FundCycleModel, Accessors, Data, FundCycleService, CloudService, PageInfo, RpcResultDTO
+### Community 245 - ".success"
+Cohesion: 0.17
+Nodes (14): FundCycleModel, Accessors, Data, FundCycleService, CloudService, PageInfo, RpcResultDTO, FundCycleServiceImpl (+6 more)
 
 ### Community 246 - "RulePlanServiceImpl.java"
 Cohesion: 0.13
 Nodes (18): HistoricalRuleResponse, Data, Data, PlanExclRuleResponse, CloudService, PageInfo, RpcResultDTO, PlanExclRuleService (+10 more)
 
-### Community 247 - ".getByIdxCode"
-Cohesion: 0.07
-Nodes (37): Accessors, Data, MontDenoIndexCollectionModel, Accessors, Data, MontDenoIndexModel, Accessors, Data (+29 more)
+### Community 247 - "FrequencyModel"
+Cohesion: 0.10
+Nodes (16): Component, RpcResultDTO, PubFrequencyModule, FrequencyModule, Component, Slf4j, CloudComponent, Override (+8 more)
 
 ### Community 248 - "BondTypeModel"
 Cohesion: 0.13
@@ -1905,71 +1906,71 @@ Cohesion: 0.15
 Nodes (6): AbstractStreamExportService, JSONObject, PageInfo, RpcResultDTO, Slf4j, SuppressWarnings
 
 ### Community 250 - "InfoMybatisParameterUtils"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (12): InfoMybatisParameterUtils, Data, NoArgsConstructor, QueryWrapper, TableName, TmpValue, TmpValueMapper, TmpValueService (+4 more)
 
 ### Community 251 - "CondIndexInfo"
-Cohesion: 0.09
-Nodes (25): CondIndexClassService, CloudService, RpcResultDTO, Accessors, Data, RuleIdxModel, CondIndexInfo, Accessors (+17 more)
+Cohesion: 0.12
+Nodes (22): Accessors, Data, RuleIdxModel, CondIndexInfo, Accessors, Data, EqualsAndHashCode, TableName (+14 more)
 
 ### Community 252 - "IssrTypeInfoModel"
 Cohesion: 0.18
 Nodes (11): IssrTypeInfoModel, Accessors, Data, IssrTypeInfoService, CloudService, RpcResultDTO, IssrTypeInfoServiceImpl, CloudComponent (+3 more)
 
-### Community 253 - "ActualControllerModel"
-Cohesion: 0.17
-Nodes (13): ActualControllerModel, Accessors, Data, BatchActualControllerModel, Accessors, Data, ActualControllerService, CloudService (+5 more)
+### Community 253 - "ActualControllerServiceImpl.java"
+Cohesion: 0.10
+Nodes (28): ActualControllerModel, Accessors, Data, BatchActualControllerModel, Accessors, Data, ActualControllerService, CloudService (+20 more)
 
 ### Community 254 - "ResponseRpcFilter.java"
 Cohesion: 0.12
 Nodes (13): ApplicationContextAware, FilterContext, Override, Slf4j, ResponseRpcFilter, Logger, LogUtils, ApplicationContext (+5 more)
 
-### Community 255 - "RuleAutoCreateService"
-Cohesion: 0.13
-Nodes (15): Data, LiquidationRuleBindParam, CloudService, RpcResultDTO, RuleAutoCreateService, Data, MontResultPreBusinessDayModel, Data (+7 more)
+### Community 255 - "ContractDocResultServiceImpl"
+Cohesion: 0.07
+Nodes (35): ContractDocDimensionResultModel, Accessors, Data, ContractDocSaveReq, Accessors, Data, ContractDocSaveResultModel, Accessors (+27 more)
 
-### Community 256 - "PlanFund"
-Cohesion: 0.15
-Nodes (9): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanFund, PlanFundFieldHelper, Component (+1 more)
+### Community 256 - "EmailUtil2"
+Cohesion: 0.16
+Nodes (12): Builder, Data, MailRequest, ITestEmailController, CloudService, CloudComponent, Override, TestEmailController (+4 more)
 
-### Community 257 - "EmailTemplateBindModel"
-Cohesion: 0.18
-Nodes (11): EmailTemplateBindModel, Accessors, Data, EmailTemplateBindService, CloudService, RpcResultDTO, EmailTemplateBindServiceImpl, CloudComponent (+3 more)
+### Community 257 - "RepoPledgeInfoModel"
+Cohesion: 0.10
+Nodes (21): DownloadRepoPledgeInfoModel, Accessors, Data, ExchangeRepoPledgeInfoModel, Accessors, Data, Accessors, Data (+13 more)
 
 ### Community 258 - "TfOutFundHoldModel"
 Cohesion: 0.14
 Nodes (18): Accessors, Data, TfOutFundHoldModel, CloudService, RpcResultDTO, OutBaseDataService, Accessors, Data (+10 more)
 
-### Community 259 - "TfGzbModel"
-Cohesion: 0.17
-Nodes (12): Accessors, Data, TfGzbModel, CloudService, PageInfo, RpcResultDTO, TfGzbService, CloudComponent (+4 more)
+### Community 259 - "OpenIndexInfo"
+Cohesion: 0.10
+Nodes (26): Accessors, Data, KeySequence, TableName, OpenIndexData, Accessors, Data, KeySequence (+18 more)
 
 ### Community 260 - "ComplexConInfoModel"
-Cohesion: 0.17
-Nodes (10): ComplexAssertModel, Accessors, Data, ComplexConInfoModel, Accessors, Data, ComplexConInfoService, CloudService (+2 more)
+Cohesion: 0.11
+Nodes (22): ComplexAssertModel, Accessors, Data, ComplexConInfoModel, Accessors, Data, ComplexConInfoService, CloudService (+14 more)
 
-### Community 261 - "ReturnSwapFlowModel"
-Cohesion: 0.22
-Nodes (10): DownloadReturnSwapFlowModel, Accessors, Data, Accessors, Data, ReturnSwapFlowModel, CloudService, PageInfo (+2 more)
+### Community 261 - "AiPrompt"
+Cohesion: 0.29
+Nodes (9): AiPrompt, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, AiPromptMapper, Mapper (+1 more)
 
-### Community 262 - "OpenIndexInfoModel"
-Cohesion: 0.20
-Nodes (9): Accessors, Data, OpenIndexInfoModel, CloudService, PageInfo, RpcResultDTO, OpenIndexInfoService, Data (+1 more)
-
-### Community 263 - "InstCreditModel"
+### Community 262 - "FundTreeRelaInfoModel"
 Cohesion: 0.12
-Nodes (21): InstCreditModel, Accessors, Data, InstCreditService, CloudService, PageInfo, RpcResultDTO, InstCredit (+13 more)
+Nodes (13): FundTreeRelaInfoModel, Accessors, Data, FundTreeRelaInfoService, CloudService, PageInfo, RpcResultDTO, FundInfoStreamExportService (+5 more)
+
+### Community 263 - "RuleBaseClass"
+Cohesion: 0.18
+Nodes (13): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleBaseClass, Component, Slf4j (+5 more)
 
 ### Community 264 - "ZxMonitorResultsModel"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (16): Accessors, Data, ZxMonitorResultsModel, CloudService, PageInfo, RpcResultDTO, ZxMonitorResultsService, Mapper (+8 more)
 
-### Community 265 - "FinancialProductModel"
-Cohesion: 0.17
-Nodes (11): DownloadFinancialProductModel, Accessors, Data, FinancialProductModel, Accessors, Data, Override, FinancialProductService (+3 more)
+### Community 265 - "PromptModel"
+Cohesion: 0.15
+Nodes (12): DownloadPromptModel, Accessors, Data, Accessors, Data, PromptModel, Data, PromptOperateModel (+4 more)
 
 ### Community 266 - "TestPromptManage"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (12): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, TestPrompt, Component, Slf4j (+4 more)
 
 ### Community 267 - "AbstractXmlPojo"
@@ -1977,16 +1978,20 @@ Cohesion: 0.10
 Nodes (6): ConvertHelper, ConvertHelper, AbstractXmlPojo, Document, Override, IXpath
 
 ### Community 268 - "ServiceResult"
-Cohesion: 0.09
-Nodes (7): Override, PageInfo, RpcResultDTO, ServiceResult, CloudFunction, CloudService, TrusteeInterfaceAccountService
+Cohesion: 0.10
+Nodes (6): ServiceResult, CloudFunction, CloudService, CloudFunction, CloudService, TrusteeInterfaceAccountService
 
 ### Community 269 - "Task"
 Cohesion: 0.14
 Nodes (11): After, Before, ConcurrentStopWatch, Logger, Override, run(), Task, Pointcut (+3 more)
 
-### Community 271 - "LicenseRunnerColumn.java"
+### Community 270 - "RefinanceInfoServiceImpl"
 Cohesion: 0.14
-Nodes (15): CustomSourceColumn, Accessors, Data, KeySequence, TableName, CustomColumnManage, Component, Slf4j (+7 more)
+Nodes (16): DownloadRefinanceInfoModel, Accessors, Data, Accessors, Data, RefinanceInfoModel, CloudService, PageInfo (+8 more)
+
+### Community 271 - "ComplianceMonitoringLogModel"
+Cohesion: 0.18
+Nodes (12): ComplianceMonitoringLogModel, Data, KeySequence, TableName, ComplianceMonitoringLogService, CloudService, PageInfo, RpcResultDTO (+4 more)
 
 ### Community 272 - "DownloadIndexElemModel"
 Cohesion: 0.23
@@ -2001,260 +2006,260 @@ Cohesion: 0.14
 Nodes (17): InstructionQuickInfoModel, Accessors, Data, InstructionQuickInfoService, CloudService, PageInfo, RpcResultDTO, InstructionQuickInfo (+9 more)
 
 ### Community 275 - "IssrTypeCodeInfoModel"
-Cohesion: 0.13
-Nodes (14): DownloadIssrTypeCodeInfoModel, Accessors, Data, IssrTypeCodeInfoModel, IssrTypeCodeInfoService, CloudService, PageInfo, RpcResultDTO (+6 more)
+Cohesion: 0.18
+Nodes (10): DownloadIssrTypeCodeInfoModel, Accessors, Data, IssrTypeCodeInfoModel, Accessors, Data, IssrTypeCodeInfoService, CloudService (+2 more)
 
-### Community 276 - "SysParameterModel"
-Cohesion: 0.05
-Nodes (34): Accessors, Data, SysParameterModel, CacheEvict, CloudComponent, ICeCacheService, Override, RpcResultDTO (+26 more)
+### Community 276 - "FundNavInfoModel"
+Cohesion: 0.15
+Nodes (15): DownloadFundNavInfoModel, Accessors, Data, FundNavInfoModel, FundNavInfoService, CloudService, PageInfo, RpcResultDTO (+7 more)
 
 ### Community 277 - "RealTimeTradePushManage"
-Cohesion: 0.20
-Nodes (9): ClientConfig, Component, ResponseEntity, RestTemplate, Slf4j, RealTimeTradePushManage, ReadLock, ReentrantReadWriteLock (+1 more)
+Cohesion: 0.19
+Nodes (10): ClientConfig, Component, HttpHeaders, ResponseEntity, RestTemplate, Slf4j, RealTimeTradePushManage, ReadLock (+2 more)
 
-### Community 278 - "InstructionReq"
-Cohesion: 0.13
-Nodes (19): FileInstructionInfoModel, Accessors, Data, IncomeVoucherDataModel, Data, InstructionPledgeInfoModel, Accessors, Data (+11 more)
+### Community 278 - "CreditTypeInfoModel"
+Cohesion: 0.19
+Nodes (12): CreditCollectionModel, Accessors, Data, CreditTypeInfoModel, Accessors, Data, CreditTypeInfoService, CloudService (+4 more)
 
 ### Community 279 - "RedisConnectionConfiguration"
 Cohesion: 0.14
 Nodes (11): ConnectionInfo, ObjectProvider, RedisClusterConfiguration, RedisNode, RedisProperties, RedisSentinelConfiguration, RedisStandaloneConfiguration, RedisConnectionConfiguration (+3 more)
 
-### Community 280 - "StockInvestInfo"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, StockInvestInfo, Mapper, Repository, StockInvestInfoMapper
+### Community 280 - "RuleEventListener"
+Cohesion: 0.39
+Nodes (4): Component, EventListener, Slf4j, RuleEventListener
 
-### Community 281 - "FrequencyServiceImpl"
-Cohesion: 0.20
-Nodes (10): Frequency, Accessors, Data, KeySequence, TableName, FrequencyMapper, FrequencyServiceImpl, CloudComponent (+2 more)
+### Community 281 - "RuleCalcResultServiceImpl"
+Cohesion: 0.17
+Nodes (15): Accessors, Data, KeySequence, TableName, RuleCalcResult, Mapper, Repository, Select (+7 more)
 
-### Community 282 - "FundHoldRiskInfo"
-Cohesion: 0.07
-Nodes (12): FundHoldRiskInfo, TableName, FundHoldRiskInfoManager, Component, FundHoldRiskInfoMapper, Mapper, Repository, FundHoldRiskInfoServiceImpl (+4 more)
-
-### Community 283 - "CounterPartyTypeCodeInfoModify"
-Cohesion: 0.20
-Nodes (9): CounterPartyTypeCodeInfoModify, Accessors, Data, KeySequence, Override, TableName, CounterPartyTypeCodeInfoModifyMapper, Mapper (+1 more)
+### Community 283 - "MajorAssetSubjectModel"
+Cohesion: 0.10
+Nodes (24): Accessors, Data, KeySequence, TableName, MajorAssetSubjectModel, CrossOrigin, RestController, Slf4j (+16 more)
 
 ### Community 284 - "IndexModel"
-Cohesion: 0.33
-Nodes (8): IndexModel, Accessors, Data, IndexInfoServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO
+Cohesion: 0.21
+Nodes (10): IndexModel, Accessors, Data, PageInfo, RpcResultDTO, IndexInfoServiceImpl, CloudComponent, Override (+2 more)
 
 ### Community 285 - "PlanExclRule"
+Cohesion: 0.29
+Nodes (9): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanExclRule, Mapper, Repository (+1 more)
+
+### Community 286 - "CtNonstandardInfo"
+Cohesion: 0.20
+Nodes (12): CtNonstandardInfo, Accessors, Data, EqualsAndHashCode, TableName, CtNonstandardInfoManager, Component, Slf4j (+4 more)
+
+### Community 287 - "BondQuoteModel"
 Cohesion: 0.17
-Nodes (14): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanExclRule, Component, PlanExclRuleManage (+6 more)
-
-### Community 286 - "TradeCounterServiceImpl"
-Cohesion: 0.35
-Nodes (5): CloudComponent, Override, RpcResultDTO, Slf4j, TradeCounterServiceImpl
-
-### Community 287 - "CtAccountEquity"
-Cohesion: 0.14
-Nodes (17): CtAccountEquity, Accessors, Data, EqualsAndHashCode, TableName, CtAccountEquityMapper, Mapper, Repository (+9 more)
+Nodes (14): BondQuoteEchartModel, Accessors, Data, BondQuoteModel, Accessors, Data, BondQuoteService, CloudService (+6 more)
 
 ### Community 288 - "PubModuStarter"
 Cohesion: 0.30
 Nodes (9): EnableLicenseCenter, CloudApplication, ComponentScan, EnableAspectJAutoProxy, EnableCloudDataSource, MapperScan, Slf4j, PubModuStarter (+1 more)
 
-### Community 289 - "DimDivideDetailServiceImpl"
-Cohesion: 0.25
-Nodes (7): DimDivideDetailServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, SneakyThrows, Transactional
+### Community 289 - "RuleFundDetailRelateManage.java"
+Cohesion: 0.05
+Nodes (43): Accessors, Data, MontActionCodeModel, Accessors, Data, MontClassModel, CloudService, RpcResultDTO (+35 more)
 
-### Community 290 - "Dict"
-Cohesion: 0.15
-Nodes (17): Accessors, Data, MontResultCompareLogModel, Accessors, Data, RuleBaseDraftModel, Accessors, Data (+9 more)
+### Community 290 - "StringUtils"
+Cohesion: 0.02
+Nodes (102): Assert, DateFormat, IDataset, IMockCalcService, FilterUtils, QueryWrapper, ClearEmptyUtil, StringUtil (+94 more)
 
-### Community 291 - "OpenIndexInfo"
+### Community 291 - "TpEmailtemplateBindServiceImpl"
 Cohesion: 0.17
-Nodes (18): Accessors, Data, KeySequence, TableName, OpenIndexData, Accessors, Data, KeySequence (+10 more)
+Nodes (14): Accessors, Data, KeySequence, TableName, TpEmailtemplateBind, Mapper, Repository, TpEmailtemplateBindMapper (+6 more)
 
-### Community 292 - "OpenIndexDataModel"
-Cohesion: 0.07
-Nodes (30): Data, OpenIndexDataModel, CloudService, PageInfo, RpcResultDTO, OpenIndexDataService, Component, SneakyThrows (+22 more)
+### Community 292 - "RelateFundResultModel"
+Cohesion: 0.18
+Nodes (12): Data, RelateFundResultModel, Data, RelateResultModel, CloudService, PageInfo, RpcResultDTO, RelateFundResultService (+4 more)
 
 ### Community 293 - "ManagerMember"
-Cohesion: 0.14
+Cohesion: 0.11
 Nodes (19): Accessors, Data, ManagerMemberModel, CloudService, RpcResultDTO, ManagerMemberService, Accessors, Data (+11 more)
 
-### Community 294 - "InstInnerCreditModel"
-Cohesion: 0.17
-Nodes (13): InstInnerCreditModel, Accessors, Data, InstInnerCreditService, CloudService, PageInfo, RpcResultDTO, InstInnerCreditServiceImpl (+5 more)
+### Community 294 - "FrequencyServiceImpl"
+Cohesion: 0.19
+Nodes (11): Frequency, Accessors, Data, KeySequence, TableName, FrequencyMapper, FrequencyServiceImpl, CloudComponent (+3 more)
 
 ### Community 295 - "PromptThreadConfig.java"
 Cohesion: 0.46
 Nodes (5): Bean, Configuration, Slf4j, TaskExecutor, PromptThreadConfig
 
-### Community 296 - ".streamExcelAction"
-Cohesion: 0.17
-Nodes (9): Override, PageInfo, RpcResultDTO, ExcelExportUtil, HttpServletResponse, FunctionalInterface, StreamDataProvider, SXSSFSheet (+1 more)
+### Community 296 - "FundAlertCloseLineInfoServiceImpl.java"
+Cohesion: 0.04
+Nodes (59): FundInfoModel, Override, PageInfo, RpcResultDTO, SneakyThrows, AutoBuildFundHelper, FundConpInfoConst, FundInfo (+51 more)
 
-### Community 297 - "FundQuoteModel"
+### Community 297 - "IndexQuoteModel"
+Cohesion: 0.17
+Nodes (14): IndexQuoteEchartModel, Accessors, Data, IndexQuoteModel, Accessors, Data, IndexQuoteService, CloudService (+6 more)
+
+### Community 298 - ".validateAndNormalize"
+Cohesion: 0.17
+Nodes (4): SqlQueryValidatorTest, SelectBody, SubSelect, WithItem
+
+### Community 299 - "RuleBaseService"
+Cohesion: 0.05
+Nodes (36): DownloadRuleBaseModel, Accessors, Data, Accessors, Data, RuleBaseInfoModel, CloudService, PageInfo (+28 more)
+
+### Community 300 - "RuleRemindInfo"
+Cohesion: 0.33
+Nodes (9): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleRemindInfo, Mapper, Repository (+1 more)
+
+### Community 301 - "InstructionTypeHandlerManage.java"
 Cohesion: 0.18
-Nodes (13): FundQuoteEchartModel, Accessors, Data, FundQuoteModel, Accessors, Data, FundQuoteService, CloudService (+5 more)
+Nodes (10): DefaultInstructionTypeHandler, Component, Override, InstructionTypeHandler, InstructionTypInfo, Data, Slf4j, InstructionTypeHandlerManage (+2 more)
 
-### Community 298 - "ActualControllerServiceImpl"
+### Community 302 - "OpenIndexDataModel"
 Cohesion: 0.17
-Nodes (15): ActualController, Accessors, Data, TableName, ActualControllerMapper, Mapper, Repository, ActualControllerServiceImpl (+7 more)
+Nodes (11): Data, OpenIndexDataModel, CloudService, PageInfo, RpcResultDTO, OpenIndexDataService, Override, PageInfo (+3 more)
 
-### Community 299 - "FrequencyModel"
-Cohesion: 0.13
-Nodes (11): Component, RpcResultDTO, PubFrequencyModule, FrequencyModule, Component, Slf4j, FrequencyModel, Data (+3 more)
+### Community 303 - "SqlQueryManage"
+Cohesion: 0.10
+Nodes (19): Data, SqlColumnModel, Data, SqlQueryResponse, CloudService, RpcResultDTO, SqlQueryService, Component (+11 more)
 
-### Community 300 - "InstRelateModify"
+### Community 304 - "LoanInfoModel"
+Cohesion: 0.11
+Nodes (19): DownloadLoanInfoModel, Accessors, Data, Accessors, Data, LoanInfoModel, CloudService, PageInfo (+11 more)
+
+### Community 305 - "DimDivideDetailServiceImpl.java"
 Cohesion: 0.16
-Nodes (13): InstRelateModify, Accessors, Data, KeySequence, TableName, InstRelateModifyMapper, Mapper, Repository (+5 more)
-
-### Community 301 - "TfGzbTemplateModel"
-Cohesion: 0.23
-Nodes (7): Accessors, Data, TfGzbTemplateModel, CloudService, PageInfo, RpcResultDTO, TfGzbTemplateService
-
-### Community 302 - "EmailUtil2"
-Cohesion: 0.14
-Nodes (15): DownloadEmailResultModel, Accessors, Data, Builder, Data, MailRequest, ITestEmailController, CloudService (+7 more)
-
-### Community 303 - "MontActionCode"
-Cohesion: 0.16
-Nodes (15): Accessors, Data, EqualsAndHashCode, TableName, MontActionCode, Mapper, Repository, MontActionCodeMapper (+7 more)
-
-### Community 304 - "RuleAutoStrategyInit"
-Cohesion: 0.20
-Nodes (9): Data, RuleAutoExpireModel, CloudService, RuleAutoHandleService, ApplicationContext, Component, Override, PostConstruct (+1 more)
-
-### Community 305 - "TpEmailtemplateBind"
-Cohesion: 0.31
-Nodes (8): Accessors, Data, KeySequence, TableName, TpEmailtemplateBind, Mapper, Repository, TpEmailtemplateBindMapper
+Nodes (15): DimDivideDetail, Accessors, Data, KeySequence, TableName, DimDivideDetailMapper, Mapper, Repository (+7 more)
 
 ### Community 306 - "ComplexConInfoServiceImpl"
-Cohesion: 0.12
-Nodes (10): ComTreeModel, Accessors, Data, ComplexConInfoServiceImpl, BaseMapper, CloudComponent, ICeCacheService, Slf4j (+2 more)
+Cohesion: 0.08
+Nodes (21): ComTreeModel, Accessors, Data, ComplexConInfo, Accessors, Data, EqualsAndHashCode, KeySequence (+13 more)
 
-### Community 307 - "RefinanceInfo"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, RefinanceInfo, Mapper, Repository, RefinanceInfoMapper
-
-### Community 308 - "WordModel"
+### Community 307 - "CeReportCalcProxyImpl.java"
 Cohesion: 0.17
-Nodes (13): CloudComponent, RuleMatchServiceImpl, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, WordModel (+5 more)
+Nodes (13): CeReportCalcProxyImpl, Override, RpcResultDTO, Service, Slf4j, Accessors, Data, KeySequence (+5 more)
 
-### Community 309 - "MonitorResultsServiceImpl.java"
-Cohesion: 0.02
-Nodes (102): CurrentTaskObjResDTO, DistributedLock, FilterFundIdsModel, Data, Component, SysParameterModule, DimTypeConst, PromptOperateTypeConst (+94 more)
+### Community 308 - "MetaData"
+Cohesion: 0.10
+Nodes (11): DataPacket, Override, XStreamAlias, Override, XStreamAlias, MetaData, AtomUtil, Logger (+3 more)
+
+### Community 309 - "DataRepAa0903"
+Cohesion: 0.18
+Nodes (11): IndexSetDataAa0903, Override, Slf4j, StandardCalcRetData, DataRepAa0903, Accessors, Data, EqualsAndHashCode (+3 more)
 
 ### Community 310 - "DetailEnum"
+Cohesion: 0.09
+Nodes (24): DetailEnum, EIGHTEEN, EIGHTH, ELEVEN, FIFTEEN, FIFTH, FIRST, FOURTEEN (+16 more)
+
+### Community 311 - "CounterPartyTypeInfoServiceImpl"
+Cohesion: 0.19
+Nodes (13): CounterPartyTypeInfo, Accessors, Data, KeySequence, TableName, CounterPartyTypeInfoMapper, Mapper, Repository (+5 more)
+
+### Community 312 - "FundTypeAuthModel"
 Cohesion: 0.07
-Nodes (31): Documented, Retention, Target, RuleFundRelateAnno, DetailEnum, EIGHTEEN, EIGHTH, ELEVEN (+23 more)
+Nodes (32): FundTypeAuthModel, Accessors, Data, FundTypeAuthService, CloudService, PageInfo, RpcResultDTO, FundTypeAuth (+24 more)
 
-### Community 311 - "CounterPartyTypeInfoModel"
-Cohesion: 0.12
-Nodes (19): CounterPartyTypeInfoModel, Accessors, Data, CounterPartyTypeInfoService, CloudService, RpcResultDTO, CounterPartyTypeInfo, Accessors (+11 more)
-
-### Community 312 - "FundTypeAuthServiceImpl"
-Cohesion: 0.22
-Nodes (6): FundTypeAuthServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, Transactional
-
-### Community 313 - "FundAuthority"
-Cohesion: 0.17
-Nodes (14): FundAuthority, Accessors, Data, EqualsAndHashCode, KeySequence, Override, TableName, FundAuthorityManage (+6 more)
+### Community 313 - "GuangFaDataReceiver"
+Cohesion: 0.18
+Nodes (6): GuangFaDataReceiver, HttpServletRequest, PostMapping, RequestMapping, RestController, Slf4j
 
 ### Community 314 - "DimensionalityClassServiceImpl"
-Cohesion: 0.19
-Nodes (13): DimensionalityClass, Accessors, Data, KeySequence, TableName, DimensionalityClassMapper, Mapper, Repository (+5 more)
-
-### Community 315 - "BusinessInitiator"
 Cohesion: 0.16
-Nodes (13): ApplicationListener, BusinessEvent, ContextRefreshedEvent, BusinessInitiator, Component, KeyValue, Override, Slf4j (+5 more)
+Nodes (16): DimensionFilterModel, Accessors, Data, DimensionalityClass, Accessors, Data, KeySequence, TableName (+8 more)
 
-### Community 316 - "HsHuToolUtils"
-Cohesion: 0.11
-Nodes (11): DocumentBuilder, InputSource, HsFactorySupport, DocumentBuilderFactory, SAXParserFactory, HsHuToolUtils, Document, Node (+3 more)
+### Community 315 - "RuleBaseMapper"
+Cohesion: 0.07
+Nodes (30): Accessors, Data, MontDenoIndexCollectionModel, Accessors, Data, MontDenoIndexModel, Accessors, Data (+22 more)
 
-### Community 317 - ".doMockCalcParallel"
-Cohesion: 0.13
-Nodes (14): IMockCalcService, Data, MockCalcData, Data, MockCalcParallelReq, Data, RuleCalcResultResp, HttpServletRequest (+6 more)
+### Community 316 - "ProcessManageService"
+Cohesion: 0.19
+Nodes (9): Accessors, Data, ProcessFormReqModel, CloudService, FormInfoResDTO, OperationLogResDTO, PageInfo, RpcResultDTO (+1 more)
 
-### Community 318 - "FundTypeAuthModel"
-Cohesion: 0.20
-Nodes (9): FundTypeAuthModel, Accessors, Data, CloudService, PageInfo, FundTypeAuthService, CloudService, PageInfo (+1 more)
+### Community 317 - ".parse"
+Cohesion: 0.02
+Nodes (62): IMonitorRuleCalcService, Accessors, Data, PushComplexRuleModel, BindRuleBaseModel, Accessors, Data, CheckRelateModel (+54 more)
+
+### Community 318 - "MonitorResultsModel"
+Cohesion: 0.18
+Nodes (13): DownloadOldMonitorResultModel, Accessors, Data, Accessors, Data, MonDisposeTypeModel, Accessors, Data (+5 more)
 
 ### Community 319 - "DictSerialize"
 Cohesion: 0.12
 Nodes (13): BigDecimalSerializerToString, JsonGenerator, Override, SerializerProvider, SneakyThrows, DictSerialize, JsonGenerator, SerializerProvider (+5 more)
 
-### Community 320 - "ModuleVerifyServiceImpl.java"
+### Community 320 - "ModuleVerifyServiceImpl"
 Cohesion: 0.06
 Nodes (36): ApplicationArguments, ApplicationRunner, Accessors, Data, ModuleVerifyModel, CloudService, RpcResultDTO, Data (+28 more)
 
-### Community 321 - "MySqlInjector.java"
-Cohesion: 0.16
-Nodes (12): AbstractMethod, DefaultSqlInjector, HsInsert, MappedStatement, Override, SuppressWarnings, TableInfo, AbstractMethod (+4 more)
+### Community 321 - "HsInsert.java"
+Cohesion: 0.31
+Nodes (6): AbstractMethod, HsInsert, MappedStatement, Override, SuppressWarnings, TableInfo
 
-### Community 322 - "BondQuoteModel"
-Cohesion: 0.25
-Nodes (10): BondQuoteEchartModel, Accessors, Data, BondQuoteModel, Accessors, Data, BondQuoteService, CloudService (+2 more)
+### Community 322 - "RuleBaseServiceImpl"
+Cohesion: 0.04
+Nodes (56): Accessors, Data, RuleBaseKeyWordModelTemp, Accessors, Data, RuleBaseMatchModel, Accessors, Data (+48 more)
 
-### Community 323 - "IndexQuoteModel"
-Cohesion: 0.17
-Nodes (14): IndexQuoteEchartModel, Accessors, Data, IndexQuoteModel, Accessors, Data, IndexQuoteService, CloudService (+6 more)
+### Community 323 - "TfGzbSubj"
+Cohesion: 0.24
+Nodes (10): Accessors, Data, KeySequence, TfGzbSubj, Component, Slf4j, TfGzbSubjManager, Mapper (+2 more)
 
-### Community 324 - "ContractRequest"
-Cohesion: 0.18
-Nodes (13): ContractAssetRequest, Accessors, Data, ContractModel, Accessors, Data, ContractRequest, Accessors (+5 more)
+### Community 324 - "LicenseRunnerColumn.java"
+Cohesion: 0.14
+Nodes (15): CustomSourceColumn, Accessors, Data, KeySequence, TableName, CustomColumnManage, Component, Slf4j (+7 more)
 
-### Community 325 - "CreditTypeInfo"
-Cohesion: 0.12
-Nodes (16): CreditTreeModel, Accessors, Data, Override, CreditTypeInfo, Accessors, Data, KeySequence (+8 more)
-
-### Community 326 - "ExportKey"
+### Community 325 - "ModelEmptyAspect.java"
 Cohesion: 0.07
-Nodes (32): DownloadRuleBaseApprovalModel, Accessors, Data, CloudService, PageInfo, RpcResultDTO, RuleBaseApprovalQueryService, CloudComponent (+24 more)
+Nodes (23): Around, Aspect, Component, Pointcut, ProceedingJoinPoint, Slf4j, ModelEmptyAspect, ExcelImport (+15 more)
 
-### Community 327 - "CreditTypeCodeInfoModel"
-Cohesion: 0.18
-Nodes (9): CreditTypeCodeInfoModel, Accessors, Data, CreditTypeCodeInfoService, CloudService, PageInfo, RpcResultDTO, Accessors (+1 more)
+### Community 326 - "TfGzbTemplateServiceImpl"
+Cohesion: 0.20
+Nodes (8): Accessors, Data, TfGzbTemplateWithColModel, CloudComponent, Override, PageInfo, RpcResultDTO, TfGzbTemplateServiceImpl
+
+### Community 327 - "TsysSubTrans"
+Cohesion: 0.20
+Nodes (11): Data, TableName, TsysSubTrans, TsysSubTransMapper, Service, TargetDataSource, TsysSubTransServiceImpl, Component (+3 more)
 
 ### Community 328 - "ContractInfo"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (13): ContractInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ContractInfoManage, Component (+5 more)
 
-### Community 330 - "RuleCalcResultServiceImpl"
-Cohesion: 0.17
-Nodes (15): Accessors, Data, KeySequence, TableName, RuleCalcResult, Mapper, Repository, Select (+7 more)
+### Community 329 - "BondLendInfoModel"
+Cohesion: 0.12
+Nodes (17): BondLendInfoModel, Accessors, Data, BondLendInfoService, CloudService, PageInfo, RpcResultDTO, Override (+9 more)
+
+### Community 330 - "RuleFundRelateManage.java"
+Cohesion: 0.26
+Nodes (5): RpcResultDTO, CommonUtils, LambdaQueryWrapper, LambdaUpdateWrapper, SFunction
 
 ### Community 331 - "BenchmarkServiceImpl"
-Cohesion: 0.17
-Nodes (12): BenchmarkClassModel, Accessors, Data, BenchmarkComponentListModel, Accessors, Data, BenchmarkModel, Accessors (+4 more)
+Cohesion: 0.23
+Nodes (5): BenchmarkServiceImpl, CloudComponent, Override, RpcResultDTO, Slf4j
 
 ### Community 332 - "JedisConnectionConfiguration.java"
 Cohesion: 0.21
 Nodes (12): Bean, Configuration, JedisClientConfiguration, JedisPoolConfig, ObjectProvider, Pool, RedisClusterConfiguration, RedisProperties (+4 more)
 
-### Community 333 - "IssrTypeInfo"
-Cohesion: 0.25
-Nodes (11): IssrTypeInfo, Accessors, Data, KeySequence, TableName, IssrTypeInfoManage, Component, Slf4j (+3 more)
+### Community 333 - "SecurityOperateInfo"
+Cohesion: 0.05
+Nodes (40): BondInfoModel, Accessors, Data, Override, DownloadBondInfoModel, Accessors, Data, BondInfoService (+32 more)
 
-### Community 334 - "FutureQuoteModel"
-Cohesion: 0.18
-Nodes (13): FutureQuoteEchartModel, Accessors, Data, FutureQuoteModel, Accessors, Data, FutureQuoteService, CloudService (+5 more)
+### Community 334 - "InstructionSecurity"
+Cohesion: 0.20
+Nodes (10): InstructionSecurity, Accessors, Data, TableName, IncomeCertificateHandler, Component, Override, InstructionSecurityMapper (+2 more)
 
 ### Community 335 - "PromptBuildHasAlertHandler.java"
 Cohesion: 0.12
 Nodes (13): PromptFailCauseEnum, CANNOT_MATCH_TRANSMISSION_FREQUENCY, RESTRICTED_LIQUIDITY, WARNING_TYPE, PromptFailCauseEnum, CANNOT_MATCH_TRANSMISSION_FREQUENCY, RESTRICTED_LIQUIDITY, WARNING_TYPE (+5 more)
 
-### Community 336 - "RuleBaseClass"
+### Community 336 - "FundConfirmDateService"
+Cohesion: 0.09
+Nodes (23): FundConfirmDateModel, Accessors, Data, FundConfirmDateService, CloudService, PageInfo, RpcResultDTO, FundConfirmDateInfo (+15 more)
+
+### Community 337 - "TbizSwapDetailInfo"
+Cohesion: 0.21
+Nodes (11): Data, TableName, TbizSwapDetailInfo, Service, TbizSwapDetailInfoManage, Mapper, Repository, TbizSwapDetailInfoMapper (+3 more)
+
+### Community 338 - "MontResultCompareLog"
 Cohesion: 0.18
-Nodes (13): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleBaseClass, Component, Slf4j (+5 more)
+Nodes (14): Accessors, AllArgsConstructor, Builder, Data, KeySequence, NoArgsConstructor, TableName, MontResultCompareLog (+6 more)
 
-### Community 337 - "CreditTypeInfoModel"
-Cohesion: 0.19
-Nodes (12): CreditCollectionModel, Accessors, Data, CreditTypeInfoModel, Accessors, Data, CreditTypeInfoService, CloudService (+4 more)
-
-### Community 338 - "ResultCompareQueryModel"
-Cohesion: 0.04
-Nodes (59): Accessors, Data, MontResultCompareModel, Accessors, Data, ResultCompareQueryModel, CloudService, PageInfo (+51 more)
-
-### Community 339 - "AiPromptServiceImpl.java"
+### Community 339 - "TmInvestpoolsecuinfo"
 Cohesion: 0.17
-Nodes (15): AiPrompt, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, AiPromptMapper, Mapper (+7 more)
+Nodes (11): Accessors, Data, KeySequence, TableName, TmInvestpoolsecuinfo, Service, TmInvestpoolsecuinfoManage, Mapper (+3 more)
 
 ### Community 340 - "MontThrsTypeEnum"
 Cohesion: 0.11
@@ -2264,49 +2269,49 @@ Nodes (19): Getter, MontThrsTypeEnum, CONTAINS_14, DISABLE_4, GREATER_MIN_LESS_O
 Cohesion: 0.13
 Nodes (9): CloudComponent, Slf4j, MailServiceImpl, EmailUtil, HttpServletRequest, SuppressWarnings, JavaMailSender, MimeMessage (+1 more)
 
-### Community 342 - "SubInfoService.java"
-Cohesion: 0.25
-Nodes (7): CloudService, PageInfo, RpcResultDTO, SubInfoService, Accessors, Data, SqlModel
+### Community 342 - ".executeQuery"
+Cohesion: 0.28
+Nodes (7): Data, EqualsAndHashCode, SqlQueryReq, Override, Component, SqlQueryValidator, SqlQueryManageTest
 
 ### Community 343 - "FtpUtil"
-Cohesion: 0.22
+Cohesion: 0.21
 Nodes (5): FtpUtil, Data, FTPClient, Resource, Slf4j
 
-### Community 344 - "BondInnerCreditService"
-Cohesion: 0.18
-Nodes (10): DownloadBondInnerCreditModel, Accessors, Data, BondInnerCreditService, CloudService, PageInfo, RpcResultDTO, DownloadInstInnerCreditModel (+2 more)
+### Community 344 - "TfGzbTemplateModel"
+Cohesion: 0.23
+Nodes (7): Accessors, Data, TfGzbTemplateModel, CloudService, PageInfo, RpcResultDTO, TfGzbTemplateService
 
-### Community 345 - "PromptService"
+### Community 345 - "DataRepAa1508"
+Cohesion: 0.10
+Nodes (18): DataRepAa1508, Accessors, AllArgsConstructor, Builder, Data, NoArgsConstructor, Override, DataRepAa1510 (+10 more)
+
+### Community 346 - "TMailsendmessageModel"
+Cohesion: 0.13
+Nodes (17): Accessors, Data, ManagerModel, Accessors, Data, ManagerModel, Accessors, Data (+9 more)
+
+### Community 347 - "TradeCounterServiceImpl"
+Cohesion: 0.08
+Nodes (26): Accessors, Data, TradeCounterModel, Accessors, Data, TradeCounterParamModel, Accessors, Data (+18 more)
+
+### Community 348 - "TmSpecialRemark"
+Cohesion: 0.19
+Nodes (10): Data, KeySequence, Override, TableName, TmSpecialRemark, Component, TmSpecialRemarkManage, Mapper (+2 more)
+
+### Community 349 - "ReturnIRSBalanceModel"
+Cohesion: 0.21
+Nodes (12): Accessors, Data, EqualsAndHashCode, TableName, ReturnIRSBalanceModel, CloudService, PageInfo, RpcResultDTO (+4 more)
+
+### Community 350 - "ComplexOperateInfoModel"
 Cohesion: 0.15
-Nodes (9): DownloadPromptModel, Accessors, Data, Data, PromptOperateModel, CloudService, PageInfo, RpcResultDTO (+1 more)
-
-### Community 346 - "MontIndexModel"
-Cohesion: 0.12
-Nodes (16): Accessors, Data, MontIndexModel, CloudService, PageInfo, RpcResultDTO, MontIndexService, Component (+8 more)
-
-### Community 347 - "RpcResultDTO"
-Cohesion: 0.25
-Nodes (5): Override, PageInfo, RpcResultDTO, SneakyThrows, Transactional
-
-### Community 348 - "ReportFundRelate"
-Cohesion: 0.31
-Nodes (8): Accessors, Data, KeySequence, TableName, ReportFundRelate, Mapper, Repository, ReportFundRelateMapper
-
-### Community 349 - "RelateResultModel"
-Cohesion: 0.36
-Nodes (6): Data, RelateResultModel, CloudService, PageInfo, RpcResultDTO, RelateResultService
-
-### Community 350 - "CondIndexParam"
-Cohesion: 0.16
-Nodes (14): CondIndexParam, Accessors, Data, EqualsAndHashCode, TableName, CondIndexParamMapper, Mapper, Repository (+6 more)
+Nodes (12): ComplexOperateInfoModel, Accessors, Data, CloudService, PageInfo, RpcResultDTO, Override, PageInfo (+4 more)
 
 ### Community 351 - "SnowflakeIdCommWorker"
 Cohesion: 0.20
 Nodes (10): IdentifierGenerator, Component, IDbService, Override, Slf4j, MybatisGenerator, Autowired, Component (+2 more)
 
-### Community 352 - "ComplexConInfo"
-Cohesion: 0.18
-Nodes (10): ComplexConInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ComplexConInfoMapper, Mapper (+2 more)
+### Community 352 - "InvestpoolSecuParamModel"
+Cohesion: 0.20
+Nodes (10): DownloadInvestpoolSecuInfoModel, Accessors, Data, InvestpoolSecuParamModel, Accessors, Data, InvestpoolStreamExportService, Component (+2 more)
 
 ### Community 353 - "FundTreeInfoService"
 Cohesion: 0.22
@@ -2316,237 +2321,233 @@ Nodes (7): FundTreeInfoModel, Accessors, Data, FundTreeInfoService, CloudService
 Cohesion: 0.24
 Nodes (7): Accessors, Data, SubProPmapModel, CloudService, PageInfo, RpcResultDTO, SubProPmapService
 
-### Community 355 - "FundHoldSharesModel"
-Cohesion: 0.22
-Nodes (10): FundHoldSharesModel, Accessors, Data, FundHoldSharesOutsideSingle, Accessors, Data, CtFundHoldSharesService, CloudService (+2 more)
+### Community 355 - "UnifiedDiff"
+Cohesion: 0.18
+Nodes (3): UnifiedDiff, Logger, UnifiedDiffWriter
 
 ### Community 356 - "IndexElemWeightParamModel"
-Cohesion: 0.18
-Nodes (13): IndexElemWeightModel, Accessors, Data, IndexElemWeightParamModel, Accessors, Data, IndexelemweightService, CloudService (+5 more)
+Cohesion: 0.24
+Nodes (10): IndexElemWeightModel, Accessors, Data, IndexElemWeightParamModel, Accessors, Data, IndexelemweightService, CloudService (+2 more)
 
-### Community 357 - "RefinanceInfoModel"
-Cohesion: 0.21
-Nodes (10): DownloadRefinanceInfoModel, Accessors, Data, Accessors, Data, RefinanceInfoModel, CloudService, PageInfo (+2 more)
-
-### Community 358 - "MonitorResultsModel"
-Cohesion: 0.13
-Nodes (18): DownloadOldMonitorResultModel, Accessors, Data, Accessors, Data, MonDisposeTypeModel, Accessors, Data (+10 more)
-
-### Community 359 - "ReturnSwapflowInfo"
+### Community 357 - "ForwardBalanceServiceImpl.java"
 Cohesion: 0.17
-Nodes (16): Accessors, Data, KeySequence, TableName, ReturnSwapflow, Accessors, Data, KeySequence (+8 more)
+Nodes (12): FundHelper, Component, ForwardBalanceManage, Component, ForwardBalanceServiceImpl, CloudComponent, FundInfoModel, Override (+4 more)
 
-### Community 360 - "OptionOtcBalance"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, OptionOtcBalance, Mapper, Repository, OptionOtcBalanceMapper
+### Community 358 - "OldMonitorResultsServiceImpl"
+Cohesion: 0.07
+Nodes (34): Accessors, Data, TableName, MonDisposeType, Accessors, Data, TableName, MonitorResults (+26 more)
 
-### Community 361 - "LocalDateUtils"
-Cohesion: 0.06
-Nodes (7): Slf4j, LocalDateUtils, DataRepAa1701, Data, Override, Slf4j, SubReportDataAa1701
+### Community 359 - "TmPromptStatistics"
+Cohesion: 0.24
+Nodes (11): Accessors, Data, KeySequence, TableName, TmPromptStatistics, Component, Slf4j, TmPromptStatisticsManage (+3 more)
 
-### Community 362 - "FinancialInfoModel"
-Cohesion: 0.23
-Nodes (8): FinancialInfoModel, Accessors, Data, FinancialInfoService, CloudService, RpcResultDTO, Override, RpcResultDTO
+### Community 360 - "OptionOtcBalanceServiceImpl"
+Cohesion: 0.24
+Nodes (9): DownloadOptionOtcBalanceModel, Accessors, Data, CloudComponent, Override, PageInfo, RpcResultDTO, SneakyThrows (+1 more)
+
+### Community 361 - "SecurityPoolModify"
+Cohesion: 0.11
+Nodes (19): CreditTypeCodeInfoModify, Accessors, Data, KeySequence, TableName, CreditTypeCodeInfoMapper, Mapper, Repository (+11 more)
+
+### Community 362 - "StockInvestInfoServiceImpl"
+Cohesion: 0.24
+Nodes (8): CloudComponent, ICeCacheService, Override, PageInfo, RpcResultDTO, Transactional, StockInvestInfoServiceImpl, RpcResultDTO
 
 ### Community 363 - "OperateDetailInfoServiceImpl.java"
-Cohesion: 0.14
-Nodes (18): DetailQueryModel, Data, CloudService, RpcResultDTO, OperateDetailInfoService, Accessors, Data, KeySequence (+10 more)
+Cohesion: 0.12
+Nodes (22): DetailQueryModel, Data, Data, OperateDetailInfoModel, Data, OperateInfoModel, CloudService, RpcResultDTO (+14 more)
 
-### Community 364 - "CreditAssetBalanceModel"
-Cohesion: 0.23
-Nodes (10): CreditAssetBalanceModel, Accessors, Data, DownloadCreditBalanceModel, Accessors, Data, CreditAssetBalanceService, CloudService (+2 more)
+### Community 364 - "DepositInfo"
+Cohesion: 0.25
+Nodes (10): DepositInfo, Accessors, Data, EqualsAndHashCode, TableName, DepositInfoMapper, Mapper, Repository (+2 more)
 
 ### Community 365 - "ProcessFundServiceImpl"
 Cohesion: 0.18
 Nodes (13): Accessors, Data, ProcessFundTableModel, CloudComponent, Override, PageInfo, RpcResultDTO, Service (+5 more)
 
-### Community 366 - "FundInfoStreamExportService.java"
-Cohesion: 0.14
-Nodes (14): HorizontalAlignment, HSSFColor, ColumnModel, Accessors, AllArgsConstructor, Data, NoArgsConstructor, CellStyle (+6 more)
+### Community 366 - "RuleCaclModel"
+Cohesion: 0.12
+Nodes (19): Data, KeySequence, TableName, RuleCaclModel, CloudService, PageInfo, RpcResultDTO, RuleCalcImportService (+11 more)
 
-### Community 367 - "FundOpenInfoModel"
-Cohesion: 0.16
-Nodes (14): FundOpenInfoModel, Accessors, Data, FundOpenInfoService, CloudService, PageInfo, RpcResultDTO, FundOpenInfoServiceImpl (+6 more)
+### Community 367 - "SecurityTypeEnum"
+Cohesion: 0.12
+Nodes (13): SecurityTypeEnum, BOND_INVESTMENT, BOND_LENDING, DEPOSIT, EQUITY_INVESTMENT, FUTURES_CONTRACT, INTEREST_RATE_SWAP, NON_EXISTENT_SECURITY (+5 more)
 
 ### Community 368 - "LicenseManageProvider"
-Cohesion: 0.09
-Nodes (20): Data, TableName, TpIncrementList, Update, TpIncrementListMapper, Override, PageInfo, RpcResultDTO (+12 more)
+Cohesion: 0.13
+Nodes (15): Override, PageInfo, RpcResultDTO, Service, Slf4j, LicenseManageProvider, CloudService, PageInfo (+7 more)
 
 ### Community 369 - "SnowflakeInitiator"
 Cohesion: 0.21
 Nodes (11): AllArgsConstructor, Autowired, Component, Data, NoArgsConstructor, RedisTemplate, Scheduled, Slf4j (+3 more)
 
-### Community 370 - "PlanFundModify"
-Cohesion: 0.19
-Nodes (12): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanFundModify, Mapper, Repository (+4 more)
+### Community 370 - "OdsNotNull"
+Cohesion: 0.22
+Nodes (11): Data, TableName, TbizOptionInfoModel, Data, TableName, TbizSwapInfoModel, Documented, NonNull (+3 more)
 
 ### Community 371 - "FundHoldInfoServiceImpl.java"
 Cohesion: 0.08
 Nodes (31): DownloadFundHoldInfoModel, Accessors, Data, FundHoldInfoModel, Accessors, Data, FundHoldInfoRetModel, Accessors (+23 more)
 
-### Community 372 - "ReturnIRSBalanceModel"
-Cohesion: 0.21
-Nodes (12): Accessors, Data, EqualsAndHashCode, TableName, ReturnIRSBalanceModel, CloudService, PageInfo, RpcResultDTO (+4 more)
+### Community 372 - "BondInnerCreditModel"
+Cohesion: 0.26
+Nodes (7): BondInnerCreditModel, Accessors, Data, BondInnerCreditService, CloudService, PageInfo, RpcResultDTO
 
 ### Community 373 - "ReturnSwapFlowBDModel"
-Cohesion: 0.22
-Nodes (10): DownloadReturnSwapFlowBDModel, Accessors, Data, Accessors, Data, ReturnSwapFlowBDModel, CloudService, PageInfo (+2 more)
+Cohesion: 0.12
+Nodes (15): DownloadReturnSwapFlowBDModel, Accessors, Data, Accessors, Data, ReturnSwapFlowBDModel, CloudService, PageInfo (+7 more)
 
-### Community 374 - "ReturnSwapFlow"
-Cohesion: 0.24
-Nodes (11): Accessors, Data, EqualsAndHashCode, TableName, ReturnSwapFlow, Mapper, Repository, ReturnSwapFlowInfoMapper (+3 more)
+### Community 374 - "DepositBalanceModel"
+Cohesion: 0.23
+Nodes (10): DepositBalanceModel, Accessors, Data, DownloadDepositBalanceModel, Accessors, Data, DepositBalanceService, CloudService (+2 more)
 
-### Community 375 - "FundCloseInfoModel"
-Cohesion: 0.27
-Nodes (7): FundCloseInfoModel, Accessors, Data, FundClsoeInfoService, CloudService, PageInfo, RpcResultDTO
+### Community 375 - ".parseExcelForFile"
+Cohesion: 0.17
+Nodes (8): ImportMajorAssetNewModel, Accessors, Data, ExcelParser, Cell, Log4j2, MultipartFile, SneakyThrows
 
 ### Community 376 - "RuleSrcFundRelateService"
 Cohesion: 0.21
 Nodes (6): Accessors, Data, RuleSrcFundRelateModel, CloudService, RpcResultDTO, RuleSrcFundRelateService
 
-### Community 377 - "WordModelResponse"
-Cohesion: 0.18
-Nodes (12): DescModel, Data, Accessors, Data, WordModelResponse, CloudService, RpcResultDTO, WordService (+4 more)
+### Community 377 - ".cutInParameter"
+Cohesion: 0.10
+Nodes (16): Override, PageInfo, RpcResultDTO, SneakyThrows, Override, PageInfo, RpcResultDTO, SneakyThrows (+8 more)
 
-### Community 378 - "TmInvestpoolsecuinfo"
-Cohesion: 0.17
-Nodes (11): Accessors, Data, KeySequence, TableName, TmInvestpoolsecuinfo, Service, TmInvestpoolsecuinfoManage, Mapper (+3 more)
+### Community 378 - "RepoPledgeInfoServiceImpl"
+Cohesion: 0.19
+Nodes (13): Accessors, Data, EqualsAndHashCode, TableName, RepoInfo, Mapper, Repository, RepoInfoMapper (+5 more)
 
-### Community 379 - "IssrTypeCodeInfoModify"
-Cohesion: 0.14
-Nodes (12): IssrTypeCodeInfoModify, Accessors, Data, KeySequence, Override, TableName, IssrTypeCodeInfoMapper, Mapper (+4 more)
+### Community 379 - "RuleBaseMontIndexParamModelList"
+Cohesion: 0.27
+Nodes (8): Accessors, Data, RuleBaseMontIndexParamModelList, Accessors, Data, RuleBaseMontIndexParamModelTemp, Accessors, Data
 
-### Community 380 - "TmSpecialRemark"
-Cohesion: 0.21
-Nodes (10): Data, KeySequence, Override, TableName, TmSpecialRemark, Component, TmSpecialRemarkManage, Mapper (+2 more)
+### Community 380 - "RepoBalanceModel"
+Cohesion: 0.15
+Nodes (14): DownloadRepoBalanceModel, Accessors, Data, Accessors, Data, RepoBalanceModel, CloudService, PageInfo (+6 more)
 
 ### Community 381 - "RuleFundDetailRelateTemp"
-Cohesion: 0.20
-Nodes (12): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleFundDetailRelateTemp, Mapper, Repository (+4 more)
+Cohesion: 0.12
+Nodes (17): Accessors, Data, RuleFundDetailRelateTempModel, CloudService, RuleFundDetailRelateTempService, Accessors, Data, EqualsAndHashCode (+9 more)
 
-### Community 382 - "TmpValueService"
-Cohesion: 0.15
-Nodes (10): Bean, Configuration, TmpValueService, MontMybatisConfiguration, Data, NoArgsConstructor, TableName, TmpValue (+2 more)
-
-### Community 383 - "TbizSwapDetailInfo"
-Cohesion: 0.21
-Nodes (11): Data, TableName, TbizSwapDetailInfo, Service, TbizSwapDetailInfoManage, Mapper, Repository, TbizSwapDetailInfoMapper (+3 more)
-
-### Community 384 - "RuleRecordDetailModel"
+### Community 382 - "MontMybatisParameterUtils"
 Cohesion: 0.10
-Nodes (24): Data, KeySequence, TableName, RuleAnalysisRecordModel, Data, KeySequence, TableName, RuleRecordDetailModel (+16 more)
+Nodes (14): Bean, Configuration, TmpValueService, MontMybatisConfiguration, Data, Deprecated, NoArgsConstructor, QueryWrapper (+6 more)
 
-### Community 385 - "ForwardBalanceServiceImpl.java"
-Cohesion: 0.07
-Nodes (33): ForwardBalanceModel, ForwardRequest, ForwardBalanceService, CloudService, PageInfo, RpcResultDTO, FundHelper, Component (+25 more)
+### Community 383 - "SubInfo"
+Cohesion: 0.14
+Nodes (17): Data, KeySequence, TableName, SubInfo, Data, TableName, VifGzbInfo, CloudService (+9 more)
 
-### Community 386 - "ManagerRiskCtrlModel"
+### Community 384 - "InstRelateModify"
+Cohesion: 0.18
+Nodes (13): InstRelateModify, Accessors, Data, KeySequence, TableName, InstRelateModifyMapper, Mapper, Repository (+5 more)
+
+### Community 385 - "RuleCalcRecord"
+Cohesion: 0.29
+Nodes (9): Accessors, Data, KeySequence, TableName, RuleCalcRecord, Mapper, Repository, Select (+1 more)
+
+### Community 386 - "FundHoldInfo"
+Cohesion: 0.25
+Nodes (11): FundCycleMapper, Mapper, Repository, FundHoldInfo, Accessors, Data, KeySequence, TableName (+3 more)
+
+### Community 387 - "ComplexOperateInfo"
+Cohesion: 0.21
+Nodes (12): ComplexOperateInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ComplexOperateInfoManage, Component (+4 more)
+
+### Community 388 - "MontResultQueryTypeEnum"
+Cohesion: 0.17
+Nodes (12): MontResultQueryTypeEnum, ALERT_HIS_SELECT, CALC_QUERY, DTL_NORMAL, DTL_OLD, DTL_SUPPER, HOME_PAGE, HZ_DTL (+4 more)
+
+### Community 389 - "ManagerRiskCtrlModel"
 Cohesion: 0.23
 Nodes (10): Accessors, Data, ManagerRiskCtrlModel, CloudService, PageInfo, RpcResultDTO, ManagerRiskCtrlService, Accessors (+2 more)
 
-### Community 387 - "DimensionalityClassService"
-Cohesion: 0.26
-Nodes (6): DimensionInfoModel, Accessors, Data, DimensionalityClassService, CloudService, RpcResultDTO
-
-### Community 388 - "MontResultQueryWrapperBuilder"
-Cohesion: 0.25
-Nodes (5): Component, QueryWrapper, Slf4j, SneakyThrows, MontResultQueryWrapperBuilder
-
-### Community 389 - "DepositBalanceModel"
-Cohesion: 0.23
-Nodes (10): DepositBalanceModel, Accessors, Data, DownloadDepositBalanceModel, Accessors, Data, DepositBalanceService, CloudService (+2 more)
-
-### Community 390 - "IncomeVoucherflowInfo"
-Cohesion: 0.17
-Nodes (16): IncomeVoucherflowInfo, Accessors, Data, KeySequence, TableName, InstructionFlow, Accessors, Data (+8 more)
-
-### Community 391 - "RepoBalanceModel"
-Cohesion: 0.23
-Nodes (10): DownloadRepoBalanceModel, Accessors, Data, Accessors, Data, RepoBalanceModel, CloudService, PageInfo (+2 more)
-
-### Community 392 - "TfGzbTemplate"
-Cohesion: 0.23
-Nodes (10): Accessors, Data, KeySequence, TfGzbTemplate, Component, PageInfo, TfGzbTemplateMange, Mapper (+2 more)
-
-### Community 393 - "TsysSubTrans"
-Cohesion: 0.20
-Nodes (11): Data, TableName, TsysSubTrans, TsysSubTransMapper, Service, TargetDataSource, TsysSubTransServiceImpl, Component (+3 more)
-
-### Community 394 - "RuleCreateDetailServiceImpl"
-Cohesion: 0.08
-Nodes (16): Accessors, Data, RuleCreateDetailModel, CloudService, PageInfo, RpcResultDTO, RuleCreateDetailService, SneakyThrows (+8 more)
-
-### Community 395 - "ProcessEmailResultServiceImpl.java"
-Cohesion: 0.13
-Nodes (22): Accessors, Data, ProcessEmailResultTableModel, CloudComponent, Override, PageInfo, RpcResultDTO, Service (+14 more)
-
-### Community 396 - "SqlColumnModel"
-Cohesion: 0.13
-Nodes (16): Data, SqlColumnModel, Data, SqlQueryResponse, CloudService, RpcResultDTO, SqlQueryService, ResultSet (+8 more)
-
-### Community 397 - "TmPromptStatistics"
+### Community 390 - "RuleScriptController.java"
 Cohesion: 0.24
-Nodes (11): Accessors, Data, KeySequence, TableName, TmPromptStatistics, Component, Slf4j, TmPromptStatisticsManage (+3 more)
+Nodes (10): GenerateRuleScriptRequest, Data, GenerateRuleScriptResponse, Data, Logger, PostMapping, RequestMapping, RestController (+2 more)
+
+### Community 391 - "InstIndustryModel"
+Cohesion: 0.21
+Nodes (10): InstIndustryModel, Accessors, Data, InstIndustryService, CloudService, PageInfo, RpcResultDTO, Override (+2 more)
+
+### Community 392 - "CreditTypeInfo"
+Cohesion: 0.19
+Nodes (12): CreditTypeInfo, Accessors, Data, KeySequence, TableName, CreditTypeInfoMapper, Mapper, Repository (+4 more)
+
+### Community 393 - "InstructionTypeAbsHandler"
+Cohesion: 0.21
+Nodes (7): BeanNameAware, BankInterBondDistributionHandler, Component, Override, InstructionTypeAbsHandler, Override, Slf4j
+
+### Community 394 - "CeMontModule"
+Cohesion: 0.16
+Nodes (13): CeMontModule, Component, ICeMontService, IRuleBaseCalcService, Slf4j, FundRuleController, RequestMapping, RestController (+5 more)
+
+### Community 395 - "PenetrateDataModel"
+Cohesion: 0.17
+Nodes (16): FundNavInfoModel, Accessors, Data, Accessors, Data, PenetrateDataModel, CtFundNavInfoService, CloudService (+8 more)
+
+### Community 397 - "ReturnDataVO"
+Cohesion: 0.19
+Nodes (7): InvestLimitReq, Data, InvestScaleReq, Data, Data, ReturnDataVO, PostMapping
 
 ### Community 398 - "RuleBaseCheckModel"
 Cohesion: 0.21
 Nodes (10): Accessors, Data, RuleBaseCheckModel, CloudService, PageInfo, RpcResultDTO, RuleBaseCheckService, Override (+2 more)
 
-### Community 399 - "OperateInfo"
-Cohesion: 0.09
-Nodes (26): CloudService, PageInfo, RpcResultDTO, OperateInfoService, Accessors, Data, KeySequence, TableName (+18 more)
+### Community 399 - "TradeTypeTreeModel"
+Cohesion: 0.11
+Nodes (18): Accessors, Data, Override, TradeTypeTreeModel, CloudService, RpcResultDTO, TradeTypeInfoService, Accessors (+10 more)
 
 ### Community 400 - "ContractComplex"
-Cohesion: 0.26
+Cohesion: 0.23
 Nodes (12): ContractComplex, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ContractComplexManage, Component (+4 more)
 
-### Community 401 - "RuleBaseVerifyServiceImpl.java"
-Cohesion: 0.06
-Nodes (45): StringUtil, CloudService, MontClassService, MontClassModel, DownloadRuleBaseVerifyModel, Accessors, Data, CloudService (+37 more)
+### Community 401 - "CondIndexInfoModel"
+Cohesion: 0.23
+Nodes (10): CondIndexInfoModel, Accessors, Data, CondIndexParamModel, Accessors, Data, CondIndexParamService, CloudService (+2 more)
 
 ### Community 402 - "TmInvestpoolsecuinfoModify"
 Cohesion: 0.21
 Nodes (11): Accessors, Data, KeySequence, Override, TableName, TmInvestpoolsecuinfoModify, Service, TmInvestpoolsecuinfoModifyManage (+3 more)
 
-### Community 403 - "TpStampinfo"
-Cohesion: 0.17
-Nodes (16): Accessors, Data, KeySequence, TableName, TpStampContent, Accessors, Data, KeySequence (+8 more)
+### Community 403 - "LicenseRunnerReport"
+Cohesion: 0.25
+Nodes (7): Component, Override, Slf4j, LicenseRunnerReport, ILicenseRunnerReportService, CloudService, RpcResultDTO
 
-### Community 404 - "MontClassModel"
-Cohesion: 0.20
-Nodes (10): Accessors, Data, MontClassModel, Deprecated, RpcResultDTO, CloudComponent, MontClassModel, Override (+2 more)
+### Community 404 - "AccountEquity"
+Cohesion: 0.35
+Nodes (8): AccountEquity, Data, TableName, AccountEquityManage, Service, AccountEquityMapper, Mapper, Repository
 
-### Community 405 - ".splitComplexTemp"
-Cohesion: 0.16
-Nodes (10): AllArgsConstructor, Data, NoArgsConstructor, SplitData, SplitRecallResponseModel, Data, SplitRequestModel, AiPromptService (+2 more)
+### Community 405 - "FundHoldShare"
+Cohesion: 0.35
+Nodes (8): FundHoldShare, Data, TableName, FundHoldShareManage, Service, FundHoldShareMapper, Mapper, Repository
 
-### Community 406 - "FundTypeModel"
-Cohesion: 0.20
-Nodes (9): FundTypeModel, Accessors, Data, CloudService, PageInfo, RpcResultDTO, Override, PageInfo (+1 more)
+### Community 406 - "CalcSubSqlReport.java"
+Cohesion: 0.09
+Nodes (19): RpcResultDTO, Slf4j, IndexSetParam, Accessors, Data, KeySequence, TableName, IndexSetParamMapper (+11 more)
 
-### Community 407 - ".success"
-Cohesion: 0.21
-Nodes (9): FundCycleServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j, SneakyThrows, Transactional (+1 more)
+### Community 407 - "OperateInfoParam"
+Cohesion: 0.13
+Nodes (18): CloudService, PageInfo, RpcResultDTO, OperateInfoService, CloudComponent, JSONObject, Override, PageInfo (+10 more)
 
 ### Community 408 - "AbstractXmlPojo"
 Cohesion: 0.17
 Nodes (3): AbstractXmlPojo, Document, IXpath
 
-### Community 409 - "PlanInfo"
-Cohesion: 0.23
-Nodes (11): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanInfo, Component, PlanInfoManage (+3 more)
+### Community 409 - "PlanMappingHelper"
+Cohesion: 0.12
+Nodes (14): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanInfo, PlanFundFieldHelper, Component (+6 more)
 
-### Community 410 - "RealFundInfo"
-Cohesion: 0.19
-Nodes (14): Accessors, Data, KeySequence, TableName, RealFundInfo, Mapper, Repository, RealFundInfoMapper (+6 more)
+### Community 410 - "FundMybatisParameterClean"
+Cohesion: 0.12
+Nodes (18): Connection, InnerInterceptor, Interceptor, Invocation, Log4j2, Override, SqlInterceptorOnUseTmpValue, FundMybatisParameterClean (+10 more)
 
 ### Community 411 - "WebAutoConfiguration.java"
 Cohesion: 0.31
 Nodes (10): AutoConfigureBefore, ConditionalOnClass, ConditionalOnProperty, DependsOn, Indexed, Bean, Configuration, WebAutoConfiguration (+2 more)
 
-### Community 412 - "UnifiedDiff"
-Cohesion: 0.19
-Nodes (3): UnifiedDiff, Logger, UnifiedDiffWriter
+### Community 412 - "RuleDescMappingServiceImpl"
+Cohesion: 0.10
+Nodes (25): ErrorRuleDescMappingModel, Accessors, Data, Accessors, Data, RuleDescMappingModel, CloudService, PageInfo (+17 more)
 
 ### Community 413 - "BondInvestBalance"
 Cohesion: 0.36
@@ -2556,81 +2557,81 @@ Nodes (8): BondInvestBalance, Accessors, Data, EqualsAndHashCode, TableName, Bon
 Cohesion: 0.36
 Nodes (8): BondLendBalance, Accessors, Data, EqualsAndHashCode, TableName, BondLendBalanceMapper, Mapper, Repository
 
-### Community 415 - "BondLendBalanceModel"
-Cohesion: 0.23
-Nodes (10): BondLendBalanceModel, Accessors, Data, DownloadBondLendBalanceModel, Accessors, Data, BondLendBalanceService, CloudService (+2 more)
+### Community 415 - "TradeCounter"
+Cohesion: 0.35
+Nodes (8): Data, TableName, TradeCounter, Service, TradeCounterManage, Mapper, Repository, TradeCounterMapper
 
-### Community 416 - "IncomeVoucherInfoInfoModel"
-Cohesion: 0.27
-Nodes (6): IncomeVoucherInfoInfoModel, Override, IncomeVoucherInfoInfoService, CloudService, PageInfo, RpcResultDTO
+### Community 416 - "TfGzbTemplateColServiceImpl.java"
+Cohesion: 0.22
+Nodes (9): Data, TfGzbTemplateColModel, CloudService, RpcResultDTO, TfGzbTemplateColService, CloudComponent, Override, RpcResultDTO (+1 more)
 
-### Community 417 - "InvestpoolSecuParamModel"
-Cohesion: 0.20
-Nodes (10): DownloadInvestpoolSecuInfoModel, Accessors, Data, InvestpoolSecuParamModel, Accessors, Data, InvestpoolStreamExportService, Component (+2 more)
-
-### Community 418 - "BaseConfig"
-Cohesion: 0.14
-Nodes (18): BaseConfigModel, Data, BaseConfigService, CloudService, RpcResultDTO, BaseConfig, Accessors, Data (+10 more)
-
-### Community 419 - "TfGzbTemplateCol"
-Cohesion: 0.10
-Nodes (19): Data, TfGzbTemplateColModel, CloudService, RpcResultDTO, TfGzbTemplateColService, Data, KeySequence, Override (+11 more)
-
-### Community 420 - "DownloadMarginBalanceModel"
+### Community 417 - "DownloadMarginBalanceModel"
 Cohesion: 0.23
 Nodes (10): DownloadMarginBalanceModel, Accessors, Data, Accessors, Data, MarginBalanceModel, CloudService, PageInfo (+2 more)
 
-### Community 421 - "TfGzbAutoLog"
-Cohesion: 0.11
-Nodes (18): Accessors, Data, TfGzbAutoLogModel, CloudService, RpcResultDTO, TfGzbAutoLogService, Data, KeySequence (+10 more)
+### Community 418 - "BaseConfig"
+Cohesion: 0.19
+Nodes (13): BaseConfig, Accessors, Data, KeySequence, TableName, BaseConfigMapper, Mapper, Repository (+5 more)
 
-### Community 422 - "ILicenseRunnerMontService"
-Cohesion: 0.15
-Nodes (11): ILicenseRunnerMontService, CloudService, RpcResultDTO, Component, Override, Slf4j, LicenseRunnerIndex, Component (+3 more)
-
-### Community 423 - "WorkFlowRequestTableServicesFactory.java"
-Cohesion: 0.39
-Nodes (6): Component, PageInfo, PostConstruct, RpcResultDTO, T, WorkFlowRequestTableServicesFactory
-
-### Community 424 - "CounterPartyCollectionModel"
-Cohesion: 0.83
-Nodes (3): CounterPartyCollectionModel, Accessors, Data
-
-### Community 425 - "TbHkstockconnectModel"
-Cohesion: 0.33
-Nodes (7): Accessors, Data, TbHkstockconnectModel, HkStockConnectService, CloudService, PageInfo, RpcResultDTO
-
-### Community 426 - "RepoInfo"
+### Community 419 - "TfGzbTemplateCol"
 Cohesion: 0.17
-Nodes (14): CloudComponent, Override, PageInfo, RpcResultDTO, SneakyThrows, RepoBalanceServiceImpl, Accessors, Data (+6 more)
+Nodes (10): Data, KeySequence, Override, TfGzbTemplateCol, Component, TfGzbTemplateColMange, Mapper, Repository (+2 more)
 
-### Community 427 - "ProcessAssetServiceImpl"
-Cohesion: 0.20
-Nodes (12): Accessors, Data, ProcessAssetTableModel, CloudComponent, Override, PageInfo, RpcResultDTO, Service (+4 more)
+### Community 420 - "PlanFundModify"
+Cohesion: 0.18
+Nodes (12): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, PlanFundModify, Mapper, Repository (+4 more)
 
-### Community 428 - "ContractSpiltDimModel"
+### Community 421 - "TfGzbAutoLog"
+Cohesion: 0.15
+Nodes (12): Data, KeySequence, Override, TableName, TfGzbAutoLog, Mapper, Repository, TfGzbAutoLogMapper (+4 more)
+
+### Community 422 - "FundHoldSharesModel"
+Cohesion: 0.22
+Nodes (10): FundHoldSharesModel, Accessors, Data, FundHoldSharesOutsideSingle, Accessors, Data, CtFundHoldSharesService, CloudService (+2 more)
+
+### Community 423 - "TfGzbTemplate"
+Cohesion: 0.25
+Nodes (10): Accessors, Data, KeySequence, TfGzbTemplate, Component, PageInfo, TfGzbTemplateMange, Mapper (+2 more)
+
+### Community 424 - "FundAlertCloseLineGrade"
 Cohesion: 0.16
-Nodes (15): ContractSpiltDimModel, Accessors, Data, ContractSpiltDim, Accessors, Data, EqualsAndHashCode, KeySequence (+7 more)
+Nodes (15): FundAlertCloseLineGrade, Accessors, Data, KeySequence, TableName, FundAlertCloseLineGradeManage, Component, Slf4j (+7 more)
 
-### Community 429 - "FundConpInfoTransferModel"
-Cohesion: 0.20
-Nodes (10): FundConpInfoTransferModel, Data, FundContactsController, HttpServletRequest, PostMapping, RequestMapping, RestController, Slf4j (+2 more)
+### Community 425 - "BenchmarkComponentListModel"
+Cohesion: 0.39
+Nodes (6): BenchmarkComponentListModel, Accessors, Data, BenchmarkComponentModel, Accessors, Data
 
-### Community 430 - "WFTaskManage"
+### Community 426 - "WordModelResponse"
+Cohesion: 0.21
+Nodes (10): DescModel, Data, Accessors, Data, WordModelResponse, CloudService, RpcResultDTO, WordService (+2 more)
+
+### Community 427 - "RuleBatchImportServiceImpl"
 Cohesion: 0.24
-Nodes (6): Component, FindTodoTasksInDTO, TodoTaskResDTO, WFResourceTypeService, WFTaskService, WFTaskManage
+Nodes (7): CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j, SneakyThrows, RuleBatchImportServiceImpl
 
-### Community 431 - "PromptMapper"
-Cohesion: 0.36
-Nodes (6): Data, PromptGroup, Mapper, Repository, Select, PromptMapper
+### Community 428 - "ContractSpiltDim"
+Cohesion: 0.26
+Nodes (12): ContractSpiltDim, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ContractSpiltDimManage, Component (+4 more)
 
-### Community 432 - "MarginBalance"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, MarginBalance, Mapper, Repository, MarginBalanceMapper
-
-### Community 433 - "oldsystemmodu/interfacemanage/aop/OuterInterfaceAspect.java"
+### Community 429 - "oldsystemmodu/interfacemanage/aop/OuterInterfaceAspect.java"
 Cohesion: 0.24
 Nodes (10): Around, Aspect, Component, ProceedingJoinPoint, ReturnInfo, Slf4j, OuterInterfaceAspect, InterfaceManageService (+2 more)
+
+### Community 430 - "CounterPartyTypeInfoModel"
+Cohesion: 0.30
+Nodes (6): CounterPartyTypeInfoModel, Accessors, Data, CounterPartyTypeInfoService, CloudService, RpcResultDTO
+
+### Community 431 - "FundOutside"
+Cohesion: 0.24
+Nodes (10): FundOutside, Accessors, Data, KeySequence, TableName, FundOutsideInfoManage, Component, FundOutsideMapper (+2 more)
+
+### Community 432 - "InstructionInfoController.java"
+Cohesion: 0.14
+Nodes (15): ConfigurationProperties, Controller, InstructionInfoController, CrossOrigin, HttpServletRequest, HttpServletResponse, MultipartFile, RequestMapping (+7 more)
+
+### Community 433 - "RuleRemindInfoService"
+Cohesion: 0.29
+Nodes (6): Data, RuleRemindInfoModel, CloudService, PageInfo, RpcResultDTO, RuleRemindInfoService
 
 ### Community 434 - "AutoBuildFundModel"
 Cohesion: 0.24
@@ -2640,313 +2641,305 @@ Nodes (10): AutoBuildFundListModel, Accessors, Data, AutoBuildFundModel, Accesso
 Cohesion: 0.24
 Nodes (9): AdjustMustFlagModel, Data, CtFundHoldTargetModel, Accessors, Data, CtFundHoldTargetService, CloudService, PageInfo (+1 more)
 
-### Community 436 - "BenchmarkServiceImpl.java"
-Cohesion: 0.22
-Nodes (7): BenchmarkNodeTypeEnum, FIRST, ZERO, Getter, CloudComponent, Slf4j, RichTextXssInterceptor
-
-### Community 437 - "FundConfirmDateServiceImpl"
-Cohesion: 0.09
-Nodes (21): FundConfirmDateModel, Accessors, Data, CloudService, PageInfo, RpcResultDTO, FundConfirmDateInfo, Accessors (+13 more)
+### Community 437 - "CtFundCodeMap"
+Cohesion: 0.11
+Nodes (20): CtFundCodeMapService, CloudService, RpcResultDTO, CtFundCodeMap, Accessors, AllArgsConstructor, Builder, Data (+12 more)
 
 ### Community 438 - "IndexElem"
 Cohesion: 0.36
 Nodes (8): IndexElem, Accessors, Data, EqualsAndHashCode, TableName, IndexElemMapper, Mapper, Repository
 
-### Community 439 - "FundTreeDimInfoModel"
-Cohesion: 0.24
-Nodes (8): FundTreeDimInfoModel, Accessors, Data, FundTreeDimInfoService, CloudService, RpcResultDTO, Override, RpcResultDTO
+### Community 439 - "InstructmentInfo"
+Cohesion: 0.20
+Nodes (8): InstructmentInfo, Accessors, Data, KeySequence, TableName, BankInterRepoHandler, Component, Override
 
-### Community 440 - "NonTradingDays"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, NonTradingDays, Mapper, Repository, NonTradingDaysMapper
+### Community 440 - "ReturnSwapFlowInfoServiceImpl"
+Cohesion: 0.10
+Nodes (24): DownloadReturnSwapFlowInfoModel, Accessors, Data, Accessors, Data, ReturnSwapFlowInfoModel, CloudService, PageInfo (+16 more)
 
-### Community 441 - "FundAuthorityModify"
-Cohesion: 0.21
-Nodes (10): FundAuthorityModify, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, FundAuthorityModifyMapper, Mapper (+2 more)
+### Community 441 - "MontResultCompare"
+Cohesion: 0.18
+Nodes (12): Accessors, AllArgsConstructor, Builder, Data, KeySequence, NoArgsConstructor, TableName, MontResultCompare (+4 more)
 
-### Community 442 - "FundMybatisParameterClean"
-Cohesion: 0.12
-Nodes (18): Connection, InnerInterceptor, Interceptor, Invocation, Log4j2, Override, SqlInterceptorOnUseTmpValue, FundMybatisParameterClean (+10 more)
+### Community 442 - "TpEmailTemplateSpecialBindModel"
+Cohesion: 0.29
+Nodes (7): Accessors, Data, TpEmailTemplateSpecialBindModel, CloudService, PageInfo, RpcResultDTO, TpEmailtemplateBindService
 
-### Community 443 - "IndexSetDate"
-Cohesion: 0.31
-Nodes (8): IndexSetDate, Accessors, Data, KeySequence, TableName, IndexSetDateMapper, Mapper, Repository
+### Community 443 - "HistoryInfoModel"
+Cohesion: 0.26
+Nodes (8): HistoryInfoModel, Data, HistorySearchReq, Data, HistoryInfoService, CloudService, PageInfo, RpcResultDTO
 
-### Community 444 - "FundHoldInfo"
-Cohesion: 0.25
-Nodes (11): FundCycleMapper, Mapper, Repository, FundHoldInfo, Accessors, Data, KeySequence, TableName (+3 more)
-
-### Community 445 - "TpEmailTemplateSpecialBindModel"
-Cohesion: 0.16
-Nodes (13): Accessors, Data, TpEmailTemplateSpecialBindModel, CloudService, PageInfo, RpcResultDTO, TpEmailtemplateBindService, CloudComponent (+5 more)
-
-### Community 446 - "MontSqlExecutorImpl.java"
-Cohesion: 0.24
-Nodes (8): CloudService, MontSqlExecutor, CloudComponent, JdbcTemplate, Override, Pattern, Slf4j, MontSqlExecutorImpl
-
-### Community 447 - "SqlQueryManage"
+### Community 444 - "ReturnSwapFlowModel"
 Cohesion: 0.13
-Nodes (12): Data, EqualsAndHashCode, SqlQueryReq, Component, DataSource, Slf4j, SqlQueryManage, SqlQueryDialect (+4 more)
+Nodes (15): DownloadReturnSwapFlowModel, Accessors, Data, Accessors, Data, ReturnSwapFlowModel, CloudService, PageInfo (+7 more)
 
-### Community 448 - "ComplianceMonitoringLogModel"
-Cohesion: 0.16
-Nodes (14): ComplianceMonitoringLogModel, Data, KeySequence, TableName, ComplianceMonitoringMapper, Mapper, Repository, Select (+6 more)
+### Community 445 - "TestRule"
+Cohesion: 0.24
+Nodes (10): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, TestRule, Component, Mapper (+2 more)
 
-### Community 449 - "EquityCapital"
-Cohesion: 0.36
-Nodes (8): EquityCapital, Accessors, Data, EqualsAndHashCode, TableName, EquityCapitalMapper, Mapper, Repository
+### Community 446 - "FundContactController.java"
+Cohesion: 0.09
+Nodes (10): FundConpInfoTransferModel, Data, FundContactController, PostMapping, RequestMapping, RestController, Slf4j, Data (+2 more)
 
-### Community 450 - "MajorAsset"
+### Community 447 - "MajorAsset"
 Cohesion: 0.25
 Nodes (11): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, MajorAsset, Component, MajorAssetManage (+3 more)
 
-### Community 451 - "ReturnDataVO"
-Cohesion: 0.19
-Nodes (7): InvestLimitReq, Data, InvestScaleReq, Data, Data, ReturnDataVO, PostMapping
+### Community 448 - "ParameterManage"
+Cohesion: 0.24
+Nodes (7): EmailSendRateLimiter, Component, RedisTemplate, Cacheable, Component, SneakyThrows, ParameterManage
+
+### Community 449 - "SftpUtils"
+Cohesion: 0.22
+Nodes (6): ChannelSftp, Component, MultipartFile, Slf4j, SftpUtils, LsEntry
+
+### Community 450 - "FinancialInfoServiceImpl.java"
+Cohesion: 0.15
+Nodes (18): FinancialInfoModel, Accessors, Data, FinancialInfoService, CloudService, RpcResultDTO, FinancialInfo, Accessors (+10 more)
+
+### Community 451 - "OutsideFundReadStatusReq"
+Cohesion: 0.25
+Nodes (4): Accessors, Data, EqualsAndHashCode, OutsideFundReadStatusReq
 
 ### Community 452 - "NonTradingDaysModel"
+Cohesion: 0.33
+Nodes (7): Accessors, Data, NonTradingDaysModel, CloudService, PageInfo, RpcResultDTO, NonTradingDaysService
+
+### Community 453 - "AutoBuildFund"
 Cohesion: 0.21
-Nodes (10): Accessors, Data, NonTradingDaysModel, CloudService, PageInfo, RpcResultDTO, NonTradingDaysService, Override (+2 more)
+Nodes (12): AutoBuildFund, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, AutoBuildFundMapper, Mapper (+4 more)
 
-### Community 453 - "ReflectUtils"
-Cohesion: 0.16
-Nodes (5): Around, Method, ProceedingJoinPoint, Method, ReflectUtils
+### Community 454 - "InstCapitalModel"
+Cohesion: 0.30
+Nodes (7): InstCapitalModel, Accessors, Data, InstCapitalService, CloudService, PageInfo, RpcResultDTO
 
-### Community 454 - "DepositInfo"
-Cohesion: 0.25
-Nodes (10): DepositInfo, Accessors, Data, EqualsAndHashCode, TableName, DepositInfoMapper, Mapper, Repository (+2 more)
+### Community 455 - "InstFinaIndexModel"
+Cohesion: 0.30
+Nodes (7): InstFinaIndexModel, Accessors, Data, InstFinaIndexService, CloudService, PageInfo, RpcResultDTO
 
-### Community 455 - "RuleCalcRecord"
-Cohesion: 0.13
-Nodes (17): Accessors, Data, RuleCalcRecordModel, CloudService, RpcResultDTO, RuleCalcRecordService, Accessors, Data (+9 more)
+### Community 456 - "AgentInstModel"
+Cohesion: 0.33
+Nodes (7): AgentInstModel, Accessors, Data, AgentInstService, CloudService, PageInfo, RpcResultDTO
 
-### Community 456 - "CtFundCodeMapServiceImpl.java"
-Cohesion: 0.23
-Nodes (10): CtFundCodeMapModel, Data, CtFundCodeMapService, CloudService, RpcResultDTO, CtFundCodeMapServiceImpl, CloudComponent, Override (+2 more)
-
-### Community 457 - "BondCreditModel"
-Cohesion: 0.12
-Nodes (21): BondCreditModel, Accessors, Data, BondCreditService, CloudService, PageInfo, RpcResultDTO, BondCreditServiceImpl (+13 more)
+### Community 457 - "BondCreditServiceImpl.java"
+Cohesion: 0.10
+Nodes (28): BondCreditModel, Accessors, Data, BondCreditService, CloudService, PageInfo, RpcResultDTO, BondCreditServiceImpl (+20 more)
 
 ### Community 458 - "RuleSrcFundRelate"
 Cohesion: 0.21
 Nodes (12): Accessors, AllArgsConstructor, Builder, Data, EqualsAndHashCode, KeySequence, NoArgsConstructor, TableName (+4 more)
 
-### Community 459 - "SecurityOperateInfo"
-Cohesion: 0.08
-Nodes (21): DownloadBondInfoModel, Accessors, Data, CdrInfoModel, Accessors, Data, Override, DownloadCdrInfoModel (+13 more)
+### Community 459 - "CdrInfoModel"
+Cohesion: 0.16
+Nodes (12): CdrInfoModel, Accessors, Data, Override, DownloadCdrInfoModel, Accessors, Data, CdrInfoService (+4 more)
 
-### Community 460 - "ThresholdModel"
-Cohesion: 0.17
-Nodes (14): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ThresholdModel, Getter, ThresholdEnum (+6 more)
+### Community 460 - "OptionAdjInfoModel"
+Cohesion: 0.30
+Nodes (7): Accessors, Data, OptionAdjInfoModel, CloudService, PageInfo, RpcResultDTO, OptionAdjInfoService
 
 ### Community 462 - "com.hundsun.isms6:isms6-common"
 Cohesion: 0.42
 Nodes (14): com.hundsun.isms6:isms6-common, com.hundsun.isms6:isms6-fundmodu-api, com.hundsun.isms6:isms6-fundmodu-server, com.hundsun.isms6:isms6-infomodu-api, com.hundsun.isms6:isms6-infomodu-server, com.hundsun.isms6:isms6-montmodu-api, com.hundsun.isms6:isms6-montmodu-server, com.hundsun.isms6:isms6-oldsystemmodu-api (+6 more)
 
-### Community 463 - "ContractComplexModel"
+### Community 463 - "RuleTreeModel"
+Cohesion: 0.09
+Nodes (14): Accessors, Data, RuleBaseClassInfoModel, Accessors, Data, RuleTreeModel, CloudService, RpcResultDTO (+6 more)
+
+### Community 464 - "InstInnerCreditModel"
+Cohesion: 0.28
+Nodes (7): InstInnerCreditModel, Accessors, Data, InstInnerCreditService, CloudService, PageInfo, RpcResultDTO
+
+### Community 465 - "RelateResult"
+Cohesion: 0.27
+Nodes (11): Accessors, Data, KeySequence, TableName, RelateResult, Component, Slf4j, RelateResultManager (+3 more)
+
+### Community 466 - "InterfaceInfo"
 Cohesion: 0.36
-Nodes (6): ContractComplexModel, Accessors, AllArgsConstructor, Builder, Data, NoArgsConstructor
+Nodes (8): InterfaceInfo, Accessors, Data, KeySequence, TableName, InterfaceInfoMapper, Mapper, Repository
 
-### Community 464 - "HistoryInfoModel"
-Cohesion: 0.26
-Nodes (8): HistoryInfoModel, Data, HistorySearchReq, Data, HistoryInfoService, CloudService, PageInfo, RpcResultDTO
-
-### Community 465 - "InstRelateImportBatchWriter"
-Cohesion: 0.10
-Nodes (15): InstRelateImportBatchWriter, Autowired, Component, DataSource, FunctionalInterface, JdbcTemplate, Log4j2, PreparedStatement (+7 more)
-
-### Community 466 - "FundAlertCloseLineGrade"
-Cohesion: 0.14
-Nodes (15): FundAlertCloseLineGrade, Accessors, Data, KeySequence, TableName, FundAlertCloseLineGradeManage, Component, Slf4j (+7 more)
-
-### Community 467 - "RepoPledgeInfo"
-Cohesion: 0.33
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, RepoPledgeInfo, Mapper, Repository, RepoPledgeInfoMapper
+### Community 467 - "TextDiffReq"
+Cohesion: 0.24
+Nodes (9): Accessors, Data, TextDiffReq, Accessors, Data, TextDiffResponse, CloudService, RpcResultDTO (+1 more)
 
 ### Community 468 - "TbHkstockconnect"
 Cohesion: 0.24
 Nodes (8): Accessors, Data, Override, TableName, TbHkstockconnect, Mapper, Repository, TbHkstockconnectMapper
 
-### Community 469 - "FundTypeAuth"
-Cohesion: 0.26
-Nodes (9): FundTypeAuth, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, FundTypeAuthMapper, Mapper (+1 more)
-
-### Community 470 - "CtFundHoldTargetManage"
-Cohesion: 0.15
-Nodes (13): CtFundHoldTarget, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, CtFundHoldTargetManage, Component (+5 more)
-
-### Community 471 - "Rule"
-Cohesion: 0.03
-Nodes (48): BatchRuleModel, Accessors, Data, DownloadRuleModel, Accessors, Data, RuleFundRelateModel, Accessors (+40 more)
-
-### Community 472 - "ParameterManage"
-Cohesion: 0.24
-Nodes (7): EmailSendRateLimiter, Component, RedisTemplate, Cacheable, Component, SneakyThrows, ParameterManage
-
-### Community 473 - "FundSettle"
+### Community 469 - "FundSettle"
 Cohesion: 0.31
 Nodes (8): FundSettle, Accessors, Data, EqualsAndHashCode, TableName, FundSettleMapper, Mapper, Repository
 
-### Community 474 - "DimDivideDetailService"
-Cohesion: 0.23
-Nodes (7): DimDivideDetailModel, Accessors, Data, DimDivideDetailService, CloudService, PageInfo, RpcResultDTO
-
-### Community 475 - "RuleRemindInfoService"
-Cohesion: 0.09
-Nodes (21): RuleRemindInfoModel, CloudService, PageInfo, RpcResultDTO, RuleRemindInfoService, Accessors, Data, EqualsAndHashCode (+13 more)
-
-### Community 476 - "CodeMapUpdateModel"
+### Community 470 - "DimensionalityClassService"
 Cohesion: 0.26
-Nodes (7): CodeMapUpdateModel, Accessors, Data, CodeMapService, CloudService, PageInfo, RpcResultDTO
+Nodes (6): DimensionInfoModel, Accessors, Data, DimensionalityClassService, CloudService, RpcResultDTO
 
-### Community 477 - "RpcResultDTO"
-Cohesion: 0.24
-Nodes (7): Override, RpcResultDTO, SneakyThrows, Transactional, CondUseListService, CloudService, RpcResultDTO
+### Community 471 - "OutsideFundReadStatusSummary"
+Cohesion: 0.26
+Nodes (7): Accessors, Data, OutsideFundReadStatusSummary, CloudService, PageInfo, RpcResultDTO, OutsideFundReadStatusService
 
-### Community 478 - "AssetClassCheck"
-Cohesion: 0.39
-Nodes (7): AssetClassCheck, Accessors, Data, TableName, AssetClassCheckMapper, Mapper, Repository
-
-### Community 480 - "ReturnSwapFlowInfoModel"
-Cohesion: 0.22
-Nodes (10): DownloadReturnSwapFlowInfoModel, Accessors, Data, Accessors, Data, ReturnSwapFlowInfoModel, CloudService, PageInfo (+2 more)
-
-### Community 481 - "RuleScriptController.java"
-Cohesion: 0.24
-Nodes (10): GenerateRuleScriptRequest, Data, GenerateRuleScriptResponse, Data, Logger, PostMapping, RequestMapping, RestController (+2 more)
-
-### Community 482 - "AccountEquity"
-Cohesion: 0.35
-Nodes (8): AccountEquity, Data, TableName, AccountEquityManage, Service, AccountEquityMapper, Mapper, Repository
-
-### Community 483 - "TbizOptionInfo"
-Cohesion: 0.35
-Nodes (8): Data, TableName, TbizOptionInfo, Service, TbizOptionInfoManage, Mapper, Repository, TbizOptionInfoMapper
-
-### Community 484 - "TbFundnav"
-Cohesion: 0.39
-Nodes (7): Accessors, Data, TableName, TbFundnav, Mapper, Repository, TbFundnavMapper
-
-### Community 485 - "TbizSwapInfo"
-Cohesion: 0.35
-Nodes (8): Data, TableName, TbizSwapInfo, Service, TbizSwapInfoManage, Mapper, Repository, TbizSwapInfoMapper
-
-### Community 486 - "UserModel"
-Cohesion: 0.21
-Nodes (8): Accessors, Data, UserModel, Data, UserModel, CloudService, Deprecated, RpcResultDTO
-
-### Community 487 - "FundHoldShare"
-Cohesion: 0.35
-Nodes (8): FundHoldShare, Data, TableName, FundHoldShareManage, Service, FundHoldShareMapper, Mapper, Repository
-
-### Community 488 - "AtomContentListHandler"
-Cohesion: 0.21
-Nodes (7): DefaultHandler, AtomContentListHandler, Attributes, Override, AtomContentMapHandler, Attributes, Override
-
-### Community 489 - "EquityTransLevelModel"
-Cohesion: 0.30
-Nodes (7): EquityTransLevelModel, Accessors, Data, EquityTransLevelService, CloudService, PageInfo, RpcResultDTO
-
-### Community 490 - "FundCloseInfoServiceImpl"
-Cohesion: 0.16
-Nodes (16): ErrorFundCloseInfoModel, Accessors, Data, FundCloseInfo, Accessors, Data, KeySequence, TableName (+8 more)
-
-### Community 491 - "FundHoldRiskInfoReq"
-Cohesion: 0.15
-Nodes (8): FundHoldRiskInfoReq, Accessors, AllArgsConstructor, NoArgsConstructor, FundHoldRiskInfoService, CloudService, PageInfo, RpcResultDTO
-
-### Community 492 - "TradeCounter"
-Cohesion: 0.35
-Nodes (8): Data, TableName, TradeCounter, Service, TradeCounterManage, Mapper, Repository, TradeCounterMapper
-
-### Community 493 - "FundTreeRelaInfoModel"
-Cohesion: 0.12
-Nodes (13): FundTreeRelaInfoModel, Accessors, Data, FundTreeRelaInfoService, CloudService, PageInfo, RpcResultDTO, FundInfoStreamExportService (+5 more)
-
-### Community 494 - "AutoBuildFund"
-Cohesion: 0.27
-Nodes (9): AutoBuildFund, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, AutoBuildFundMapper, Mapper (+1 more)
-
-### Community 495 - "SpecialTradeModel"
-Cohesion: 0.30
-Nodes (7): Accessors, Data, SpecialTradeModel, CloudService, PageInfo, RpcResultDTO, SpecialTradeService
-
-### Community 497 - "FundTradeInfoModel"
-Cohesion: 0.30
-Nodes (6): FundTradeInfoModel, Accessors, Data, FundTradeInfoService, CloudService, RpcResultDTO
-
-### Community 498 - "EquityCapitalServiceImpl"
-Cohesion: 0.32
-Nodes (7): EquityCapitalServiceImpl, CloudComponent, ICeCacheService, Override, PageInfo, RpcResultDTO, Transactional
-
-### Community 499 - "AlertShowEnum"
-Cohesion: 0.28
-Nodes (7): AlertShowEnum, ABNORMAL, ALERT, NORMAL, WARN, AllArgsConstructor, Getter
-
-### Community 500 - "FtpApche"
+### Community 472 - "FtpApche"
 Cohesion: 0.29
 Nodes (5): FtpApche, Component, FTPClient, MultipartFile, Slf4j
 
-### Community 501 - "FundAlertCloseLineInfo"
-Cohesion: 0.16
-Nodes (11): FundAlertCloseLineInfo, Accessors, Data, KeySequence, TableName, FundAlertCloseLineInfoManage, Component, LambdaQueryWrapper (+3 more)
+### Community 473 - "RuleFundRelateModel.java"
+Cohesion: 0.23
+Nodes (8): Accessors, Data, RuleFundDetailRelateModel, Accessors, Data, CloudService, RpcResultDTO, RuleFundDetailRelateService
+
+### Community 474 - "MontResultCompareServiceImpl"
+Cohesion: 0.24
+Nodes (6): CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j, MontResultCompareServiceImpl
+
+### Community 475 - "RuleBaseCheck"
+Cohesion: 0.29
+Nodes (9): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleBaseCheck, Mapper, Repository (+1 more)
+
+### Community 476 - "WFTaskManage"
+Cohesion: 0.24
+Nodes (6): Component, FindTodoTasksInDTO, TodoTaskResDTO, WFResourceTypeService, WFTaskService, WFTaskManage
+
+### Community 477 - "UsufructInfoService"
+Cohesion: 0.29
+Nodes (7): DownloadUsufructInfoModel, Accessors, Data, CloudService, PageInfo, RpcResultDTO, UsufructInfoService
+
+### Community 478 - "DataState"
+Cohesion: 0.13
+Nodes (21): DataState, Accessors, Data, TableName, Accessors, Data, TableName, NavCheck (+13 more)
+
+### Community 480 - "BondLendBalanceModel"
+Cohesion: 0.23
+Nodes (10): BondLendBalanceModel, Accessors, Data, DownloadBondLendBalanceModel, Accessors, Data, BondLendBalanceService, CloudService (+2 more)
+
+### Community 481 - "SqlQueryManageTest.java"
+Cohesion: 0.27
+Nodes (8): Data, TableName, TsysRoleUser, TsysRoleUserMapper, Service, TargetDataSource, TsysRuleUserServiceImpl, ResultSetMetaData
+
+### Community 482 - "MontResultCompareService.java"
+Cohesion: 0.30
+Nodes (7): Accessors, Data, MontResultCompareModel, CloudService, PageInfo, RpcResultDTO, MontResultCompareService
+
+### Community 483 - "InstInnerCreditServiceImpl"
+Cohesion: 0.36
+Nodes (6): InstInnerCreditServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, Transactional
+
+### Community 484 - "RuleAutoExpireModel"
+Cohesion: 0.23
+Nodes (4): Data, RuleAutoExpireModel, CloudService, Override
+
+### Community 485 - "MontModuStarter"
+Cohesion: 0.33
+Nodes (8): CloudApplication, ComponentScan, EnableAspectJAutoProxy, EnableCaching, EnableCloudDataSource, EnableConfigurationProperties, MapperScan, MontModuStarter
+
+### Community 487 - "OuterInterfaceAspect"
+Cohesion: 0.19
+Nodes (9): Around, Aspect, Component, HttpServletRequest, ProceedingJoinPoint, Slf4j, OuterInterfaceAspect, InterfaceInfoManage (+1 more)
+
+### Community 488 - "IssrTreeModel"
+Cohesion: 0.36
+Nodes (4): IssrTreeModel, Accessors, Data, Override
+
+### Community 489 - "EquityCapitalServiceImpl.java"
+Cohesion: 0.04
+Nodes (66): EquityCapitalModel, Accessors, Data, EquityCapitalService, CloudService, PageInfo, RpcResultDTO, EquityTransLevelModel (+58 more)
+
+### Community 490 - "FundCloseInfoServiceImpl"
+Cohesion: 0.10
+Nodes (26): ErrorFundCloseInfoModel, Accessors, Data, FundCloseInfoModel, Accessors, Data, FundClsoeInfoService, CloudService (+18 more)
+
+### Community 491 - "FundHoldRiskInfoReq"
+Cohesion: 0.19
+Nodes (4): FundHoldRiskInfoReq, Accessors, AllArgsConstructor, NoArgsConstructor
+
+### Community 492 - "FundInfoModule"
+Cohesion: 0.05
+Nodes (40): FundForbidServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j, CloudComponent, Override (+32 more)
+
+### Community 493 - "TbizSwapInfo"
+Cohesion: 0.35
+Nodes (8): Data, TableName, TbizSwapInfo, Service, TbizSwapInfoManage, Mapper, Repository, TbizSwapInfoMapper
+
+### Community 494 - "ErrorCode"
+Cohesion: 0.07
+Nodes (24): ErrorCode, ErrorCodeEnum, ERROR_25101, ERROR_25102, ERROR_25103, ERROR_25104, ERROR_91001, ERROR_91002 (+16 more)
+
+### Community 495 - "FundHoldRiskInfoServiceImpl.java"
+Cohesion: 0.25
+Nodes (7): FundHoldRiskInfoManager, Component, FundHoldRiskInfoServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO
+
+### Community 497 - "AtomContentListHandler"
+Cohesion: 0.21
+Nodes (7): DefaultHandler, AtomContentListHandler, Attributes, Override, AtomContentMapHandler, Attributes, Override
+
+### Community 498 - "BondInnerCredit"
+Cohesion: 0.29
+Nodes (9): BondInnerCredit, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, BondInnerCreditMapper, Mapper (+1 more)
+
+### Community 499 - "OptionOtcBalanceModel"
+Cohesion: 0.31
+Nodes (7): Accessors, Data, OptionOtcBalanceModel, CloudService, PageInfo, RpcResultDTO, OptionOtcBalanceService
+
+### Community 500 - "DownloadUsufructBalanceModel"
+Cohesion: 0.31
+Nodes (7): DownloadUsufructBalanceModel, Accessors, Data, CloudService, PageInfo, RpcResultDTO, UsufructBalanceService
+
+### Community 501 - "TradeDate"
+Cohesion: 0.31
+Nodes (8): Accessors, Data, TableName, TradeDate, Mapper, Repository, Select, TradeDateMapper
 
 ### Community 502 - "AssetField"
 Cohesion: 0.18
 Nodes (7): AssetField, ASSETS_AMOUNT, DERIVED_ACCOUNT_EQUITY, DERIVED_FINANCE_ASSET, EQUITY_ASSET, FIX_INCOME_ASSET, NET_ASSETS_AMOUNT
 
 ### Community 503 - "TextDiffServiceImpl"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (9): GetMapping, CloudComponent, Override, RpcResultDTO, Slf4j, TextDiffServiceImpl, RestController, Slf4j (+1 more)
 
-### Community 504 - "IsmsCacheService"
-Cohesion: 0.26
-Nodes (7): IsmsCacheModule, Component, IsmsCacheModule, Component, IsmsCacheService, CloudService, RpcResultDTO
+### Community 505 - "Margin"
+Cohesion: 0.35
+Nodes (8): Data, TableName, Margin, Service, MarginManage, Mapper, Repository, MarginMapper
 
-### Community 506 - "OdsNotNull"
-Cohesion: 0.19
-Nodes (11): Data, TableName, TbizOptionInfoModel, Data, TableName, TbizSwapInfoModel, Documented, NonNull (+3 more)
+### Community 506 - "ComplexAssertQueryEnum"
+Cohesion: 0.33
+Nodes (5): ComplexAssertQueryEnum, All, rule, rulebase, Getter
 
-### Community 507 - "RepoBalance"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, RepoBalance, Mapper, Repository, RepoBalanceMapper
+### Community 507 - "MontResultCompareManager.java"
+Cohesion: 0.27
+Nodes (6): Component, Slf4j, MontResultCompareManager, Mapper, Repository, TmMontresultmockMapper
 
-### Community 508 - "FundRuleController.java"
-Cohesion: 0.30
-Nodes (8): FundRuleController, HttpServletRequest, PostMapping, RequestMapping, RestController, Slf4j, Data, RuleReq
+### Community 508 - "FundManagerServiceImpl.java"
+Cohesion: 0.05
+Nodes (55): FundTypeModel, Accessors, Data, FundTypeService, CloudService, PageInfo, RpcResultDTO, Accessors (+47 more)
 
-### Community 509 - "MontResultAlertClose"
-Cohesion: 0.43
-Nodes (6): Data, TableName, MontResultAlertClose, Mapper, Repository, MontResultAlertCloseMapper
+### Community 509 - "RuleRecordDetailModel"
+Cohesion: 0.24
+Nodes (8): Data, KeySequence, TableName, RuleRecordDetailModel, CloudService, PageInfo, RpcResultDTO, RuleBatchImportService
 
 ### Community 510 - "RuleEvent"
-Cohesion: 0.27
-Nodes (6): ApplicationEvent, EventType, RULE_DRAFT_AUDIT_STATUS_CHANGE, Getter, RuleEvent, Setter
+Cohesion: 0.25
+Nodes (6): TableName, EventType, RULE_DRAFT_AUDIT_STATUS_CHANGE, Getter, RuleEvent, Setter
 
-### Community 511 - "ContractDocResultServiceImpl"
-Cohesion: 0.27
-Nodes (7): ContractDocResultServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j, SneakyThrows
+### Community 511 - "TbizOptionInfo"
+Cohesion: 0.35
+Nodes (8): Data, TableName, TbizOptionInfo, Service, TbizOptionInfoManage, Mapper, Repository, TbizOptionInfoMapper
 
-### Community 512 - "FundTreeDimInfo"
-Cohesion: 0.31
-Nodes (8): FundTreeDimInfo, Accessors, Data, EqualsAndHashCode, TableName, FundTreeDimInfoMapper, Mapper, Repository
+### Community 512 - "FundTreeDimInfoServiceImpl.java"
+Cohesion: 0.23
+Nodes (10): FundTreeDimInfoModel, Accessors, Data, FundTreeDimInfoService, CloudService, RpcResultDTO, FundTreeDimInfoServiceImpl, CloudComponent (+2 more)
 
 ### Community 513 - "BaseMapper"
-Cohesion: 0.06
-Nodes (41): BaseMapper, ForwardbalanceMapper, Mapper, Repository, ForwardInfoMapper, Mapper, Repository, Mapper (+33 more)
+Cohesion: 0.10
+Nodes (26): BaseMapper, Mapper, Repository, OptionOtcFlowInfoMapper, Mapper, Repository, ReturnSwapFlowBDMapper, Mapper (+18 more)
 
-### Community 514 - "MajorAssetService"
-Cohesion: 0.30
-Nodes (4): CloudService, PageInfo, RpcResultDTO, MajorAssetService
+### Community 514 - ".listRepoPledgeInfo"
+Cohesion: 0.23
+Nodes (9): Accessors, Data, EqualsAndHashCode, TableName, RepoPledgeInfo, Mapper, Repository, RepoPledgeInfoMapper (+1 more)
 
-### Community 515 - "EquityTransLevelServiceImpl"
-Cohesion: 0.32
-Nodes (7): EquityTransLevelServiceImpl, CloudComponent, ICeCacheService, Override, PageInfo, RpcResultDTO, Transactional
+### Community 515 - "TmMontresultmock"
+Cohesion: 0.31
+Nodes (4): Accessors, Data, TableName, TmMontresultmock
 
-### Community 516 - "SpecialTradeServiceImpl"
-Cohesion: 0.32
-Nodes (7): CloudComponent, ICeCacheService, Override, PageInfo, RpcResultDTO, Transactional, SpecialTradeServiceImpl
+### Community 516 - "DimTreeModel"
+Cohesion: 0.24
+Nodes (4): DimTreeModel, Accessors, Data, Override
 
 ### Community 517 - "BondInvestInfo"
 Cohesion: 0.36
@@ -2956,85 +2949,89 @@ Nodes (8): BondInvestInfo, Accessors, Data, EqualsAndHashCode, TableName, BondIn
 Cohesion: 0.35
 Nodes (8): FundNav, Data, TableName, FundNavManage, Service, FundNavMapper, Mapper, Repository
 
-### Community 519 - "RuleBaseFundRelate"
-Cohesion: 0.15
-Nodes (17): FundRelateItemProvider, Component, Override, Slf4j, Accessors, Data, EqualsAndHashCode, KeySequence (+9 more)
+### Community 519 - "RuleBaseFundRelateModelTemp"
+Cohesion: 0.08
+Nodes (30): Accessors, Data, RuleBaseFundRelateModelRepe, Accessors, Data, RuleBaseFundRelateModelTemp, Documented, Retention (+22 more)
 
 ### Community 520 - "GzbTemplateColEnum"
 Cohesion: 0.20
 Nodes (11): GzbTemplateColEnum, VC_AMOUNT, VC_CODE, VC_CODE_NAME, VC_FVC, VC_MARKET_VALUE, VC_SUBJ_NAME, VC_SUBJ_NO (+3 more)
 
-### Community 521 - "FundSynOpenInfo"
-Cohesion: 0.47
-Nodes (5): FundSynOpenInfo, Accessors, Data, KeySequence, TableName
+### Community 521 - "DataRepAa1802"
+Cohesion: 0.25
+Nodes (7): DataRepAa1802, Data, Override, Override, Slf4j, SneakyThrows, SubReportDataAa1802
 
-### Community 522 - "SubProPmap"
+### Community 522 - "ForwardBalanceModel"
 Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, SubProPmap, Mapper, Repository, SubProPmapMapper
+Nodes (6): ForwardBalanceModel, Data, ForwardBalanceService, CloudService, PageInfo, RpcResultDTO
 
 ### Community 523 - "BondInnerCreditServiceImpl"
-Cohesion: 0.12
-Nodes (22): BondInnerCreditModel, Accessors, Data, Accessors, Data, RatInstModel, BondInnerCredit, Accessors (+14 more)
+Cohesion: 0.26
+Nodes (7): BondInnerCreditServiceImpl, CloudComponent, Override, PageInfo, QueryWrapper, RpcResultDTO, Transactional
 
-### Community 524 - "ComplexOperateInfoModel"
-Cohesion: 0.12
-Nodes (22): ComplexOperateInfoModel, Accessors, Data, ComplexOperateInfoService, CloudService, PageInfo, RpcResultDTO, CloudService (+14 more)
+### Community 524 - "ComplexOperateDetailInfo"
+Cohesion: 0.29
+Nodes (9): ComplexOperateDetailInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ComplexOperateDetailInfoMapper, Mapper (+1 more)
 
-### Community 525 - ".validateAndNormalize"
-Cohesion: 0.17
-Nodes (4): SqlQueryValidatorTest, SelectBody, SubSelect, WithItem
+### Community 525 - "OutsideFundReadStatusServiceImpl.java"
+Cohesion: 0.33
+Nodes (7): CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j, SuppressWarnings, OutsideFundReadStatusServiceImpl
 
 ### Community 526 - "DictValueCheckAspect.java"
 Cohesion: 0.31
 Nodes (7): DictValueCheckAspect, Around, Aspect, Component, Pointcut, ProceedingJoinPoint, Slf4j
 
-### Community 527 - "EquityCapitalModel"
-Cohesion: 0.30
-Nodes (7): EquityCapitalModel, Accessors, Data, EquityCapitalService, CloudService, PageInfo, RpcResultDTO
+### Community 527 - "FundMaturityDate"
+Cohesion: 0.33
+Nodes (7): FundMaturityDate, Accessors, Data, TableName, FundMaturityDateMapper, Mapper, Repository
 
 ### Community 528 - "LicenseRunnerIndexParams.java"
-Cohesion: 0.10
-Nodes (20): CondIndexInfoModel, Accessors, Data, CondIndexInfoService, CloudService, RpcResultDTO, CondIndexParamService, CloudService (+12 more)
+Cohesion: 0.19
+Nodes (10): Accessors, Data, MontIndexParamModel, CloudService, RpcResultDTO, MontIndexParamService, Component, Override (+2 more)
 
 ### Community 529 - "ReportHisresults"
 Cohesion: 0.36
 Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, ReportHisresults, Mapper, Repository, ReportHisresultsMapper
 
-### Community 530 - "ContractDocResult"
-Cohesion: 0.29
-Nodes (9): ContractDocResult, Data, TableName, ContractDocResultMapper, Mapper, Repository, ContractInfoResultMapper, Mapper (+1 more)
-
-### Community 531 - "RuleBaseCheck"
-Cohesion: 0.29
-Nodes (9): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, RuleBaseCheck, Mapper, Repository (+1 more)
-
-### Community 532 - "CtMainAssetQueryServiceImpl.java"
-Cohesion: 0.27
-Nodes (9): CtMainAssetQueryServiceImpl, CloudComponent, ICeMontService, ICeStandardCalcService, Log4j2, Override, PageInfo, RpcResultDTO (+1 more)
-
-### Community 533 - "RuleBase"
-Cohesion: 0.03
-Nodes (64): Accessors, Data, PushComplexRuleModel, CuteHandManage, Component, Slf4j, DataTypeEnum, ASSET (+56 more)
-
-### Community 534 - "FundTypeAuthModify"
-Cohesion: 0.29
-Nodes (9): FundTypeAuthModify, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, FundTypeAuthModifyMapper, Mapper (+1 more)
-
-### Community 535 - "CustomTargetColumn"
-Cohesion: 0.31
-Nodes (8): CustomTargetColumn, Accessors, Data, KeySequence, TableName, CustomTargetColumnMapper, Mapper, Repository
-
-### Community 536 - "TbFundshare"
-Cohesion: 0.39
-Nodes (7): Accessors, Data, TableName, TbFundshare, Mapper, Repository, TbFundShareMapper
-
-### Community 538 - "MontResultQueryTypeEnum"
-Cohesion: 0.17
-Nodes (12): MontResultQueryTypeEnum, ALERT_HIS_SELECT, CALC_QUERY, DTL_NORMAL, DTL_OLD, DTL_SUPPER, HOME_PAGE, HZ_DTL (+4 more)
-
-### Community 539 - "ReturnSwapBalance"
+### Community 530 - "BondLendInfo"
 Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, ReturnSwapBalance, Mapper, Repository, ReturnSwapBalanceMapper
+Nodes (8): BondLendInfo, Accessors, Data, EqualsAndHashCode, TableName, BondLendInfoMapper, Mapper, Repository
+
+### Community 531 - "FundTreeDimInfo"
+Cohesion: 0.36
+Nodes (8): FundTreeDimInfo, Accessors, Data, EqualsAndHashCode, TableName, FundTreeDimInfoMapper, Mapper, Repository
+
+### Community 532 - "SysParameterModel"
+Cohesion: 0.04
+Nodes (44): CloudService, MontSqlExecutor, CloudComponent, JdbcTemplate, Override, Pattern, Slf4j, MontSqlExecutorImpl (+36 more)
+
+### Community 533 - "BillInfoModel"
+Cohesion: 0.07
+Nodes (35): DownloadBillBalanceModel, Accessors, Data, BillBalanceService, CloudService, PageInfo, RpcResultDTO, BillInfoModel (+27 more)
+
+### Community 534 - "OptionOtcInfo"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, OptionOtcInfo, Mapper, Repository, OptionOtcInfoMapper
+
+### Community 535 - "LoanInfo"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, LoanInfo, Mapper, Repository, LoanInfoMapper
+
+### Community 536 - "ComplexOperateDetailInfoModel"
+Cohesion: 0.33
+Nodes (7): ComplexOperateDetailInfoModel, Accessors, Data, ComplexOperateDetailInfoService, CloudService, PageInfo, RpcResultDTO
+
+### Community 537 - "CreditAssetInfo"
+Cohesion: 0.36
+Nodes (8): CreditAssetInfo, Accessors, Data, EqualsAndHashCode, TableName, CreditAssetInfoMapper, Mapper, Repository
+
+### Community 538 - "StockInvestBalance"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, StockInvestBalance, Mapper, Repository, StockInvestBalanceMapper
+
+### Community 539 - "ReturnSwapFlow"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, ReturnSwapFlow, Mapper, Repository, ReturnSwapFlowMapper
 
 ### Community 540 - "UsufructBalance"
 Cohesion: 0.36
@@ -3044,108 +3041,104 @@ Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, UsufructBalance, Mappe
 Cohesion: 0.36
 Nodes (8): CreditAssetBalance, Accessors, Data, EqualsAndHashCode, TableName, CreditAssetBalanceMapper, Mapper, Repository
 
-### Community 542 - "PromptBuildDimensionEnum"
-Cohesion: 0.38
-Nodes (6): AllArgsConstructor, Getter, PromptBuildDimensionEnum, FUND_DATE_RULE, FUND_DATE_TEMP, RULE_DATE_MANAGER
+### Community 542 - "OptionOtcBalance"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, OptionOtcBalance, Mapper, Repository, OptionOtcBalanceMapper
 
 ### Community 543 - "DepositBalance"
 Cohesion: 0.36
 Nodes (8): DepositBalance, Accessors, Data, EqualsAndHashCode, TableName, DepositBalanceMapper, Mapper, Repository
 
-### Community 544 - "SettlementQueryAlertModel"
-Cohesion: 0.83
-Nodes (3): Accessors, Data, SettlementQueryAlertModel
+### Community 544 - "StandardQuestionDeleteRequestModel"
+Cohesion: 0.18
+Nodes (8): Data, QaPairModel, StandardQuestionAddRequestModel, Data, StandardQuestionAddResponseModel, Data, QaPairDeleteModel, StandardQuestionDeleteRequestModel
 
-### Community 545 - "FundStockClearingModel"
-Cohesion: 0.31
-Nodes (6): FundStockClearingModel, Accessors, Data, FundStockClearingService, CloudService, RpcResultDTO
+### Community 545 - "RuleExtendColumn"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, KeySequence, TableName, RuleExtendColumn, Mapper, Repository, RuleExtendColumnMapper
 
 ### Community 546 - "FundMaturityDateModel"
 Cohesion: 0.33
 Nodes (7): FundMaturityDateModel, Accessors, Data, FundMaturityDateService, CloudService, PageInfo, RpcResultDTO
 
-### Community 547 - "PlanMappingResultServiceImpl"
-Cohesion: 0.15
-Nodes (12): Data, PlanMappingResultResponse, CloudService, PageInfo, RpcResultDTO, PlanMappingResultService, ApplicationEventPublisher, CloudComponent (+4 more)
+### Community 547 - "TbHkstockconnectModel"
+Cohesion: 0.33
+Nodes (7): Accessors, Data, TbHkstockconnectModel, HkStockConnectService, CloudService, PageInfo, RpcResultDTO
 
 ### Community 548 - "LoanBalance"
 Cohesion: 0.36
 Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, LoanBalance, Mapper, Repository, LoanBalanceMapper
 
-### Community 549 - "InstructionSecurityMapper"
-Cohesion: 0.83
-Nodes (3): InstructionSecurityMapper, Mapper, Repository
-
-### Community 550 - "Margin"
-Cohesion: 0.35
-Nodes (8): Data, TableName, Margin, Service, MarginManage, Mapper, Repository, MarginMapper
-
-### Community 551 - "OldMonitorResultsServiceImpl"
-Cohesion: 0.07
-Nodes (33): Accessors, Data, TableName, MonDisposeType, Accessors, Data, TableName, MonitorResults (+25 more)
-
-### Community 552 - "TbFundManager"
-Cohesion: 0.39
-Nodes (7): Accessors, Data, TableName, TbFundManager, Mapper, Repository, TbFundManagerMapper
-
-### Community 553 - "IndexElemWeight"
-Cohesion: 0.39
-Nodes (7): IndexElemWeight, Accessors, Data, TableName, IndexElemWeightMapper, Mapper, Repository
-
-### Community 554 - "StockInvestBalance"
+### Community 549 - "MarginBalance"
 Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, StockInvestBalance, Mapper, Repository, StockInvestBalanceMapper
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, MarginBalance, Mapper, Repository, MarginBalanceMapper
 
-### Community 556 - "DimTreeModel"
-Cohesion: 0.24
-Nodes (4): DimTreeModel, Accessors, Data, Override
+### Community 550 - "SpecialClass"
+Cohesion: 0.31
+Nodes (8): Accessors, Data, KeySequence, TableName, SpecialClass, Mapper, Repository, SpecialClassMapper
 
-### Community 557 - "CodeMap"
-Cohesion: 0.29
-Nodes (9): CodeMap, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, CodeMapMapper, Mapper (+1 more)
+### Community 551 - "SpecialSecurityPool"
+Cohesion: 0.31
+Nodes (8): Accessors, Data, KeySequence, TableName, SpecialSecurityPool, Mapper, Repository, SpecialSecurityPoolMapper
+
+### Community 552 - "ReturnSwapBalance"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, ReturnSwapBalance, Mapper, Repository, ReturnSwapBalanceMapper
+
+### Community 553 - "SpecialSecurityPoolModify"
+Cohesion: 0.31
+Nodes (8): Accessors, Data, KeySequence, TableName, SpecialSecurityPoolModify, Mapper, Repository, SpecialSecurityPoolModifyMapper
+
+### Community 554 - "OptionOtcFlow"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, OptionOtcFlow, Mapper, Repository, OptionOtcFlowMapper
+
+### Community 556 - "MonitorResultsServiceImpl.java"
+Cohesion: 0.03
+Nodes (60): CeVisualCompuTrace, DistributedLock, FilterFundIdsModel, Data, FundInfoUtil, Component, DimTypeConst, ResultStatusConst (+52 more)
+
+### Community 557 - "SubProPmap"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, SubProPmap, Mapper, Repository, SubProPmapMapper
 
 ### Community 558 - "ServiceImpl"
-Cohesion: 0.04
-Nodes (87): BeanUtils, IDataset, BondInvestBalanceServiceImpl, CloudComponent, Getter, NumEnum, FIRST, SECOND (+79 more)
+Cohesion: 0.05
+Nodes (101): BeanUtils, FundInfoModel, BillBalanceServiceImpl, CloudComponent, BondInvestBalanceServiceImpl, CloudComponent, BondLendBalanceServiceImpl, CloudComponent (+93 more)
 
-### Community 559 - "OptionOtcBalanceModel"
-Cohesion: 0.31
-Nodes (7): Accessors, Data, OptionOtcBalanceModel, CloudService, PageInfo, RpcResultDTO, OptionOtcBalanceService
+### Community 559 - "RefinanceInfo"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, RefinanceInfo, Mapper, Repository, RefinanceInfoMapper
 
-### Community 560 - "FundOpenInfo"
-Cohesion: 0.23
-Nodes (11): FundOpenInfo, Accessors, Data, KeySequence, TableName, FundCloseInfoMapper, Mapper, Repository (+3 more)
+### Community 560 - "FundOpenInfoServiceImpl.java"
+Cohesion: 0.07
+Nodes (36): FundOpenInfoModel, Accessors, Data, Accessors, Data, UserModel, FundOpenInfoService, CloudService (+28 more)
 
 ### Community 561 - "BillBalance"
 Cohesion: 0.36
 Nodes (8): BillBalance, Accessors, Data, EqualsAndHashCode, TableName, BillBalanceMapper, Mapper, Repository
 
-### Community 562 - "InstInnerCredit"
-Cohesion: 0.29
-Nodes (9): InstInnerCredit, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, InstInnerCreditMapper, Mapper (+1 more)
+### Community 562 - "FundInfoReqModel"
+Cohesion: 0.14
+Nodes (20): FundManagerService, CloudService, PageInfo, RpcResultDTO, FundNavService, CloudService, PageInfo, RpcResultDTO (+12 more)
 
-### Community 563 - "PromptSendStrategyEnum"
-Cohesion: 0.20
-Nodes (10): PromptSendStrategyEnum, MONTH_STRATEGY, TRADING_DAY_CONTINUOUS, TRADING_DAY_STRATEGY, WEEK_STRATEGY, AllArgsConstructor, Getter, RuleGranularityEnum (+2 more)
+### Community 563 - "RepoBalance"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, RepoBalance, Mapper, Repository, RepoBalanceMapper
 
-### Community 564 - "FundMaturityDate"
-Cohesion: 0.33
-Nodes (7): FundMaturityDate, Accessors, Data, TableName, FundMaturityDateMapper, Mapper, Repository
+### Community 564 - "StockInvestInfo"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, StockInvestInfo, Mapper, Repository, StockInvestInfoMapper
 
 ### Community 565 - "TmInvestpoolinfo"
 Cohesion: 0.36
 Nodes (8): Accessors, Data, KeySequence, TableName, TmInvestpoolinfo, Mapper, Repository, TmInvestpoolinfoMapper
-
-### Community 566 - "BillInfo"
-Cohesion: 0.36
-Nodes (8): BillInfo, Accessors, Data, EqualsAndHashCode, TableName, BillInfoMapper, Mapper, Repository
 
 ### Community 567 - "TestRulebase"
 Cohesion: 0.29
 Nodes (9): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, TestRulebase, Mapper, Repository (+1 more)
 
 ### Community 568 - "TpBenchmarkclass"
-Cohesion: 0.31
+Cohesion: 0.36
 Nodes (8): Accessors, Data, KeySequence, TableName, TpBenchmarkclass, Mapper, Repository, TpBenchmarkclassMapper
 
 ### Community 569 - "TpBenchmarkcomponent"
@@ -3156,57 +3149,57 @@ Nodes (8): Accessors, Data, KeySequence, TableName, TpBenchmarkcomponent, Mapper
 Cohesion: 0.36
 Nodes (8): Accessors, Data, KeySequence, TableName, TpBenchmarkinfo, Mapper, Repository, TpBenchmarkinfoMapper
 
-### Community 572 - "FundTradeInfo"
-Cohesion: 0.24
-Nodes (8): FundTradeInfo, Accessors, Data, TableName, FundTradeInfoMapper, Mapper, Repository, PageInfo
-
-### Community 573 - "OptionOtcFlowInfo"
-Cohesion: 0.60
-Nodes (5): Accessors, Data, EqualsAndHashCode, TableName, OptionOtcFlowInfo
-
-### Community 574 - "GuangFaDataReceiver.java"
-Cohesion: 0.22
-Nodes (6): GuangFaDataReceiver, HttpServletRequest, PostMapping, RequestMapping, RestController, Slf4j
-
-### Community 575 - "TestRule"
-Cohesion: 0.24
-Nodes (10): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, TestRule, Component, Mapper (+2 more)
-
-### Community 576 - "AccountEquityModel"
+### Community 572 - "TpIncrementList"
 Cohesion: 0.31
-Nodes (7): AccountEquityModel, Accessors, Data, CtAccountEquityService, CloudService, PageInfo, RpcResultDTO
+Nodes (5): Data, TableName, TpIncrementList, Update, TpIncrementListMapper
 
-### Community 577 - "UnderwriterModel"
-Cohesion: 0.13
-Nodes (19): Accessors, Data, UnderwriterModel, CloudService, PageInfo, RpcResultDTO, UnderwriterService, Accessors (+11 more)
+### Community 573 - "NonTradingDays"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, NonTradingDays, Mapper, Repository, NonTradingDaysMapper
+
+### Community 574 - "UserServiceImpl"
+Cohesion: 0.36
+Nodes (6): CloudComponent, IRpcProxyFactory, Override, RpcResultDTO, Slf4j, UserServiceImpl
+
+### Community 575 - "IssrTypeCodeInfoModify"
+Cohesion: 0.14
+Nodes (12): IssrTypeCodeInfoModify, Accessors, Data, KeySequence, Override, TableName, IssrTypeCodeInfoMapper, Mapper (+4 more)
+
+### Community 576 - "UsufructInfo"
+Cohesion: 0.36
+Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, UsufructInfo, Mapper, Repository, UsufructInfoMapper
+
+### Community 577 - "IndexElemWeight"
+Cohesion: 0.39
+Nodes (7): IndexElemWeight, Accessors, Data, TableName, IndexElemWeightMapper, Mapper, Repository
 
 ### Community 578 - "ProcessManageServiceImpl"
-Cohesion: 0.08
-Nodes (26): Accessors, Data, ProcessFormReqModel, Accessors, Data, ProcessWorkFlowModel, CloudService, FormInfoResDTO (+18 more)
+Cohesion: 0.12
+Nodes (17): Accessors, Data, ProcessWorkFlowModel, CloudComponent, FormInfoResDTO, OperationLogResDTO, Override, PageInfo (+9 more)
 
-### Community 579 - "EquityTransLevel"
-Cohesion: 0.36
-Nodes (8): EquityTransLevel, Accessors, Data, EqualsAndHashCode, TableName, EquityTransLevelMapper, Mapper, Repository
+### Community 579 - "LicenseRunnerParam"
+Cohesion: 0.31
+Nodes (5): Component, Override, Slf4j, SysParameter, LicenseRunnerParam
 
-### Community 580 - "IsmsRpcEventFilter.java"
-Cohesion: 0.39
-Nodes (6): IsmsRpcEventFilter, Component, Logger, Override, RpcEventFilter, RpcEventFilterContext
+### Community 580 - "MontActionCode"
+Cohesion: 0.22
+Nodes (12): Accessors, Data, EqualsAndHashCode, TableName, MontActionCode, Mapper, Repository, MontActionCodeMapper (+4 more)
 
 ### Community 581 - "LicenseAspect.java"
 Cohesion: 0.33
 Nodes (7): Around, Aspect, IRpcProxyFactory, Pointcut, ProceedingJoinPoint, Slf4j, LicenseAspect
 
-### Community 582 - "KeyWordHelper.java"
-Cohesion: 0.33
-Nodes (5): FieldNameConstants, Data, RuleBaseComparator, Component, KeyWordHelper
+### Community 582 - "ExcelExportAspect.java"
+Cohesion: 0.31
+Nodes (6): ExcelExportAspect, Aspect, Component, Pointcut, Slf4j, Isms6SysParameterService
 
 ### Community 583 - "OperateTypeEnum"
 Cohesion: 0.25
 Nodes (8): Getter, OperateTypeEnum, ADD, COPY, DELETE, IMPORT, MODIFY, PUSH
 
-### Community 584 - "ComplexAssertQueryEnum"
-Cohesion: 0.33
-Nodes (5): ComplexAssertQueryEnum, All, rule, rulebase, Getter
+### Community 584 - "UnderwriterServiceImpl.java"
+Cohesion: 0.14
+Nodes (19): Accessors, Data, UnderwriterModel, CloudService, PageInfo, RpcResultDTO, UnderwriterService, Accessors (+11 more)
 
 ### Community 585 - "DataCheckServiceImpl"
 Cohesion: 0.08
@@ -3216,33 +3209,33 @@ Nodes (27): AssetClassCheckModel, Accessors, Data, DataCheckCountModel, Accessor
 Cohesion: 0.39
 Nodes (7): FundModuStarter, CloudApplication, ComponentScan, EnableCaching, EnableCloudDataSource, EnableConfigurationProperties, MapperScan
 
-### Community 587 - "InstructionPledgeInfo"
-Cohesion: 0.31
-Nodes (8): InstructionPledgeInfo, Accessors, Data, KeySequence, TableName, InstructionPledgeInfoMapper, Mapper, Repository
+### Community 587 - "RuleCalcResultService"
+Cohesion: 0.35
+Nodes (7): Accessors, Data, RuleCalcResultModel, CloudService, PageInfo, RpcResultDTO, RuleCalcResultService
 
-### Community 588 - "IncomeVoucherflow"
-Cohesion: 0.36
-Nodes (8): IncomeVoucherflow, Accessors, Data, KeySequence, TableName, IncomeVoucherflowMapper, Mapper, Repository
-
-### Community 589 - "SpecialTrade"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, SpecialTrade, Mapper, Repository, SpecialTradeMapper
-
-### Community 590 - "BondInstInfo"
+### Community 588 - "AssetClassCheck"
 Cohesion: 0.39
-Nodes (7): BondInstInfo, Accessors, Data, TableName, BondInstInfoMapper, Mapper, Repository
+Nodes (7): AssetClassCheck, Accessors, Data, TableName, AssetClassCheckMapper, Mapper, Repository
 
-### Community 591 - "RuleExtendColumn"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, KeySequence, TableName, RuleExtendColumn, Mapper, Repository, RuleExtendColumnMapper
-
-### Community 592 - "FinancialProduct"
+### Community 589 - "ThsSubjcheck"
 Cohesion: 0.39
-Nodes (7): FinancialProduct, Accessors, Data, TableName, FinancialProductMapper, Mapper, Repository
+Nodes (7): Accessors, Data, TableName, ThsSubjcheck, Mapper, Repository, ThsSubjcheckMapper
 
-### Community 593 - "DimDivideDetail"
-Cohesion: 0.31
-Nodes (8): DimDivideDetail, Accessors, Data, KeySequence, TableName, DimDivideDetailMapper, Mapper, Repository
+### Community 590 - "DataCheckType"
+Cohesion: 0.39
+Nodes (7): DataCheckType, Accessors, Data, TableName, DataCheckTypeMapper, Mapper, Repository
+
+### Community 591 - "DataVerification"
+Cohesion: 0.39
+Nodes (7): DataVerification, Accessors, Data, TableName, DataVerificationMapper, Mapper, Repository
+
+### Community 592 - "ResultCompareQueryModel"
+Cohesion: 0.36
+Nodes (5): Accessors, Data, ResultCompareQueryModel, ImmutableTriple, ImmutableTriple
+
+### Community 593 - "AiPromptServiceImpl.java"
+Cohesion: 0.36
+Nodes (6): AiPromptServiceImpl, Cacheable, CloudComponent, Override, RpcResultDTO, Slf4j
 
 ### Community 594 - "IndexInfo"
 Cohesion: 0.39
@@ -3256,25 +3249,25 @@ Nodes (7): IndexQuote, Accessors, Data, TableName, IndexQuoteMapper, Mapper, Rep
 Cohesion: 0.39
 Nodes (7): InfoModuStarter, CloudApplication, ComponentScan, EnableCaching, EnableCloudDataSource, EnableConfigurationProperties, MapperScan
 
-### Community 597 - "DownloadVisualCondDetailModel"
-Cohesion: 0.70
-Nodes (4): DownloadVisualCondDetailModel, Accessors, Data, JsonInclude
+### Community 597 - "IsmsRpcEventFilter.java"
+Cohesion: 0.39
+Nodes (6): IsmsRpcEventFilter, Component, Logger, Override, RpcEventFilter, RpcEventFilterContext
 
-### Community 599 - "InvestPoolLinkInfo"
-Cohesion: 0.29
-Nodes (9): InvestPoolLinkInfo, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, InvestPoolLinkMapper, Mapper (+1 more)
+### Community 599 - "HsFactorySupport"
+Cohesion: 0.42
+Nodes (4): HsFactorySupport, DocumentBuilderFactory, SAXParserFactory, PrivilegedExceptionAction
 
 ### Community 600 - "CounterPartyTreeModel"
 Cohesion: 0.31
 Nodes (4): CounterPartyTreeModel, Accessors, Data, Override
 
-### Community 601 - "ImportModel"
-Cohesion: 0.19
-Nodes (4): RuleCreateDetailServiceImplTest, ImportModel, Accessors, Data
-
-### Community 602 - "TodoListConfig"
+### Community 601 - "CustomTargetColumn"
 Cohesion: 0.31
-Nodes (8): Accessors, Data, KeySequence, TableName, TodoListConfig, Mapper, Repository, TodoListConfigMapper
+Nodes (8): CustomTargetColumn, Accessors, Data, KeySequence, TableName, CustomTargetColumnMapper, Mapper, Repository
+
+### Community 602 - "RestTemplateUtil"
+Cohesion: 0.39
+Nodes (4): Component, Logger, RestTemplate, RestTemplateUtil
 
 ### Community 603 - "CiticFundInfoMapper"
 Cohesion: 0.43
@@ -3288,41 +3281,45 @@ Nodes (7): ComplexModelEnum, FIFTH, FIRST, FOURTH, SECOND, THIRD, Getter
 Cohesion: 0.22
 Nodes (5): ContractStatusEnum, CONFIRMED, NO_REQUIRED_CONFIG, ORIGINAL_STATE, TO_BE_CONFIRMED
 
-### Community 606 - "ReportCalc"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, ReportCalc, Mapper, Repository, ReportCalcMapper
+### Community 606 - "BizExceptionHandler.java"
+Cohesion: 0.43
+Nodes (6): ControllerAdvice, ExceptionHandler, BizExceptionHandler, ResponseBody, RpcResultDTO, Slf4j
 
-### Community 607 - "RuleExtendEnum"
-Cohesion: 0.36
-Nodes (5): AllArgsConstructor, Getter, RuleExtendEnum, THRS_TYPE_SYNC_FLAG, RuleExtUtils
+### Community 607 - "MySqlInjector.java"
+Cohesion: 0.39
+Nodes (6): DefaultSqlInjector, AbstractMethod, Component, Override, TableInfo, MySqlInjector
 
-### Community 608 - "TsysRuleUserServiceImpl"
-Cohesion: 0.42
-Nodes (7): Data, TableName, TsysRoleUser, TsysRoleUserMapper, Service, TargetDataSource, TsysRuleUserServiceImpl
+### Community 608 - "DownloadMajorAssetNewModel"
+Cohesion: 0.39
+Nodes (6): DownloadMajorAssetNewModel, Accessors, Data, Accessors, Data, MajorAssetValuationModel
 
 ### Community 609 - "StateEnum"
 Cohesion: 0.25
 Nodes (8): Getter, StateEnum, FIRST, FIVE, FOURTH, SECOND, THIRD, ZERO
 
-### Community 610 - "ContractInfoModel"
-Cohesion: 0.52
-Nodes (6): ContractInfoModel, Accessors, AllArgsConstructor, Builder, Data, NoArgsConstructor
+### Community 610 - "RuleExtendEnum"
+Cohesion: 0.39
+Nodes (5): AllArgsConstructor, Getter, RuleExtendEnum, THRS_TYPE_SYNC_FLAG, RuleExtUtils
 
-### Community 611 - "CalcStatusEnum"
-Cohesion: 0.33
-Nodes (5): CalcStatusEnum, FIRST, SECOND, ZERO, Getter
+### Community 611 - "AbolishStockInvestInfoModel"
+Cohesion: 0.39
+Nodes (6): AbolishStockInvestInfoModel, Accessors, Data, AbolishStockInvestInfoModelSingle, Accessors, Data
 
 ### Community 612 - "HSUserCheckService"
 Cohesion: 0.31
 Nodes (5): AuthCheckService, HSUserCheckService, Override, Service, Slf4j
 
-### Community 615 - "RecordStatusEnum"
-Cohesion: 0.33
-Nodes (6): Getter, RecordStatusEnum, FIRST, FOUR, SECOND, THIRD
-
-### Community 616 - "RuleBaseMontIndexParamModel.java"
+### Community 614 - "XstreamFactory"
 Cohesion: 0.48
-Nodes (5): Accessors, Data, RuleBaseMontIndexParamModel, CloudService, RuleBaseMontIndexParamService
+Nodes (3): DomDriver, XStream, XstreamFactory
+
+### Community 615 - "QuoteManageServiceImpl.java"
+Cohesion: 0.08
+Nodes (35): BondQuote, Accessors, Data, TableName, BondQuoteMapper, Mapper, Repository, EquityQuote (+27 more)
+
+### Community 616 - "CdrInfo"
+Cohesion: 0.39
+Nodes (7): CdrInfo, Accessors, Data, TableName, CdrInfoMapper, Mapper, Repository
 
 ### Community 617 - "OldSystemModuServerStarter"
 Cohesion: 0.33
@@ -3332,9 +3329,9 @@ Nodes (8): CloudApplication, ComponentScan, EnableCaching, EnableCloudDataSource
 Cohesion: 0.31
 Nodes (8): Accessors, Data, KeySequence, TableName, ReportFunds, Mapper, Repository, ReportFundsMapper
 
-### Community 619 - "UserServiceImpl"
-Cohesion: 0.15
-Nodes (13): ILicenseRunnerFundService, CloudService, RpcResultDTO, Component, Override, Slf4j, LicenseRunnerSubject, CloudComponent (+5 more)
+### Community 619 - "HsHuToolUtils"
+Cohesion: 0.16
+Nodes (7): DocumentBuilder, InputSource, HsHuToolUtils, Document, Node, Result, Source
 
 ### Community 620 - "TodoList"
 Cohesion: 0.39
@@ -3344,77 +3341,77 @@ Nodes (7): Accessors, Data, TableName, TodoList, Mapper, Repository, TodoListMap
 Cohesion: 0.39
 Nodes (7): CloudApplication, ComponentScan, EnableAspectJAutoProxy, EnableCaching, EnableCloudDataSource, EnableConfigurationProperties, RepModuStarter
 
-### Community 622 - "BondLendInfo"
-Cohesion: 0.36
-Nodes (8): BondLendInfo, Accessors, Data, EqualsAndHashCode, TableName, BondLendInfoMapper, Mapper, Repository
+### Community 622 - "UsufructBalanceServiceImpl"
+Cohesion: 0.32
+Nodes (5): CloudComponent, Override, PageInfo, RpcResultDTO, UsufructBalanceServiceImpl
 
-### Community 623 - "ErrorCode"
-Cohesion: 0.06
-Nodes (31): ErrorCode, ErrorCodeEnum, ERROR_25101, ERROR_25102, ERROR_25103, ERROR_25104, ERROR_91001, ERROR_91002 (+23 more)
+### Community 623 - "ForwardBalance"
+Cohesion: 0.43
+Nodes (6): ForwardBalance, Data, TableName, ForwardbalanceMapper, Mapper, Repository
 
-### Community 624 - "CalcStatusEnum"
-Cohesion: 0.40
-Nodes (5): CalcStatusEnum, FIRST, SECOND, ZERO, Getter
-
-### Community 625 - "TMailsendmessageModel"
-Cohesion: 0.18
-Nodes (13): Accessors, Data, ManagerModel, Accessors, Data, ManagerModel, Accessors, Data (+5 more)
-
-### Community 627 - "ThsSubjcheck"
+### Community 624 - "FutureInfo"
 Cohesion: 0.39
-Nodes (7): Accessors, Data, TableName, ThsSubjcheck, Mapper, Repository, ThsSubjcheckMapper
+Nodes (7): FutureInfo, Accessors, Data, TableName, FutureInfoMapper, Mapper, Repository
+
+### Community 625 - "TMailsendmessage"
+Cohesion: 0.17
+Nodes (14): Data, TableName, TMailsendmessage, Component, OldMailResultsManage, Mapper, Repository, TMailsendmessageMapper (+6 more)
+
+### Community 627 - "CreditTreeModel"
+Cohesion: 0.31
+Nodes (4): CreditTreeModel, Accessors, Data, Override
 
 ### Community 628 - "AutoBuildStatusEnum.java"
 Cohesion: 0.25
 Nodes (4): AutoBuildStatusEnum, BUILD, TO_BE_BUILD, TO_BE_CONFIRMED
 
-### Community 629 - "FundInfoReqModel"
-Cohesion: 0.12
-Nodes (23): FundManagerService, CloudService, PageInfo, RpcResultDTO, FundNavService, CloudService, PageInfo, RpcResultDTO (+15 more)
+### Community 629 - "RuleBaseMontIndexParamModel.java"
+Cohesion: 0.48
+Nodes (5): Accessors, Data, RuleBaseMontIndexParamModel, CloudService, RuleBaseMontIndexParamService
 
-### Community 630 - "IssrTreeModel"
-Cohesion: 0.36
-Nodes (4): IssrTreeModel, Accessors, Data, Override
-
-### Community 631 - "CdrInfo"
+### Community 630 - "OptionInfo"
 Cohesion: 0.39
-Nodes (7): CdrInfo, Accessors, Data, TableName, CdrInfoMapper, Mapper, Repository
+Nodes (7): Accessors, Data, TableName, OptionInfo, Mapper, Repository, OptionInfoMapper
+
+### Community 631 - "CalcStatusEnum"
+Cohesion: 0.33
+Nodes (5): CalcStatusEnum, FIRST, SECOND, ZERO, Getter
 
 ### Community 632 - "TmInvestpoolclassMapper"
 Cohesion: 0.43
 Nodes (6): Accessors, Data, TmInvestpoolclass, Mapper, Repository, TmInvestpoolclassMapper
 
-### Community 633 - "OptionOtcFlow"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, OptionOtcFlow, Mapper, Repository, OptionOtcFlowMapper
+### Community 633 - "CtMainAssetQueryServiceImpl.java"
+Cohesion: 0.10
+Nodes (24): CtMainAssetModel, Accessors, AllArgsConstructor, Builder, Data, NoArgsConstructor, Accessors, AllArgsConstructor (+16 more)
 
 ### Community 634 - "MagicEnum"
 Cohesion: 0.29
 Nodes (7): Getter, MagicEnum, FIRST, FOURTH, SECOND, THIRD, ZERO
 
-### Community 635 - ".downloadFundConpInfo"
-Cohesion: 0.60
+### Community 635 - "DownloadFundConpInfoModel"
+Cohesion: 0.83
 Nodes (3): DownloadFundConpInfoModel, Accessors, Data
 
-### Community 636 - "FutureInfo"
+### Community 636 - "IndexElemWeightServiceImpl.java"
 Cohesion: 0.39
-Nodes (7): FutureInfo, Accessors, Data, TableName, FutureInfoMapper, Mapper, Repository
+Nodes (6): IndexElemWeightServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO, Slf4j
 
-### Community 637 - "OptionInfo"
-Cohesion: 0.39
-Nodes (7): Accessors, Data, TableName, OptionInfo, Mapper, Repository, OptionInfoMapper
+### Community 637 - "PromptMapper"
+Cohesion: 0.36
+Nodes (6): Data, PromptGroup, Mapper, Repository, Select, PromptMapper
 
-### Community 638 - "OdsPjjgmc"
-Cohesion: 0.39
-Nodes (7): Accessors, Data, TableName, OdsPjjgmc, Mapper, Repository, OdsPjjgmcMapper
+### Community 638 - "OptionOtcFlowInfo"
+Cohesion: 0.60
+Nodes (5): Accessors, Data, EqualsAndHashCode, TableName, OptionOtcFlowInfo
 
 ### Community 639 - "MyMetaObjectHandler"
 Cohesion: 0.43
 Nodes (5): Component, Override, MyMetaObjectHandler, MetaObject, MetaObjectHandler
 
-### Community 640 - "IndexInfoService"
-Cohesion: 0.24
-Nodes (7): IndexInfoService, CloudService, PageInfo, RpcResultDTO, BenchmarkComponentModel, Accessors, Data
+### Community 640 - "ComplexConInfoMapper"
+Cohesion: 0.39
+Nodes (4): ComplexConInfoMapper, Mapper, Repository, Select
 
 ### Community 641 - "RedisConfig.java"
 Cohesion: 0.46
@@ -3428,21 +3425,21 @@ Nodes (4): api, CloudService, api_impl, CloudComponent
 Cohesion: 0.48
 Nodes (5): CharacterEncodingFilter, FilterRegistrationBean, GlobalConfig, Bean, Configuration
 
-### Community 646 - "UsufructInfo"
-Cohesion: 0.36
-Nodes (8): Accessors, Data, EqualsAndHashCode, TableName, UsufructInfo, Mapper, Repository, UsufructInfoMapper
+### Community 646 - "MontMybatisParameterClean.java"
+Cohesion: 0.43
+Nodes (5): BoundSql, Component, Log4j2, Transactional, MontMybatisParameterClean
 
-### Community 647 - "CeMontModule"
-Cohesion: 0.36
-Nodes (5): CeMontModule, Component, ICeMontService, IRuleBaseCalcService, Slf4j
+### Community 647 - "ContractInfoModel"
+Cohesion: 0.52
+Nodes (6): ContractInfoModel, Accessors, AllArgsConstructor, Builder, Data, NoArgsConstructor
 
-### Community 648 - "RuleBaseFundRelateModelRepe"
-Cohesion: 0.83
-Nodes (3): Accessors, Data, RuleBaseFundRelateModelRepe
+### Community 648 - "SendEnum"
+Cohesion: 0.22
+Nodes (5): SendEnum, BE_SENDING, SEND_FAILURE, SENT_SUCCESSFULLY, WAITING_TO_BE_SENT
 
-### Community 649 - "DimCollectionModel"
-Cohesion: 0.39
-Nodes (6): DimCollectionModel, Accessors, Data, DimensionalityClassModel, Accessors, Data
+### Community 649 - "DownloadVisualCondDetailModel"
+Cohesion: 0.70
+Nodes (4): DownloadVisualCondDetailModel, Accessors, Data, JsonInclude
 
 ### Community 650 - "ErrorInvestPoolSecuInfoModel"
 Cohesion: 0.33
@@ -3452,17 +3449,17 @@ Nodes (6): ErrorInvestPoolSecuInfoModel, Accessors, AllArgsConstructor, Builder,
 Cohesion: 0.28
 Nodes (7): FundManageErrorEnum, AUDIT_ERROR, UNKNOWN_ERROR, getByCode(), getCode(), getDescription(), Override
 
-### Community 652 - "FundAlertCloseLineInfoModify"
-Cohesion: 0.20
-Nodes (9): FundAlertCloseLineInfoModify, Accessors, Data, KeySequence, Override, TableName, FundAlertCloseLineInfoModifyMapper, Mapper (+1 more)
+### Community 652 - "FundForbid"
+Cohesion: 0.43
+Nodes (6): FundForbid, Data, TableName, FundForbidMapper, Mapper, Repository
 
-### Community 653 - "EquityInfo"
-Cohesion: 0.36
-Nodes (8): EquityInfo, Accessors, Data, EqualsAndHashCode, TableName, EquityInfoMapper, Mapper, Repository
+### Community 653 - "MontResultAlertClose"
+Cohesion: 0.43
+Nodes (6): Data, TableName, MontResultAlertClose, Mapper, Repository, MontResultAlertCloseMapper
 
-### Community 654 - "SendEnum"
-Cohesion: 0.22
-Nodes (5): SendEnum, BE_SENDING, SEND_FAILURE, SENT_SUCCESSFULLY, WAITING_TO_BE_SENT
+### Community 654 - "DmBscInstitutionprofile"
+Cohesion: 0.43
+Nodes (6): DmBscInstitutionprofile, Data, TableName, DmBscInstitutionprofileMapper, Mapper, Repository
 
 ### Community 655 - "InvestPoolCompleteEnum"
 Cohesion: 0.33
@@ -3472,23 +3469,27 @@ Nodes (6): InvestPoolCompleteEnum, InvestPoolComplete_BACK, InvestPoolComplete_D
 Cohesion: 0.17
 Nodes (5): Component, Slf4j, SqlQueryCrypto, EncryptedPayload, SqlQueryCryptoTest
 
-### Community 657 - "StateEnum"
-Cohesion: 0.40
-Nodes (5): Getter, StateEnum, FIRST, SECOND, ZERO
+### Community 657 - "RuleServiceImpl.java"
+Cohesion: 0.03
+Nodes (81): CtNonstandardInfoModel, Accessors, Data, CtNonstandardInfoService, EnvTypeEnum, privateEnv, publicEnv, Getter (+73 more)
 
 ### Community 658 - "DimDepthEnum"
 Cohesion: 0.33
 Nodes (6): DimDepthEnum, FIRST, SECOND, THIRD, ZERO, Getter
 
-### Community 659 - "SubInfoMap"
-Cohesion: 0.43
-Nodes (6): Data, TableName, SubInfoMap, Mapper, Repository, SubInfoMapMapper
+### Community 659 - "SubInfoServiceImpl.java"
+Cohesion: 0.21
+Nodes (13): Data, TableName, SubInfoMap, Mapper, Repository, SubInfoMapMapper, CloudComponent, ICeCacheService (+5 more)
 
 ### Community 660 - "UploadBizEnum"
 Cohesion: 0.43
 Nodes (6): getEnumByType(), AllArgsConstructor, Getter, UploadBizEnum, ATTACHMENT, ATTACHMENT2
 
-### Community 661 - "GfManagerRatingMapper"
+### Community 661 - "GfCustomizedController"
+Cohesion: 0.14
+Nodes (14): FundForbidService, CloudService, PageInfo, RpcResultDTO, GfCustomizedController, HttpServletRequest, PostMapping, RequestMapping (+6 more)
+
+### Community 662 - "GfManagerRatingMapper"
 Cohesion: 0.43
 Nodes (6): GfManagerRating, Data, TableName, GfManagerRatingMapper, Mapper, Repository
 
@@ -3496,45 +3497,45 @@ Nodes (6): GfManagerRating, Data, TableName, GfManagerRatingMapper, Mapper, Repo
 Cohesion: 0.48
 Nodes (4): ExportExcelHandler, Component, Slf4j, Workbook
 
-### Community 664 - "VifGzbInfo"
+### Community 664 - "BondInfo"
 Cohesion: 0.39
-Nodes (6): Data, TableName, VifGzbInfo, Mapper, Repository, VifGzbMapper
+Nodes (7): BondInfo, Accessors, Data, TableName, BondInfoMapper, Mapper, Repository
 
 ### Community 665 - "InvestScopeLimitEnum"
 Cohesion: 0.38
 Nodes (6): InvestScopeLimitEnum, MARGIN_TRADING, REFINANCING, SECURITY_BORROWING, AllArgsConstructor, Getter
 
-### Community 666 - "LicenseRunnerFundServiceImpl.java"
+### Community 666 - "MontResultAlertCloseModel"
+Cohesion: 0.36
+Nodes (6): Data, MontResultAlertCloseModel, CloudService, PageInfo, RpcResultDTO, MontResultAlertCloseService
+
+### Community 667 - "RuleAnalysisRecordModel"
+Cohesion: 0.24
+Nodes (10): Data, KeySequence, TableName, RuleAnalysisRecordModel, Mapper, Repository, RuleAnalysisRecordMapper, Mapper (+2 more)
+
+### Community 669 - "DimCollectionModel"
 Cohesion: 0.39
-Nodes (6): CloudComponent, Override, RpcResultDTO, Slf4j, Transactional, LicenseRunnerFundServiceImpl
-
-### Community 667 - "FundForbid"
-Cohesion: 0.43
-Nodes (6): FundForbid, Data, TableName, FundForbidMapper, Mapper, Repository
-
-### Community 669 - "CheckFundAlertCloseLineInfoModel"
-Cohesion: 0.83
-Nodes (3): CheckFundAlertCloseLineInfoModel, Accessors, Data
+Nodes (6): DimCollectionModel, Accessors, Data, DimensionalityClassModel, Accessors, Data
 
 ### Community 670 - "ZypMapper"
 Cohesion: 0.43
 Nodes (6): Data, TableName, Zyp, Mapper, Repository, ZypMapper
 
-### Community 671 - "FundTreeQueryModeEnum"
-Cohesion: 0.29
-Nodes (6): FundTreeQueryModeEnum, queryMonitorFlag, queryNoMontResult, queryNoOutOfMaturityDate, queryNoRealtedRule, queryOutOfMaturityDate
+### Community 671 - "UploadFileRecord"
+Cohesion: 0.36
+Nodes (7): Data, KeySequence, TableName, UploadFileRecord, Mapper, Repository, UploadFileMapper
 
-### Community 672 - "DataState"
-Cohesion: 0.13
-Nodes (21): DataState, Accessors, Data, TableName, Accessors, Data, TableName, NavCheck (+13 more)
+### Community 672 - "CtAccountEquityService"
+Cohesion: 0.48
+Nodes (4): CtAccountEquityService, CloudService, PageInfo, RpcResultDTO
 
-### Community 673 - "InvestpoolNodeModel"
-Cohesion: 0.53
-Nodes (3): InvestpoolNodeModel, Accessors, Data
+### Community 673 - "MybatisConfiguration"
+Cohesion: 0.38
+Nodes (4): Bean, Configuration, TmpValueService, MybatisConfiguration
 
-### Community 674 - "WorkFlowProcessTableServicesFactory.java"
-Cohesion: 0.39
-Nodes (6): Component, PageInfo, PostConstruct, RpcResultDTO, T, WorkFlowProcessTableServicesFactory
+### Community 674 - "OnlineBondPurchaseHandler.java"
+Cohesion: 0.47
+Nodes (3): Component, Override, OnlineBondPurchaseHandler
 
 ### Community 676 - "CounterPartyDepthEnum"
 Cohesion: 0.40
@@ -3544,21 +3545,21 @@ Nodes (5): CounterPartyDepthEnum, FIRST, SECOND, ZERO, Getter
 Cohesion: 0.40
 Nodes (5): CreditDepthEnum, FIRST, SECOND, ZERO, Getter
 
-### Community 678 - "BondInfo"
-Cohesion: 0.39
-Nodes (7): BondInfo, Accessors, Data, TableName, BondInfoMapper, Mapper, Repository
+### Community 678 - "PrivateAcctPurchaseHandler.java"
+Cohesion: 0.47
+Nodes (3): Component, Override, PrivateAcctPurchaseHandler
 
 ### Community 679 - "RuleExecutePool.java"
 Cohesion: 0.48
 Nodes (5): EnableAsync, Bean, Configuration, TaskExecutor, RuleExecutePool
 
-### Community 680 - "ReturnSwapFlowInfo"
-Cohesion: 0.48
-Nodes (5): Accessors, Data, EqualsAndHashCode, TableName, ReturnSwapFlowInfo
+### Community 680 - "ContractServiceImpl.java"
+Cohesion: 0.03
+Nodes (71): AllArgsConstructor, Getter, RuleHandleEnum, RULE_CREATE_DETAIL, RULE_PLAN, SIMPLE, YHZQ, RuleAutoHandleService (+63 more)
 
-### Community 681 - ".importFundAlertCloseLineInfo"
-Cohesion: 0.48
-Nodes (3): FundAlertCloseLineErrorModel, Accessors, Data
+### Community 681 - "WorkFlowProcessTableServicesFactory.java"
+Cohesion: 0.27
+Nodes (9): Accessors, Data, ProcessRuleTableModel, Component, PageInfo, PostConstruct, RpcResultDTO, T (+1 more)
 
 ### Community 682 - "InvestPoolClassLevelEnum"
 Cohesion: 0.40
@@ -3572,21 +3573,21 @@ Nodes (5): IssrDepthEnum, FIRST, SECOND, ZERO, Getter
 Cohesion: 0.73
 Nodes (5): DataModel, DataModelInner, Data, QuestionInfosModel, VectorRecallResponseModel
 
-### Community 685 - "PromptSendRateEnum"
-Cohesion: 0.47
-Nodes (5): AllArgsConstructor, Getter, PromptSendRateEnum, HAS_ALERT, HAS_FIRST_ALERT
+### Community 685 - "BondIssueInfoServiceImpl.java"
+Cohesion: 0.43
+Nodes (5): BondIssueInfoServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO
 
-### Community 686 - "EmailResult"
-Cohesion: 0.21
-Nodes (12): EmailResult, Accessors, Data, KeySequence, TableName, EmailResultManage, Component, PageInfo (+4 more)
+### Community 686 - "ComplexOperateInfoServiceImpl.java"
+Cohesion: 0.48
+Nodes (5): ComplexOperateInfoService, ComplexOperateDetailInfoServiceImpl, CloudComponent, ComplexOperateInfoServiceImpl, CloudComponent
 
 ### Community 687 - "CopyRuleEnum"
 Cohesion: 0.40
 Nodes (5): CopyRuleEnum, ONE, TWO, ZERO, Getter
 
-### Community 688 - "ComplianceMonitoringLogService.java"
-Cohesion: 0.48
-Nodes (4): ComplianceMonitoringLogService, CloudService, PageInfo, RpcResultDTO
+### Community 688 - "SettlementInstructionStatusModel"
+Cohesion: 0.39
+Nodes (6): AlertContentsModel, Accessors, Data, Accessors, Data, SettlementInstructionStatusModel
 
 ### Community 689 - "McTransferRslt.java"
 Cohesion: 0.60
@@ -3600,113 +3601,113 @@ Nodes (5): Accessors, Data, EqualsAndHashCode, KeySequence, McTransferRsltCond
 Cohesion: 0.53
 Nodes (4): Bean, Configuration, RestTemplate, RestTemplateConfig
 
-### Community 692 - "PageEnum"
-Cohesion: 0.40
-Nodes (5): of(), PageEnum, rule, rulebase, workflow
+### Community 692 - "DpzGmtzfwMapper"
+Cohesion: 0.43
+Nodes (6): DpzGmtzfw, Data, TableName, DpzGmtzfwMapper, Mapper, Repository
 
-### Community 694 - "FinancialInfo"
-Cohesion: 0.39
-Nodes (7): FinancialInfo, Accessors, Data, TableName, FinancialInfoMapper, Mapper, Repository
+### Community 694 - "NewThreeBoardStrategicPurchaseHandler.java"
+Cohesion: 0.47
+Nodes (3): Component, Override, NewThreeBoardStrategicPurchaseHandler
 
 ### Community 696 - "RuleMontIndexParamModel.java"
 Cohesion: 0.48
 Nodes (5): Accessors, Data, RuleMontIndexParamModel, CloudService, RuleMontIndexParamService
 
-### Community 698 - "WordToPdfUtil.java"
-Cohesion: 0.43
-Nodes (3): WordToPdfUtil, PdfOptions, XWPFParagraph
+### Community 698 - "TfTradecounter"
+Cohesion: 0.52
+Nodes (6): Accessors, Data, EqualsAndHashCode, KeySequence, TableName, TfTradecounter
 
 ### Community 699 - "CondUseParamListModel.java"
 Cohesion: 0.48
 Nodes (5): CondUseParamListModel, Accessors, Data, CondUseParamListService, CloudService
 
-### Community 700 - "FilterTypeEnum"
-Cohesion: 0.50
-Nodes (4): FilterTypeEnum, FIRST, SECOND, Getter
-
-### Community 701 - "FilterTypeEnum"
-Cohesion: 0.50
-Nodes (4): FilterTypeEnum, FIRST, SECOND, Getter
-
-### Community 702 - "FilterTypeEnum"
-Cohesion: 0.50
-Nodes (4): FilterTypeEnum, FIRST, SECOND, Getter
-
-### Community 703 - "FilterTypeEnum"
-Cohesion: 0.50
-Nodes (4): FilterTypeEnum, FIRST, SECOND, Getter
-
-### Community 704 - "BizExceptionHandler.java"
+### Community 700 - "HkStockConnectServiceImpl.java"
 Cohesion: 0.43
-Nodes (6): ControllerAdvice, ExceptionHandler, BizExceptionHandler, ResponseBody, RpcResultDTO, Slf4j
+Nodes (5): HkStockConnectServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO
+
+### Community 701 - ".queryComplianceMonitoringLogList"
+Cohesion: 0.38
+Nodes (3): Override, PageInfo, RpcResultDTO
+
+### Community 702 - "OnlineStockPurchaseHandler.java"
+Cohesion: 0.47
+Nodes (3): Component, Override, OnlineStockPurchaseHandler
+
+### Community 703 - "MontResultParallelManager.java"
+Cohesion: 0.48
+Nodes (5): ImmutableTriple, Service, Slf4j, TargetDataSource, MontResultParallelManager
+
+### Community 704 - "ZjAlertCloseServiceMapper.java"
+Cohesion: 0.48
+Nodes (5): Mapper, Repository, Select, ZjAlertCloseServiceMapper, Results
 
 ### Community 705 - "TaskExecutorConfig.java"
-Cohesion: 0.48
+Cohesion: 0.46
 Nodes (5): Bean, Configuration, Slf4j, TaskExecutor, TaskExecutorConfig
 
-### Community 706 - "FilterTypeEnum"
-Cohesion: 0.50
-Nodes (4): FilterTypeEnum, FIRST, SECOND, Getter
+### Community 706 - "FundHoldRiskInfoService.java"
+Cohesion: 0.53
+Nodes (4): FundHoldRiskInfoService, CloudService, PageInfo, RpcResultDTO
 
-### Community 707 - "MontResultExcelModel"
-Cohesion: 0.38
-Nodes (5): Accessors, Data, Deprecated, Override, MontResultExcelModel
+### Community 707 - "InvestpoolNodeModel"
+Cohesion: 0.83
+Nodes (3): InvestpoolNodeModel, Accessors, Data
 
-### Community 708 - "DpzGmtzfwMapper"
-Cohesion: 0.43
-Nodes (6): DpzGmtzfw, Data, TableName, DpzGmtzfwMapper, Mapper, Repository
+### Community 708 - "InstructionInfoMapper"
+Cohesion: 0.39
+Nodes (5): InstructionInfoManage, Component, InstructionInfoMapper, Mapper, Repository
 
-### Community 709 - "MatchModel"
-Cohesion: 0.43
-Nodes (4): Data, MatchModel, CloudService, RuleMatchService
+### Community 709 - "InstAssestInfoManage.java"
+Cohesion: 0.83
+Nodes (3): InstAssestInfoManage, Component, Slf4j
 
 ### Community 710 - "FastJsonConfiguration.java"
 Cohesion: 0.47
 Nodes (4): HttpMessageConverter, FastJsonConfiguration, Override, WebMvcConfigurer
 
-### Community 711 - "TargetModel.java"
+### Community 711 - "ReturnSwapFlowBD"
 Cohesion: 0.60
-Nodes (5): Accessors, AllArgsConstructor, Data, NoArgsConstructor, TargetModel
+Nodes (5): Accessors, Data, EqualsAndHashCode, TableName, ReturnSwapFlowBD
 
-### Community 712 - "XstreamFactory"
-Cohesion: 0.48
-Nodes (3): DomDriver, XStream, XstreamFactory
+### Community 712 - "OutOfCountertopOptionHandler.java"
+Cohesion: 0.47
+Nodes (3): Component, Override, OutOfCountertopOptionHandler
 
 ### Community 713 - "Whether.java"
 Cohesion: 0.33
 Nodes (3): Whether, NO, YES
 
-### Community 714 - "ZjAlertCloseServiceMapper.java"
-Cohesion: 0.48
-Nodes (5): Mapper, Repository, Select, ZjAlertCloseServiceMapper, Results
+### Community 714 - "PrivateFundPurchaseHandler.java"
+Cohesion: 0.47
+Nodes (3): Component, Override, PrivateFundPurchaseHandler
 
-### Community 715 - "InstructionMontResultTempService"
-Cohesion: 0.53
-Nodes (3): InstructionMontResultTempService, CloudService, RpcResultDTO
+### Community 715 - "ReitsOutOfCountertopHandler.java"
+Cohesion: 0.47
+Nodes (3): Component, Override, ReitsOutOfCountertopHandler
 
-### Community 716 - "FundRelateExtendModel"
+### Community 716 - "NonTradingDaysServiceImpl"
 Cohesion: 0.33
-Nodes (7): FundRelateExtendModel, Data, KeySequence, TableName, FundRelateExtendDateRangeMapper, Mapper, Repository
+Nodes (5): CloudComponent, Override, PageInfo, RpcResultDTO, NonTradingDaysServiceImpl
 
-### Community 717 - "FundAlertCloseLineBatchVerifyReq"
-Cohesion: 0.83
-Nodes (3): FundAlertCloseLineBatchVerifyReq, Accessors, Data
+### Community 717 - "CalcStatusEnum"
+Cohesion: 0.40
+Nodes (5): CalcStatusEnum, FIRST, SECOND, ZERO, Getter
 
-### Community 718 - "InvestPoolNodeTypeEnum"
-Cohesion: 0.50
-Nodes (4): InvestPoolNodeTypeEnum, NODE_CLASS, NODE_POOL, Getter
+### Community 718 - "RuleBaseFundRelateModel.java"
+Cohesion: 0.53
+Nodes (4): Accessors, Data, RuleBaseFundRelateModel, CloudService
 
-### Community 719 - "FilterTypeEnum"
-Cohesion: 0.50
-Nodes (4): FilterTypeEnum, FIRST, SECOND, Getter
+### Community 719 - "CounterPartyTypeCodeInfoMapper"
+Cohesion: 0.47
+Nodes (3): CounterPartyTypeCodeInfoMapper, Mapper, Repository
 
 ### Community 720 - "RuleBaseQueryTypeEnum"
 Cohesion: 0.50
 Nodes (4): Getter, RuleBaseQueryTypeEnum, fullWordMatch, normal
 
-### Community 721 - "InstructionTypeHandler.java"
-Cohesion: 0.53
-Nodes (4): InstructionTypeHandler, InstructionTypInfo, Data, Slf4j
+### Community 721 - "PromptSendRateEnum"
+Cohesion: 0.47
+Nodes (5): AllArgsConstructor, Getter, PromptSendRateEnum, HAS_ALERT, HAS_FIRST_ALERT
 
 ### Community 722 - "CopyRuleMemoEnum"
 Cohesion: 0.50
@@ -3717,32 +3718,36 @@ Cohesion: 0.50
 Nodes (4): Getter, RuleManageEnum, FIRST, FIVE
 
 ### Community 724 - "FundTreeInfoServiceImpl"
-Cohesion: 0.08
-Nodes (21): ICeFundTreeService, FundTreeParentModel, Accessors, Data, FundTreeInfo, Accessors, Data, EqualsAndHashCode (+13 more)
+Cohesion: 0.07
+Nodes (27): ICeFundTreeService, FundTreeParentModel, Accessors, Data, FundTreeInfo, Accessors, Data, EqualsAndHashCode (+19 more)
 
 ### Community 725 - "ConvertType"
 Cohesion: 0.33
 Nodes (5): ConvertType, custom_enum, datadict, function, none
 
-### Community 726 - ".listAlert"
-Cohesion: 0.43
-Nodes (3): HomePageHelper, Component, Slf4j
+### Community 726 - "RuleCalcUnionResult.java"
+Cohesion: 0.60
+Nodes (5): Accessors, Data, KeySequence, TableName, RuleCalcUnionResult
 
 ### Community 727 - "OrderEnum"
 Cohesion: 0.50
 Nodes (4): Getter, OrderEnum, ASC, DESC
 
-### Community 729 - "DimDivideTypeEnum"
-Cohesion: 0.50
-Nodes (4): DimDivideTypeEnum, FIRST, SECOND, Getter
+### Community 728 - "RelateFundResultServiceImpl.java"
+Cohesion: 0.43
+Nodes (5): CloudComponent, Override, PageInfo, RpcResultDTO, RelateFundResultServiceImpl
+
+### Community 729 - "StateEnum"
+Cohesion: 0.40
+Nodes (5): Getter, StateEnum, FIRST, SECOND, ZERO
 
 ### Community 730 - "AppDataBaseBooter"
 Cohesion: 0.60
 Nodes (3): AppDataBaseBooter, CloudApplication, EnableCloudDataSource
 
-### Community 731 - "DataRepAa1202.java"
-Cohesion: 0.48
-Nodes (5): Data, Documented, Retention, Target, RepMergeCell
+### Community 731 - "OldMailResultsServiceImpl.java"
+Cohesion: 0.53
+Nodes (4): DmBscInstitutionprofileManage, Component, CloudComponent, OldMailResultsServiceImpl
 
 ### Community 732 - "MonitorRefundServiceImpl.java"
 Cohesion: 0.17
@@ -3752,69 +3757,73 @@ Nodes (15): CloudService, RpcResultDTO, MonitorRefundService, Accessors, Data, T
 Cohesion: 0.40
 Nodes (4): Alias, Documented, Retention, Target
 
-### Community 735 - "RuleBaseFundRelateModel.java"
-Cohesion: 0.53
-Nodes (4): Accessors, Data, RuleBaseFundRelateModel, CloudService
+### Community 734 - "RuleFundDetailRelateServiceImpl.java"
+Cohesion: 0.48
+Nodes (4): CloudComponent, Override, RpcResultDTO, RuleFundDetailRelateServiceImpl
+
+### Community 735 - "CounterPartyCollectionModel"
+Cohesion: 0.83
+Nodes (3): CounterPartyCollectionModel, Accessors, Data
 
 ### Community 736 - "OptValueCalModel.java"
 Cohesion: 0.83
 Nodes (3): Accessors, Data, OptValueCalModel
 
-### Community 737 - "FundTradeInfoRetModel"
-Cohesion: 0.53
-Nodes (4): FundTradeInfoRetModel, Accessors, Data, JsonInclude
+### Community 737 - "HomePageHelper.java"
+Cohesion: 0.47
+Nodes (4): HomePageInfoEnum, MONT_RESULT_COUNT, RULE_COUNT, Getter
 
-### Community 738 - "HkStockConnectServiceImpl"
-Cohesion: 0.33
-Nodes (5): HkStockConnectServiceImpl, CloudComponent, Override, PageInfo, RpcResultDTO
-
-### Community 739 - "ComplexOperateDetailInfoService.java"
-Cohesion: 0.53
-Nodes (4): ComplexOperateDetailInfoService, CloudService, PageInfo, RpcResultDTO
-
-### Community 740 - "DynamicDsAspect.java"
-Cohesion: 0.70
-Nodes (4): DynamicDsAspect, Aspect, Component, Slf4j
-
-### Community 742 - "RuleBaseFlagEnum"
+### Community 739 - "RuleBaseFlagEnum"
 Cohesion: 0.47
 Nodes (5): AllArgsConstructor, Getter, RuleBaseFlagEnum, RULE, RULE_BASE
 
-### Community 743 - "HomePageInfoEnum"
+### Community 740 - "PdfUtil"
+Cohesion: 0.60
+Nodes (3): Slf4j, PdfUtil, PageSize
+
+### Community 742 - "RuleDraftServiceImpl.java"
+Cohesion: 0.03
+Nodes (143): InstanceIdDTO, RuleBaseOperateDetailInfoService, Accessors, Data, EqualsAndHashCode, KeySequence, TableName, ThresholdModel (+135 more)
+
+### Community 743 - "CondIndexInfoService"
+Cohesion: 0.60
+Nodes (3): CondIndexInfoService, CloudService, RpcResultDTO
+
+### Community 744 - "BankInterRepoPurchaseHandler"
 Cohesion: 0.50
-Nodes (4): HomePageInfoEnum, MONT_RESULT_COUNT, RULE_COUNT, Getter
+Nodes (3): BankInterRepoPurchaseHandler, Component, Override
 
-### Community 744 - "DataOperateInfoModel"
-Cohesion: 0.83
-Nodes (3): DataOperateInfoModel, Accessors, Data
-
-### Community 745 - "SettlementInstructionStatusModel"
-Cohesion: 0.39
-Nodes (6): AlertContentsModel, Accessors, Data, Accessors, Data, SettlementInstructionStatusModel
+### Community 745 - "PageEnum"
+Cohesion: 0.40
+Nodes (5): of(), PageEnum, rule, rulebase, workflow
 
 ### Community 746 - "InstructionMontResultTempModel.java"
 Cohesion: 0.83
 Nodes (3): InstructionMontResultTempModel, Accessors, Data
 
-### Community 747 - "RuleCalcUnionResult.java"
-Cohesion: 0.60
-Nodes (5): Accessors, Data, KeySequence, TableName, RuleCalcUnionResult
+### Community 747 - "OutsideFundReadStatusPageResponse"
+Cohesion: 0.70
+Nodes (4): Accessors, Data, PageInfo, OutsideFundReadStatusPageResponse
 
-### Community 749 - "MontMybatisParameterClean.java"
-Cohesion: 0.27
-Nodes (7): BoundSql, Component, Log4j2, Transactional, MontMybatisParameterClean, Deprecated, Transactional
+### Community 748 - "QuoteManageService"
+Cohesion: 0.60
+Nodes (3): CloudService, RpcResultDTO, QuoteManageService
+
+### Community 749 - "DownloadBondInnerCreditModel"
+Cohesion: 0.83
+Nodes (3): DownloadBondInnerCreditModel, Accessors, Data
 
 ### Community 750 - "TreeEnum"
 Cohesion: 0.67
 Nodes (3): Getter, TreeEnum, FIRST
 
-### Community 752 - "DownloadFundAlertCloseLineInfoModel"
+### Community 752 - "DownloadInstInnerCreditModel"
 Cohesion: 0.83
-Nodes (3): DownloadFundAlertCloseLineInfoModel, Accessors, Data
+Nodes (3): DownloadInstInnerCreditModel, Accessors, Data
 
-### Community 753 - "DownloadInstructionInfoModel"
-Cohesion: 0.83
-Nodes (3): DownloadInstructionInfoModel, Accessors, Data
+### Community 753 - "CondIndexClassService"
+Cohesion: 0.60
+Nodes (3): CondIndexClassService, CloudService, RpcResultDTO
 
 ### Community 754 - "FileUploadRequest.java"
 Cohesion: 0.83
@@ -3824,29 +3833,81 @@ Nodes (3): FileUploadRequest, Data, MultipartFile
 Cohesion: 0.83
 Nodes (3): Accessors, Data, LicenseManageModelModel
 
+### Community 756 - "BankInterBondSaleHandler"
+Cohesion: 0.50
+Nodes (3): BankInterBondSaleHandler, Component, Override
+
 ### Community 759 - "value_object.groovy"
 Cohesion: 0.83
 Nodes (3): Service, Slf4j, value_object
 
-### Community 760 - "PromptResultModel"
+### Community 760 - "CounterPartyErrorModel"
+Cohesion: 0.60
+Nodes (3): CounterPartyErrorModel, Accessors, Data
+
+### Community 764 - "BenchmarkModel"
+Cohesion: 0.83
+Nodes (3): BenchmarkModel, Accessors, Data
+
+### Community 846 - "BankInterBondPurchaseHandler"
+Cohesion: 0.50
+Nodes (3): BankInterBondPurchaseHandler, Component, Override
+
+### Community 847 - "StockAgencyPurchaseHandler"
+Cohesion: 0.50
+Nodes (3): Component, Override, StockAgencyPurchaseHandler
+
+### Community 849 - "YiTuoShuanHandler"
+Cohesion: 0.50
+Nodes (3): Component, Override, YiTuoShuanHandler
+
+### Community 850 - "MunicipalFundPurchaseHandler"
+Cohesion: 0.50
+Nodes (3): Component, Override, MunicipalFundPurchaseHandler
+
+### Community 851 - "PromptResultModel"
 Cohesion: 0.83
 Nodes (3): Accessors, Data, PromptResultModel
 
-### Community 764 - "DimensionFilterModel"
+### Community 853 - "WorkFlowRequestTableServicesFactory.java"
+Cohesion: 0.39
+Nodes (6): Component, PageInfo, PostConstruct, RpcResultDTO, T, WorkFlowRequestTableServicesFactory
+
+### Community 855 - "DynamicDsAspect.java"
+Cohesion: 0.70
+Nodes (4): DynamicDsAspect, Aspect, Component, Slf4j
+
+### Community 856 - "ExcelHandler"
+Cohesion: 0.70
+Nodes (4): ExcelHandler, Documented, Retention, Target
+
+### Community 857 - "UploadUtil.java"
+Cohesion: 0.60
+Nodes (3): MultipartFile, Slf4j, UploadUtil
+
+### Community 858 - "FundConpInfoBatchModel.java"
 Cohesion: 0.83
-Nodes (3): DimensionFilterModel, Accessors, Data
+Nodes (3): FundConpInfoBatchModel, Accessors, Data
 
-### Community 846 - "SettlementResultAlertModel"
+### Community 859 - "HoldingFundInfo"
 Cohesion: 0.83
-Nodes (3): Accessors, Data, SettlementResultAlertModel
+Nodes (3): HoldingFundInfo, Accessors, Data
 
-### Community 849 - "RuleFundRelateModel.java"
-Cohesion: 0.16
-Nodes (12): Accessors, Data, RuleFundDetailRelateModel, Accessors, Data, CloudService, RpcResultDTO, RuleFundDetailRelateService (+4 more)
+### Community 860 - "FundHoldRiskInfoMapper"
+Cohesion: 0.83
+Nodes (3): FundHoldRiskInfoMapper, Mapper, Repository
 
-### Community 867 - "TradeCounterParamModel"
-Cohesion: 0.36
-Nodes (6): Accessors, Data, TradeCounterParamModel, Accessors, Data, TradeInfoModel
+### Community 861 - "DownloadCounterPartyTypeCodeInfoModel"
+Cohesion: 0.83
+Nodes (3): DownloadCounterPartyTypeCodeInfoModel, Accessors, Data
+
+### Community 865 - "BondIssueInfo"
+Cohesion: 0.70
+Nodes (4): BondIssueInfo, Accessors, Data, TableName
+
+### Community 866 - "SearchEnum"
+Cohesion: 0.50
+Nodes (4): of(), SearchEnum, normal, simple
 
 ### Community 1177 - "hooks"
 Cohesion: 0.14
@@ -3877,24 +3938,24 @@ Cohesion: 0.33
 Nodes (5): Pattern 文件格式（.yml）, Pattern 格式说明, 创建新 Pattern 步骤, 命名规范, 路径约束执行机制
 
 ## Knowledge Gaps
-- **831 isolated node(s):** `TO_BE_BUILD`, `TO_BE_CONFIRMED`, `BUILD`, `ZERO`, `FIRST` (+826 more)
+- **846 isolated node(s):** `TO_BE_BUILD`, `TO_BE_CONFIRMED`, `BUILD`, `ZERO`, `FIRST` (+841 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **136 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **132 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `QueryParam` connect `QueryParam` to `DataOperateInfo`, `PlanFundReq`, `fundmanage/service/FundInfoServiceImpl.java`, `ExcelModel`, `RuleModelRepe`, `FundSynOpenInfo`, `RuleBaseServiceImpl`, `BondInnerCreditServiceImpl`, `ComplexOperateInfoModel`, `RiskMonitorResultModel`, `FundTreeInfoServiceImpl.java`, `.success`, `EquityCapitalModel`, `LicenseRunnerIndexParams.java`, `PromptServiceImpl`, `RuleDraftServiceImpl`, `PlanMappingResult`, `RuleBase`, `EmailKeywordEnum`, `RuleMontIndexParam`, `EmailResultModel`, `ContractMatchParam`, `RuleParseFlowServiceImpl.java`, `GlobalSequence`, `MontResult`, `FundMaturityDateModel`, `RuleAutoCreateModel`, `CovtBondInfoModel`, `InstructionMontResultModel`, `RealFundInfoModel`, `TfGzbCheckSubjModel`, `ServiceImpl`, `OptionOtcBalanceModel`, `RiskMonitorResultMapper`, `InstructionInfoModel`, `SecurityPoolServiceImpl`, `RuleDraftService`, `SecurityModel`, `RuleDescMappingModel`, `InstFinaIndexModel`, `FundOutsideModel`, `OptionOtcFlowModel`, `UnderwriterModel`, `SpecialSecurityServiceImpl`, `SecurityTypeServiceImpl.java`, `FundInfoModel`, `TfGzbCodeMap`, `TfGzbTemplateServiceImpl`, `DataCheckServiceImpl`, `HomePageServiceImpl`, `CovtBondChgInfoModel`, `RuleService`, `TfGzbSubjModel`, `ReturnSwapInfoModel`, `TradeCounterModel`, `BillBalanceService.java`, `DepositInfoModel`, `GlobalSequence.java`, `DataVerificationModel`, `MajorAssetNew`, `ExchangeRepoPledgeInfoModel`, `BondInvestBalanceService.java`, `BondInvestInfoServiceImpl`, `OptionOtcInfoServiceImpl`, `ContractInfoModel`, `RuleBaseMontIndexParamModel.java`, `EquityQuoteModel`, `TfGzbCheckFailModel`, `RuleTreeModel`, `TMailsendmessageModel`, `InstRelateModel`, `OutsideFundReadStatusReq`, `CodeMapServiceImpl`, `FundInfoReqModel`, `StockInvestInfoModel`, `InstAssestInfoServiceImpl`, `RepoInfoModel`, `FundConpInfoServiceImpl.java`, `IndexInfoService`, `FundConpInfoModel`, `InvestpoolServiceImpl`, `CreditTypeCodeInfoServiceImpl`, `CustomController.java`, `CustomColumnServiceImpl.java`, `ReportServiceImpl`, `TfGzbSubjIgnoreModel`, `PromptSendStrategy`, `CompareContext`, `FundRiskCtrl`, `FinancialProductInfoModel`, `BondBreachModel`, `BondGuarantorModel`, `DiffComparatorManager.java`, `BondSizeChgModel`, `InstCapitalModel`, `EquityInfoModel`, `CdrTransRatioModel`, `UsufructInfoModel`, `DataState`, `FutureInfoModel`, `OptionAdjInfoModel`, `OptionInfoModel`, `PenetrateDataModel`, `InstQualModel`, `InvestpoolNodeModel`, `RuleCaclModel`, `DeclareRiskCtrlServiceImpl`, `FundNavInfoModel`, `InvestpoolService`, `CustomizeConfigModel`, `StampManageServiceImpl.java`, `LoanInfoServiceImpl`, `FundFrequency`, `RuleMontIndexParamModel.java`, `CondUseParamListModel.java`, `TableRelateServiceImpl.java`, `MajorAssetServiceImpl`, `ModifyBase`, `InstTypeModel`, `FundGradeInfoModel`, `MajorAssetNewModel`, `TargetModel.java`, `TestStreamExportService`, `InstructionTypeTreeModel`, `RuleApprovalQueryReq`, `FundAlertCloseLineBatchVerifyReq`, `GfCustomizedController`, `CreditAssetInfoModel`, `ThsSubjcheckModel`, `FundTreeInfoServiceImpl`, `CounterPartyTypeCodeInfoModel`, `InvestPoolLinkModel`, `RuleBaseApprovalQueryReq`, `RuleBaseFundRelateModel.java`, `ReturnIRSInfoModel`, `FundTradeInfoRetModel`, `ReturnSwapBalanceService.java`, `FundAlertCloseLineInfoModel`, `DownloadRiskMonitorResultModel`, `DataOperateInfoModel`, `SubInfo`, `TfGzbCheckModel`, `RuleBaseServiceImpl.java`, `BenchmarkService`, `FundCycleModel`, `.getByIdxCode`, `BondTypeModel`, `CondIndexInfo`, `IssrTypeInfoModel`, `ActualControllerModel`, `ComplexConInfoModel`, `ReturnSwapFlowModel`, `OpenIndexInfoModel`, `InstCreditModel`, `ZxMonitorResultsModel`, `FinancialProductModel`, `DownloadIndexElemModel`, `InstructionQuickInfoModel`, `IssrTypeCodeInfoModel`, `InstructionReq`, `IndexModel`, `Dict`, `OpenIndexDataModel`, `ManagerMember`, `InstInnerCreditModel`, `FundQuoteModel`, `FrequencyModel`, `RuleAutoStrategyInit`, `ComplexConInfoServiceImpl`, `MonitorResultsServiceImpl.java`, `DetailEnum`, `CounterPartyTypeInfoModel`, `FundTypeAuthModel`, `ModuleVerifyServiceImpl.java`, `BondQuoteModel`, `IndexQuoteModel`, `ContractRequest`, `CreditTypeCodeInfoModel`, `BenchmarkServiceImpl`, `FutureQuoteModel`, `CreditTypeInfoModel`, `ResultCompareQueryModel`, `RuleFundRelateModel.java`, `PromptService`, `MontIndexModel`, `RelateResultModel`, `FundTreeInfoService`, `SubProPmapModel`, `FundHoldSharesModel`, `TradeCounterParamModel`, `RefinanceInfoModel`, `IndexElemWeightParamModel`, `MonitorResultsModel`, `FinancialInfoModel`, `CreditAssetBalanceModel`, `FundInfoStreamExportService.java`, `FundOpenInfoModel`, `LicenseManageProvider`, `FundHoldInfoServiceImpl.java`, `ReturnIRSBalanceModel`, `ReturnSwapFlowBDModel`, `FundCloseInfoModel`, `RuleSrcFundRelateService`, `RuleRecordDetailModel`, `ForwardBalanceServiceImpl.java`, `ManagerRiskCtrlModel`, `DepositBalanceModel`, `RepoBalanceModel`, `RuleCreateDetailServiceImpl`, `RuleBaseCheckModel`, `RuleBaseVerifyServiceImpl.java`, `FundTypeModel`, `BondLendBalanceModel`, `IncomeVoucherInfoInfoModel`, `InvestpoolSecuParamModel`, `DownloadMarginBalanceModel`, `TbHkstockconnectModel`, `ContractSpiltDimModel`, `FundConpInfoTransferModel`, `AutoBuildFundModel`, `CtFundHoldTargetModel`, `FundConfirmDateServiceImpl`, `FundTreeDimInfoModel`, `TpEmailTemplateSpecialBindModel`, `SqlQueryManage`, `ComplianceMonitoringLogModel`, `NonTradingDaysModel`, `CtFundCodeMapServiceImpl.java`, `BondCreditModel`, `SecurityOperateInfo`, `ContractComplexModel`, `HistoryInfoModel`, `Rule`, `DimDivideDetailService`, `RuleRemindInfoService`, `CodeMapUpdateModel`, `ReturnSwapFlowInfoModel`, `EquityTransLevelModel`, `FundCloseInfoServiceImpl`, `FundHoldRiskInfoReq`, `FundTreeRelaInfoModel`, `SpecialTradeModel`, `FundTradeInfoModel`?**
-  _High betweenness centrality (0.136) - this node is a cross-community bridge._
-- **Why does `GlobalSequence` connect `GlobalSequence` to `DataOperateInfo`, `.execute`, `RuleModelRepe`, `RuleBaseFundRelate`, `QueryParam`, `BondInnerCreditServiceImpl`, `ComplexOperateInfoModel`, `PromptServiceImpl`, `RuleBaseServiceImpl`, `.success`, `RuleDraftServiceImpl`, `DateRange`, `IndexCalcParam`, `RuleBaseCheck`, `PlanMappingResult`, `RuleBase`, `FundTypeAuthModify`, `RuleMontIndexParam`, `CustomTargetColumn`, `RuleParseFlowServiceImpl.java`, `InstructionInfoServiceImpl`, `MontResult`, `InstructionMontResultTempServiceImpl.java`, `InstructionMontResultModel`, `ReportServiceImpl.java`, `RealFundBatch`, `TfOutFundExtModel`, `TfGzbCheckSubjModel`, `CodeMap`, `RiskMonitorResultMapper`, `FundOpenInfo`, `SecurityPoolServiceImpl`, `InstInnerCredit`, `ServiceImpl`, `FundMaturityDate`, `TmInvestpoolinfo`, `TestRulebase`, `TpBenchmarkclass`, `TpBenchmarkcomponent`, `TpBenchmarkinfo`, `TestRule`, `SpecialSecurityServiceImpl`, `TfGzbCodeMap`, `FundEmailBuildHelper`, `InstructionPledgeInfo`, `IncomeVoucherflow`, `.execute`, `RuleExtendColumn`, `DimDivideDetail`, `TfGzbSubjModel`, `RepTempExcelName`, `InvestPoolLinkInfo`, `RuleCreateDetail`, `GlobalSequence.java`, `FundConpInfo`, `TodoListConfig`, `PromptResult`, `MajorAssetNew`, `ManagerRiskCtrl`, `ComplexOperateInfo`, `RelateResult`, `ReportFunds`, `TfGzbCheckFailModel`, `TfGzbParseRuleModel`, `CheckCycleWorker.java`, `EmailTemplateServiceImpl`, `FundConpInfoServiceImpl.java`, `IssrTypeCodeInfo`, `InstRelateImportManage`, `CreditTypeCodeInfoServiceImpl`, `FundAlertCloseLineInfoModify`, `ReportServiceImpl`, `PromptSendStrategy`, `FundRiskCtrl`, `.getInstByCode`, `VifGzbInfo`, `RuleCaclModel`, `IndexFacadeInfo`, `HistoryInfoServiceImpl`, `DeclareRiskCtrlServiceImpl`, `FundOutside`, `.execute`, `EmailResult`, `CustomizeConfigModel`, `pubmodu/interfacemanage/aop/OuterInterfaceAspect.java`, `InstructmentInfo`, `FundFrequency`, `TableRelateServiceImpl.java`, `ModifyBase`, `FundGradeInfoModel`, `DimDivideInfo`, `MajorAssetNewModel`, `CtFundHoldSharesServiceImpl.java`, `FundRelateExtendModel`, `TfTradecounter`, `FundTreeInfoServiceImpl`, `CtFundNavInfoServiceImpl.java`, `CondUseList`, `FundConpInfoModify`, `RuleBaseKeyWordModel`, `ContractMatchResult`, `DownloadRiskMonitorResultModel`, `DataOperateInfoModel`, `RuleCalcUnionResult.java`, `RuleAutoCreateServiceImpl`, `SubInfo`, `TfGzbCheckModel`, `RuleBaseServiceImpl.java`, `PlanFund`, `TfGzbModel`, `TestPromptManage`, `LicenseRunnerColumn.java`, `InstructionQuickInfoModel`, `FrequencyServiceImpl`, `CounterPartyTypeCodeInfoModify`, `PlanExclRule`, `CtAccountEquity`, `OpenIndexInfo`, `ManagerMember`, `InstRelateModify`, `TfGzbTemplateModel`, `TpEmailtemplateBind`, `WordModel`, `MonitorResultsServiceImpl.java`, `CounterPartyTypeInfoModel`, `FundAuthority`, `DimensionalityClassServiceImpl`, `CreditTypeInfo`, `ContractInfo`, `RuleCalcResultServiceImpl`, `IssrTypeInfo`, `RuleBaseClass`, `ResultCompareQueryModel`, `AiPromptServiceImpl.java`, `ReportFundRelate`, `SnowflakeIdCommWorker`, `ComplexConInfo`, `ReturnSwapflowInfo`, `OperateDetailInfoServiceImpl.java`, `PlanFundModify`, `FundHoldInfoServiceImpl.java`, `TmInvestpoolsecuinfo`, `IssrTypeCodeInfoModify`, `TmSpecialRemark`, `RuleFundDetailRelateTemp`, `RuleRecordDetailModel`, `ManagerRiskCtrlModel`, `IncomeVoucherflowInfo`, `TfGzbTemplate`, `ProcessEmailResultServiceImpl.java`, `TmPromptStatistics`, `OperateInfo`, `ContractComplex`, `TmInvestpoolsecuinfoModify`, `TpStampinfo`, `PlanInfo`, `RealFundInfo`, `BaseConfig`, `TfGzbTemplateCol`, `TfGzbAutoLog`, `ContractSpiltDimModel`, `FundConfirmDateServiceImpl`, `FundAuthorityModify`, `IndexSetDate`, `FundHoldInfo`, `ComplianceMonitoringLogModel`, `MajorAsset`, `RuleCalcRecord`, `ThresholdModel`, `FundAlertCloseLineGrade`, `FundTypeAuth`, `CtFundHoldTargetManage`, `Rule`, `RuleRemindInfoService`, `FundCloseInfoServiceImpl`, `AutoBuildFund`, `FundAlertCloseLineInfo`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
-- **Why does `StringUtils` connect `ServiceImpl` to `DataOperateInfo`, `PlanFundReq`, `fundmanage/service/FundInfoServiceImpl.java`, `.execute`, `RuleModelRepe`, `RuleBaseServiceImpl`, `RuleDraftServiceImpl`, `FundTreeInfoServiceImpl.java`, `.success`, `DateRange`, `IndexCalcParam`, `PlanMappingResult`, `CtMainAssetQueryServiceImpl.java`, `RuleBase`, `EmailKeywordEnum`, `RuleMontIndexParam`, `RuleParseFlowServiceImpl.java`, `MontResult`, `InstructionMontResultTempServiceImpl.java`, `InstructionMontResultModel`, `ReportServiceImpl.java`, `TfGzbCheckSubjModel`, `RiskMonitorResultMapper`, `SecurityModel`, `IsmsCacheConfig.java`, `FundInfoService`, `FundOutsideModel`, `VamConfigGenerator.java`, `FundInfoModel`, `FundEmailBuildHelper`, `ModelEmptyAspect.java`, `LocalDateUtils`, `DataRepAa0805`, `ErrorCode`, `FundConpInfoServiceImpl.java`, `FundConpInfoModel`, `CurrencyUtils`, `CeMontModule`, `DataDict`, `AbstractIDGenerator`, `FundManageErrorEnum.java`, `IndexSetDataAa0804.java`, `DiffComparatorManager.java`, `IndexFacadeInfo`, `InstructionInfoController.java`, `InvestpoolService`, `pubmodu/interfacemanage/aop/OuterInterfaceAspect.java`, `StampManageServiceImpl.java`, `DiffRowGenerator`, `WordToPdfUtil.java`, `TableRelateServiceImpl.java`, `FileInputStream`, `CtFundHoldSharesServiceImpl.java`, `CommonFileUploadController.java`, `CtFundNavInfoServiceImpl.java`, `CondUseList`, `CalculateRateListener.java`, `OldSystemMybatisParameterUtils`, `SubInfo`, `RuleBaseServiceImpl.java`, `.getByIdxCode`, `ActualControllerModel`, `ZxMonitorResultsModel`, `TestPromptManage`, `LicenseRunnerColumn.java`, `LicenseRunnerMontServiceImpl.java`, `RealTimeTradePushManage`, `RedisConnectionConfiguration`, `ManagerMember`, `WordModel`, `MonitorResultsServiceImpl.java`, `HsHuToolUtils`, `ModuleVerifyServiceImpl.java`, `JedisConnectionConfiguration.java`, `FtpUtil`, `LocalDateUtils`, `FundInfoStreamExportService.java`, `FundHoldInfoServiceImpl.java`, `ForwardBalanceServiceImpl.java`, `TfGzbTemplate`, `ProcessEmailResultServiceImpl.java`, `RuleBaseVerifyServiceImpl.java`, `oldsystemmodu/interfacemanage/aop/OuterInterfaceAspect.java`, `BenchmarkServiceImpl.java`, `MontSqlExecutorImpl.java`, `MajorAsset`, `CtFundCodeMapServiceImpl.java`, `Rule`, `RuleScriptController.java`, `FtpApche`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Why does `QueryParam` connect `QueryParam` to `FundTreeDimInfoServiceImpl.java`, `DataOperateInfo`, `ContractMatchParam`, `PromptBuildContext`, `RuleBaseFundRelateModelTemp`, `Pair`, `ForwardBalanceModel`, `RuleModelRepe`, `RiskMonitorResultModel`, `FundTreeInfoServiceImpl.java`, `LicenseRunnerIndexParams.java`, `BillInfoModel`, `ComplexOperateDetailInfoModel`, `RuleParseFlowServiceImpl.java`, `GlobalSequence`, `FinancialProductServiceImpl.java`, `FundMaturityDateModel`, `TbHkstockconnectModel`, `CovtBondInfoServiceImpl.java`, `FundInfoServiceImpl`, `InstructionMontResultModel`, `RuleAutoCreateModel`, `SpecialClass`, `SpecialSecurityPool`, `RealFundBatch`, `SpecialSecurityPoolModify`, `MonitorResultsServiceImpl.java`, `TfGzbCheckSubjModel`, `ServiceImpl`, `MonitorResultArchiveimpl.java`, `FundOpenInfoServiceImpl.java`, `InstructionInfoModel`, `FundInfoReqModel`, `RuleDraftServiceImpl`, `SecurityPoolServiceImpl`, `ContractMonitorExtractManage`, `RuleMontIndexParam`, `FundOutsideModel`, `OptionOtcFlowModel`, `PromptRiskStrategyModel`, `SpecialSecurityServiceImpl.java`, `CreditAssetInfoModel`, `TfGzbCodeMap`, `UnderwriterServiceImpl.java`, `DataCheckServiceImpl`, `Rule`, `HomePageServiceImpl`, `RuleApprovalQueryReq`, `MajorAssetNewServiceImpl`, `ExcelExportAspect.java`, `CovtBondChgInfoServiceImpl.java`, `ResultCompareQueryModel`, `TfGzbSubjModel`, `EmailResultModel`, `ReturnSwapInfoModel`, `FundTradeInfoServiceImpl`, `DepositInfoModel`, `GlobalSequence.java`, `DataVerificationModel`, `UsufructInfoModel`, `DownloadMajorAssetNewModel`, `RepoInfoModel`, `AbolishStockInvestInfoModel`, `BondInvestInfoServiceImpl`, `OptionOtcInfoModel`, `CreditAssetBalanceModel`, `.checkOrderFiled`, `TfGzbCheckFailModel`, `BondInvestBalanceService.java`, `InstRelateModel`, `CodeMapServiceImpl`, `RuleBaseMontIndexParamModel.java`, `BondInstInfoServiceImpl.java`, `FundConpInfoServiceImpl`, `CtMainAssetQueryServiceImpl.java`, `InstAssestInfoServiceImpl`, `MontIndexModel`, `FundQuoteModel`, `FundConpInfoService`, `InstModel`, `SecurityModel`, `PublicOfferingManagerModel`, `InvestpoolServiceImpl`, `CreditTypeCodeInfoModel`, `ContractInfoModel`, `CustomController.java`, `CustomColumnServiceImpl.java`, `ReportServiceImpl.java`, `Dict`, `RuleServiceImpl.java`, `PromptSendStrategy`, `CompareContext`, `FundRiskCtrl`, `OpenIndexInfoModel`, `BondBreachServiceImpl.java`, `BondGuarantorServiceImpl.java`, `MontResultAlertCloseModel`, `BondSizeChgServiceImpl.java`, `RuleAnalysisRecordModel`, `EquityInfoModel`, `CdrTransRatioServiceImpl.java`, `DiffComparatorManager.java`, `InstCreditServiceImpl.java`, `ReturnSwapBalanceService.java`, `DeclareRiskCtrlServiceImpl`, `FundAlertCloseLineInfoServiceImpl`, `PlanFundReq`, `InvestpoolService`, `CustomizeConfigModel`, `StampManageServiceImpl.java`, `FundFrequency`, `RuleMontIndexParamModel.java`, `DimDivideDetailService`, `CondUseParamListModel.java`, `StockInvestInfoModel`, `TableRelateServiceImpl.java`, `MajorAssetServiceImpl`, `InstTypeServiceImpl.java`, `FundGradeInfoServiceImpl.java`, `InvestpoolNodeModel`, `TestStreamExportService`, `InstructionTypeTreeModel`, `RuleBaseFundRelateModel.java`, `CounterPartyTypeCodeInfoModel`, `ExcelUtil.java`, `FundTreeInfoServiceImpl`, `ForwardRequest`, `RuleCreateDetailModel`, `InvestPoolLinkInfo`, `RuleBaseApprovalQueryReq`, `PlanMappingResultReq`, `ReturnIRSInfoModel`, `ContractInfoModel`, `MajorAssetNewModel`, `FundAuthorityService`, `RuleDraftServiceImpl.java`, `TfGzbCheckModel`, `MontResultUnionTempModel`, `BenchmarkService`, `.success`, `FrequencyModel`, `BondTypeModel`, `CondIndexInfo`, `IssrTypeInfoModel`, `ActualControllerServiceImpl.java`, `BenchmarkModel`, `RepoPledgeInfoModel`, `ComplexConInfoModel`, `FundTreeRelaInfoModel`, `ZxMonitorResultsModel`, `PromptModel`, `RefinanceInfoServiceImpl`, `ComplianceMonitoringLogModel`, `DownloadIndexElemModel`, `InstructionQuickInfoModel`, `IssrTypeCodeInfoModel`, `FundNavInfoModel`, `CreditTypeInfoModel`, `MajorAssetSubjectModel`, `IndexModel`, `BondQuoteModel`, `RuleFundDetailRelateManage.java`, `StringUtils`, `RelateFundResultModel`, `ManagerMember`, `FundAlertCloseLineInfoServiceImpl.java`, `IndexQuoteModel`, `RuleBaseService`, `OpenIndexDataModel`, `LoanInfoModel`, `ComplexConInfoServiceImpl`, `FundTypeAuthModel`, `RuleBaseMapper`, `.parse`, `MonitorResultsModel`, `ModuleVerifyServiceImpl`, `RuleBaseServiceImpl`, `TfGzbTemplateServiceImpl`, `BondLendInfoModel`, `SecurityOperateInfo`, `FundConfirmDateService`, `.executeQuery`, `FundConpInfoBatchModel.java`, `TMailsendmessageModel`, `TradeCounterServiceImpl`, `ReturnIRSBalanceModel`, `ComplexOperateInfoModel`, `InvestpoolSecuParamModel`, `FundTreeInfoService`, `SubProPmapModel`, `BondIssueInfo`, `IndexElemWeightParamModel`, `OperateDetailInfoServiceImpl.java`, `RuleCaclModel`, `LicenseManageProvider`, `FundHoldInfoServiceImpl.java`, `BondInnerCreditModel`, `ReturnSwapFlowBDModel`, `DepositBalanceModel`, `RuleSrcFundRelateService`, `RuleBaseMontIndexParamModelList`, `RepoBalanceModel`, `RuleFundDetailRelateTemp`, `SubInfo`, `ManagerRiskCtrlModel`, `InstIndustryModel`, `PenetrateDataModel`, `RuleBaseCheckModel`, `CondIndexInfoModel`, `RuleDescMappingServiceImpl`, `DownloadMarginBalanceModel`, `FundHoldSharesModel`, `BenchmarkComponentListModel`, `CounterPartyTypeInfoModel`, `RuleRemindInfoService`, `AutoBuildFundModel`, `CtFundHoldTargetModel`, `ReturnSwapFlowInfoServiceImpl`, `TpEmailTemplateSpecialBindModel`, `HistoryInfoModel`, `ReturnSwapFlowModel`, `FundContactController.java`, `FinancialInfoServiceImpl.java`, `OutsideFundReadStatusReq`, `NonTradingDaysModel`, `InstCapitalModel`, `InstFinaIndexModel`, `AgentInstModel`, `BondCreditServiceImpl.java`, `CdrInfoModel`, `OptionAdjInfoModel`, `RuleTreeModel`, `InstInnerCreditModel`, `RuleFundRelateModel.java`, `MontResultCompareServiceImpl`, `DataState`, `BondLendBalanceModel`, `MontResultCompareService.java`, `RuleAutoExpireModel`, `EquityCapitalServiceImpl.java`, `FundCloseInfoServiceImpl`, `FundHoldRiskInfoReq`, `OptionOtcBalanceModel`, `FundManagerServiceImpl.java`, `RuleRecordDetailModel`?**
+  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `GlobalSequence` connect `GlobalSequence` to `DataOperateInfo`, `InstInnerCredit`, `RuleBaseFundRelateModelTemp`, `IndexCalcParam`, `QueryParam`, `PromptServiceImpl.java`, `RuleModelRepe`, `ComplexOperateDetailInfo`, `FundMaturityDate`, `DateRange`, `PlanMappingResult`, `RuleParseFlowServiceImpl.java`, `InstructionInfoServiceImpl`, `.success`, `InstructionMontResultTempServiceImpl.java`, `RuleExtendColumn`, `FundInfoServiceImpl`, `InstructionMontResultModel`, `SpecialClass`, `SpecialSecurityPool`, `SpecialSecurityPoolModify`, `RealFundBatch`, `EmailTemplateServiceImpl`, `TfOutFundExtModel`, `TfGzbCheckSubjModel`, `MonitorResultArchiveimpl.java`, `IsmsReportBuilder.java`, `FundOpenInfoServiceImpl.java`, `ReturnInfo`, `.execute`, `SecurityPoolServiceImpl`, `TmInvestpoolinfo`, `TestRulebase`, `TpBenchmarkclass`, `RuleMontIndexParam`, `TpBenchmarkcomponent`, `TpBenchmarkinfo`, `IssrTypeCodeInfoModify`, `PromptRiskStrategyModel`, `.notNull`, `SpecialSecurityServiceImpl.java`, `TfGzbCodeMap`, `Rule`, `FundEmailBuildHelper`, `TfGzbModel`, `HomePageServiceImpl`, `MajorAssetNewServiceImpl`, `RepTempExcelName`, `TfGzbSubjModel`, `EmailResultModel`, `BaseSubReportData.java`, `GlobalSequence.java`, `ContractMonitorExtract`, `CustomTargetColumn`, `.cutInParameterNotEmpty`, `CtFundNavInfoServiceImpl.java`, `ManagerRiskCtrl`, `CtAccountEquity`, `RelateFundResult`, `MontResult`, `ReportFunds`, `TfGzbCheckFailModel`, `OperateInfo`, `CodeMapServiceImpl`, `TfGzbParseRuleModel`, `CheckCycleWorker.java`, `IssrTypeCodeInfoServiceImpl`, `FundOutsideController`, `PublicOfferingManagerModel`, `CreditTypeCodeInfoModel`, `ReportServiceImpl.java`, `PromptSendStrategy`, `FundRiskCtrl`, `CounterPartyTypeCodeInfoServiceImpl`, `RuleBaseKeyWordModel`, `RuleAnalysisRecordModel`, `CtFundHoldTargetManage`, `InstRelate`, `IndexFacadeInfo`, `ContractServiceImpl.java`, `HistoryInfoServiceImpl`, `DeclareRiskCtrlServiceImpl`, `TfGzbCheckConfirm`, `CustomizeConfigModel`, `InterfaceRequest`, `StampManageServiceImpl.java`, `FundAlertCloseLineInfo`, `FundFrequency`, `TfTradecounter`, `TableRelateServiceImpl.java`, `ModifyBase`, `FundGradeInfoServiceImpl.java`, `DimDivideInfo`, `OptionsOTCflow`, `FundTreeInfoServiceImpl`, `IssrTypeInfo`, `RuleCalcUnionResult.java`, `FundConpInfo`, `RuleCreateDetailModel`, `InvestPoolLinkInfo`, `FundAuthorityService`, `RuleDraftServiceImpl.java`, `.execute`, `RuleAutoCreate`, `ReturnSwapflowInfo`, `TfGzbCheckModel`, `MontResultUnionTempModel`, `ContractDocResultServiceImpl`, `OpenIndexInfo`, `AiPrompt`, `RuleBaseClass`, `TestPromptManage`, `ComplianceMonitoringLogModel`, `InstructionQuickInfoModel`, `RuleCalcResultServiceImpl`, `MajorAssetSubjectModel`, `PlanExclRule`, `TpEmailtemplateBindServiceImpl`, `ManagerMember`, `FrequencyServiceImpl`, `FundAlertCloseLineInfoServiceImpl.java`, `RuleRemindInfo`, `DimDivideDetailServiceImpl.java`, `ComplexConInfoServiceImpl`, `CeReportCalcProxyImpl.java`, `CounterPartyTypeInfoServiceImpl`, `FundTypeAuthModel`, `DimensionalityClassServiceImpl`, `HsInsert.java`, `RuleBaseServiceImpl`, `TfGzbSubj`, `LicenseRunnerColumn.java`, `ContractInfo`, `FundConfirmDateService`, `MontResultCompareLog`, `TmInvestpoolsecuinfo`, `TfGzbTemplateModel`, `TmSpecialRemark`, `SnowflakeIdCommWorker`, `TmPromptStatistics`, `SecurityPoolModify`, `OperateDetailInfoServiceImpl.java`, `RuleCaclModel`, `FundHoldInfoServiceImpl.java`, `RuleFundDetailRelateTemp`, `SubInfo`, `InstRelateModify`, `RuleCalcRecord`, `FundHoldInfo`, `ComplexOperateInfo`, `ManagerRiskCtrlModel`, `CreditTypeInfo`, `ContractComplex`, `TmInvestpoolsecuinfoModify`, `CalcSubSqlReport.java`, `PlanMappingHelper`, `RuleDescMappingServiceImpl`, `BaseConfig`, `TfGzbTemplateCol`, `PlanFundModify`, `TfGzbAutoLog`, `TfGzbTemplate`, `FundAlertCloseLineGrade`, `ContractSpiltDim`, `FundOutside`, `InstructmentInfo`, `MontResultCompare`, `TestRule`, `MajorAsset`, `AutoBuildFund`, `RelateResult`, `InterfaceInfo`, `RuleBaseCheck`, `FundCloseInfoServiceImpl`, `BondInnerCredit`, `RuleRecordDetailModel`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `StringUtils` connect `StringUtils` to `DataOperateInfo`, `FundTreeDimInfoServiceImpl.java`, `LocalDateUtils`, `IndexSetDataAa0804.java`, `PromptBuildContext`, `HsMybatisParameterUtils.java`, `IndexCalcParam`, `PromptServiceImpl.java`, `RuleModelRepe`, `FundTreeInfoServiceImpl.java`, `DateRange`, `SysParameterModel`, `EmailKeywordEnum`, `RuleParseFlowServiceImpl.java`, `GlobalSequence`, `InstructionMontResultTempServiceImpl.java`, `InstructionMontResultModel`, `IsmsReportBuilder.java`, `MonitorResultsServiceImpl.java`, `TfGzbCheckSubjModel`, `ServiceImpl`, `MonitorResultArchiveimpl.java`, `InstructionInfoModel`, `.execute`, `IsmsCacheConfig.java`, `RuleMontIndexParam`, `FundInfoService`, `CalculateRateListener.java`, `SpecialSecurityServiceImpl.java`, `CommonFileUploadController.java`, `ExcelExportAspect.java`, `Rule`, `FundEmailBuildHelper`, `FinancialProductInfoServiceImpl.java`, `BaseSubReportData.java`, `CtFundNavInfoServiceImpl.java`, `InstRelateImportBatchWriter`, `HsHuToolUtils`, `FundConpInfoServiceImpl`, `CtMainAssetQueryServiceImpl.java`, `IndexElemWeightServiceImpl.java`, `CurrencyUtils`, `DataDict`, `AbstractIDGenerator`, `FundManageErrorEnum.java`, `ReportServiceImpl.java`, `RuleServiceImpl.java`, `SubInfoServiceImpl.java`, `DiffComparatorManager.java`, `InstCreditServiceImpl.java`, `IndexFacadeInfo`, `ContractServiceImpl.java`, `BondIssueInfoServiceImpl.java`, `PlanFundReq`, `ComplexOperateInfoServiceImpl.java`, `StampManageServiceImpl.java`, `DiffRowGenerator`, `TableRelateServiceImpl.java`, `HkStockConnectServiceImpl.java`, `InstructionInfoMapper`, `InstAssestInfoManage.java`, `FileInputStream`, `ExcelUtil.java`, `RuleBaseVerifyServiceImpl.java`, `SequenceService.java`, `OldMailResultsServiceImpl.java`, `FundAuthorityService`, `RuleDraftServiceImpl.java`, `ContractDocParamController.java`, `OldSystemMybatisParameterUtils`, `VamConfigGenerator.java`, `InfoMybatisParameterUtils`, `ActualControllerServiceImpl.java`, `ComplexConInfoModel`, `LicenseRunnerMontServiceImpl.java`, `RealTimeTradePushManage`, `RedisConnectionConfiguration`, `RuleFundDetailRelateManage.java`, `FundAlertCloseLineInfoServiceImpl.java`, `CeReportCalcProxyImpl.java`, `RuleBaseMapper`, `HsInsert.java`, `LicenseRunnerColumn.java`, `ModelEmptyAspect.java`, `RuleFundRelateManage.java`, `JedisConnectionConfiguration.java`, `FtpUtil`, `FundConpInfoBatchModel.java`, `ForwardBalanceServiceImpl.java`, `FundHoldInfoServiceImpl.java`, `RepoPledgeInfoServiceImpl`, `RuleScriptController.java`, `CeMontModule`, `CalcSubSqlReport.java`, `TfGzbTemplate`, `oldsystemmodu/interfacemanage/aop/OuterInterfaceAspect.java`, `InstructionInfoController.java`, `CtFundCodeMap`, `MajorAsset`, `SftpUtils`, `FinancialInfoServiceImpl.java`, `FtpApche`, `EquityCapitalServiceImpl.java`, `FundInfoModule`, `ErrorCode`, `FundManagerServiceImpl.java`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **What connects `TO_BE_BUILD`, `TO_BE_CONFIRMED`, `BUILD` to the rest of the system?**
-  _831 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _846 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `DataOperateInfo` be split into smaller, more focused modules?**
-  _Cohesion score 0.01895534348364537 - nodes in this community are weakly interconnected._
-- **Should `PlanFundReq` be split into smaller, more focused modules?**
-  _Cohesion score 0.1310344827586207 - nodes in this community are weakly interconnected._
-- **Should `fundmanage/service/FundInfoServiceImpl.java` be split into smaller, more focused modules?**
-  _Cohesion score 0.029535232383808094 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05075096899224806 - nodes in this community are weakly interconnected._
+- **Should `ContractMatchParam` be split into smaller, more focused modules?**
+  _Cohesion score 0.08299240210403273 - nodes in this community are weakly interconnected._
+- **Should `LocalDateUtils` be split into smaller, more focused modules?**
+  _Cohesion score 0.07816091954022988 - nodes in this community are weakly interconnected._
