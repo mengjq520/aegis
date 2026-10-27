@@ -148,6 +148,7 @@ get_story_list → 状态回报（编号/产品线/status；示例 `#20260810146
 
 - **受理**：`req_back_ground`+`description` → 处理意见；沟通默认现场沟通；**禁止 create_task**（`references/story-handling-opinion.md`）
 - **分解（35 待排期）/ 安排**：`references/project-version-discovery.md` + 六类框架；确认后 `create_task`；`story_version_list` 为空 → 停下「需手工排期」（`references/task-creation.md`）
+- **建单前必扫设计方案**：方案含 **DDL**（建表/改表/加字段/改索引约束）或**数据字典变更**（TP_DATADICT 标准字典、ares 元数据 stdfield）→ 除常规任务外**必须额外建 1 张 `「areas」` 前缀任务**，且**只建在需求绑定版本中版本号最大的那个**上（`references/task-creation.md` §6）
 - 禁止因描述含 Apollo 转交 `apollo-config-extractor`
 
 ---
