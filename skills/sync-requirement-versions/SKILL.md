@@ -5,7 +5,10 @@ description: |
   输入一个需求编号（如 202605283398），将该需求在某一个已提交版本上的任务内容、工时、启动状态和实际代码同步到其余挂载版本。触发：同步需求到其他版本、需求跨版本同步、同步任务内容、需求挂了哪几个版本、多版本同步。
 version: 1.0.0
 status: stable
+responsibility: 将一个需求在已提交版本上的任务物料、工时、启动状态与代码同步到其余挂载版本
 targets: [claude]
+tier: optional
+risk: high
 triggers:
   - 同步需求
   - 需求挂了哪几个版本
@@ -17,6 +20,35 @@ triggers:
 dependencies:
   mcp:
     - hundsun
+inputs:
+  - name: story_num
+    required: true
+    description: 需求编号（12 位数字）
+  - name: source_version
+    required: false
+    description: 源版本；未指定时按需求已挂版本与任务提交状态推断
+outputs:
+  - name: sync_result
+    format: markdown
+    description: 各目标版本的任务字段、启动状态、工时与代码同步结果及遗漏清单
+boundaries:
+  - 只同步需求已挂载的版本，禁止新增版本或跨产品线同步
+  - 不同步测试任务、缺陷与评审记录
+  - 目标版本已提交或已锁定的任务不得覆盖
+  - 代码同步必须基于源版本实际提交，禁止凭空重写
+  - 同步结果必须逐版本列明，不得只报「已同步」
+failure_codes:
+  - code: STORY_NOT_FOUND
+    meaning: 需求编号不存在或当前用户无权限
+  - code: VERSION_NOT_MOUNTED
+    meaning: 目标版本未挂载该需求
+  - code: SOURCE_NOT_SUBMITTED
+    meaning: 源版本无已提交内容，无法作为同步基准
+  - code: TARGET_LOCKED
+    meaning: 目标版本任务已锁定或已提交，禁止覆盖
+gates:
+  - user-confirm
+  - source-version-confirmed
 tags: [dev-hub, version, sync]
 updated: 2026-08-25
 ---
