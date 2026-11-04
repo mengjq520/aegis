@@ -3,7 +3,7 @@ name: git-commit
 type: skill
 description: 按公司规范完成 Git 提交：编写提交信息、精确暂存、模板提交。触发：提交代码、git commit、编写提交信息、按规范提交、git-commit。
 disable-model-invocation: true
-version: 1.1.0
+version: 1.2.0
 status: stable
 responsibility: 完成一次符合公司规范的代码提交闭环
 targets: [claude]
@@ -81,6 +81,7 @@ updated: 2026-08-01
 
 1. **更新代码**：调用 `sh script/git-update.sh` 将代码更新到最新版本（执行 `git pull`）
    - 若出现合并冲突，提示用户手动解决冲突后再继续后续步骤
+   - `git pull` 会带入他人新代码，可能使本地改动与依赖不匹配。本次提交涉及代码改动时，pull 后必须重新编译（如 `mvn -pl <module> -am compile -DskipTests`）确认通过，再进入暂存与提交；编译失败按普通构建错误处理，不得带病提交
 
 2. **查看更改状态**：调用 `sh script/git-status.sh` 查看当前更改状态，确保了解哪些文件被修改、添加或删除
 

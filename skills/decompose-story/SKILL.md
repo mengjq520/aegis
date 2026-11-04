@@ -5,7 +5,7 @@ description: >
   效能平台工作项专用 Skill：按编号形态进需求/任务分支，再按平台状态加载不同 references 执行。
   触发：效能需求编号、任务编号 T…、待启动、需求设计/详细设计/开发、任务分发、填写处理意见。
   仅给编号时也 MUST 触发。待办列表走 dev-inbox；只要详情/计划、不做状态流转时走 dev-clarify。
-version: 2.8.0
+version: 2.9.1
 status: stable
 responsibility: 处理效能平台上的需求与任务工作项（按状态分流：受理、分解建单、启动与模式 A/B）
 targets: [claude]
@@ -162,6 +162,8 @@ task-query.md → 状态回报 → task-status.md
 →（A）G3 → G4 方案（`references/design-proposal.md` + `template/design-proposal.md`）→ G5 回填
 →（B）G2 后交 do-task.yml（编码/验证/审查）；回填仍走 G5 / dev-backfill
 ```
+
+**设计 + 开发成对建单**（同一 Version 的「详细设计」+「开发」）：固定顺序为「创建设计单 → 回填方案 → 启动设计单 → 创建开发单 → 完成设计单 → 启动开发单 → 开发 → 验证 → 回填开发单 → 完成开发单」；**开发单创建时必须传 `pre_task_number=设计单号` 并回读校验**；平台「需要设计」「设计开发严格匹配」两类拦截与报错原文见 `references/task-creation.md` §7，禁止跳过或换参数硬试。
 
 未回报 `modifyStatus` 不得进入 G2。选项只在 `references/gates.md`。
 
