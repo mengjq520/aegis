@@ -5,7 +5,7 @@ description: >
   效能平台工作项专用 Skill：按编号形态进需求/任务分支，再按平台状态加载不同 references 执行。
   触发：效能需求编号、任务编号 T…、待启动、需求设计/详细设计/开发、任务分发、填写处理意见。
   仅给编号时也 MUST 触发。待办列表走 dev-inbox；只要详情/计划、不做状态流转时走 dev-clarify。
-version: 2.9.1
+version: 2.9.2
 status: stable
 responsibility: 处理效能平台上的需求与任务工作项（按状态分流：受理、分解建单、启动与模式 A/B）
 targets: [claude]
@@ -91,7 +91,7 @@ failure_codes:
 gates:
   - user-confirm
 tags: [dev-hub, planning, task-management, design, develop]
-updated: 2026-08-13
+updated: 2026-11-08
 ---
 
 # 效能工作项（状态驱动 · references 分流）
@@ -148,6 +148,7 @@ get_story_list → 状态回报（编号/产品线/status；示例 `#20260810146
 
 - **受理**：`req_back_ground`+`description` → 处理意见；沟通默认现场沟通；**禁止 create_task**（`references/story-handling-opinion.md`）
 - **分解（35 待排期）/ 安排**：`references/project-version-discovery.md` + 六类框架；确认后 `create_task`；`story_version_list` 为空 → 停下「需手工排期」（`references/task-creation.md`）
+- **拆分先算矩阵**：不得直接套用默认值建单。必须先按 `references/task-creation.md` §2.1 决策表判定「版本数 × 仓库数 × 模块数 × 是否含 DDL 脚本 × 是否含调度」，产出任务矩阵和张数推导，在「分解建单」闸门展示并取得确认；矩阵未确认禁止 `create_task`
 - **建单前必扫设计方案**：方案含 **DDL**（建表/改表/加字段/改索引约束）或**数据字典变更**（TP_DATADICT 标准字典、ares 元数据 stdfield）→ 除常规任务外**必须额外建 1 张 `「ares」` 前缀任务**，且**只建在需求绑定版本中版本号最大的那个**上（`references/task-creation.md` §6）
 - 禁止因描述含 Apollo 转交 `apollo-config-extractor`
 
@@ -163,7 +164,7 @@ task-query.md → 状态回报 → task-status.md
 →（B）G2 后交 do-task.yml（编码/验证/审查）；回填仍走 G5 / dev-backfill
 ```
 
-**设计 + 开发成对建单**（同一 Version 的「详细设计」+「开发」）：固定顺序为「创建设计单 → 回填方案 → 启动设计单 → 创建开发单 → 完成设计单 → 启动开发单 → 开发 → 验证 → 回填开发单 → 完成开发单」；**开发单创建时必须传 `pre_task_number=设计单号` 并回读校验**；平台「需要设计」「设计开发严格匹配」两类拦截与报错原文见 `references/task-creation.md` §7，禁止跳过或换参数硬试。
+**设计 1 : N 开发建单**（同一 Version 的「详细设计」+ N 张「开发」）：固定顺序为「创建设计单 → 回填方案 → 启动设计单 → 创建 N 张开发单 → 完成设计单 → 启动开发单 → 开发 → 验证 → 回填开发单 → 完成开发单」；**每张开发单创建时必须传 `pre_task_number=同版本设计单号` 并逐张回读校验**；一张设计单允许被多张开发单引用（已实测），禁止为了「一对一」而拆多张设计单；平台「需要设计」「设计开发严格匹配」两类拦截与报错原文见 `references/task-creation.md` §7，禁止跳过或换参数硬试。
 
 未回报 `modifyStatus` 不得进入 G2。选项只在 `references/gates.md`。
 
