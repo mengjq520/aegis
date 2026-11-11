@@ -18,6 +18,9 @@ alwaysApply: false
 - DML 幂等；DDL 先判断对象，按现有项目风格创建约束和索引。
 - SQL/MyBatis 禁止默认使用 MySQL 方言（如 limit 1）。
 - DDL、标准字段和标准字典必须先核对 `../isms6-ares` 当前 diff 和元数据。
+- 【强制】按表的所有权决定字段来源：
+  - **我方定义的表**：新增或修改的字段必须能在 `../isms6-ares` 的 `元数据/metadata/stdfield.stdfield` 命中标准字段；未命中时先追加标准字段，并同步该表的 `*.table` 定义，与 DDL 在同一需求内一并提交。
+  - **上游/客户定义的表**（表结构由客户给定、由客户直接写入）：以对方定义作为唯一真源，允许使用 ares 中不存在的字段；不要求回写 `*.table` 或 `stdfield.stdfield`。DDL 只需与上游定义逐列一致，设计方案与脚本注释须注明「本表由上游定义」及上游来源。
 - 标准字典 DML 进入 pubmodu default 目录，目标表 TP_DATADICT，不得使用 tsys_dict_item。
 - 各库脚本末尾不得包含 `exit;` 等客户端命令。
 - 新增或修改 deploy SQL 后，必须在 verify 阶段通过 `z-db-script-verify --workflow-required`；执行必须绑定用户确认的 sql-plan，报告需对应当前 Change、Spec revision、plan_id 和文件 SHA-256。

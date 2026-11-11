@@ -14,6 +14,7 @@ paths: **/*.sql
 
 - 【强制】禁止使用数据库关键字和保留字
 - 【强制】新增字段先查 `isms6-ares` 的 `元数据/metadata/stdfield.stdfield` 是否已有同义标准字段（如 `fund_code`/`fund_name`），有则复用其名称与类型；禁止自造 `prod_code`/`prod_name` 这类同义字段。
+- 【强制】上一条只约束我方定义的表。上游/客户定义并由其直接写入的表，以对方表结构为准，不要求字段存在于 stdfield，也不要求回写 `*.table`；判断口径见 `domain/sql-standards.md` 的表所有权条款。
 
 ## 设计规范
 
