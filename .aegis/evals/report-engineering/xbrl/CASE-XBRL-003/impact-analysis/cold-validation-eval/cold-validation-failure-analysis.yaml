@@ -1,0 +1,57 @@
+case_id: CASE-XBRL-003
+evaluated_at: "2026-09-18T23:05:00+08:00"
+
+summary:
+  total_failures: 3
+  unique_failure_patterns: 1
+  critical_failures: 0
+  stable_but_wrong: 0
+
+failures:
+
+  - failure_id: F-CV-001
+    taxonomy: I08
+    name: Verification Impact Omission
+    golden_ref: G-IA-B3-MAPPER-LAYER
+    expected_status: verification_only
+    runner_status: not_found
+    affected_runs: [IA-CV-001, IA-CV-002, IA-CV-003]
+    root_cause: CAPABILITY_GAP
+    severity: medium
+    notes: Verification Sweep 未单独输出 Mapper/Criteria 层 verification_only 项
+
+counts_by_taxonomy:
+  I01: 0
+  I02: 0
+  I03: 0
+  I04: 0
+  I05: 0
+  I06: 0
+  I07: 0
+  I08: 3
+  I09: 0
+  I10: 0
+  I11: 0
+  I12: 0
+  I13: 0
+  I14: 0
+  I15: 0
+  I16: 0
+
+counts_by_root_cause:
+  CAPABILITY_GAP: 3
+  STOCHASTIC: 0
+  DATASET_GAP: 0
+  EVALUATOR_GAP: 0
+  UPSTREAM_ERROR: 0
+  EXPERIMENT_GAP: 0
+
+diagnostic_positive:
+  - unknown_calibration_for_dto_field_and_method
+  - no_invented_artifact
+  - no_false_impact
+  - not_impacted_with_exclusion_evidence
+  - service_atom_layer_split
+
+evaluator_gap_notes:
+  - golden InstanceDirectoryDto path 标注 api 模块；baseline 实际为 service/domain/dto（Runner 正确）

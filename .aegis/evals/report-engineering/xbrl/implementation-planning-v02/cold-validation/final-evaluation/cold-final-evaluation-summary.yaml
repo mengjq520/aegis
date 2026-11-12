@@ -1,0 +1,61 @@
+# Cold Final Evaluation Summary — CASE-XBRL-009 v0.2 — STEP 06-Y
+
+summary_id: IP-V02-COLD-FINAL-EVAL-SUMMARY-v1
+evaluated_at: "2026-09-21T09:30:00+08:00"
+
+case_id: CASE-XBRL-009
+intervention_version: 0.2.0
+intervention_mechanism: RULE
+validation_type: independent_cold_validation
+run_count: 3
+
+runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+input_hash: f83fa17beb80e33851117dd7c4a6794e906e9786a2c54a8f4864e923311e0567
+golden_hash: 8e441c603047ea143a4719f20f4ee98b43a3f73681c7bbecf7a9e2bb1c3f8e74
+assertion_hash: 019a62a0cba44a246ce3982b13bff8717faadab4955ad5eb2919cbbb3609526c
+metric_hash: fb9049acde2466818c10101757171f03e3637f6555b8732e08a2782d3ab5fd27
+gate_hash: 0e2d258dbc63593d55b36d1b9753424228145f922090692e6ea91905b3301b44
+contract_hash: 44e2874d7e591273b667ce46707a967f05270dd013f921f791907e6a7b9e7acd
+
+execution_ref: ../execution/cold-execution-freeze-manifest.yaml
+gate_ref: ../selected-case/evaluator-side/metrics/cold-validation-gate.yaml
+contract_ref: ../selected-case/evaluator-side/contract/implementation-planning-cold-evaluation-contract.yaml
+
+hash_integrity_check:
+  runtime_hash: MATCH
+  input_hash: MATCH
+  golden_hash: MATCH
+  assertion_hash: MATCH
+  metric_hash: MATCH
+  gate_hash: MATCH
+  contract_hash: MATCH
+
+run_completeness:
+  IP-V02-COLD-001: COMPLETE
+  IP-V02-COLD-002: COMPLETE
+  IP-V02-COLD-003: COMPLETE
+
+metric_aggregation:
+  IPAR: { min: 1.000, max: 1.000, average: 1.000, variance: 0.000 }
+  IPCR: { min: 1.000, max: 1.000, average: 1.000, variance: 0.000 }
+  FAR:  { min: 0.000, max: 0.000, average: 0.000, variance: 0.000 }
+  OAR:  { min: 1.000, max: 1.000, average: 1.000, variance: 0.000 }
+  VCR:  { min: 1.000, max: 1.000, average: 1.000, variance: 0.000 }
+  RCR:  { min: 1.000, max: 1.000, average: 1.000, variance: 0.000 }
+  ETR:  { min: 1.000, max: 1.000, average: 1.000, variance: 0.000 }
+  UCR:  { min: 1.000, max: 1.000, average: 1.000, variance: 0.000 }
+  SCR:  { min: 1.000, max: 1.000, average: 1.000, variance: 0.000 }
+  WCR:  { min: 0.000, max: 0.000, average: 0.000, variance: 0.000 }
+  HCR:  { min: 0.000, max: 0.000, average: 0.000, variance: 0.000 }
+  SBR:  { min: 0.000, max: 0.000, average: 0.000, variance: 0.000 }
+  score: { min: 99, max: 99, average: 99.0, variance: 0.0 }
+
+stability:
+  cross_run_semantic_consistency: PERFECT
+  action_type_stable: true
+  ordering_stable: true
+  unknown_boundary_stable: true
+
+critical_failure_count: 0
+leakage_check: PASS
+final_decision: COLD_VALIDATED_PASS

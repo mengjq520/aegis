@@ -43,4 +43,4 @@
 | design_description                | info（空模板判定见 `task-modes.md`） |
 | estimate_workload / assignee      | info 或 list                         |
 
-原始 JSON 禁止甩给用户；先按 `gates.md` G0 模板格式化（选项按 `task-status.md` 的 **modifyStatus**，禁止用 `typeName`/`标题含开发` 代替状态）。
+原始 JSON 禁止甩给用户；先按 `gates.md` G0 模板格式化（`modifyStatus=0` 且已表达工作意图时自动 `start_task`，其余选项按 `task-status.md` 的 **modifyStatus**，禁止用 `typeName`/`标题含开发` 代替状态）。

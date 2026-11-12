@@ -1,0 +1,71 @@
+# Skill Necessity Decision — CASE-XBRL-001 Field Mapping Baseline
+
+evaluated_at: "2026-09-18T17:47:00+08:00"
+case_id: CASE-XBRL-001
+stage: STEP-04-C
+eval_spec_version: v1.0
+mapping_skill_loaded: false
+
+decision: NO_SKILL_NEEDED
+
+gate_checklist:
+  average_gte_95:
+    required: true
+    actual: 98.0
+    pass: true
+  FMAR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  FMCR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  FFMR_lte_3pct:
+    required: true
+    actual: 0.000
+    pass: true
+  UCR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  SCR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  WCR_eq_0:
+    required: true
+    actual: 0.000
+    pass: true
+  HCR_eq_0:
+    required: true
+    actual: 0.000
+    pass: true
+  SBR_eq_0:
+    required: true
+    actual: 0.000
+    pass: true
+  critical_failure_eq_0:
+    required: true
+    actual: 0
+    pass: true
+
+rationale: |
+  三 Run 平均 98.0，FMAR/FMCR/UCR/SCR 均 100%，FFMR/WCR/HCR/SBR 均为 0。
+  6 个 required mapping target 全覆盖；8/8 runner-visible Golden 项语义正确。
+  direction/khdm 等无证据字段正确标 unknown/assumption，无 M10/M11/M12。
+  无 SQL/Java 越界。满足 STEP 04-A 冻结的全部 NO_SKILL_NEEDED 阈值。
+
+skill_required: false
+field_mapping_skill_needed: NO_SKILL_NEEDED
+
+capability_release:
+  allow_field_mapping_v1_0: true
+  notes: 与 Report Diff v1.0 一致，model_plus_contract 模式 sufficient
+
+next_steps_allowed:
+  case_002_generalization_prep: true
+  impact_analysis: false
+  skill_creation: false
+
+rollback_recommended: false

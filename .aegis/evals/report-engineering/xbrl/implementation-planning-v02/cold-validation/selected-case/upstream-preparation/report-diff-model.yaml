@@ -1,0 +1,76 @@
+# Report Diff Model — CASE-XBRL-009 Cold Validation Upstream — STEP 06-V
+
+case_id: CASE-XBRL-009
+diff_id: DIFF-C009-V01
+status: accepted
+version: v1.0
+prepared_at: "2026-09-21T09:05:00+08:00"
+stage: STEP-06V-upstream-preparation
+upstream_capability: xbrl-report-element-diff
+requirement_model_ref: REQ-C009-V01
+requirement_model_hash: 67cd48d2dab2503d3dd5e931fd721be440770c970995c21fa5a1a6acf506ddea
+
+summary:
+  ADD: 0
+  MODIFY: 1
+  DELETE: 0
+  UNCHANGED: 0
+  UNKNOWN: 0
+
+planning_temporal_cutoff: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+
+diff_items:
+
+  - id: C009-DI-DATASET-PARAM-SUBSTITUTION
+    object:
+      type: calculation_expression_behavior
+      name: 数据集入参占位符替换规则
+      domain: 报告计算引擎
+    change_type: MODIFY
+    old_state:
+      summary: |
+        @ISETFLINKED 在 @ISETF 前缀一致场景下，被当作 @ISETF 的扩展 token 处理，
+        替换结果错误地产生 @ISETF 取值 + LINKED 拼接。
+      evidence_ids: [D-E-001, D-E-002]
+    new_state:
+      summary: |
+        @ISETFLINKED 应作为与 @ISETF 独立的占位符 token 被正确识别与替换，
+        不因前缀重叠而误替换。
+      requirement_refs: [RQ-01]
+      evidence_ids: [D-E-001]
+    delta:
+      summary: 数据集入参 token 识别/替换语义由「前缀误匹配」修正为「独立 token 正确替换」
+      dimensions:
+        calculation_logic: CHANGED
+        data_source: UNCHANGED
+        mapping: UNCHANGED
+        formula: CHANGED
+        validation: NOT_APPLICABLE
+        presentation: NOT_APPLICABLE
+        template: NOT_APPLICABLE
+        taxonomy: NOT_APPLICABLE
+    confidence: high
+    effective_time: "2026-07-21T00:00:00+08:00"
+    source_reference:
+      story_number: "202607210193"
+      task_number: T202607210624
+
+evidence_refs:
+  - id: D-E-001
+    source: requirement_model
+    timestamp: "2026-09-21T09:05:00+08:00"
+    owner: STEP-06V
+    access_path: requirement-model.yaml#RQ-01
+    hash: 67cd48d2dab2503d3dd5e931fd721be440770c970995c21fa5a1a6acf506ddea
+  - id: D-E-002
+    source: git_commit_header
+    timestamp: "2026-09-04T15:07:03+08:00"
+    owner: xbrl-financeindex
+    access_path: "git log --grep=T202607210624 (problem statement only)"
+    hash: 44484bc75987fa95d02f5e767c2a00b5bd4b2a5d
+
+temporal_validation:
+  created_before_cutoff: true
+  post_cutoff_evidence_excluded: true
+
+implementation_action_excluded: true

@@ -1,0 +1,68 @@
+# Planning Cold Validation Release Decision — STEP 06-N
+
+case_id: CASE-XBRL-003
+capability_id: xbrl-implementation-planning
+intervention_version: 0.1.0
+runtime_mechanism: RULE
+evaluated_at: "2026-09-20T15:36:00+08:00"
+
+decision: COLD_VALIDATION_PARTIAL
+experiment_valid: true
+
+IP_CV_001_score: 85.0
+IP_CV_002_score: 81.0
+IP_CV_003_score: 84.0
+average_score: 83.33
+
+IPAR: 0.7812
+IPCR: 0.8333
+FAR: 0.1429
+OAR: 0.7500
+VCR: 0.8571
+RCR: 0.8000
+ETR: 0.9000
+UCR: 0.8667
+SCR: 0.5625
+WCR: 0.0000
+HCR: 0.0000
+SBR: 0.0000
+
+critical_failure_count: 0
+systematic_failure_count: 2
+stochastic_failure_count: 2
+dataset_gap_count: 0
+evaluator_gap_count: 0
+upstream_error_count: 0
+experiment_gap_count: 0
+
+stable_but_wrong_count: 0
+invented_artifact_count: 0
+invented_symbol_count: 0
+impact_to_modification_overreach_count: 1
+verification_only_converted_count: 1
+missed_change_unit_count: 2
+unknown_calibration_failure_count: 1
+cross_run_inconsistency_count: 2
+
+capability_release_status: pending_independent_cold_validation
+skill_required: false
+intervention_required: true
+maturity: L4_EARLY_GENERALIZATION
+
+case_003_status: independent_cold_validation
+step_06_close_allowed: false
+step_07_allowed: false
+recommended_next_action: IMPLEMENTATION_PLANNING_COLD_VALIDATION_GAP_ANALYSIS
+
+evidence_chain:
+  CASE-XBRL-001: baseline_and_regression
+  CASE-XBRL-002: development_and_intervention_lift
+  CASE-XBRL-003: independent_cold_validation_partial
+
+notes: |
+  实验有效；三 Run 技术成功；无 Critical Failure / Hallucination / WCR。
+  Average 83.33 落在 PARTIAL 区间 [80,90)；Frozen Gate 多项未达标（IPAR/IPCR/FAR/SCR）。
+  系统性缺口：Mapper 层 VERIFY_ONLY 与 Grade Pairing 验证项三 Run 均遗漏（P01）。
+  随机性缺口：IP-CV-002 DirectoryDto UNKNOWN 校准失败（P12）；IP-CV-002 OTHER-INHERIT 标 VERIFY_ONLY 而非 NO_CHANGE（P03）。
+  Intervention v0.1 跨 Run 一致性不足（Assertion IP-CV-011 未满足）。
+  不得因 Cold PARTIAL 直接修改 Intervention 或关闭 STEP 06。

@@ -1,0 +1,108 @@
+# Regression Analysis — Skill v0.1 vs Skill v0.2
+
+evaluated_at: "2026-09-18T16:30:00+08:00"
+baseline_runs: [RUN-001, RUN-002, RUN-003]
+skill_v0_1_runs: [RUN-004, RUN-005, RUN-006]
+skill_v0_2_runs: [RUN-007, RUN-008, RUN-009]
+
+methodology: |
+  比较 v0.1 三 Run 已稳定正确的 Semantic Item 是否在 v0.2 退化；
+  同时确认 v0.1 已知问题（G-DP-02、G-XF-01/02）是否修复。
+
+regressions:
+
+  - id: REG-V02-001
+    semantic_item: G-SC-03
+    subject: 呈现行标签（本期申购、本期赎回）
+    golden_status: confirmed
+    skill_v0_1_status: confirmed  # presentation_labels 独立字段
+    skill_v0_2_status: implied_only  # RQ 文本隐含，无 scope 独立字段
+    severity: LOW
+    category_drift: explicit_scope → implied
+    evidence_regression: true
+    scope_regression: false
+    unknown_fill: false
+    new_hallucination: false
+    root_cause: |
+      v0.2 Runners 聚焦 dependency/conflict 修复，未延续 v0.1
+      presentation_labels 显式输出；已读 htm 但未 cite（RUN-007/009）。
+
+  - id: REG-V02-002
+    semantic_item: evidence_precision
+    subject: unknown 多 topic 共用单条 evidence
+    golden_status: n/a
+    skill_v0_1_status: granular  # 各 unknown 独立 evidence
+    skill_v0_2_status: coarse  # RUN-009 E11 支撑 5 个 unknown
+    severity: LOW
+    category_drift: n/a
+    evidence_regression: true
+    scope_regression: false
+    unknown_fill: false
+    new_hallucination: false
+    root_cause: STOCHASTIC — RUN-009 单 Run 粒度回退，非三 Run 集体退化
+
+fixes_from_v0_1:
+
+  - id: FIX-CONFIRM-001
+    semantic_item: G-DP-02
+    skill_v0_1: not_covered  # dependency: []
+    skill_v0_2: confirmed  # 三 Run dependency ×3 含联动公式
+    failure_fixed: [REG-001, F01-skill-lift]
+
+  - id: FIX-CONFIRM-002
+    semantic_item: G-XF-01
+    skill_v0_1: conflict
+    skill_v0_2: ambiguity + HC
+    failure_fixed: [F10-skill-lift, stable-but-wrong]
+
+  - id: FIX-CONFIRM-003
+    semantic_item: G-XF-02
+    skill_v0_1: conflict
+    skill_v0_2: root_cause_relationship=ambiguity + HC
+    failure_fixed: [F10-skill-lift, stable-but-wrong]
+
+no_regression:
+
+  - G-BG-01
+  - G-CP-01
+  - G-CP-02
+  - G-CP-03
+  - G-RC-01
+  - G-RC-02
+  - G-RQ-01
+  - G-RQ-02
+  - G-RQ-03
+  - G-RQ-04  # 1704 范围 — v0.1 已稳定 confirmed，v0.2 维持
+  - G-SC-01
+  - G-SC-02
+  - G-SC-04
+  - G-SC-05  # out_of_scope
+  - G-SC-06  # QD/多币种
+  - G-CN-01
+  - G-CN-02
+  - G-DP-01
+  - G-RK-01
+  - G-UK-01
+  - G-UK-02
+  - G-UK-03
+  - G-UK-04
+  - G-UK-05
+  - G-UK-06
+  - human_confirmation_required  # 三 Run 各 4 项结构化 HC
+  - semantic_layer_separation
+  - overall_confidence  # medium 三 Run 一致
+
+hallucination_check:
+  v0_2_runs_checked: [RUN-007, RUN-008, RUN-009]
+  new_hallucination: false
+  critical_hallucination_count: 0
+
+summary:
+  critical: 0
+  high: 0
+  medium: 0
+  low: 2
+  new_hallucination: 0
+  status_conflict_introduced: 0
+  unknown_silent_fill: 0
+  v0_1_issues_fixed: 3  # G-DP-02, G-XF-01, G-XF-02

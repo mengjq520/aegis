@@ -12,7 +12,8 @@
 | 20     | 方案待发送         | 否           | 说明未到分解阶段，询问是否继续     | —                                             |
 | 21     | 待确认             | 否           | 说明未到分解阶段，询问是否继续     | —                                             |
 | 22     | 评审中             | 否           | 说明未到分解阶段，询问是否继续     | —                                             |
-| 35     | 待排期             | 否           | **需求分解**（分解模式）           | `project-version-discovery.md` + 六类分解框架 |
+| 9      | 待分解             | 是           | **需求分解**（分解模式，Version 已挂可直接建单） | `project-version-discovery.md` + 六类分解框架 + `design-type.md` |
+| 35     | 待排期             | 否           | **需求分解**（分解模式）           | `project-version-discovery.md` + 六类分解框架 + `design-type.md` |
 | 12     | 待审核             | 是           | **任务安排**（安排模式）           | `project-version-discovery.md` + 六类分解框架 |
 | 23     | 设计中             | 是           | **任务安排**（安排模式，补建任务） | 同上                                          |
 | 24     | 开发中             | 是           | **任务安排**（安排模式，补建任务） | 同上                                          |
@@ -27,7 +28,7 @@
 
 **判定优先级：**
 
-1. `status=35` 或 `status_name=待排期` → 分解模式
+1. `status=9` 或 `status=35`，或 `status_name` 为 `待分解` / `待排期` → 分解模式（`story_version_list` 非空即已排期，直接建单）
 2. `status=11` 或 `status_name` 以「待处理」开头 → **受理模式**（填处理意见，不建单）
 3. `story_version_list` 非空 → 安排模式（Version 已定，可建单）
 4. `status_name` 为 `测试中` / `已发放` → 拦截

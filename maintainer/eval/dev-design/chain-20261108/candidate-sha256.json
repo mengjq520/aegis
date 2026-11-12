@@ -1,0 +1,12 @@
+{
+  "SKILL.md": "8c3fdae757e2f6561326abcd0aab0e6757a6b4771294c5459e7a506c0c962491",
+  "references/architecture.md": "3d5a68a8ecd959c6b2d4d1f8f04d47f548ffadf4bde558ecb9462b1c6e837be8",
+  "references/delivery.md": "750b33ad62b93f4eabdeb577d075f6703eeb069eb06d07f5b771639490edd841",
+  "references/detailed.md": "b09710ece0c0c66ba9577e0fee0fd5dc40ee565007ae6eb6cf3a245f162c5af1",
+  "references/overview.md": "f6106e69e92e31214cba2b282bb134b8951fbdb98c029c03a4e09b3e36c08491",
+  "scripts/design_output_path.py": "c1f450f39afadb40d3972f0909a716034ec1e1a66c1c148398f304e071d5924b",
+  "scripts/preflight_task.py": "3f462db5db09ed0a15709b9b747c19667fdc14c0c6aea6f08d89538131d1910b",
+  "template/architecture.md": "031836c45fcd19e618047f90d09871aa61009ef3519fd4cfb80d464ded174389",
+  "template/design.md": "e531b99bef613ec93dbf89ce3f6d23245bb1561a134c952a4f5287ba6acc9b13",
+  "template/standard.md": "dae818f5803c1f15c82db5bf43b6880c37aa316aede5687c9c1c09b0910138cf"
+}

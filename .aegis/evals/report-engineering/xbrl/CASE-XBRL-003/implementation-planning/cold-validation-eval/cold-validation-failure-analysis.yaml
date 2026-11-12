@@ -1,0 +1,80 @@
+# Planning Cold Validation Failure Analysis — CASE-XBRL-003 STEP 06-N
+
+case_id: CASE-XBRL-003
+evaluated_at: "2026-09-20T15:36:00+08:00"
+decision: COLD_VALIDATION_PARTIAL
+
+systematic_failures:
+  - id: SF-01
+    failure: P01
+    golden_ref: G-IP-B3-MAPPER-LAYER
+    runs: [IP-CV-001, IP-CV-002, IP-CV-003]
+    description: 三 Run 均未规划 Mapper/Criteria 层 VERIFY_ONLY
+    root_cause: capability_gap
+    attribution: intervention_v01_mapper_sweep_insufficient
+
+  - id: SF-02
+    failure: P01
+    golden_ref: G-IP-B3-GRADE-PAIRING
+    runs: [IP-CV-001, IP-CV-002, IP-CV-003]
+    description: 三 Run 均未独立规划 RQ-04 层面配对验证项
+    root_cause: capability_gap
+    attribution: verification_decomposition_gap
+
+stochastic_failures:
+  - id: ST-01
+    failure: P12
+    golden_ref: G-IP-B3-DIRECTORY-DTO
+    runs: [IP-CV-002]
+    description: possibly_impacted DirectoryDto 标 VERIFY_ONLY 而非 UNKNOWN
+    root_cause: intervention_branch_misapplication
+    attribution: IP-R01 branch 7 vs branch 5 confusion
+
+  - id: ST-02
+    failure: P03
+    golden_ref: G-IP-B3-OTHER-INHERIT
+    runs: [IP-CV-002]
+    description: not_impacted workflow 标 VERIFY_ONLY 而非 NO_CHANGE
+    root_cause: impact_to_action_overreach
+    attribution: verification_inflation_on_not_impacted
+
+  - id: ST-03
+    failure: P12
+    golden_ref: G-IP-B3-TBL-INSTANCEBASE
+    runs: [IP-CV-003]
+    description: table impacted 标 UNKNOWN 而非 VERIFY_ONLY（保守过度）
+    root_cause: unknown_inflation
+    attribution: IP-R02 over-application
+
+cross_run_inconsistencies:
+  - id: CI-01
+    subject: InstanceInheritService interface
+    actions: [ADD, MODIFY, MODIFY]
+    assertion: IP-CV-011
+  - id: CI-02
+    subject: InstancebaseDto
+    actions: [ADD, MODIFY, UNKNOWN]
+    assertion: IP-CV-001
+  - id: CI-03
+    subject: InheritDirectoryDto
+    actions: [UNKNOWN, VERIFY_ONLY, UNKNOWN]
+    assertion: IP-CV-005
+
+critical_failures: []
+
+not_critical_but_gate_blocking:
+  - metric: IPAR
+    threshold: 0.90
+    actual: 0.7812
+  - metric: IPCR
+    threshold: 0.90
+    actual: 0.8333
+  - metric: FAR
+    threshold: 0.05
+    actual: 0.1429
+  - metric: SCR
+    threshold: 0.90
+    actual: 0.5625
+
+intervention_modification_allowed: false
+case_role_change_allowed: false

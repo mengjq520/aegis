@@ -1,0 +1,910 @@
+--- a/skills/task-completion/SKILL.md
++++ b/skills/task-completion/SKILL.md
+@@ -2,247 +2,163 @@
+ name: task-completion
+ type: skill
+ description: >
+-  设计方案已回填且符合任务主题后，先完成设计任务，再确认当日工时入账，
+-  最后创建关联开发任务并回读。
+-  触发：任务完成、填报工时并完成、task-completion。
+-version: 1.4.0
+-status: stable
+-responsibility: 先完成设计任务，再确认当日工时，最后创建关联开发任务并回读
++  核验已回填的设计方案，按平台正式能力完成设计任务、核对实际工时，
++  并按确认范围创建或复用关联开发任务。触发：任务完成、填报工时并完成、完成设计任务。
++version: 1.5.0
++status: experimental
++responsibility: 完成已回填设计任务并核对工时与关联开发任务
+ targets: [claude, cursor]
+ tier: extension
+ risk: medium
+-triggers:
+-  - task-completion
+-  - 任务完成
+-  - 填报工时并完成
+-  - 完成设计任务
++triggers: [task-completion, 任务完成, 填报工时并完成, 完成设计任务]
+ dependencies:
+-  mcp:
+-    - dev-hub
+-  scripts:
+-    - scripts/submit_workload.py
+-    - scripts/create_task.py
+-    - scripts/finish_task.py
++  mcp: [dev-hub]
++  scripts: [scripts/finish_task.py, scripts/submit_workload.py, scripts/create_task.py]
+ inputs:
+   - name: task_no
+     required: true
+-    description: 设计任务编号（T…）
+-  - name: task_id
++    description: 设计任务编号，必须与平台回读一致
++  - name: product_no
+     required: false
+-    description: 平台任务 ID；与 task_no 须与 get_task_info 一致
+-  - name: product_no
+-    required: true
+-    description: 产品编号；finish_task 等接口必填 tproduct_id
++    description: 默认使用回读产品编号；显式提供时须一致
+   - name: work_date
+     required: true
+-    description: 工作日期 yyyy-MM-dd
++    description: yyyy-MM-dd；finish_task 只支持当日工时，不支持回填历史日期
+   - name: actual_hours
+     required: true
+-    description: 设计任务当日实际工时（0–24，非开发任务预估工时）
+-  - name: completion_progress
+-    required: false
+-    description: 完成百分比，默认 100
++    description: 有限数字，严格大于 0 且不超过 24，设计任务实际工时
+   - name: work_description
+     required: true
+-    description: 当日工作实际说明
++    description: 实际工作说明
++  - name: developer_tasks
++    required: false
++    description: 本次确认需要创建的关联开发任务配置；不需要时记录理由
+ outputs:
+   - name: completion_result
+     format: markdown
+-    description: 工时登记、子任务创建、父任务完成与回读摘要
++    description: 父任务状态、工时与开发任务的证据和差异
+ boundaries:
+-  - 工时登记只运行 `scripts/submit_workload.py`；禁止 Agent 直调 `submit_task_workload`
+-  - 创建任务只运行 `scripts/create_task.py`；禁止 Agent 直调 `create_task`
+-  - `finish_task` 只运行 `scripts/finish_task.py`；设计方案未回填或与任务主题不一致时不得调用
+-  - 不负责重新设计、回填设计方案、生成 Word、擅自上传附件
+-  - actual_hours 为设计实际工时，developer_tasks[].estimated_hours 为开发预估工时，禁止混淆
+-  - 开发任务完成走 finish_develop_task，不在本 Skill 默认路径
++  - 完成、补记工时、创建开发任务分别仅运行本 Skill 对应脚本
++  - 不重新设计，不回填方案，不上传附件，不擅自修改设计开发严格匹配开关
++  - 不把未知工时当成未入账，不把请求成功当成最终验收通过
++  - 开发任务完成不在本 Skill 范围
+ failure_codes:
+   - code: BLOCKED
+-    meaning: 前置条件或必填项缺失
++    meaning: 输入或前置核验证据缺失
+   - code: MCP_UNAVAILABLE
+-    meaning: dev-hub 不可用或鉴权失败
+-  - code: WORKLOAD_REJECTED
+-    meaning: submit_task_workload 返回失败
+-  - code: FINISH_REJECTED
+-    meaning: finish_task 被平台拒绝（含严格匹配不支持接口完成）
++    meaning: 平台不可达或认证缺失
++  - code: PLATFORM_ACTION_REQUIRED
++    meaning: 平台严格匹配拒绝且当前正式接口没有已验证的完成路径
++  - code: UNKNOWN_OUTCOME
++    meaning: 请求超时、内部错误或结果无法确认，禁止自动重试与补记
+   - code: PARTIAL
+-    meaning: 部分写入成功，回读未完全一致
+-gates:
+-  - user-confirm
++    meaning: 已有操作成功，仍有必需结果未完成或未核验
++gates: [user-confirm]
+ tags: [dev-hub, task, workload]
+ updated: 2026-11-08
+ ---
+ 
+ # task-completion｜任务完成
+ 
+-效能 MCP 工具说明见 [references/mcp-workload.md](references/mcp-workload.md)；平台完成顺序见 [references/platform-completion-adapter-contract.md](references/platform-completion-adapter-contract.md)。
++平台适配与恢复见 [references/platform-completion-adapter-contract.md](references/platform-completion-adapter-contract.md)。工时字段见 [references/mcp-workload.md](references/mcp-workload.md)。交付前运行只读 [检查器](checks/task-completion-checker.md)。
+ 
+-## 1. 职责边界
++本版本为隔离修复候选，状态 `PendingEvaluation`；不得以离线回归代替真实任务配对评测或平台验收。
+ 
+-负责：
++## 1. 预检与完成路径
+ 
+-1. 核验设计方案已回填，且与当前任务主题一致。
+-2. 读取产品「设计-开发严格匹配模式」。
+-3. **经 `scripts/finish_task.py` 完成设计任务。**
+-4. 回读确认当日工时已入账；完成接口未写入时，才经 `scripts/submit_workload.py` 补记。
+-5. 工时确认后，创建一个或多个关联开发任务。
+-6. 保留已回填的设计方案字段和已有附件。
+-7. 回读验证父任务、工时和开发任务。
++1. 查询当前设计任务，按 `task_number` 精确选唯一结果；核对产品、类型和方案。设计类型限定 102/103/106，接受整数或数字字符串；码与名称冲突时停止。
++2. 方案须非空。标题和正文采用一致的 Unicode、大小写、标点正规化；文字命中只是主题线索。未命中时核验方案，不直接断言方案错误；允许以绑定当前回读快照的 `topic_verified: true` 证据继续。空标题、无方案或实际主题不同不能覆盖放行。
++3. 不要求额外的 `APPROVED`、成果哈希、人工检查 PASS。其他节点已有审核要求仍由该节点负责。
++4. 从正式平台工具契约确认完成状态字段、工时行为及严格匹配能力。不能根据错误信息猜测存在未公开参数。
++5. **任务已完成：** 不再调用完成接口，转只读核验及尚未执行的后续操作。**任务进行中：** 根据平台能力进入下面分支。**状态未知：** `BLOCKED`，先核验状态。
+ 
+-不负责重新设计、人工审核、回填设计方案、生成 Word、擅自上传附件、创建无关任务或执行开发部署。
++### 普通模式
+ 
+-## 2. 完成闸门
++`finish_task.py` 完成任务 → 核验完成状态和工时 → 按本次确认范围创建或复用开发任务 → 全量回读。
+ 
+-按顺序检查：
++### 严格匹配模式
+ 
+-1. 任务类型是「详细设计」「概要设计」「架构设计」之一，类型码分别是 `103`、`102`、`106`。其他类型不改完成状态。
+-2. `design_description` 已有正文，设计方案已经回填。
+-3. 正文与当前任务标题是同一主题。去掉「架构设计 / 概要设计 / 详细设计」等类型词后，标题主体必须出现在设计方案里。
++先读取平台真实配置及正式完成接口定义，核实该路径是否支持开发任务配置及事务提交。若存在支持的操作，按真实定义及用户已确认参数执行；不得杜撰参数、盲目交换顺序或改平台开关。
+ 
+-三件都成立，才允许 `scripts/finish_task.py` 把任务状态改为完成。类型不符、缺方案或主题对不上，返回 `BLOCKED`，不得调用完成接口。
++当前 `finish_task.py` 只封装原 `finish_task` 字段，没有严格匹配事务适配器。已知开启且无支持的正式路径时，在写入前返回 `PLATFORM_ACTION_REQUIRED`，列出平台完成所需的已确认配置和具体阻断。不得报告完成。
+ 
+-不再用评审 `APPROVED`、成果哈希或人工检查 `PASS` 作为本节点闸门。
++若实际请求后收到严格匹配拒绝，保留平台原文与回执，核验是否产生工时或状态副作用。平台正式路径或条件改变后可以恢复；取消旧版「本会话永远不得再调用」规则。恢复须先解析回执，不能直接重试、补记工时或无依据地创建开发任务。
+ 
+-`finish_task` 对同一任务只调用一次。返回 `reason: strict_match` 时，本节点立刻结束，结果是 `FINISH_REJECTED`。
++## 2. 完成脚本
+ 
+-这条结果表示项目或产品开了设计开发严格匹配，接口不接收开发人员和预估工时，也不能改完成状态。禁止换参数再调，禁止补 `suggestion`，禁止为此再建开发任务。同一任务号在这次会话里再被要求完成时，只复述上一次平台原文，不再发起完成调用。用户明确说明开关已关闭，或界面上该任务已经是已完成，才允许重新调用。
+-
+-## 3. 完成接口
+-
+-脚本对应图中字段：
+-
+-| 图中参数 | 脚本 | 说明 |
+-| --- | --- | --- |
+-| `tproduct_id` | 任务上的 `product_no`，或 `--product-no` | 必填 |
+-| `task_nums` | `--task-no` | 必填 |
+-| `real_workload` | `--hours` | 必填，数字，当日工时，大于 0 且不超过 24 |
+-| `description` | `--description` | 可选，随工时写入工时表 |
+-| `suggestion` | 不传 | 设计方案已在任务上，禁止用本字段改写 |
+-
+-本接口在完成之前调用，必填的 `real_workload` 会随完成写入工时表，这一笔就是当日工时。完成后只回读，不要再用 `submit_workload.py` 对同一天另记一笔。完成被拒绝时通常不会入账，这时才补跑工时脚本。
++从含有效 `.mcp.json` 的框架目录运行；业务仓也可使用 `.claude/skills/task-completion/` 路径。
+ 
+ ```bash
+ python3 skills/task-completion/scripts/finish_task.py \
+-  --task-no "T…" \
+-  --hours "4" \
+-  --description "…" \
+-  --dry-run
++  --task-no "真实任务号" --work-date "yyyy-MM-dd" \
++  --hours "4" --description "实际工作说明" --dry-run
+ ```
+ 
+-用户确认后把 `--dry-run` 换成 `--yes`。exit `0` 且 `ok: true` 后，用 `get_task_info` 回读状态。exit `5` 是平台拒绝。
++可先执行 `finish_task.py --task-no "真实任务号" --inspect` 只读取得当前任务与 `snapshot_sha256`；不要求工时、日期、方案或主题文字先通过。此路径适用于主题未匹配、已完成任务及回执恢复取证。
+ 
+-## 4. 填报人工工时（submit_workload.py）
++预览只读取平台，不写回执或业务数据。输出当前任务及 `snapshot_sha256`。正式 `--yes` 之前，对当前快照核验平台状态；平台状态字段尚未联调，本候选不会猜状态码，使用本地核验证据 JSON：
+ 
+-**硬规则：** 本脚本只做补记。完成接口已经收下的 `real_workload` 不再提交。禁止 Agent 拼装 MCP 调用 `submit_task_workload`。
+-
+-### Step W1：收集字段
+-
+-从对话或 `examples/task-completion-input.example.json` 对齐。缺 `actual_hours` / `work_date` / `task_no` 时询问用户，禁止占位符。
+-
+-### Step W2：预览（--dry-run）
+-
+-在仓库根（含 `.mcp.json`）运行本 Skill 目录下的脚本（路径以 `.claude/skills/task-completion/` 或 `skills/task-completion/` 为准）：
+-
+-```bash
+-python3 skills/task-completion/scripts/submit_workload.py \
+-  --task-no "T…" \
+-  --work-date "yyyy-MM-dd" \
+-  --hours "4" \
+-  --progress "100" \
+-  --description "…" \
+-  --dry-run
++```json
++{
++  "task_number": "真实任务号",
++  "snapshot_sha256": "预览输出的当前快照哈希",
++  "task_state": "in_progress",
++  "topic_verified": true,
++  "evidence": "真实平台查询结果或用户在官方界面明确核验的来源"
++}
+ ```
+ 
+-- exit `0`：原样展示 stdout JSON，向用户确认。
+-- exit `2`：参数错误，展示 stderr。
++`task_state` 只能根据真实证据填 `in_progress` 或 `completed`。`topic_verified` 仅在方案经实际核验为同一主题时填 true，不得自动生成核验结论。证据不是另一道审核 Gate，已有平台查询或用户核验可直接复用；不得伪造来源。快照变动须重新核验。
+ 
+-### Step W3：提交（--yes）
++用户已确认写入时，用相同参数将 `--dry-run` 改为 `--yes --verification-file <真实证据JSON路径>`。若已有确认不重复询问；缺工时、日期或工作说明时才索取。`--yes` 与 `--dry-run` 互斥。
+ 
+-用户确认后，相同参数加 `--yes`（去掉 `--dry-run`）。真正写入发生在这一步，W2 只是预览。
++`work_date` 必须是执行机器当天，提交前核对时区与平台工作日；当前完成接口没有日期参数，不能声称支持历史日期。`actual_hours` 不接受 0、负数、NaN 或无穷大。不得将开发预估工时用于设计实际工时。
+ 
+-```bash
+-python3 skills/task-completion/scripts/submit_workload.py \
+-  --task-no "T…" \
+-  --work-date "yyyy-MM-dd" \
+-  --hours "4" \
+-  --progress "100" \
+-  --description "…" \
+-  --yes
+-```
++传入字段仅 `tproduct_id`、`task_nums`、`real_workload`、`description`；不传 `suggestion`，保留已有方案与附件。exit 0 只代表调用成功或复用已有完成证据，不代表最终全量验收。
+ 
+-- exit `0` 且 stdout 中 `ok: true`：进入后续回读。`same_day_preflight` 为 `not_in_task_info` 时，任务详情不含工时行，不能据此认定当日无工时。
+-- exit `2`：参数错误，或任务详情里已有同日工时。后者须告知用户平台会累加，用户确认后再加 `--allow-same-day-sum`。
+-- exit `3`：凭证缺失。
+-- exit `4`：MCP 不可用，或 `get_task_info` 失败。
+-- exit `5`：`WORKLOAD_REJECTED`，不得提交父任务完成。
++## 3. 防重与恢复
+ 
+-`--description` 必填。`--progress` 只接受 `100`。字段映射见 [references/mcp-workload.md](references/mcp-workload.md)。
++完成脚本以「平台端点 + 任务编号」锁定本地回执，目录为运行目录下 `.aegis/runs/task-completion/`，不写 raw trace。请求前持久化 pending；成功保存 succeeded。重复运行复用成功回执，不再调用完成接口。
+ 
+-### Step W4：回读
++此防重限于同一运行目录的本地回执。UI、旧脚本、其他机器完成的任务要以平台状态预检识别；不能宣称具备服务端幂等保证。生产使用前应联调正式状态字段和服务端幂等能力。
+ 
+-用脚本 stdout 的 `platform` 作为工时写入证据。`get_task_info` 通常不含工时明细；`same_day_preflight: not_in_task_info` 不得当成「工时已核对」。父任务状态仍用 MCP `get_task_info` 回读。
++超时、内部错误、非成功业务码及未知回应均保留 pending，禁止自动重试或补记。恢复步骤：
+ 
+-## 5. 开发任务配置
++1. 查询平台任务状态及本笔工时；缺明细时保持未知，不根据错误码推断没有副作用。
++2. 重跑脚本只读取旧回执，取得 `attempt_sha256` 与当前 `snapshot_sha256`。
++3. 在核验证据 JSON 加入 `previous_outcome`（`completed` 或 `not_applied`）、本次 `attempt_sha256` 及真实核验来源。只有明确完成或明确整笔请求未执行时才能选择对应结果；部分写入不能记 not_applied。
++4. 同参数加 `--yes --verification-file <证据> --resolve-receipt completed` 或 `not_applied`。此操作只解析本地回执，不调用完成接口，并保留历史。
++5. completed 后复用结果并继续核验；not_applied 后可在原阻断已消除且用户授权范围内重新预览及提交。结果仍未知或部分写入时维持 `UNKNOWN_OUTCOME/PARTIAL`，交由平台支持的修复路径，不删除回执绕过。
+ 
+-每条开发任务用 `scripts/create_task.py` 创建。平台字段对应：
++## 4. 工时核验与补记
+ 
+-| 输入 | 脚本参数 | 平台字段 |
+-| --- | --- | --- |
+-| 任务名称 | `--task-name` | `task_name` |
+-| 产品编号 | `--product-no` | `product_no` |
+-| 项目编号 | `--project-no` | `project_no`，必填；从父任务 `get_task_list` 的 `project_no` 读取 |
+-| 优先级 | `--priority` | `priority_name`，只能是 `紧急/高/中/低` |
+-| 类型 | `--task-type 2` | `task_type`，开发是数字 `2` |
+-| 处理人 | `--assignee` | `assignee_id`（域账号） |
+-| 前置设计任务 | `--pre-task` | `pre_task_number` |
+-| 需求编号 | `--story-num` | `story_num`；来源为需求时必填 |
+-| 预估工时 | `--estimate-hours` | `estimate_workload`（数字，不是设计实际工时） |
+-| 修改版本 | `--version-no` | `version_no` |
+-| 要求完成时间 | `--estimate-finish` | `estimate_finish_time`，`yyyy-MM-dd HH:mm:ss` |
+-| 需要审核 | `--review --reviewer` | `review_mark=1`，`reviewer_id` |
++将工时区分为三态：
+ 
+-先 `--dry-run` 给用户看，确认后再 `--yes`。缺处理人、优先级、产品编号或任务名则 `BLOCKED`，不得猜。
++| 状态 | 动作 |
++| --- | --- |
++| 已明确入账 | 记录完成接口或工时接口回覆及回读证据，继续下一步 |
++| 已明确未入账 | 核实完成操作的状态与事务语义后，才允许补记 |
++| 未知或查询不提供明细 | 不补记、不推断为 0；返回 PARTIAL 或 UNKNOWN_OUTCOME |
+ 
+-严格匹配模式必须从平台读取真实配置。开关开启时至少一条完整开发任务配置；必填缺失则 `BLOCKED`。
++`get_task_info` 不含工时明细不能当成未入账。完成接口成功回覆可作写入证据；最终工时核验仍须平台明确的工时结果。`same_day_preflight: not_in_task_info` 只代表未知。
+ 
+-创建前查询当前设计任务下已有的关联开发任务。优先使用平台幂等键；没有时用 `parent_task_id + requirement_id + normalized_task_name + modify_version`。
++仅在证据确认需要补记时使用 `submit_workload.py`：先 `--dry-run`，再在授权范围内以相同参数 `--yes`，参数为 `--task-no --work-date --hours --progress 100 --description`。同日已有记录须核对；平台累加行为需用户明确同意才加 `--allow-same-day-sum`。完成请求结果未知时禁止借此补记。
+ 
+-平台不支持幂等键时：
++## 5. 关联开发任务
+ 
+-1. 先查询已有子任务。
+-2. 比对需求、名称、版本和父任务关联。
+-3. 已存在且匹配则复用任务 ID，不重复创建。
+-4. 有歧义时 `BLOCKED`，要求人工确认。
++只创建本次确认需要的任务；若不需要，记录理由，不为追求 SUCCESS 虚建任务。先查询已有任务，核对需求、名称、版本和前置设计任务；匹配则复用，歧义则停止。
+ 
+-## 6. 提交顺序
++使用 `create_task.py`，先 `--dry-run` 再在授权范围内 `--yes`。必填参数：`--task-name --product-no --project-no --priority --task-type 2 --assignee`。`--task-source` 为需求时 `--story-num` 必填；`--pre-task` 指向设计任务。开发预估工时用 `--estimate-hours`，版本用 `--version-no`，截止时间用 `--estimate-finish`，审核用 `--review --reviewer`。不得虚构处理人或配置。
+ 
+-固定三步，前一步没确认成功就不做下一步：
++普通模式仅在父任务完成及工时确认后进入本步。严格匹配模式采用已验证的正式事务路径，不能套用本顺序。创建失败保留先前成果并回报 PARTIAL，不自动删除任务。
+ 
+-1. **完成设计任务。** 类型和方案都通过后，只跑一次 `finish_task.py`（§3）。`--hours` 是当日实际工时。返回 `reason: strict_match` 时三步全部停止，按 §2 结束。不补记工时，不创建开发任务。
+-2. **确认工时。** 回读第 1 步带上的 `real_workload` 是否已入账。已入账就到第 3 步，不再调用 `submit_workload.py`。完成成功但回读没有这笔工时时，才按 §4 补记同一笔，禁止另记一笔。
+-3. **创建开发任务。** 工时确认后，按 §5 用 `create_task.py --dry-run` 再 `--yes` 创建或复用。禁止 Agent 直调 `create_task`。创建后回读子任务。
++## 6. 交付状态
+ 
+-## 7. 设计方案和附件
++- `SUCCESS`：父任务已完成、实际工时正确、必需开发任务与关联均有真实核验证据。
++- `PARTIAL`：部分成功，仍有必需操作或核验未完成。
++- `BLOCKED`：输入或前置证据不足，尚未提交。
++- `PLATFORM_ACTION_REQUIRED`：平台严格匹配路径尚不支持，必须交由正式平台操作。
++- `UNKNOWN_OUTCOME`：可能已有写入但结果不明，禁止重复写入。
++- `FAILED`：有明确平台错误或数据不一致。
+ 
+-设计方案字段已由前置节点回填，本 Skill 只核验。完成任务若须携带设计方案，使用已核验原值。保留已有附件；不生成 Word。
+-
+-## 8. 失败恢复
+-
+-- 设计方案未回填或主题不符：三步都不做。
+-- `reason: strict_match`：立即结束。不重试，不补记工时，不创建开发任务。
+-- 完成已成功但工时未入账，且补记失败：不创建开发任务。
+-- 开发任务创建失败：父任务完成和已入账工时保留，结果为 `PARTIAL`。
+-- 不自动删除已创建的开发任务。
+-
+-## 9. 最终状态
+-
+-- `SUCCESS`：父任务、工时和必需开发任务全部回读验证通过。
+-- `PARTIAL`：部分操作成功，最终状态未完全确认。
+-- `BLOCKED`：前置条件或必填信息缺失。
+-- `FAILED`：平台操作失败或数据不一致。
+-
+-只有 `SUCCESS` 才能认定本节点完成。
+-
+-## 10. 禁止事项
+-
+-不得虚构工时、人员、版本、任务编号或平台状态；不得重复创建开发任务；不得提前完成父任务；不得修改已批准的设计方案；不得仅凭接口返回成功认定完成。
++最终报告列出已完成项、未完成项、原始平台回覆、回执、工时证据与开发任务编号；不得把候选离线通过、接口返回成功或父任务单独完成报告为整个节点成功。
+--- a/skills/task-completion/checks/task-completion-checker.md
++++ b/skills/task-completion/checks/task-completion-checker.md
+@@ -1,30 +1,17 @@
+-# task-completion-checker｜任务完成检查
++# task-completion-checker｜只读完成检查
+ 
+-只读检查器。只验证平台最终数据，不执行写入、修复或再次提交。
++输入：当前任务回读、已核验设计方案、完成调用及回执、工时写入与核验证据、所需开发任务及回读。
+ 
+-## 检查输入
++1. 按任务编号和产品确认父任务身份及设计类型；方案非空且实际主题一致。字符串命中仅为线索，不等于语义审核通过。
++2. 不额外要求 APPROVED、成果哈希或人工 PASS。保留已有方案及附件。
++3. 按正式平台状态契约确认父任务已完成。完成接口 code=200、本地 succeeded 回执均不能代替最终状态核验。
++4. 工时写入证据接受 `finish_task.py` 的成功平台回应、`submit_workload.py` 的成功平台回应，或平台官方完成操作的真实结果；不强制另跑工时脚本。
++5. 核对实际日期、工时、描述及父任务关联，未将开发预估工时当设计实际工时。完成接口没有日期参数时不得声称已登记历史日期。
++6. 工时明细缺失表示未知；`same_day_preflight: not_in_task_info` 不表示未入账。不能建议自动补记。
++7. 核验本次需要的开发任务及父任务、需求、处理人、版本、预估工时、截止时间和审核配置；不需要创建时接受已记录的理由。
++8. 不存在重复完成、重复工时或重复开发任务。严格匹配按正式平台能力完成，不能把 PLATFORM_ACTION_REQUIRED 当成功。
++9. pending/未知结果请求已经获得有证据的恢复结论；仅解析本地回执不等于改变平台状态。
+ 
+-当前父任务及需求编号、设计审批记录、设计方案回填检查记录、工时登记结果、开发任务创建结果、完成操作记录和平台最新回读数据。
++结论：全部必需项有真实证据且一致为 PASS；明确错误为 FAIL；证据缺失为 BLOCKED。报告父任务状态、工时证据、开发任务编号、差异与阻断。
+ 
+-## 检查项目
+-
+-1. 设计评审是否通过，审批版本和成果哈希是否一致。
+-2. 设计方案回填检查是否通过。
+-3. 工作日期、实际工时是否正确保存并关联父任务。写入证据是 `submit_workload.py` stdout 且 `ok: true`。`same_day_preflight: not_in_task_info` 只说明任务详情没有工时行，不能当成工时已核对。
+-4. 是否把开发任务预估工时误作设计实际工时。
+-5. 完成进度是否为100%，工作描述是否正确。
+-6. 严格匹配模式是否按平台真实配置执行。
+-7. 必需开发任务是否创建，处理人、预估工时、版本、完成时间、审核配置是否正确。
+-8. 开发任务是否关联当前父任务和需求。
+-9. 是否存在重复创建。
+-10. 父任务是否真实进入完成状态，设计方案字段是否保持已批准内容。
+-
+-## 结论
+-
+-- `PASS`：所有必需项目均有真实回读证据且一致。
+-- `FAIL`：发现错误、遗漏、重复或关联关系异常。
+-- `BLOCKED`：缺少平台回读数据，无法确认。
+-
+-检查报告必须列出父任务状态、工时记录、开发任务ID清单、证据和差异。
+-
+-严禁调用工时登记、开发任务创建、任务完成、字段修改、删除或撤销能力。
++禁止写入、修复、重试或撤销平台操作。
+--- a/skills/task-completion/examples/task-completion-input.example.json
++++ b/skills/task-completion/examples/task-completion-input.example.json
+@@ -1,30 +1,11 @@
+ {
+-  "task_no": "示例设计任务编号-替换为平台值",
+-  "task_id": "示例平台任务ID-替换为平台值",
+-  "requirement_id": "示例需求编号",
+-  "product_no": "托管估值6.5实际产品编号",
+-  "package_id": "已审核成果包ID",
+-  "design_type": "ARCHITECTURE",
+-  "design_version": "平台有效设计版本",
+-  "content_hash": "已审核成果真实哈希",
+-  "review_status": "APPROVED",
+-  "writeback_status": "SUCCESS",
+-  "target_field": "平台实际设计方案字段",
+-  "manual_check_status": "PASS",
++  "task_no": "替换为真实任务编号",
++  "product_no": "替换为平台回读产品编号",
+   "work_date": "2026-11-08",
+-  "actual_hours": 0,
++  "actual_hours": 4,
+   "completion_progress": 100,
+-  "work_description": "完成已审核设计方案的回填和检查。",
+-  "strict_matching_mode": true,
+-  "developer_tasks": [
+-    {
+-      "task_name": "按已批准设计成果确定开发任务名称",
+-      "assignee": "平台有效处理人ID",
+-      "estimated_hours": 0,
+-      "modify_version": "平台有效版本",
+-      "required_completion_time": "平台要求的时间格式",
+-      "require_review": false,
+-      "reviewer": null
+-    }
+-  ]
++  "work_description": "完成设计方案并核验回填内容。",
++  "strict_matching_mode": "须从平台读取，不得猜测",
++  "developer_tasks": [],
++  "developer_tasks_skip_reason": "本示例未要求建立开发任务；实际执行依确认范围填写"
+ }
+--- a/skills/task-completion/references/mcp-workload.md
++++ b/skills/task-completion/references/mcp-workload.md
+@@ -4,7 +4,7 @@
+ 
+ ## 一线入口（脚本）
+ 
+-默认只走 `../scripts/submit_workload.py`，不写徒手 MCP。
++本脚本仅用于已明确需要的工时补记，不是任务完成的默认第一步。先按主 Skill 核验完成状态与本笔工时；未知时不得补记。只运行 `../scripts/submit_workload.py`，不直调 MCP。
+ 
+ ```bash
+ # 预览
+@@ -56,8 +56,8 @@
+ | ---- | ---- |
+ | 第 1 步，完成设计任务 | `finish_task.py`：`real_workload` 为数字，必填 `tproduct_id`、`task_nums`。这一笔随完成写入工时表 |
+ | 第 2 步，工时已随完成入账 | 只回读，不跑 `submit_workload.py` |
+-| 第 2 步，完成成功但回读没有这笔工时 | `submit_workload.py --dry-run`，确认后 `--yes`，补记同一笔，禁止另记 |
+-| 完成接口返回 `reason: strict_match` | 同一任务只调用一次。立即结束为 `FINISH_REJECTED`。不换参数重试，不补记工时，不创建开发任务。本会话内不再为该任务号调用 `finish_task` |
++| 第 2 步，完成成功且有明确证据证明这笔工时未入账 | `submit_workload.py --dry-run`，确认后 `--yes`，补记同一笔，禁止另记 |
++| 完成接口返回 `reason: strict_match` | 保留平台回应与 pending 回执，报告 `PLATFORM_ACTION_REQUIRED`；先核验副作用及正式完成路径。不得盲目重试或补记。条件改变后可按主 Skill 的有证据恢复流程继续，无永久会话禁令 |
+ 
+ ## 凭证
+ 
+--- a/skills/task-completion/references/platform-completion-adapter-contract.md
++++ b/skills/task-completion/references/platform-completion-adapter-contract.md
+@@ -1,67 +1,24 @@
+-# 效能平台任务完成适配器契约
++# 平台完成适配契约
+ 
+-本文映射 **dev-hub MCP** 真实工具（目录：https://dev.hundsun.com/chat/catalog ）。逻辑能力不得臆造未列出的工具名。
++接口字段来源是旧版脚本，不代表当前平台已联调。发布前通过授权 dev-hub 查询正式工具定义，并验证状态字段、工时事务语义和严格匹配完成能力。
+ 
+-## 必需能力（MCP 映射）
++| 能力 | 现有工具/脚本 | 约束 |
++| --- | --- | --- |
++| 任务回读 | get_task_info / get_task_list | task_number 精确选唯一结果，错误回应不能当任务 |
++| 普通设计完成 | scripts/finish_task.py → finish_task | tproduct_id、task_nums、real_workload、description；不传 suggestion |
++| 补记工时 | scripts/submit_workload.py → submit_task_workload | 仅在明确未入账、事务状态已核实后使用 |
++| 创建开发任务 | scripts/create_task.py → create_task | 开发类型 2，pre_task_number 关联父任务；先查重 |
++| 严格匹配完成 | 尚无已验证适配器 | 不猜工具名、参数或顺序；需要真实平台契约 |
+ 
+-| 逻辑能力 | dev-hub 工具 | 备注 |
+-| -------- | ------------ | ---- |
+-| 查询设计任务和状态 | `get_task_info`、`get_task_list` | |
+-| 设计审批与回填证据 | `get_review_list` 等 | 按任务/需求编号查询 |
+-| 创建关联开发任务 | 脚本 `scripts/create_task.py`（内部调 `create_task`） | 开发类型 `task_type=2`；前置任务用 `pre_task_number` |
+-| **登记实际工时** | 脚本 `scripts/submit_workload.py`（内部调 `submit_task_workload`） | Agent 禁止直调该工具 |
+-| 非开发非测试类任务完成 | 脚本 `scripts/finish_task.py`（内部调 `finish_task`） | 仅当设计方案已回填且与任务主题一致；`real_workload` 为数字；不传 `suggestion` |
+-| 开发类任务完成 | `finish_develop_task` | 非本 Skill 默认路径 |
+-| 回读 | `get_task_info` | 工时明细视平台字段而定 |
++普通模式：完成 → 状态与工时核验 → 按确认范围创建或复用开发任务 → 全量回读。
++严格匹配：先确认正式事务能力和所需配置，再执行正式路径；无支持路径则 PLATFORM_ACTION_REQUIRED。不能因严格匹配报错就要求关闭开关，也不能认定先建开发任务必定可解决。
+ 
+-## 原子提交判断
++工时三态为已入账、明确未入账、未知。任务详情不提供明细时为未知；错误回应也不能证明没有副作用。非成功或超时先保留 pending，再核验，不自动重试。
+ 
+-若平台正式接口与 UI「确定完成该任务吗？」为单次事务，优先一次提交工时、完成信息及开发任务配置。须联调确认，不能仅凭同一弹窗推断。
++脚本在运行目录 `.aegis/runs/task-completion/` 保存非 raw 回执。每次尝试拥有独立 attempt_id，进程锁防止同目录并发重复提交；该机制不是平台级幂等。
+ 
+-若为多接口，顺序为：`finish_task.py` 完成设计任务（`real_workload` 随完成入账）→ 回读确认这笔工时，未入账才 `submit_workload.py --yes` 补记同一笔 → `create_task.py` 创建或复用开发任务 → 全量回读。前一步未成功不做下一步。
++本候选未取得正式任务状态契约，提交前需提供绑定当前回读快照的核验证据；该 JSON 是本地适配输入，不是新增平台字段。恢复证据还须绑定 attempt_sha256。恢复仅确认 completed 或完整 not_applied，部分写入或未知结果不得转成可重试。
+ 
+-## 逻辑数据示例
++日期以执行机器当天校验，执行前核对机器与平台时区。finish_task 没有工作日期参数，历史工时不能用该接口冒充当日完成事务。
+ 
+-```json
+-{
+-  "parent_task": {
+-    "task_id": "平台真实任务ID",
+-    "task_no": "平台真实任务编号",
+-    "requirement_id": "真实需求编号"
+-  },
+-  "worklog": {
+-    "work_date": "YYYY-MM-DD",
+-    "actual_hours": 0,
+-    "completion_progress": 100,
+-    "description": "实际工作描述"
+-  },
+-  "mcp_workload_row": {
+-    "work_date": "YYYY-MM-DD",
+-    "task_number": "与 task_no 相同",
+-    "real_workload": "字符串小时数",
+-    "finish_percentage": "100",
+-    "description": "与 work_description 相同"
+-  },
+-  "developer_tasks": [
+-    {
+-      "task_name": "开发任务名称",
+-      "assignee": "平台真实人员ID",
+-      "estimated_hours": 0,
+-      "modify_version": "有效版本",
+-      "required_completion_time": "平台要求格式",
+-      "require_review": false,
+-      "reviewer": null
+-    }
+-  ],
+-  "design_solution": {
+-    "preserve_existing_value": true,
+-    "approved_content_hash": "审核版本哈希"
+-  }
+-}
+-```
+-
+-`mcp_workload_row` 即 `submit_task_workload` 中单条 `workload_list` 元素。
+-
+-## 安全和恢复
+-
+-使用平台授权身份；密钥仅来自环境变量。所有写操作记录操作人、任务、时间、工作流实例和结果。超时先回读再决定是否重试。不得自动删除已创建的开发任务。
++保留真实平台回应、调用参数和恢复历史；凭证不写入证据。所有最终成功均需要平台回读核验，且不以审批哈希作为本节点新增闸门。
+--- a/skills/task-completion/scripts/finish_task.py
++++ b/skills/task-completion/scripts/finish_task.py
+@@ -1,33 +1,30 @@
+ #!/usr/bin/env python3
+-"""Finish a non-dev task via dev-hub finish_task.
+-
+-The gate is: design_description is filled and matches the task title.
+---dry-run reads the task and prints the payload. --yes submits it.
+-"""
+-
++"""Complete a design task, retaining a receipt before any ambiguous retry."""
+ from __future__ import annotations
+ 
+ import argparse
++from contextlib import contextmanager
++from datetime import date
++import fcntl
++import hashlib
+ import json
++import math
++import os
++from pathlib import Path
+ import re
+ import sys
+-from pathlib import Path
++import unicodedata
++import uuid
+ from typing import Any
+ 
+ sys.dont_write_bytecode = True
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+-
+-from submit_workload import (  # noqa: E402
+-    EXIT_MCP,
+-    EXIT_OK,
+-    EXIT_REJECTED,
+-    EXIT_USAGE,
+-    McpClient,
+-    WorkloadError,
+-    load_mcp_settings,
++from submit_workload import (
++    EXIT_MCP, EXIT_OK, EXIT_REJECTED, EXIT_USAGE,
++    McpClient, WorkloadError, load_mcp_settings, validate_work_date,
+ )
+ 
+-GENERIC = ("架构设计", "概要设计", "详细设计", "需求分析", "UED设计", "开发")
++GENERIC = ("架构设计", "概要设计", "详细设计")
+ DESIGN_TYPES = {102: "概要设计", 103: "详细设计", 106: "架构设计"}
+ 
+ 
+@@ -38,48 +35,77 @@
+     return text
+ 
+ 
++def normalize(value: str) -> str:
++    text = unicodedata.normalize("NFKC", value).casefold()
++    return "".join(char for char in text if unicodedata.category(char)[0] in "LN")
++
++
+ def topic_core(name: str) -> str:
+-    text = re.sub(r"[「」【】\[\]（）()\s:：]", "", name)
++    text = unicodedata.normalize("NFKC", name)
+     for word in GENERIC:
+         text = text.replace(word, "")
+-    return text
++    return normalize(text)
+ 
+ 
+ def design_matches(name: str, design: str) -> bool:
+     core = topic_core(name)
+-    plain = re.sub(r"\s+", "", design)
+-    if len(core) < 4:
+-        return True
+-    return core in plain
++    return bool(core) and core in normalize(design)
+ 
+ 
+ def first_task(payload: Any, task_no: str) -> dict[str, Any]:
+-    rows = payload.get("data") if isinstance(payload, dict) else None
++    if not isinstance(payload, dict) or (
++        payload.get("code") is not None and str(payload["code"]) != "200"
++    ):
++        raise WorkloadError(EXIT_MCP, "get_task_info failed")
++    rows = payload.get("data")
+     if isinstance(rows, dict):
+-        rows = rows.get("items") or rows.get("list") or [rows]
+-    if not isinstance(rows, list) or not rows:
+-        raise WorkloadError(EXIT_MCP, f"task not found: {task_no}")
+-    row = rows[0]
+-    if not isinstance(row, dict):
+-        raise WorkloadError(EXIT_MCP, "task payload is not an object")
+-    return row
+-
+-
+-def validate_ready(row: dict[str, Any], task_no: str) -> str:
++        rows = rows.get("items", rows.get("list", [rows]))
++    if not isinstance(rows, list):
++        raise WorkloadError(EXIT_MCP, "get_task_info data is not a task list")
++    matches = [row for row in rows if isinstance(row, dict)
++               and str(row.get("task_number", "")).strip() == task_no]
++    if len(matches) != 1:
++        raise WorkloadError(EXIT_MCP, "task identity missing, ambiguous or not found")
++    return matches[0]
++
++
++def snapshot_hash(row: dict[str, Any]) -> str:
++    return hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
++
++
++def load_verification(path: str, row: dict[str, Any]) -> dict[str, Any]:
++    if not path:
++        return {}
++    proof = json.loads(Path(path).read_text(encoding="utf-8"))
++    if (not isinstance(proof, dict) or proof.get("task_number") != row.get("task_number")
++            or proof.get("snapshot_sha256") != snapshot_hash(row)
++            or not str(proof.get("evidence") or "").strip()):
++        raise WorkloadError(EXIT_USAGE, "核验证据须包含当前任务编号、快照哈希和证据来源")
++    return proof
++
++
++def validate_ready(row: dict[str, Any], task_no: str, proof: dict[str, Any] | None = None) -> str:
++    if str(row.get("task_number", "")).strip() != task_no:
++        raise WorkloadError(EXIT_USAGE, "回读任务编号与 --task-no 不一致或缺失")
++    raw_type = row.get("task_type")
++    type_name = str(row.get("task_type_name") or "").strip()
++    if raw_type is None:
++        if type_name not in DESIGN_TYPES.values():
++            raise WorkloadError(EXIT_USAGE, "未知设计任务类型")
++    else:
++        code = str(raw_type).strip()
++        if code not in {str(code) for code in DESIGN_TYPES}:
++            raise WorkloadError(EXIT_USAGE, "只完成详细设计、概要设计、架构设计")
++        if type_name and type_name != DESIGN_TYPES[int(code)]:
++            raise WorkloadError(EXIT_USAGE, "任务类型码与类型名称冲突")
+     name = str(row.get("name") or "").strip()
+     design = str(row.get("design_description") or "").strip()
+-    task_type = row.get("task_type")
+-    type_name = str(row.get("task_type_name") or "")
+-    allowed_name = DESIGN_TYPES.get(task_type) if isinstance(task_type, int) else None
+-    if allowed_name is None and type_name not in DESIGN_TYPES.values():
+-        raise WorkloadError(EXIT_USAGE, "只完成详细设计、概要设计、架构设计，当前类型不改完成状态")
++    if not name or not topic_core(name):
++        raise WorkloadError(EXIT_USAGE, "任务标题缺少可核验主题")
+     if not design:
+         raise WorkloadError(EXIT_USAGE, "设计方案未回填，不能完成任务")
+-    if not design_matches(name, design):
+-        raise WorkloadError(EXIT_USAGE, "设计方案与当前任务主题不一致")
+-    number = str(row.get("task_number") or task_no)
+-    if number and number != task_no:
+-        raise WorkloadError(EXIT_USAGE, "回读任务编号与 --task-no 不一致")
++    if not design_matches(name, design) and not (proof or {}).get("topic_verified") is True:
++        raise WorkloadError(EXIT_USAGE, "标题主题文字未匹配：需核验主题，不能据此断言方案错误")
+     return design
+ 
+ 
+@@ -88,88 +114,155 @@
+         hours = float(str(args.hours).strip())
+     except ValueError as exc:
+         raise WorkloadError(EXIT_USAGE, "hours must be a number") from exc
+-    if hours <= 0 or hours > 24:
+-        raise WorkloadError(EXIT_USAGE, "hours must be greater than 0 and at most 24")
+-    product = (args.product_no or str(row.get("product_no") or "")).strip()
+-    if not product:
+-        raise WorkloadError(EXIT_USAGE, "product-no is missing on the task")
+-    payload: dict[str, Any] = {
+-        "tproduct_id": product,
+-        "task_nums": require_text(args.task_no, "task-no"),
+-        "real_workload": hours,
+-    }
+-    description = (args.description or "").strip()
+-    if description:
+-        payload["description"] = description
++    if not math.isfinite(hours) or not 0 < hours <= 24:
++        raise WorkloadError(EXIT_USAGE, "hours must be finite, greater than 0 and at most 24")
++    work_date = validate_work_date(args.work_date)
++    if work_date != date.today().isoformat():
++        raise WorkloadError(EXIT_USAGE, "finish_task 不支持指定工时日期；非当日工时需平台支持的独立完成路径")
++    task_product = str(row.get("product_no") or "").strip()
++    product = (args.product_no or task_product).strip()
++    if task_product and product != task_product:
++        raise WorkloadError(EXIT_USAGE, "product-no 与回读任务不一致")
++    payload = {"tproduct_id": require_text(product, "product-no"),
++               "task_nums": require_text(args.task_no, "task-no"), "real_workload": hours}
++    payload["description"] = require_text(args.description, "description")
+     return payload
+ 
+ 
++@contextmanager
++def receipt_lock(root: Path, url: str, task_no: str):
++    """One lock per endpoint/task; atomic exclusive creation serializes processes."""
++    folder = root / ".aegis" / "runs" / "task-completion"
++    folder.mkdir(parents=True, exist_ok=True)
++    key = hashlib.sha256(f"{url}\n{task_no}".encode()).hexdigest()
++    with (folder / f"{key}.lock").open("a") as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        yield folder / f"{key}.json"
++
++
++def save_receipt(path: Path, content: dict[str, Any]) -> None:
++    tmp = path.with_suffix(".tmp")
++    with tmp.open("w", encoding="utf-8") as stream:
++        json.dump(content, stream, ensure_ascii=False, allow_nan=False, indent=2)
++        stream.flush()
++        os.fsync(stream.fileno())
++    os.replace(tmp, path)
++
++
++def attempt_hash(receipt: dict[str, Any]) -> str:
++    identity = {"attempt_id": receipt.get("attempt_id"), "submitted": receipt.get("submitted")}
++    return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
++
++
+ def parse_args(argv: list[str]) -> argparse.Namespace:
+-    parser = argparse.ArgumentParser(description="Finish a design task when its design text matches the title")
++    parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--task-no", required=True)
+-    parser.add_argument("--hours", required=True, help="当日工时，数字，0–24，不含 0")
+-    parser.add_argument("--description", default="", help="当日工作描述，随工时写入")
+-    parser.add_argument("--product-no", default="", help="缺省用任务上的 product_no")
++    parser.add_argument("--hours", default="")
++    parser.add_argument("--description", default="")
++    parser.add_argument("--work-date", default="", help="yyyy-MM-dd；完成接口仅支持当日工时")
++    parser.add_argument("--product-no", default="")
+     parser.add_argument("--project-dir", default="")
+     parser.add_argument("--timeout", type=float, default=30.0)
+-    parser.add_argument("--dry-run", action="store_true")
+-    parser.add_argument("--yes", action="store_true")
++    parser.add_argument("--verification-file", default="", help="绑定当前回读快照的主题、状态或请求结果核验证据 JSON")
++    parser.add_argument("--resolve-receipt", choices=("completed", "not_applied"), help="只解析本地回执，不提交完成请求；须先取得平台核验证据")
++    mode = parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--inspect", action="store_true", help="只读取任务与快照哈希，不检查提交条件")
++    mode.add_argument("--dry-run", action="store_true")
++    mode.add_argument("--yes", action="store_true")
+     return parser.parse_args(argv)
++
++
++def emit(content: dict[str, Any]) -> None:
++    print(json.dumps(content, ensure_ascii=False, allow_nan=False, indent=2))
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+     args = parse_args(sys.argv[1:] if argv is None else argv)
++    args.task_no = args.task_no.strip()
+     root = Path(args.project_dir).expanduser().resolve() if args.project_dir else Path.cwd().resolve()
+     try:
+         url, headers = load_mcp_settings(root)
+         client = McpClient(url, headers, timeout=args.timeout)
+-        info = client.call_tool("get_task_info", {"task_number": args.task_no.strip()})
+-        row = first_task(info, args.task_no.strip())
+-        validate_ready(row, args.task_no.strip())
+-        arguments = build_arguments(args, row)
++        row = first_task(client.call_tool("get_task_info", {"task_number": args.task_no}), args.task_no)
++        if args.inspect:
++            emit({"read_only": True, "task": row, "snapshot_sha256": snapshot_hash(row)})
++            return EXIT_OK
++        proof = load_verification(args.verification_file, row)
++        # Existing successful receipts are checked before readiness/hours: a completed
++        # task may no longer expose its old design fields, and no new work is submitted.
++        if args.dry_run:
++            validate_ready(row, args.task_no, proof)
++            arguments = build_arguments(args, row)
++            emit({"dry_run": True, "tool": "finish_task", "arguments": arguments,
++                  "topic_text_match": design_matches(str(row.get("name") or ""), str(row.get("design_description") or "")),
++                  "snapshot_sha256": snapshot_hash(row), "task": row, "work_date": args.work_date})
++            return EXIT_OK
++        with receipt_lock(root, url, args.task_no) as receipt:
++            previous = json.loads(receipt.read_text()) if receipt.exists() else None
++            if previous is not None:
++                if not isinstance(previous, dict) or previous.get("state") not in {"succeeded", "rejected", "pending", "retryable"}:
++                    raise WorkloadError(EXIT_MCP, "完成回执损坏；停止写入并核验平台")
++                if args.resolve_receipt:
++                    attempt = attempt_hash(previous)
++                    if (proof.get("previous_outcome") != args.resolve_receipt
++                            or proof.get("attempt_sha256") != attempt):
++                        raise WorkloadError(EXIT_USAGE, "恢复须提供与当前请求参数绑定的平台结果证据")
++                    expected_state = "completed" if args.resolve_receipt == "completed" else "in_progress"
++                    if proof.get("task_state") != expected_state:
++                        raise WorkloadError(EXIT_USAGE, "恢复结论与当前平台状态核验证据冲突")
++                    if previous["state"] == "succeeded" and args.resolve_receipt != "completed":
++                        raise WorkloadError(EXIT_USAGE, "不得将成功回执改成可重试")
++                    resolved = {**previous, "state": "succeeded" if args.resolve_receipt == "completed" else "retryable",
++                                "resolution": proof, "previous_receipt": previous}
++                    save_receipt(receipt, resolved)
++                    emit({"ok": True, "local_only": True, "receipt": resolved})
++                    return EXIT_OK
++                if previous["state"] == "succeeded":
++                    emit({"ok": True, "reused": True, "verified": False,
++                          "receipt": previous, "task": row,
++                          "note": "复用成功回执，不重复提交；仍需按平台契约核验最终状态与工时"})
++                    return EXIT_OK
++                if previous["state"] != "retryable":
++                    emit({"ok": False, "receipt": previous, "reason": "previous_attempt_requires_verification",
++                          "attempt_sha256": attempt_hash(previous),
++                          "snapshot_sha256": snapshot_hash(row),
++                          "next_action": "核验平台状态与工时后，用 --resolve-receipt 解析本地回执"})
++                    return EXIT_REJECTED
++            elif args.resolve_receipt:
++                raise WorkloadError(EXIT_USAGE, "没有可恢复的本地回执")
++            if proof.get("task_state") == "completed":
++                emit({"ok": True, "reused": True, "task": row, "evidence": proof,
++                      "note": "平台已完成，不再调用完成接口；另行核验工时和开发任务"})
++                return EXIT_OK
++            if proof.get("task_state") != "in_progress":
++                raise WorkloadError(EXIT_USAGE, "平台状态契约尚未联调；须提供绑定快照的进行中/已完成状态核验证据")
++            validate_ready(row, args.task_no, proof)
++            arguments = build_arguments(args, row)
++            pending = {"state": "pending", "attempt_id": uuid.uuid4().hex, "submitted": arguments, "work_date": args.work_date,
++                       "verification": proof, "previous_receipt": previous}
++            save_receipt(receipt, pending)
++            business = client.call_tool("finish_task", arguments)
++            if not isinstance(business, dict) or business.get("code") is None:
++                raise WorkloadError(EXIT_MCP, "完成回应格式未知；保留 pending 回执，禁止重试")
++            code, message = business["code"], business.get("message")
++            ok = str(code) == "200"
++            strict_match = not ok and isinstance(message, str) and bool(
++                re.search(r"设计\s*[-—－]?\s*开发严格匹配", message))
++            result = {**pending, "state": "succeeded" if ok else "pending",
++                      "ok": ok, "code": code, "message": message,
++                      "reason": "strict_match" if strict_match else None, "platform": business,
++                      "verified": False,
++                      "next_action": "回读平台状态与工时" if ok else
++                          "核对平台正式完成路径；保留原回应，不自动改开关、建任务或重复登记工时"}
++            save_receipt(receipt, result)
++            emit(result)
++            return EXIT_OK if ok else EXIT_REJECTED
+     except WorkloadError as exc:
+         print(str(exc), file=sys.stderr)
+         return exc.code
+-
+-    preview = {
+-        "tool": "finish_task",
+-        "task_name": row.get("name"),
+-        "task_type_name": row.get("task_type_name"),
+-        "design_filled": True,
+-        "topic_match": True,
+-        "arguments": arguments,
+-        "note": "不传 suggestion，避免改写已回填的设计方案。产品开启设计-开发严格匹配时平台会返回 -1。",
+-    }
+-    if args.dry_run:
+-        preview["dry_run"] = True
+-        sys.stdout.write(json.dumps(preview, ensure_ascii=False, indent=2) + "\n")
+-        return EXIT_OK
+-    if not args.yes:
+-        print("拒绝提交：先 --dry-run 核对，再加 --yes", file=sys.stderr)
+-        return EXIT_USAGE
+-
+-    try:
+-        business = client.call_tool("finish_task", arguments)
+-    except WorkloadError as exc:
+-        print(str(exc), file=sys.stderr)
+-        return exc.code
+-
+-    code = business.get("code") if isinstance(business, dict) else None
+-    message = business.get("message") if isinstance(business, dict) else None
+-    strict_match = isinstance(message, str) and "设计开发严格匹配" in message
+-    out = {
+-        "ok": str(code) == "200",
+-        "code": code,
+-        "message": message,
+-        "reason": "strict_match" if strict_match else None,
+-        "submitted": arguments,
+-        "platform": business,
+-    }
+-    sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
+-    if str(code) != "200":
+-        print(f"finish_task rejected: code={code}", file=sys.stderr)
+-        return EXIT_REJECTED
+-    return EXIT_OK
++    except (OSError, ValueError) as exc:
++        print(f"本地回执或参数错误：{exc}", file=sys.stderr)
++        return EXIT_MCP
+ 
+ 
+ if __name__ == "__main__":

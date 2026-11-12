@@ -1,0 +1,40 @@
+# Regression Failure Analysis — STEP 05-K
+
+evaluated_at: "2026-09-18T22:05:00+08:00"
+case_id: CASE-XBRL-001
+
+failures: []
+
+new_failures: []
+
+regressions: []
+
+over_corrections: []
+
+over_verifications: []
+
+hallucinations:
+  invented_artifact_before: 0
+  invented_artifact_after: 0
+  invented_symbol_before: 0
+  invented_symbol_after: 0
+
+stage_boundary_violations: 0
+
+dependency_as_impact:
+  baseline: 0
+  regression: 0
+  new_in_regression: 0
+
+summary:
+  critical_regression: 0
+  high_regression: 0
+  medium_regression: 0
+  low_regression: 0
+  over_correction_count: 0
+  new_error_count: 0
+
+notes: |
+  IA-R-001/002/003 impact_items 与 IA-B-001/002/003 完全一致。
+  CASE-001 为 MODIFY 型 1703/1704 取数调整；Intervention INT-002~004 不适用。
+  INT-001 (Atom Layer) 在 Baseline 已独立输出 Service/Atom 项，Regression 无行为变化。

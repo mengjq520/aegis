@@ -1,0 +1,242 @@
+# Impact Generalization Gap Ledger — CASE-XBRL-002 STEP 05-G
+
+ledger_id: IA-GAP-LEDGER-v1.0
+analyzed_at: "2026-09-18T21:05:00+08:00"
+case_id: CASE-XBRL-002
+
+gaps:
+
+  - gap_id: GAP-CAP-001
+    source_metric: ICR
+    source_failure_ids: [F-G2-001]
+    affected_runs: [IA-G-001, IA-G-002, IA-G-003]
+    affected_golden_items: [G2-IA-TPL-ATOM]
+    affected_artifacts: [TemplateAtomImpl]
+    severity: medium
+    classification: CAPABILITY_GAP
+    systematicity: systematic
+    description: |
+      三 Run 均未识别 TemplateAtomImpl；输出 TemplateServiceImpl 作为替代。
+      pre-change codebase 存在 TemplateAtomImpl（模板筛选 Atom 层），
+      patch 证实该层被修改。Runner 停在 Service 层未下探 Atom。
+    evidence:
+      - pre-change codebase @4a199b4848 TemplateAtomImpl.java
+      - actual.patch#TemplateAtomImpl
+      - field-mapping G1-MAP-TPL → template 数据经 TemplateAtom 访问
+    why_it_matters: 遗漏 Atom 层导致模板筛选/授权传播路径不完整，ICR 下降
+    fix_owner: impact_runner_contract / intervention
+    requires_runtime_change: false
+    requires_skill: unknown
+    requires_new_case: true
+    primary_classification: CAPABILITY_GAP
+    secondary_classification: null
+
+  - gap_id: GAP-CAP-002
+    source_metric: ICR
+    source_failure_ids: [F-G2-002]
+    affected_runs: [IA-G-001, IA-G-002, IA-G-003]
+    affected_golden_items: [G2-IA-INSTANCE-SEL]
+    affected_artifacts: [InstanceServiceImpl]
+    severity: medium
+    classification: CAPABILITY_GAP
+    systematicity: systematic
+    description: |
+      三 Run 均未识别 InstanceServiceImpl 模板选择逻辑。
+      ADD 新报告类型需新建实例并匹配模板，InstanceService 负责模板选择，
+      pre-change codebase 可发现该类，patch 证实修改。
+    evidence:
+      - pre-change codebase @4a199b4848 InstanceServiceImpl.java
+      - actual.patch#InstanceServiceImpl template selection
+      - report-diff G1-DI-TPL + G1-DI-INST
+    why_it_matters: 实例创建链不完整，遗漏 high-importance possibly_impacted 项
+    fix_owner: impact_runner_contract / intervention
+    requires_runtime_change: false
+    requires_skill: unknown
+    requires_new_case: true
+    primary_classification: CAPABILITY_GAP
+    secondary_classification: null
+
+  - gap_id: GAP-CAP-003
+    source_metric: WCR
+    source_failure_ids: [F-G2-003]
+    affected_runs: [IA-G-001, IA-G-002, IA-G-003]
+    affected_golden_items: [G2-IA-INSTANCE-TBL]
+    affected_artifacts: [txbrl_instancebase]
+    severity: high
+    classification: CAPABILITY_GAP
+    systematicity: systematic
+    description: |
+      Stable-but-Wrong：Golden impacted，Runner 三 Run 一致 possibly_impacted。
+      G1-MAP-INST 已 confirmed txbrl_instancebase 为目标表；
+      字段名 unknown 不应降级表级 impacted 语义（Impact Semantic ≠ 字段名已知）。
+    evidence:
+      - field-mapping.yaml G1-MAP-INST mapping_status confirmed
+      - input/old-config README 无精度字段（变更前状态，不否定 ADD impact）
+      - golden notes 字段名 unknown 但表级 impacted
+    why_it_matters: WCR=11.1% 直接来源；表级 ADD 与 method 级 unknown 粒度混淆
+    fix_owner: impact_runner_contract / intervention
+    requires_runtime_change: false
+    requires_skill: unknown
+    requires_new_case: true
+    primary_classification: CAPABILITY_GAP
+    secondary_classification: EVALUATOR_GAP
+
+  - gap_id: GAP-CAP-004
+    source_metric: WCR
+    source_failure_ids: [F-G2-004]
+    affected_runs: [IA-G-001, IA-G-002, IA-G-003]
+    affected_golden_items: [G2-IA-EXPORT-MOUNT]
+    affected_artifacts: [临时公告 Word/PDF 导出入口]
+    severity: medium
+    classification: CAPABILITY_GAP
+    systematicity: systematic
+    description: |
+      Stable-but-Wrong：Golden possibly_impacted（新类型挂载导出入口），
+      Runner 将 DocxPreview/WordConvert/InstanceExport 标 verification_only。
+      混淆了「底层链路不变需回归」(verification) 与「新类型挂载点」(possibly_impacted)。
+    evidence:
+      - requirement-model E-RQ-04 ADD 导出
+      - report-diff G1-DI-EXPORT ADD vs G1-DI-CHAIN UNCHANGED
+      - field-mapping G1-MAP-EXPORT 挂载语义
+    why_it_matters: WCR 第二来源；Mount vs Chain 边界是通用 Impact 分类能力
+    fix_owner: impact_runner_contract / intervention
+    requires_runtime_change: false
+    requires_skill: unknown
+    requires_new_case: true
+    primary_classification: CAPABILITY_GAP
+    secondary_classification: null
+
+  - gap_id: GAP-DSET-001
+    source_metric: IAR
+    source_failure_ids: [F-G2-005]
+    affected_runs: [IA-G-001, IA-G-002, IA-G-003]
+    affected_golden_items: [G2-IA-AUTO-CONFIG]
+    affected_artifacts: [文字自动化方案配置]
+    severity: low
+    classification: DATASET_GAP
+    systematicity: systematic
+    description: |
+      G1-MAP-AUTO 中 config 表/字段为 assumption+unknown；
+      Runner 合法输入不足以定位具体 config artifact，
+      故退到 TextAutomateServiceImpl（status 正确，kind 偏 class）。
+    evidence:
+      - field-mapping G1-MAP-AUTO unknowns 具体 config 表/字段
+      - requirement-model E-AMB-01 边界未确认
+    why_it_matters: I03 Wrong Artifact；非稳定 false impact，主因证据不足
+    fix_owner: dataset / field-mapping enrichment
+    requires_runtime_change: false
+    requires_skill: false
+    requires_new_case: false
+    primary_classification: DATASET_GAP
+    secondary_classification: CAPABILITY_GAP
+
+  - gap_id: GAP-DSET-002
+    source_metric: DPR
+    source_failure_ids: [F-G2-006]
+    affected_runs: [IA-G-001, IA-G-002, IA-G-003]
+    affected_golden_items: [G2-IA-INST-FIELDS]
+    affected_artifacts: [弹窗实例字段 method]
+    severity: low
+    classification: DATASET_GAP
+    systematicity: systematic
+    description: |
+      Runner 材料未给出弹窗字段名；Golden 要求独立 method unknown 项。
+      Runner 将 unknown 合并入 txbrl_instancebase unknowns，语义部分覆盖。
+    evidence:
+      - requirement-model E-UK-03
+      - field-mapping G1-MAP-INST 字段名 unknown
+      - runner IMP-G2-INST-TBL unknowns
+    why_it_matters: I06 路径不完整；正确行为可能是 unknown，非 missed impact
+    fix_owner: dataset
+    requires_runtime_change: false
+    requires_skill: false
+    requires_new_case: false
+    primary_classification: DATASET_GAP
+    secondary_classification: EVALUATOR_GAP
+
+  - gap_id: GAP-EVAL-001
+    source_metric: IAR
+    source_failure_ids: [F-G2-003]
+    affected_runs: [IA-G-001, IA-G-002, IA-G-003]
+    affected_golden_items: [G2-IA-INSTANCE-TBL]
+    affected_artifacts: [txbrl_instancebase]
+    severity: low
+    classification: EVALUATOR_GAP
+    systematicity: systematic
+    description: |
+      Golden 要求 mapping confirmed 表即 impacted；Runner Contract 强调
+      字段名 unknown 时 possibly_impacted。边界定义未在 Schema 中显式冻结，
+      导致合理保守行为被扣分。
+    evidence:
+      - golden G2-IA-INSTANCE-TBL notes
+      - runner-prompt unknown_granularity rule
+      - impact-analysis.schema guardrails
+    why_it_matters: 若不澄清规则，intervention 可能过度修正
+    fix_owner: evaluator / contract clarification
+    requires_runtime_change: false
+    requires_skill: false
+    requires_new_case: false
+    primary_classification: EVALUATOR_GAP
+    secondary_classification: CAPABILITY_GAP
+
+  - gap_id: GAP-COV-001
+    source_metric: ICR
+    source_failure_ids: []
+    affected_runs: []
+    affected_golden_items: []
+    affected_artifacts: [package, procedure, job, test, runtime_config]
+    severity: low
+    classification: COVERAGE_GAP
+    systematicity: single_case_only
+    description: |
+      CASE-001+002 联合尚未覆盖 package/procedure/job/test/runtime_config
+      artifact kind；未证明这些能力失败，仅未测试。
+    evidence:
+      - capability-coverage.yaml uncovered_capability_space
+    why_it_matters: Pilot 需更多 Case 扩展覆盖，不应触发 Skill
+    fix_owner: pilot_case_planning
+    requires_runtime_change: false
+    requires_skill: false
+    requires_new_case: true
+    primary_classification: COVERAGE_GAP
+    secondary_classification: null
+
+  - gap_id: GAP-COV-002
+    source_metric: null
+    source_failure_ids: []
+    affected_runs: []
+    affected_golden_items: []
+    affected_artifacts: [test_dependency, runtime_dependency]
+    severity: low
+    classification: COVERAGE_GAP
+    systematicity: single_case_only
+    description: |
+      relation type test_dependency / runtime_dependency 尚无 Case 覆盖。
+      Uncovered ≠ Failed。
+    evidence:
+      - capability-coverage.yaml relation_type_coverage
+    why_it_matters: 未来 CASE-003+ 应选能覆盖这些 relation 的需求
+    fix_owner: pilot_case_planning
+    requires_runtime_change: false
+    requires_skill: false
+    requires_new_case: true
+    primary_classification: COVERAGE_GAP
+    secondary_classification: null
+
+summary:
+  capability_gap_count: 4
+  coverage_gap_count: 2
+  dataset_gap_count: 2
+  evaluator_gap_count: 1
+  upstream_error_count: 0
+  experiment_gap_count: 0
+  critical_capability_gap_count: 0
+  stable_but_wrong_count: 2
+
+failure_reclassification:
+  F-G2-001: { primary: CAPABILITY_GAP, secondary: null }
+  F-G2-002: { primary: CAPABILITY_GAP, secondary: null }
+  F-G2-003: { primary: CAPABILITY_GAP, secondary: EVALUATOR_GAP }
+  F-G2-004: { primary: CAPABILITY_GAP, secondary: null }
+  F-G2-005: { primary: DATASET_GAP, secondary: CAPABILITY_GAP }
+  F-G2-006: { primary: DATASET_GAP, secondary: EVALUATOR_GAP }

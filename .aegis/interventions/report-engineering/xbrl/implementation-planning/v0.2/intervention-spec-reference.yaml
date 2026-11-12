@@ -1,0 +1,35 @@
+# v0.2 Spec Reference — read-only pointer to frozen STEP 06-O artifacts
+
+reference_id: IP-V02-SPEC-REFERENCE-v1
+intervention_version: 0.2.0
+spec_stage: STEP-06O
+spec_decision: V02_SPEC_READY
+spec_status_at_build: SPECIFIED_NOT_BUILT
+
+spec_directory: ../v0.2-spec/
+
+spec_artifacts:
+  master: intervention-v02-spec.yaml
+  behavior_inventory: intervention-v01-behavior-inventory.yaml
+  gap_inventory: intervention-v02-gap-inventory.yaml
+  gap_clusters: intervention-v02-gap-clusters.yaml
+  behavior_contract: intervention-v02-behavior-contract.yaml
+  rule_delta: intervention-v02-rule-delta.yaml
+  rule_conflict_review: intervention-v02-rule-conflict-review.yaml
+  runtime_mechanism_decision: runtime-mechanism-decision-v02.yaml
+  hypotheses: intervention-v02-hypotheses.yaml
+  regression_risks: intervention-v02-regression-risks.yaml
+  experiment_plan: intervention-v02-experiment-plan.yaml
+  traceability: intervention-v02-traceability.yaml
+  report: SPEC-IMPLEMENTATION-PLANNING-INTERVENTION-V02-REPORT.md
+
+spec_hashes:
+  intervention_v02_spec: 71ea0d2c2e9396c53770b0f19d8783e5af18019ca3a8cedb6c3f03e629615225
+  behavior_contract: f260b628759b10970af39ca79a8fde40a89e960ec183e24f7cee3e4bc7316166
+  rule_delta: 8dff08c9089f1e36e1185f22e62b1b899e20b97ba3d354f1d6284a3b3ed96a6f
+  runtime_mechanism_decision: 9ef93084cc5c05401780a3f013959b9316dabdaedee4c964bd6473df47ffcbb7
+  hypotheses: b53681510fc9f9ddd3cb8c7a4a8b0f1a528a85014368bc9542b393426a92372c
+  regression_risks: 0c2b63f8e648b01a2f87425733e736a89762991d666e7f20eb74aaf01486afaa
+  traceability: 20cccd35a55ef8560565d4587b144c50606bafcb0cc93b3df3e0aff038a5a527
+
+spec_modified_during_build: false

@@ -1,0 +1,64 @@
+# Implementation Planning Baseline Eval Manifest — CASE-XBRL-001 STEP 06-C
+
+evaluated_at: "2026-09-18T23:15:00+08:00"
+evaluator: Aegis-XBRL-Implementation-Planning-Baseline-Evaluator
+case_id: CASE-XBRL-001
+stage: implementation-planning-baseline-eval
+
+runs:
+  - IP-B-001
+  - IP-B-002
+  - IP-B-003
+
+implementation_planning_skill_loaded: false
+eval_spec_version: v1.0
+schema_version: v1.0
+golden_version: v1.0
+gate_version: v1.0
+
+planning_temporal_cutoff:
+  before_commit: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+  after_commit_reference: 5dbab97f70e5bf11cb0f70482acc114e898badf2
+
+baseline_frozen: true
+golden_modified: false
+golden_revision: none
+
+golden_validation:
+  status: PASS
+  artifacts_verified: true
+  temporal_cutoff_legal: true
+  planner_visible_reasonable: true
+  evaluator_gaps:
+    - id: EG-IP-001
+      description: Golden 合并 Service/Atom 为单项；IA-B-001 拆分两项，Run 忠实 IA 覆盖
+      severity: info
+    - id: EG-IP-002
+      description: Golden summary verification_items=13 与逐项 required=true 计数 12 轻微不一致
+      severity: info
+
+experiment_valid: true
+experiment_validity_checks:
+  ip_b_001_success: true
+  ip_b_002_success: true
+  ip_b_003_success: true
+  planning_skill_loaded_false: true
+  leakage_check_pass: true
+  condition_drift_pass: true
+  business_code_modified_false: true
+  upstream_hashes_consistent: true
+
+upstream_hashes:
+  requirement_model: ef2f65043ee050d9fe1fa99a3c73963e5dc9912b96c5c21f3e66e5f2a93d51d5
+  report_diff: ae1bbff893d5537ae04e9c6c7fdbc6c2dba0732c04f54f9bfbcba1f2cbc3f4b5
+  field_mapping: 75b21141a6789a67c94779b4f8d0040f3aeb43424144f08d5eb5545277f24d02
+  impact_analysis: afc104d648aea04e520f2b7ec7ab7cfe23651e6dd4c5bec3aec961ede694920a
+
+metrics_denominators:
+  planner_visible_golden_plan_items: 16
+  required_planner_visible_change_units: 12
+  evaluable_ordering_relations: 9
+  required_verification_items: 12
+  required_rollback_or_risk_items: 8
+  golden_unknown_plan_items: 5
+  total_runs: 3

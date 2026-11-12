@@ -1,0 +1,62 @@
+# v0.2 Regression Risks
+
+regression_id: IP-V02-REGRESSION-RISKS-v1
+
+risks:
+
+  - risk_id: RR-V2-01
+    change: IP-R03 Persistence Companion Sweep
+    risk: verification inflation — 非 persistence MODIFY 也产出 sweep CU
+    affected_capability: verification completeness vs inflation
+    guardrail: sweep 仅当 data_dependency 指向 persistence layer
+    regression_case: CASE-XBRL-001
+    metric_watch: [VCR, FAR]
+
+  - risk_id: RR-V2-02
+    change: IP-R04 Requirement Decomposition
+    risk: trivial constraint 过度分解
+    affected_capability: plan executability
+    guardrail: 仅 confirmed requirement constraint
+    regression_case: CASE-XBRL-001
+    metric_watch: [IPCR, VCR]
+
+  - risk_id: RR-V2-03
+    change: IP-R01 REFINE branch consistency
+    risk: real MODIFY suppression — interface 过度 UNKNOWN
+    affected_capability: action calibration
+    guardrail: confirmed impact + no upstream unknown → MODIFY
+    regression_case: CASE-XBRL-001
+    metric_watch: [IPCR, IPAR]
+
+  - risk_id: RR-V2-04
+    change: IP-R02 REFINE unknown boundary
+    risk: excessive certainty — 弱证据标 VERIFY_ONLY
+    affected_capability: unknown preservation
+    guardrail: evidence_completeness threshold
+    regression_case: CASE-XBRL-001
+    metric_watch: [UCR, IPCR]
+
+  - risk_id: RR-V2-05
+    change: IP-R05 not_impacted gate
+    risk: missed verification on borderline not_impacted
+    affected_capability: false negative verification
+    guardrail: verification responsibility evidence check
+    regression_case: CASE-XBRL-001
+    metric_watch: [FAR, VCR]
+
+  - risk_id: RR-V2-06
+    change: v0.2 aggregate
+    risk: CASE-002 v0.1 lift gains regression
+    affected_capability: treatment lift preservation
+    guardrail: CASE-002 development-side regression diagnostics
+    regression_case: CASE-XBRL-002
+    metric_watch: [IPAR, IPCR, SCR]
+
+backward_compatibility:
+  CASE-XBRL-001: baseline_and_regression_case — negative regression required
+  CASE-XBRL-002: planning_development_case — development-side regression diagnostics
+  CASE-XBRL-003: planning_development_case — v0.2 treatment target
+
+summary:
+  regression_risk_count: 6
+  case001_regression_required: true

@@ -1,0 +1,24 @@
+name: 软件设计任务
+description: 外层核实与启动任务，dev-design 产出文档，外层审批与回填
+input:
+  - name: task_id
+    description: 可选的平台设计任务编号；独立设计可省略
+steps:
+  - name: 准备输入
+    run: |
+      平台任务由 dev-workitem 读取需求背景、描述及任务事实，完成既有状态校验与启动。
+      已有有效回读证据时直接复用，禁止重复启动。
+      若调用方尚未完成任务前置处理，可使用 workflows/scripts/preflight_design_task.py；
+      verified=true 且 after_raw_status 为 1 或 4 才继续。失败即停止。
+      无平台任务时直接使用用户需求和工程资料，不触发平台接口。
+      需求设计沿用 dev-workitem 的业务需求方案；架构、概要、详细设计交给 dev-design。
+  - name: 生成设计
+    run: |
+      加载 skills/dev-design/SKILL.md，传入 requirement、context 和明确设计类型。
+      context 包含已核实任务编号、类型、真实需求标题及来源；只调用一次，不重复生成另一份方案。
+      按 AEGIS.md 的当前边界管理运行记录，不复制治理规则。
+  - name: 审批与平台交付
+    run: |
+      展示真实设计文件与未决事项，再按外层既有授权与回填流程处理。
+      未取得批准或成果仍 blocked 时不得标为已批准或平台完成。
+      独立设计以本地文档交付结束；平台操作不交给 dev-design。

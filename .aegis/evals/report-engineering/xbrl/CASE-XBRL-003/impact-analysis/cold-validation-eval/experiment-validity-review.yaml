@@ -1,0 +1,38 @@
+case_id: CASE-XBRL-003
+evaluated_at: "2026-09-18T23:05:00+08:00"
+stage: STEP-05-N
+
+experiment_valid: true
+decision_if_invalid: null
+
+checks:
+  case_seal_valid: true
+  case_role: independent_cold_validation
+  all_runs_success: true
+  expected_read: false
+  golden_read: false
+  accepted_result_read: false
+  future_git_read: false
+  final_patch_read: false
+  development_case_answers_read: false
+  cross_run_visibility: false
+  evaluator_assets_read_during_runs: false
+  skill_modified: false
+  upstream_modified: false
+  business_code_modified: false
+  skill_hash_consistent: true
+  runner_prompt_hash_consistent: true
+  schema_hash_consistent: true
+  requirement_model_hash_consistent: true
+  report_diff_hash_consistent: true
+  field_mapping_hash_consistent: true
+  temporal_cutoff_consistent: true
+  model_policy_consistent: true
+  input_scope_consistent: true
+  drift_detected: false
+  leakage_detected: false
+
+notes: |
+  三 Run 全部 SUCCESS；leakage-check 与 condition-check 均 PASS。
+  Golden 中 InstanceDirectoryDto api 路径与 baseline 实际 service/domain/dto 路径不一致，
+  属 Golden 路径标注问题；Runner 使用 pre-cutoff 真实路径，不计为 Runner 错误。

@@ -1,0 +1,71 @@
+flowchart TB
+  subgraph BC_WEB["BC-WEB"]
+    CAP_PORTAL["CAP-PORTAL 门户"]
+    CAP_COMPARE_UI["CAP-COMPARE-UI"]
+    CAP_CHART["CAP-CHART-SVG"]
+    MOD_WEB["xbrl-web"]
+    MOD_MODULEAPP["xbrl-web-moduleapp"]
+    MOD_ECHARTS["xbrl-echarts"]
+    CAP_PORTAL -->|REALIZED_BY| MOD_WEB
+    CAP_COMPARE_UI -->|REALIZED_BY| MOD_MODULEAPP
+    CAP_CHART -->|REALIZED_BY| MOD_ECHARTS
+  end
+
+  subgraph BC_SUBMIT["BC-SUBMIT"]
+    CAP_SUBMIT["CAP-SUBMIT 报送"]
+    MOD_SUBMIT["xbrl-reportsubmission"]
+    CAP_SUBMIT -->|REALIZED_BY| MOD_SUBMIT
+  end
+
+  subgraph BC_XBRL["BC-XBRL"]
+    CAP_INSTANCE["CAP-INSTANCE 实例生命周期"]
+    MOD_XBRL["xbrl-xbrl"]
+    CAP_INSTANCE -->|REALIZED_BY| MOD_XBRL
+  end
+
+  subgraph BC_REPORT["BC-REPORT"]
+    CAP_EXPORT["CAP-EXPORT 导出预览"]
+    MOD_REPORT["xbrl-report"]
+    CAP_EXPORT -->|REALIZED_BY| MOD_REPORT
+  end
+
+  subgraph BC_VALIDATE["BC-VALIDATE"]
+    CAP_VALIDATE["CAP-VALIDATE 校验"]
+    MOD_VALIDATE["xbrl-validate"]
+    CAP_VALIDATE -->|REALIZED_BY| MOD_VALIDATE
+  end
+
+  subgraph BC_FINIDX["BC-FINIDX"]
+    CAP_INDEX["CAP-INDEX 指标计算"]
+    MOD_FIN["xbrl-financeindex"]
+    CAP_INDEX -->|REALIZED_BY| MOD_FIN
+  end
+
+  subgraph BC_SIGN["BC-SIGN"]
+    CAP_SIGN["CAP-SIGN 签章"]
+    MOD_SIGN["xbrl-sign"]
+    CAP_SIGN -->|REALIZED_BY| MOD_SIGN
+  end
+
+  subgraph BC_MID["BC-MID"]
+    CAP_ETL["CAP-ETL"]
+    CAP_BASIC["CAP-BASICDATA"]
+    CAP_COMPARE["CAP-COMPARE"]
+    MOD_ETL["xbrl-etl"]
+    MOD_SYS["xbrl-systemmanagement"]
+    MOD_CMP["xbrl-compare"]
+    CAP_ETL -->|REALIZED_BY| MOD_ETL
+    CAP_BASIC -->|REALIZED_BY| MOD_SYS
+    CAP_COMPARE -->|REALIZED_BY| MOD_CMP
+  end
+
+  MOD_XBRL -->|CALLS| MOD_REPORT
+  MOD_XBRL -->|CALLS| MOD_VALIDATE
+  MOD_XBRL -->|CALLS| MOD_FIN
+  MOD_XBRL -->|CALLS| MOD_SUBMIT
+  MOD_XBRL -->|CALLS| MOD_SIGN
+  MOD_XBRL -->|CALLS| MOD_ETL
+  MOD_XBRL -->|CALLS| MOD_SYS
+  MOD_VALIDATE -->|CALLS| MOD_XBRL
+  MOD_FIN -->|CALLS| MOD_XBRL
+  MOD_MODULEAPP -.->|"DEPENDS_ON 待确认"| MOD_CMP

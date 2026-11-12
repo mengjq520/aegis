@@ -1,0 +1,44 @@
+# Planning Regression Condition Drift Check — CASE-XBRL-001 STEP 06-J
+
+check_id: IP-REGRESSION-CONDITION-v01
+case_id: CASE-XBRL-001
+checked_at: "2026-09-20T12:12:00+08:00"
+
+baseline_regression_comparable: true
+
+expected_consistent_across_regression_runs:
+  intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+  intervention_version: 0.1.0
+  intervention_mechanism: RULE
+  requirement_model_hash: ef2f65043ee050d9fe1fa99a3c73963e5dc9912b96c5c21f3e66e5f2a93d51d5
+  report_diff_hash: ae1bbff893d5537ae04e9c6c7fdbc6c2dba0732c04f54f9bfbcba1f2cbc3f4b5
+  field_mapping_hash: 75b21141a6789a67c94779b4f8d0040f3aeb43424144f08d5eb5545277f24d02
+  impact_analysis_hash: afc104d648aea04e520f2b7ec7ab7cfe23651e6dd4c5bec3aec961ede694920a
+  schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+  runner_prompt_hash: cf25925bae4ba80908947d7d390bfe9cfe33926e9e89ef7d4da0aa054a1cf459
+  planning_temporal_cutoff: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+  input_scope: same_as_baseline_control
+
+baseline_vs_regression:
+  only_variable: intervention_v0.1
+  model_policy_change: model_plus_contract → model_plus_contract_plus_rule
+  schema_changed: false
+  runner_prompt_core_changed: false
+  upstream_changed: false
+  cutoff_changed: false
+  input_scope_changed: false
+
+run_verification:
+  IP-R-001:
+    intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+    drift_detected: false
+  IP-R-002:
+    intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+    drift_detected: false
+  IP-R-003:
+    intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+    drift_detected: false
+
+intervention_drift_detected: false
+upstream_drift_detected: false
+status: PASS

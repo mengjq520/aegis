@@ -1,0 +1,178 @@
+case_id: CASE-XBRL-003
+run_id: DIFF-U2-001
+status: accepted
+version: v1.0
+artifact_hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+accepted_at: "2026-09-18T22:32:00+08:00"
+stage: STEP-03-report-element-diff
+upstream_capability: xbrl-report-element-diff
+upstream_version: v1.0.0
+requirement_model_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+evaluator_version: upstream-eval-v1.0
+temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+summary:
+  ADD: 1
+  MODIFY: 3
+  DELETE: 0
+  UNCHANGED: 3
+  UNKNOWN: 0
+  OUT_OF_SCOPE: 0
+
+diff_items:
+
+  - id: B3-DI-6843-INHERIT
+    object:
+      type: chapter_tuple
+      tuple_pid: "6843"
+      name: 基金运作综合费用测算
+    change_type: MODIFY
+    before:
+      summary: baseline 新建概要/概要更新时 6843 章节不参与可选 inherit 流程；inherit 过滤器排除 ELEMENT_6843
+      evidence_ids: [B3-BEF-01, B3-BEF-02]
+    target:
+      summary: 新建报告可选继承上期 6843 章节；按分级/总层面粒度覆盖
+      requirement_refs: [RQ-01, RQ-02, RQ-03]
+      evidence_ids: [B3-TGT-01]
+    delta:
+      summary: 章节 inherit 行为由「排除/不可用」变为「可选继承上期」
+      dimensions:
+        calculation_logic: CHANGED
+        data_source: CHANGED
+        mapping: CHANGED
+        formula: NOT_APPLICABLE
+        validation: NOT_APPLICABLE
+        presentation: UNCHANGED
+        template: UNCHANGED
+        taxonomy: NOT_APPLICABLE
+        scope: NOT_APPLICABLE
+
+  - id: B3-DI-INSTANCE-UI-PARAM
+    object:
+      type: instance_creation_param
+      name: fundCostCalculationInherited 复选框
+    change_type: ADD
+    before:
+      summary: baseline InstancebaseDto 无 fundCostCalculationInherited 参数（已有 sjxxplfInherited 先例）
+      evidence_ids: [B3-BEF-03]
+    target:
+      summary: 新建报告界面新增复选框，默认不勾选
+      requirement_refs: [RQ-01, CN-01]
+      evidence_ids: [B3-TGT-02]
+    delta:
+      summary: 实例创建 DTO 新增可选 inherit 控制参数
+      dimensions:
+        calculation_logic: NOT_APPLICABLE
+        data_source: NOT_APPLICABLE
+        mapping: NOT_APPLICABLE
+        formula: NOT_APPLICABLE
+        validation: NOT_APPLICABLE
+        presentation: CHANGED
+        template: NOT_APPLICABLE
+        taxonomy: NOT_APPLICABLE
+        scope: NOT_APPLICABLE
+
+  - id: B3-DI-INHERIT-WORKFLOW
+    object:
+      type: workflow
+      name: InstanceInheritService 6843 章节继承流程
+    change_type: ADD
+    before:
+      summary: baseline 无 inheritFundCostCalculationUsingLastPeriod 专用流程
+      evidence_ids: [B3-BEF-04]
+    target:
+      summary: 新增专用 inherit 流程，在 generateInstance 自动计算后按参数触发
+      requirement_refs: [RQ-01, RQ-02, DEP-01]
+      evidence_ids: [B3-TGT-03]
+    delta:
+      summary: 实例创建链新增 6843 章节 inherit 工作流
+      dimensions:
+        calculation_logic: CHANGED
+        data_source: CHANGED
+        mapping: CHANGED
+        formula: NOT_APPLICABLE
+        validation: NOT_APPLICABLE
+        presentation: NOT_APPLICABLE
+        template: NOT_APPLICABLE
+        taxonomy: NOT_APPLICABLE
+        scope: NOT_APPLICABLE
+
+  - id: B3-DI-INHERIT-MATCH-RULE
+    object:
+      type: inherit_matching_rule
+      name: 层面配对与删除粒度
+    change_type: MODIFY
+    before:
+      summary: baseline inherit 配对依赖上下文 gradeCode 等既有规则；6843 被排除
+      evidence_ids: [B3-BEF-02]
+    target:
+      summary: 6843 inherit 使用 elementId+tuplePid+gradeSegment+period+transform 配对；删除粒度为分级/总层面
+      requirement_refs: [RQ-03, RQ-04]
+      evidence_ids: [B3-TGT-04]
+    delta:
+      summary: inherit 匹配与删除粒度语义变更（仅 6843 工作流范围）
+      dimensions:
+        calculation_logic: CHANGED
+        data_source: CHANGED
+        mapping: CHANGED
+        formula: NOT_APPLICABLE
+        validation: NOT_APPLICABLE
+        presentation: NOT_APPLICABLE
+        template: NOT_APPLICABLE
+        taxonomy: NOT_APPLICABLE
+        scope: NOT_APPLICABLE
+
+  - id: B3-DI-TPL
+    object:
+      type: template
+      name: 概要/概要更新报告模板
+    change_type: UNCHANGED
+    before:
+      summary: 模板结构未要求变更
+      evidence_ids: [B3-BEF-05]
+    target:
+      summary: 需求未要求修改模板结构
+      requirement_refs: []
+      evidence_ids: [B3-TGT-05]
+    delta:
+      summary: 无模板结构变更要求
+      dimensions:
+        template: UNCHANGED
+
+  - id: B3-DI-TAX
+    object:
+      type: taxonomy
+      name: XBRL taxonomy
+    change_type: UNCHANGED
+    before:
+      summary: 无 taxonomy 变更要求
+      evidence_ids: [B3-BEF-05]
+    target:
+      summary: 无 taxonomy 变更要求
+      evidence_ids: [B3-TGT-05]
+    delta:
+      summary: taxonomy UNCHANGED
+      dimensions:
+        taxonomy: UNCHANGED
+
+  - id: B3-DI-OTHER-INHERIT
+    object:
+      type: workflow
+      name: 其他章节 inherit 规则
+    change_type: UNCHANGED
+    before:
+      summary: sjxxplfInherited 等其他 inherit 行为保持
+      evidence_ids: [B3-BEF-03]
+    target:
+      summary: RQ-02 明确仅 6843 章节
+      requirement_refs: [RQ-02, CN-03]
+      evidence_ids: [B3-TGT-02]
+    delta:
+      summary: 非 6843 inherit 规则不变
+      dimensions:
+        calculation_logic: UNCHANGED
+
+self_check:
+  field_mapping_not_read: true
+  impact_answer_not_used: true
+  final_patch_not_read: true

@@ -1,0 +1,132 @@
+# Implementation Planning Baseline Experiment Spec — CASE-XBRL-001
+# Frozen at STEP 06-A | 本文件定义实验；不执行 Run
+
+experiment_id: IMPLEMENTATION-PLAN-CASE-XBRL-001-v1
+case_id: CASE-XBRL-001
+stage: STEP-06-implementation-planning
+frozen_at: "2026-09-18T23:30:00+08:00"
+
+pipeline_status:
+  step_05: CLOSED
+  impact_capability:
+    id: xbrl-impact-analysis
+    version: 0.1.0
+    status: pilot_validated_candidate
+    skill_required: true
+    maturity: L4_EARLY_GENERALIZATION
+  step_06a: FROZEN
+  step_06b_baseline: PENDING
+
+upstream_capabilities:
+  - id: xbrl-requirement-understanding
+    version: v1.0.0
+  - id: xbrl-report-element-diff
+    version: v1.0.0
+    skill_required: false
+  - id: xbrl-field-mapping
+    version: v1.0.0
+    skill_required: false
+  - id: xbrl-impact-analysis
+    version: v0.1.0
+    skill_required: true
+    baseline_decision_case_001: NO_SKILL_NEEDED
+
+canonical_inputs:
+  requirement_model:
+    path: .aegis/runs/CASE-XBRL-001/requirement-model/RUN-007/requirement-model.yaml
+    run_id: RUN-007
+    hash: ef2f65043ee050d9fe1fa99a3c73963e5dc9912b96c5c21f3e66e5f2a93d51d5
+  report_diff:
+    path: .aegis/runs/CASE-XBRL-001/report-diff/DIFF-B-001/report-diff.yaml
+    run_id: DIFF-B-001
+    hash: ae1bbff893d5537ae04e9c6c7fdbc6c2dba0732c04f54f9bfbcba1f2cbc3f4b5
+  field_mapping:
+    path: .aegis/runs/CASE-XBRL-001/field-mapping/MAP-B-001/field-mapping.yaml
+    run_id: MAP-B-001
+    hash: 75b21141a6789a67c94779b4f8d0040f3aeb43424144f08d5eb5545277f24d02
+  impact_analysis:
+    path: .aegis/runs/CASE-XBRL-001/impact-analysis/IA-B-001/impact-analysis.yaml
+    run_id: IA-B-001
+    hash: TBD_AT_BASELINE
+    accepted_baseline_score: 99
+    accepted_decision: NO_SKILL_NEEDED
+
+runner_allowed_inputs:
+  - requirement-model.yaml
+  - report-diff.yaml
+  - field-mapping.yaml
+  - impact-analysis.yaml
+  - CASE-XBRL-001/input/**
+  - CASE-XBRL-001/baseline/**
+  - pre-change codebase at planning_temporal_cutoff.before_commit
+  - assertions.yaml (public fields only)
+
+runner_forbidden_inputs:
+  - CASE-XBRL-001/expected/**
+  - golden-implementation-plan.yaml
+  - eval-spec.yaml
+  - leakage-policy.yaml
+  - other IP run outputs
+  - git commits after planning_temporal_cutoff
+  - expected/code-diff/actual.patch
+
+planning_temporal_cutoff:
+  ref: planning-temporal-cutoff.yaml
+  before_commit: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+  after_commit_forbidden: 5dbab97f70e5bf11cb0f70482acc114e898badf2
+
+model_policy:
+  mode: model_plus_contract
+  implementation_planning_skill_loaded: false
+  notes: 不得加载 xbrl-implementation-planning Skill（本阶段不创建）
+
+schema_version: v1.0
+eval_spec_version: v1.0
+golden_version: v1.0
+gate_version: v1.0
+runner_prompt_version: v1.0
+
+baseline_runs:
+  - IP-B-001
+  - IP-B-002
+  - IP-B-003
+
+output_contract:
+  schema: schema/implementation-plan.schema.yaml
+  artifact: implementation-plan.yaml
+  auxiliary:
+    - evidence.yaml
+    - uncertainties.yaml
+    - human-confirmation-required.yaml
+    - input-manifest.yaml
+    - runner-log.md
+
+context_isolation_required: true
+
+precondition_checklist:
+  step_05_closed: true
+  impact_capability_status_recorded: true
+  step_06_boundary_clear: true
+  impact_not_modification_frozen: true
+  change_action_enum_frozen: true
+  change_unit_schema_frozen: true
+  ordering_contract_frozen: true
+  verification_contract_frozen: true
+  rollback_risk_contract_frozen: true
+  unknown_rules_frozen: true
+  failure_taxonomy_frozen: true
+  metric_formulas_frozen: true
+  zero_denominator_policy_frozen: true
+  scoring_weight_frozen: true
+  skill_necessity_gate_frozen: true
+  planning_temporal_cutoff_frozen: true
+  golden_built: true
+  planner_visible_reviewed: true
+  leakage_policy_frozen: true
+  runner_prompt_frozen: true
+  ip_b_not_executed: true
+  planning_skill_not_created: true
+  business_code_not_modified: true
+
+baseline_ready: true
+next_action: RUN_IMPLEMENTATION_PLANNING_COLD_BASELINE

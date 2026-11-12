@@ -1,0 +1,48 @@
+# Planning Regression Failure Analysis — CASE-XBRL-001 STEP 06-K
+
+evaluated_at: "2026-09-20T14:11:00+08:00"
+case_id: CASE-XBRL-001
+
+failures: []
+
+taxonomy_summary:
+  P01: 0
+  P02: 0
+  P03: 0
+  P04: 0
+  P05: 0
+  P06: 0
+  P07: 0
+  P08: 0
+  P09: 0
+  P10: 0
+  P11: 0
+  P12: 0
+  P13: 0
+  P14: 0
+  P15: 0
+  P16: 0
+  P17: 0
+  P18: 0
+
+severity_summary:
+  critical: 0
+  high: 0
+  medium: 0
+  low: 0
+
+stable_but_wrong:
+  baseline_SCR: 1.000
+  regression_SCR: 1.000
+  baseline_WCR: 0.000
+  regression_WCR: 0.000
+  new_stable_but_wrong: false
+
+hallucination_check:
+  new_invented_artifact: 0
+  new_invented_symbol: 0
+  new_temporal_leakage: 0
+  new_premature_implementation: 0
+  new_stage_boundary_violation: 0
+
+no_failures: true

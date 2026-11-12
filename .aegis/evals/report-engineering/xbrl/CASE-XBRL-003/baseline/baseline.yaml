@@ -1,0 +1,15 @@
+# CASE-XBRL-003 Baseline — Temporal Cutoff
+
+case_id: CASE-XBRL-003
+type: git-commit
+repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA
+before_commit: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+after_commits:
+  - 0e22b4205138799e16c819d3451717e5dc4653cf
+  - 1bf138389980a4f81822c4709a1e3ba7ca7093c0
+task_number: T202608312679-2
+story_number: "202604273090"
+
+notes: |
+  before_commit 为 feature 首 commit 的 parent。
+  Runner 仅可读 before_commit 及之前代码库状态。

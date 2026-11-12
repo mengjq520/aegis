@@ -1,0 +1,199 @@
+# Planning v0.2 Contamination Review — STEP 06-U
+
+review_id: IP-V02-COLD-CONTAMINATION-REVIEW-v1
+reviewed_at: "2026-09-20T17:20:00+08:00"
+intervention_version: 0.2.0
+semantic_review: true
+string_match_only: false
+
+candidates:
+
+  - case_id: CASE-XBRL-001
+    candidate_id: null
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: BASELINE
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: FULL
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CONTAMINATED
+    reason: v0.2 Negative Regression Case（REG-V02-001/002/003）
+
+  - case_id: CASE-XBRL-002
+    candidate_id: null
+    planning_contract_exposure: USED
+    v01_intervention_exposure: FULL
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: NONE
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CONTAMINATED
+    reason: planning_development_case；v0.1 Intervention Design
+
+  - case_id: CASE-XBRL-003
+    candidate_id: PCAND-V02-001
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: NONE
+    v01_cold_exposure: FULL
+    v02_gap_exposure: FULL
+    v02_spec_exposure: FULL
+    v02_rule_design_exposure: FULL
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: FULL
+    v02_treatment_exposure: FULL
+    v02_regression_exposure: NONE
+    planning_answer_exposure: FULL
+    semantic_fact_exposure: FULL
+    final_patch_exposure: POST_SELECTION_ONLY
+    contamination_status: CONTAMINATED
+    reason: |
+      v0.1 Cold Case 已转为 planning_development_case。
+      Cold Gap（Mapper Sweep、Grade Pairing、Branch Consistency、Not-Impacted Gate、Instancebase UNKNOWN）
+      全部来自 CASE-003 并驱动 v0.2 Rule Delta IP-R01~R05。
+
+  - case_id: null
+    candidate_id: PCAND-V02-002
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: NONE
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: NONE
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CLEAN
+    reason: 文字自动化配置；未出现在 v0.2 traceability / rule delta
+
+  - case_id: null
+    candidate_id: PCAND-V02-003
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: NONE
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: NONE
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CLEAN
+    reason: Word 格式修复；未参与 v0.2 设计
+
+  - case_id: null
+    candidate_id: PCAND-V02-004
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: NONE
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: NONE
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CLEAN
+    reason: 预览导出演示逻辑；未参与 v0.2 设计
+
+  - case_id: null
+    candidate_id: PCAND-V02-005
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: NONE
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: NONE
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CLEAN
+    reason: 预览导出元素行为；与 CASE-002 主题部分重叠但不同需求；未参与 v0.2 设计
+
+  - case_id: null
+    candidate_id: PCAND-V02-006
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: NONE
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: NONE
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CLEAN
+    reason: FOF 校验；未参与 v0.2 设计
+
+  - case_id: null
+    candidate_id: PCAND-V02-007
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: NONE
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: NONE
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CLEAN
+    reason: 数据管道；未参与 v0.2 设计
+
+  - case_id: null
+    candidate_id: PCAND-V02-008
+    planning_contract_exposure: NONE
+    v01_intervention_exposure: NONE
+    v01_cold_exposure: NONE
+    v02_gap_exposure: NONE
+    v02_spec_exposure: NONE
+    v02_rule_design_exposure: NONE
+    v02_skill_design_exposure: NONE
+    v02_build_exposure: NONE
+    v02_treatment_exposure: NONE
+    v02_regression_exposure: NONE
+    planning_answer_exposure: NONE
+    semantic_fact_exposure: NONE
+    final_patch_exposure: NONE
+    contamination_status: CLEAN
+    reason: 单元素取数；未参与 v0.2 设计
+
+summary:
+  CLEAN: 6
+  PARTIAL: 0
+  CONTAMINATED: 4
+  eligible_clean: 6
+  eligible_after_gate: 0

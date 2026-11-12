@@ -1,0 +1,52 @@
+# Case Builder Evidence Index — CASE-XBRL-002
+# Evaluator/Builder 用；Runner 不读取本文件
+
+case_id: CASE-XBRL-002
+built_at: "2026-09-18T16:50:00+08:00"
+
+sources:
+
+  - id: EV-SRC-001
+    type: dev-hub-story
+    ref: "202508264223"
+    used_in: [requirement.md, input/reference/business-notes.md]
+    runner_visible: true
+
+  - id: EV-SRC-002
+    type: git-commit
+    ref: be9ecd4dc0
+    task: T202606012306-1
+    used_in: [expected/mapping, expected/code-diff]
+    runner_visible: false
+
+  - id: EV-SRC-003
+    type: git-commit
+    ref: 35bad9e5bf
+    task: T202606012306-6
+    used_in: [expected/mapping]
+    runner_visible: false
+
+  - id: EV-SRC-004
+    type: git-commit
+    ref: bcc9a4db80
+    task: T202606012306-2
+    used_in: [expected/mapping, deploy SQL 100402]
+    runner_visible: false
+
+  - id: EV-SRC-005
+    type: git-commit
+    ref: 8344d01e4b
+    task: T202606012306-2
+    used_in: [expected/code-diff, preview template]
+    runner_visible: false
+
+  - id: EV-SRC-006
+    type: dev-hub-attachment
+    ref: story-files-8444904
+    status: MISSING_LOCAL
+    note: Word/PDF 样例未下载至 input/
+
+isolation:
+  golden_leakage_review: PASS
+  input_contains_implementation: false
+  expected_from_post_implementation: true

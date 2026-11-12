@@ -1,0 +1,62 @@
+# Implementation Planning Intervention v0.3 — Specification Manifest
+# STEP 07-E | SPECIFICATION phase only — no build
+
+manifest_id: IP-V03-SPEC-MANIFEST-v1
+created_at: "2026-09-21T11:55:00+08:00"
+
+version: 0.3.0
+source_version: 0.2.0
+status: SPECIFICATION
+
+capability: xbrl-implementation-planning
+component: implementation_planning_intervention
+mechanism: RULE
+
+selected_direction:
+  primary:
+    direction_id: RD-V03-001
+    name: Possibly Impacted Action Boundary Stabilization
+    score: 97
+  secondary:
+    - direction_id: RD-V03-002
+      name: Multi-Layer Dependency Propagation Stability
+      score: 84
+    - direction_id: RD-V03-003
+      name: ADD Task Morphology Planning Generalization
+      score: 83
+
+source_gap:
+  primary: [GAP-V03-D01, GAP-V03-D02]
+  secondary: [GAP-V03-D06, GAP-V03-D04]
+  gap_type_primary: G05
+
+research_hypothesis:
+  primary: H-V03-PRIMARY-01
+  secondary: [H-V03-SEC-01, H-V03-SEC-02]
+
+research_inputs:
+  direction_decision: ../../v0.3-research/direction-selection/v03-direction-selection-decision.md
+  hypothesis: ../../v0.3-research/direction-selection/v03-research-hypothesis.yaml
+  gap_evaluation: ../../v0.3-research/gap-evaluation/v03-gap-evaluation-matrix.yaml
+  v02_baseline: ../../v0.2.0/contract.yaml
+
+v02_integrity:
+  runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+  contract_frozen: true
+  v02_modified_during_spec: false
+
+spec_deliverables:
+  - v03-problem-definition.md
+  - v03-capability-delta.yaml
+  - v03-intervention-boundary.yaml
+  - v03-capability-contract.yaml
+  - v03-success-criteria.yaml
+  - v03-failure-criteria.yaml
+  - v03-evaluation-strategy.md
+  - v03-experiment-design.yaml
+  - v03-compatibility-analysis.md
+  - v03-migration-boundary.yaml
+  - v03-risk-analysis.md
+  - v03-hypothesis-freeze.yaml
+
+next_phase: BUILD_IMPLEMENTATION_PLANNING_INTERVENTION_V03

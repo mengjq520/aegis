@@ -1,0 +1,178 @@
+# CASE-XBRL-003 Candidate Pool — STEP 05-L0
+# 发现时间：2026-09-18 | 来源：Git log + CASE_CANDIDATES.md
+
+pool_id: CASE-003-POOL-v1.0
+discovered_at: "2026-09-18T22:15:00+08:00"
+candidate_count: 8
+
+candidates:
+
+  - candidate_id: CAND-001
+    requirement_id: "202604273090"
+    task_number: T202608312679-2
+    title: 产品资料概要/概要更新【基金运作综合费用测算】章节继承上期（tuplePid=6843）
+    date: "2026-08-31"
+    customer_or_project: 通用（监管章节继承能力）
+    requirement_type: report-change + instance-inherit + workflow
+    source_location: XBRL-BUSAREA git; story 202604273090
+    historical_status: completed
+    accepted_result_available: true
+    pre_change_baseline_available: true
+    requirement_evidence_available: true
+    report_change_evidence_available: true
+    mapping_evidence_available: partial
+    implementation_evidence_available: true
+    validation_evidence_available: partial
+    temporal_cutoff_possible: true
+    complexity: MEDIUM_HIGH
+    notes: 2 feature commits; 6 files first commit; InstanceInheritService 新增
+
+  - candidate_id: CAND-002
+    requirement_id: "202606171265"
+    task_number: T202608240953-1
+    title: 文字自动化方案配置新增「分级级别」条件
+    date: "2026-08-24"
+    customer_or_project: 通用
+    requirement_type: config-change + text-automation
+    source_location: XBRL-BUSAREA + MIDAREA scripts
+    historical_status: completed
+    accepted_result_available: true
+    pre_change_baseline_available: true
+    requirement_evidence_available: true
+    report_change_evidence_available: partial
+    mapping_evidence_available: weak
+    implementation_evidence_available: true
+    validation_evidence_available: partial
+    temporal_cutoff_possible: true
+    complexity: MEDIUM_HIGH
+    notes: 跨 MIDAREA 三库脚本；偏配置非典型 mapping
+
+  - candidate_id: CAND-003
+    requirement_id: "202607211282"
+    task_number: T202608261170-1
+    title: 东方阿尔法专户季报 Word 格式逻辑修复
+    date: "2026-08-26"
+    customer_or_project: 东方阿尔法
+    requirement_type: presentation + template-format
+    source_location: xbrl-report git
+    historical_status: completed
+    accepted_result_available: true
+    pre_change_baseline_available: true
+    requirement_evidence_available: true
+    report_change_evidence_available: true
+    mapping_evidence_available: weak
+    implementation_evidence_available: true
+    validation_evidence_available: partial
+    temporal_cutoff_possible: true
+    complexity: MEDIUM
+    notes: 偏 Word 渲染；Impact mapping 特征弱
+
+  - candidate_id: CAND-004
+    requirement_id: "202604043001"
+    task_number: T202608310960-1
+    title: 暂估管理人报告无值时预览导出隐藏对应行
+    date: "2026-08-31"
+    customer_or_project: 通用
+    requirement_type: preview-export + presentation
+    source_location: xbrl-report git
+    historical_status: completed
+    accepted_result_available: true
+    pre_change_baseline_available: true
+    requirement_evidence_available: partial
+    report_change_evidence_available: partial
+    mapping_evidence_available: weak
+    implementation_evidence_available: true
+    validation_evidence_available: unknown
+    temporal_cutoff_possible: true
+    complexity: MEDIUM
+    notes: 单 commit；范围较小
+
+  - candidate_id: CAND-005
+    requirement_id: "202606102051"
+    task_number: T202608240872-1
+    title: 概要/概要更新预览导出 [3517] 备注「注：」判断逻辑
+    date: "2026-08-24"
+    customer_or_project: 通用
+    requirement_type: preview-export + element-behavior
+    source_location: xbrl-report git
+    historical_status: completed
+    accepted_result_available: true
+    pre_change_baseline_available: true
+    requirement_evidence_available: true
+    report_change_evidence_available: true
+    mapping_evidence_available: partial
+    implementation_evidence_available: true
+    validation_evidence_available: partial
+    temporal_cutoff_possible: true
+    complexity: MEDIUM
+    notes: WordPreviewCallable；与 CASE-002 export mount 模式部分重叠
+
+  - candidate_id: CAND-006
+    requirement_id: unknown
+    task_number: T202608312127-1
+    title: FOF 前置检查——标的基金缺失费率信息
+    date: "2026-08-31"
+    customer_or_project: 通用
+    requirement_type: validation-addition
+    source_location: xbrl-report git
+    historical_status: completed
+    accepted_result_available: true
+    pre_change_baseline_available: true
+    requirement_evidence_available: partial
+    report_change_evidence_available: weak
+    mapping_evidence_available: weak
+    implementation_evidence_available: true
+    validation_evidence_available: true
+    temporal_cutoff_possible: true
+    complexity: MEDIUM
+    notes: 偏 validation；report change 语义弱
+
+  - candidate_id: CAND-007
+    requirement_id: unknown
+    task_number: T202608133494-5
+    title: 指数明细 tbn_i_index_detail 写入入口逻辑调整
+    date: "2026-08-13"
+    customer_or_project: 通用
+    requirement_type: data-pipeline
+    source_location: xbrl-report git
+    historical_status: completed
+    accepted_result_available: true
+    pre_change_baseline_available: partial
+    requirement_evidence_available: partial
+    report_change_evidence_available: weak
+    mapping_evidence_available: partial
+    implementation_evidence_available: true
+    validation_evidence_available: unknown
+    temporal_cutoff_possible: partial
+    complexity: MEDIUM_HIGH
+    notes: 多入口；baseline 隔离需额外工作
+
+  - candidate_id: CAND-008
+    requirement_id: "202604203944"
+    task_number: T202609073928-1
+    title: 511120 产品 1063/1103U9 取数逻辑
+    date: "2026-09-07"
+    customer_or_project: 通用
+    requirement_type: data-mapping-modify
+    source_location: xbrl-report git; CASE_CANDIDATES.md
+    historical_status: completed
+    accepted_result_available: true
+    pre_change_baseline_available: true
+    requirement_evidence_available: true
+    report_change_evidence_available: true
+    mapping_evidence_available: true
+    implementation_evidence_available: true
+    validation_evidence_available: unknown
+    temporal_cutoff_possible: true
+    complexity: LOW
+    notes: 单元素 5 行改动；过于简单
+
+excluded_from_pool:
+  - task: T202608240450-1
+    reason: EX-08 — 已登记 CASE-XBRL-001
+  - task: T202606012306
+    reason: EX-08 — 已登记 CASE-XBRL-002
+  - task: T202608050587-*
+    reason: EX-06 — 多 commit 混杂，golden diff 置信度低
+  - task: T202609101066
+    reason: EX-07 — Prometheus 监控，非 report engineering

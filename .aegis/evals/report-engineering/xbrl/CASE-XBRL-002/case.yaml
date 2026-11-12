@@ -1,0 +1,82 @@
+id: CASE-XBRL-002
+
+name: 国泰君安资管份额净值精度公告（新增报告类型与元素）
+
+system:
+  id: xbrl-6.0
+  name: XBRL信息披露系统
+
+problem_family:
+  id: PF01
+  name: report-engineering
+
+status: validation
+
+dataset_role: validation
+
+skill_training_allowed: false
+
+skill_modification_during_eval: false
+
+source:
+  type: historical-production-case
+  task_number: T202606012306
+  story_numbers:
+    - "202508264223"
+
+task_type:
+  - report-addition
+  - element-addition
+  - template-addition
+
+task_profile:
+  primary_change_type: ADD
+  report_change: true
+  element_addition: true
+  element_modification: false
+  calculation_change: false
+  data_mapping_change: true
+  template_change: true
+  taxonomy_change: false
+
+diff_from_case_001: |
+  CASE-XBRL-001：已有开放式基金定期报告元素 [1703]/[1704] 的取数/计算逻辑 MODIFY。
+  CASE-XBRL-002：临时公告全新报告类型 FC900010 + 新增元素 [21070] + 模板 100402 + 实例字段 ADD。
+  问题族不同：001=DatasetFunc 取数修复；002=报告类型/模板/元素/新建流程全链路新增。
+
+purpose:
+  - generalization-validation
+
+execution:
+  phase: analysis-only
+  allow_code_change: false
+
+case_roles:
+  builder:
+    expected_access: true
+  runner:
+    expected_access: false
+
+baseline:
+  type: git-commit
+  reference: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+  repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA
+  after_commit: 8344d01e4b1f0ee36ac4cd035c9a95a4da2f4205
+  feature_commits:
+    - be9ecd4dc0  # T202606012306-1 报告类型/元素/模板/授权
+    - 35bad9e5bf  # T202606012306-6 实例字段与命名逻辑
+    - bcc9a4db80  # T202606012306-2 模板明细 SQL
+    - 8344d01e4b  # T202606012306-2 预览模板 HTML
+    - 92b0fca059  # T202606012306-1 模板格式
+    - 1d50628203  # T202606012306-1 独立授权
+  note: |
+    develop 分支在 feature 提交间存在其他任务 merge；
+    expected/code-diff/actual.patch 仅含 T202606012306 相关文件（feature-scoped diff）。
+
+golden:
+  available: true
+
+quality:
+  score: 86
+  verdict: USABLE
+  evaluated_at: "2026-09-18T16:50:00+08:00"

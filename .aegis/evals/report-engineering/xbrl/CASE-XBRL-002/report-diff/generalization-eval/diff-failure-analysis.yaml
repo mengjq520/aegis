@@ -1,0 +1,120 @@
+# Diff Failure Analysis — CASE-XBRL-002 Generalization Eval
+
+evaluated_at: "2026-09-18T17:35:00+08:00"
+case_id: CASE-XBRL-002
+scoring_scope: runner_visible_items  # 14
+total_failures: 4
+critical_failures: 0
+
+failure_taxonomy:
+
+  D01_missed_change:
+    count: 0
+    items: []
+    root_cause: null
+
+  D02_false_change:
+    count: 0
+    items: []
+    root_cause: null
+
+  D03_wrong_change_type:
+    count: 0
+    items: []
+    root_cause: null
+
+  D04_before_state_hallucination:
+    count: 0
+    items: []
+    root_cause: null
+
+  D05_target_drift:
+    count: 0
+    items: []
+    root_cause: null
+
+  D06_dependency_as_change:
+    count: 0
+    items: []
+    root_cause: null
+    notes: E-DEP-02/E-DEP-03 正确区分 UNCHANGED
+
+  D07_out_of_scope_violation:
+    count: 0
+    items: []
+    root_cause: null
+
+  D08_unchanged_omission:
+    count: 0
+    items: []
+    root_cause: null
+
+  D09_evidence_mismatch:
+    count: 4
+    severity: low
+    items:
+      - id: DFAIL-001
+        golden: G-DD-RT
+        runs: [DIFF-G-001, DIFF-G-002, DIFF-G-003]
+        detail: delta.validation 标 UNKNOWN，Golden 期望 NOT_APPLICABLE
+        root_cause: STOCHASTIC
+      - id: DFAIL-002
+        golden: G-DD-EXPORT
+        runs: [DIFF-G-001, DIFF-G-002, DIFF-G-003]
+        detail: before evidence 仅引用 business-notes，可补充 old-config
+        root_cause: STOCHASTIC
+      - id: DFAIL-003
+        golden: G-DD-INST
+        runs: [DIFF-G-001, DIFF-G-002, DIFF-G-003]
+        detail: before 引用 baseline 概述措辞，evidence 链可更完整
+        root_cause: STOCHASTIC
+      - id: DFAIL-004
+        golden: G-DD-NAME
+        runs: [DIFF-G-001, DIFF-G-002, DIFF-G-003]
+        detail: target 引用 E-UK-04 正确，before 可独立引用 requirement.md#未明确事项
+        root_cause: STOCHASTIC
+
+  D10_premature_implementation:
+    count: 0
+    items: []
+    root_cause: null
+
+  D11_unknown_misclassification:
+    count: 0
+    items: []
+    root_cause: null
+    notes: |
+      5 个 Golden UNKNOWN 项均正确标 UNKNOWN；
+      未将 E-RQ-05/E-UK-02 强行升级为 ADD（未编造 21070）
+
+  D12_object_hallucination:
+    count: 0
+    items: []
+    root_cause: null
+
+critical_failure_log:
+  count: 0
+  items: []
+
+systematic_failures: []
+
+stochastic_failures:
+  - DFAIL-001
+  - DFAIL-002
+  - DFAIL-003
+  - DFAIL-004
+
+dataset_gaps: []
+
+evaluator_gaps: []
+
+primary_failure: D09 Evidence Mismatch（低严重度，不影响 Change Type 判定）
+
+risk_assessment:
+  missed_change_risk: low
+  false_change_risk: low
+  overfitting_signal: false
+  notes: |
+    ADD 型 Case 正确识别，未套用 CASE-001 MODIFY 模式；
+    未将 dependency 误判为 modification；
+    未读取 expected 编造 IndexNo/字段名。

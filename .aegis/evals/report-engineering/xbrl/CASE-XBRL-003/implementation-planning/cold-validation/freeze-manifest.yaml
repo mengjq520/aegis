@@ -1,0 +1,57 @@
+# Planning Cold Validation Freeze Manifest — CASE-XBRL-003 v1.0
+# Frozen at STEP 06-L2 | IP-CV Runs NOT EXECUTED
+
+manifest_id: IP-CV-FREEZE-CASE-XBRL-003-v1
+case_id: CASE-XBRL-003
+planning_role: independent_cold_validation
+frozen_at: "2026-09-20T15:09:00+08:00"
+stage: STEP-06L2
+ready: true
+
+planning_case_seal_hash: d828c32474e59d3a5667524e6de845c88cebd4e31db7e9b4330b8aecc95fb22c
+
+requirement_model_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+report_diff_hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+field_mapping_hash: af941333180fc14b5df92798692e40926df929c97c1080a1e1dcae5c68c40206
+impact_analysis_hash: 78a8d12d12d9f7f665575b0ea7eb62147dfd930771eb903b1bb871788d889230
+
+planning_upstream_provenance_hash: b6ff990efae5fd8f20acbb0017546b139ad78beabe779d5dc555215482643a86
+
+intervention_version: 0.1.0
+runtime_mechanism: RULE
+intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+runtime_asset_hash: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+rule_hashes:
+  IP-R01: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+  IP-R02: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+
+schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+eval_spec_hash: 91092dfbff3eec7f12a8398fa64db4b64472eb39ab1ca5504bdc16e0b476796b
+golden_hash: 00e82b7c62d406c2305b4829f14a66b28670fd03d02656d93042a63b227500e6
+assertions_hash: df449ead658b60a410b6ddc4df0af80de4baa28d843a0554a4ce22386aa1ead4
+gate_hash: db0b46cd53cc922d3df6049ecf95d4f554e0104dbd072772f8157ec8d926bb1a
+leakage_policy_hash: 3c1c9e02610224127371f220b3affe0d60f52ab83d82c8d97ac827920927b8c0
+runner_prompt_hash: 2ff9ac3266fb5abb81a1ef7d2fded66a336be0ba7e33bc794a1a092da24e15ba
+planning_temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+planning_temporal_cutoff_hash: 2afe7327b7a2e2631d9352ec1b538930c61d401605bc621a17e909c3d0221dba
+capability_coverage_preview_hash: e07e455895c3fa917edea2d67b0760616a96bf0b2034898733bf5ac785659c30
+golden_revision_policy_hash: 71ae7dbec120359cf7f51dffd3eba51e7abe32a0fdfbf739938ce0f032995d72
+experiment_hash: 770a88666d8d18c66a3c66c79067df97428242b2de54071ecf1780c8d965332f
+
+runs:
+  - IP-CV-001
+  - IP-CV-002
+  - IP-CV-003
+
+runs_executed: true
+runs_executed_at: "2026-09-20T15:21:00+08:00"
+intervention_modified: false
+business_code_modified: false
+upstream_drift_detected: false
+
+regression_decision_ref: CASE-XBRL-001/implementation-planning/regression-eval/regression-decision.yaml
+regression_decision: REGRESSION_PASS
+lift_decision_ref: CASE-XBRL-002/implementation-planning/intervention-v0.1/lift-eval/lift-decision.yaml
+lift_decision: INTERVENTION_ACCEPTED
+
+next_action: RUN_SELECTED_IMPLEMENTATION_PLANNING_COLD_VALIDATION

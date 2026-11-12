@@ -1,0 +1,68 @@
+# Intervention Lift — Control vs Treatment
+
+evaluated_at: "2026-09-18T21:30:00+08:00"
+intervention_id: xbrl-impact-analysis-intervention
+intervention_version: 0.1.0
+
+control:
+  average: 88.0
+  IAR: 0.722
+  ICR: 0.750
+  FIR: 0.000
+  DPR: 0.917
+  ETR: 0.944
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.111
+  HCR: 0.000
+  SBR: 0.000
+  score_min: 88
+  score_max: 88
+  score_range: 0
+
+treatment:
+  average: 94.0
+  IAR: 0.889
+  ICR: 1.000
+  FIR: 0.000
+  DPR: 0.917
+  ETR: 0.944
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+  score_min: 94
+  score_max: 94
+  score_range: 0
+
+delta:
+  average: 6.0
+  IAR: 0.167
+  ICR: 0.250
+  FIR: 0.000
+  DPR: 0.000
+  ETR: 0.000
+  UCR: 0.000
+  SCR: 0.000
+  WCR: -0.111
+  HCR: 0.000
+  SBR: 0.000
+
+target_failure_closure_rate: 1.000
+target_capability_gaps_closed: 4
+target_capability_gaps_total: 4
+
+critical_regression_count: 0
+high_regression_count: 0
+medium_regression_count: 0
+low_regression_count: 0
+
+case_specific_leakage: false
+experiment_valid: true
+experiment_confounded: false
+
+stable_but_wrong:
+  control_count: 2
+  treatment_count: 0
+  delta: -2

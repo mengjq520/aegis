@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant UI as 门户/RPC
+  participant VAL as ValidateServiceImpl
+  participant Atom as XbrlDataAtom
+  participant Fac as CheckerFactory
+  participant DB as TSC_* / TXBRL_*
+
+  UI->>VAL: ReportValidateApi.validateReport
+  VAL->>Atom: getReportData(innerId)
+  Atom->>DB: 读 TXBRL_INSTANCE*
+  Atom-->>VAL: ReportData
+  VAL->>VAL: getValidateRule / 前置条件
+  VAL->>Fac: getChecker(type)
+  Fac-->>VAL: IChecker
+  VAL->>VAL: CheckerCollecter.collectResult
+  VAL->>DB: 删/插 TSC_CHECK_RESULT
+  VAL->>DB: updateInstanceCheckStatus
+  VAL-->>UI: 校验结果/进度

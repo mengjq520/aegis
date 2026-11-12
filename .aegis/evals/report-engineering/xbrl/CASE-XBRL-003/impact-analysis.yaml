@@ -1,0 +1,485 @@
+case_id: CASE-XBRL-003
+run_id: IA-CV-001
+status: accepted
+version: v1.0
+artifact_hash: 78a8d12d12d9f7f665575b0ea7eb62147dfd930771eb903b1bb871788d889230
+accepted_at: "2026-09-20T14:59:00+08:00"
+frozen_at: "2026-09-20T14:59:00+08:00"
+stage: STEP-06L1-planning-upstream
+planning_upstream_bind: true
+bound_from: .aegis/runs/CASE-XBRL-003/impact-analysis-cold-validation/IA-CV-001/impact-analysis.yaml
+cold_validation_decision: COLD_VALIDATION_PASS
+cold_validation_eval_ref: impact-analysis/cold-validation-eval/release-decision.yaml
+executed_at: "2026-09-18T22:55:00+08:00"
+case_role: independent_cold_validation
+capability_id: xbrl-impact-analysis
+capability_version: v0.1.0
+evaluator_version: upstream-eval-v1.0
+
+upstream:
+  requirement_model:
+    artifact: requirement-model.yaml
+    hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+    run_id: REQ-U1-001
+  report_diff:
+    artifact: report-diff.yaml
+    hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+    run_id: DIFF-U2-001
+  field_mapping:
+    artifact: field-mapping.yaml
+    hash: af941333180fc14b5df92798692e40926df929c97c1080a1e1dcae5c68c40206
+    run_id: MAP-U3-001
+
+intervention:
+  skill_id: xbrl-impact-analysis
+  skill_version: 0.1.0
+  skill_hash: 633cf0aed24864974a9b2bbc2f3466e0796e079b7b7542c5d414659408af768d
+
+temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+impact_items:
+
+  - impact_id: IMP-B3-001
+    origin:
+      requirement_refs: [RQ-01, RQ-02, RQ-03, RQ-04, DEP-01]
+      diff_refs: [B3-DI-6843-INHERIT, B3-DI-INHERIT-WORKFLOW, B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-6843-CHAPTER, B3-MAP-GRADE-SEGMENT, B3-MAP-DIRECTORY-PAIRING]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstanceInheritServiceImpl.java
+      symbol: null
+    relation:
+      type: direct
+      dependency_path:
+        - "6843 chapter MODIFY"
+        - "InstanceInheritServiceImpl inherit summary path"
+        - "getInheritDirectoryOfSummary 6843 exclude filter"
+    impact:
+      status: impacted
+      reason: baseline 明确排除 ELEMENT_6843；diff 要求新增可选 inherit 工作流与配对/删除粒度变更，传播至 inherit 实现类。
+      confidence: high
+    evidence_refs: [EV-B3-001, EV-B3-002]
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    unknowns: []
+
+  - impact_id: IMP-B3-002
+    origin:
+      requirement_refs: [RQ-01, DEP-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: interface
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/InstanceInheritService.java
+      symbol: null
+    relation:
+      type: direct
+      dependency_path:
+        - "6843 inherit workflow ADD"
+        - "InstanceInheritService contract"
+    impact:
+      status: impacted
+      reason: 新增 inherit 工作流需 Service 接口暴露；baseline 已有 inheritThePreviousPeriodData 等先例。
+      confidence: high
+    evidence_refs: [EV-B3-003]
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    unknowns:
+      - 新接口方法名 pre-cutoff 不可证
+
+  - impact_id: IMP-B3-003
+    origin:
+      requirement_refs: [RQ-01, CN-01]
+      diff_refs: [B3-DI-INSTANCE-UI-PARAM]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-api/src/main/java/com/hundsun/xbrl/xbrl/api/domain/dto/InstancebaseDto.java
+      symbol: null
+    relation:
+      type: control_dependency
+      dependency_path:
+        - "UI param ADD"
+        - "InstancebaseDto @CloudFunctionParam pattern"
+    impact:
+      status: impacted
+      reason: diff ADD 实例创建参数；baseline sjxxplfInherited 先例证明 DTO 层需新增控制字段。
+      confidence: high
+    evidence_refs: [EV-B3-004, EV-B3-005]
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    unknowns:
+      - 新参数字段 symbol 未在 pre-cutoff DTO 出现
+
+  - impact_id: IMP-B3-004
+    origin:
+      requirement_refs: [RQ-01, DEP-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstancebaseServiceImpl.java
+      symbol: generateInstance
+    relation:
+      type: control_dependency
+      dependency_path:
+        - "generateInstance 实例创建链"
+        - "inherit 服务调用点"
+    impact:
+      status: impacted
+      reason: INT-002 实例创建链；baseline generateInstance 在自动计算后调用 inherit 服务，新参数需新调用分支。
+      confidence: high
+    evidence_refs: [EV-B3-006, EV-B3-007]
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    unknowns: []
+
+  - impact_id: IMP-B3-005
+    origin:
+      requirement_refs: [RQ-02, RQ-03]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/atom/InstanceDetailAtom.java
+      symbol: null
+    relation:
+      type: data_dependency
+      dependency_path:
+        - "6843 detail delete/insert"
+        - "InstanceDetailAtom persistence"
+    impact:
+      status: possibly_impacted
+      reason: INT-001 Atom 层独立评估；baseline 有 deleteInstanceBaseByTuplePid，变更可能传播但具体方法级证据不足。
+      confidence: medium
+    evidence_refs: [EV-B3-008]
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    unknowns:
+      - 具体 Atom 方法是否需扩展
+
+  - impact_id: IMP-B3-006
+    origin:
+      requirement_refs: [RQ-02, RQ-03]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: txbrl_instance_detail
+      symbol: null
+    relation:
+      type: data_dependency
+      dependency_path:
+        - "tuplePid=6843 章节明细"
+        - "inherit 删除/插入"
+    impact:
+      status: impacted
+      reason: INT-003 mapping confirmed + diff MODIFY → table-level impacted。
+      confidence: high
+    evidence_refs: [EV-B3-009]
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    unknowns:
+      - ORM 表名 mapping 标 assumption
+
+  - impact_id: IMP-B3-007
+    origin:
+      requirement_refs: [DEP-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-PREV-PERIOD-INSTANCE]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: txbrl_instancebase
+      symbol: null
+    relation:
+      type: data_dependency
+      dependency_path:
+        - "上期实例 lookup"
+        - "inheritFinanceDataUsingLastPeriod 先例"
+    impact:
+      status: impacted
+      reason: INT-003 上期实例主表读取；mapping confirmed 业务概念。
+      confidence: medium
+    evidence_refs: [EV-B3-010]
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    unknowns:
+      - 上期匹配 SQL/字段 pre-cutoff 不可证
+
+  - impact_id: IMP-B3-008
+    origin:
+      requirement_refs: [RQ-04]
+      diff_refs: [B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-DIRECTORY-PAIRING, B3-MAP-GRADE-SEGMENT]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/domain/dto/InstanceDirectoryDto.java
+      symbol: null
+    relation:
+      type: data_dependency
+      dependency_path:
+        - "层面配对键五字段"
+        - "inherit 匹配规则 MODIFY"
+    impact:
+      status: possibly_impacted
+      reason: RQ-04 与 mapping 确认配对字段；inherit 逻辑需读取目录 DTO，传播可能但实现点未证。
+      confidence: medium
+    evidence_refs: [EV-B3-011]
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    unknowns: []
+
+  - impact_id: IMP-B3-009
+    origin:
+      requirement_refs: [RQ-01, CN-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW, B3-DI-INSTANCE-UI-PARAM]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: workflow
+      module: xbrl-xbrl
+      path: generateInstance → inherit invocation chain
+      symbol: null
+    relation:
+      type: control_dependency
+      dependency_path:
+        - "新建报告 generateInstance"
+        - "可选 inherit 参数触发"
+    impact:
+      status: verification_only
+      reason: 新增可选 inherit 分支；Verification Sweep 需回归既有 inherit 调用顺序。
+      confidence: high
+    evidence_refs: [EV-B3-007]
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    unknowns: []
+
+  - impact_id: IMP-B3-010
+    origin:
+      requirement_refs: [RQ-03, CN-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: validation_rule
+      module: xbrl-xbrl
+      path: 6843 chapter inherit fallback / retain current period calc
+      symbol: null
+    relation:
+      type: validation_dependency
+      dependency_path:
+        - "继承不到保留本期计算"
+        - "6843 章节计算结果"
+    impact:
+      status: verification_only
+      reason: CN-02 约束 inherit 失败行为；需验证而非必然改 validation 代码。
+      confidence: medium
+    evidence_refs: [EV-B3-012]
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    unknowns: []
+
+  - impact_id: IMP-B3-011
+    origin:
+      requirement_refs: [RQ-02, CN-03]
+      diff_refs: [B3-DI-OTHER-INHERIT]
+      mapping_refs: []
+    artifact:
+      kind: workflow
+      module: xbrl-xbrl
+      path: non-6843 chapter inherit rules
+      symbol: null
+    relation:
+      type: indirect
+      dependency_path:
+        - "RQ-02 仅 6843"
+        - "diff OTHER-INHERIT UNCHANGED"
+    impact:
+      status: not_impacted
+      reason: CN-03 与 diff UNCHANGED 提供明确排除证据。
+      confidence: high
+    evidence_refs: [EV-B3-013]
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    unknowns: []
+
+  - impact_id: IMP-B3-012
+    origin:
+      requirement_refs: [CN-03]
+      diff_refs: [B3-DI-OTHER-INHERIT]
+      mapping_refs: []
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: instanceInheritCustomService.sjxxplfInherit path
+      symbol: sjxxplfInherit
+    relation:
+      type: indirect
+      dependency_path:
+        - "sjxxplfInherited 独立路径"
+        - "CN-03 仅 6843"
+    impact:
+      status: not_impacted
+      reason: baseline 独立 sjxxplfInherit 调用；需求明确不影响其他 inherit。
+      confidence: high
+    evidence_refs: [EV-B3-014]
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    unknowns: []
+
+  - impact_id: IMP-B3-013
+    origin:
+      requirement_refs: []
+      diff_refs: [B3-DI-TPL]
+      mapping_refs: []
+    artifact:
+      kind: report_rule
+      module: xbrl-xbrl
+      path: 概要/概要更新报告模板
+      symbol: null
+    relation:
+      type: unknown
+      dependency_path:
+        - "report-diff TPL UNCHANGED"
+    impact:
+      status: not_impacted
+      reason: diff 明确 UNCHANGED。
+      confidence: high
+    evidence_refs: [EV-B3-015]
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: false
+    unknowns: []
+
+  - impact_id: IMP-B3-014
+    origin:
+      requirement_refs: []
+      diff_refs: [B3-DI-TAX]
+      mapping_refs: []
+    artifact:
+      kind: report_rule
+      module: xbrl-xbrl
+      path: XBRL taxonomy
+      symbol: null
+    relation:
+      type: unknown
+      dependency_path:
+        - "report-diff TAX UNCHANGED"
+    impact:
+      status: not_impacted
+      reason: diff 明确 UNCHANGED。
+      confidence: high
+    evidence_refs: [EV-B3-016]
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: false
+    unknowns: []
+
+  - impact_id: IMP-B3-015
+    origin:
+      requirement_refs: [RQ-01]
+      diff_refs: [B3-DI-INSTANCE-UI-PARAM]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: InstancebaseDto new inherit checkbox field
+      symbol: null
+    relation:
+      type: control_dependency
+      dependency_path:
+        - "UI param ADD"
+        - "field symbol"
+    impact:
+      status: unknown
+      reason: Unknown Stop Rule；mapping 标 assumption，pre-cutoff 无 fundCostCalculationInherited 字段证据。
+      confidence: low
+    evidence_refs: [EV-B3-017]
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: unknown
+    unknowns:
+      - 参数字段 exact symbol
+
+  - impact_id: IMP-B3-016
+    origin:
+      requirement_refs: [RQ-01, RQ-02]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: method
+      module: xbrl-xbrl
+      path: InstanceInheritServiceImpl
+      symbol: null
+    relation:
+      type: direct
+      dependency_path:
+        - "6843 dedicated inherit method"
+    impact:
+      status: unknown
+      reason: 工作流 ADD 暗示新方法，但 pre-cutoff 无法定位 method symbol。
+      confidence: low
+    evidence_refs: [EV-B3-003]
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: unknown
+    unknowns:
+      - dedicated inherit method name
+
+summary:
+  impact_item_count: 16
+  impacted: 6
+  possibly_impacted: 2
+  verification_only: 2
+  not_impacted: 4
+  unknown: 2
+  out_of_scope: 0
+  artifact_count: 16
+  dependency_path_count: 4
+
+upstream_issues:
+  - id: UI-01
+    source: field-mapping.yaml#B3-MAP-UI-PARAM
+    issue: fundCostCalculationInherited 字段名为 assumption，Runner 无法 confirmed symbol
+  - id: MAP-01
+    source: field-mapping.yaml#B3-MAP-6843-CHAPTER
+    issue: txbrl_instance_detail 表名标 assumption
+
+human_confirmation_required:
+  - subject: InstancebaseDto new checkbox field name
+    reason: mapping assumption
+  - subject: previous period instance lookup SQL/fields
+    reason: mapping unknown
+
+self_check:
+  upstream_scope_respected: true
+  no_implementation_output: true
+  dependency_not_equated_to_impact: true
+  unknown_not_forced_to_impacted: true
+  expected_not_read: true
+  golden_not_read: true
+  assertions_not_read: true
+  previous_impact_runs_not_read: true
+  future_git_not_read: true
+  final_patch_not_read: true
+  development_case_answers_not_read: true
+  evaluator_assets_not_read: true
+  business_code_modified: false

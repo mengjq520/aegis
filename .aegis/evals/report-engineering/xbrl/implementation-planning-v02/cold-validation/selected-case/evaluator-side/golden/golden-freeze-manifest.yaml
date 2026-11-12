@@ -1,0 +1,23 @@
+# Golden Freeze Manifest — CASE-XBRL-009 v0.2 Cold Validation
+
+freeze_id: IP-V02-COLD-GOLDEN-FREEZE-v1
+frozen_at: "2026-09-21T09:11:00+08:00"
+case_id: CASE-XBRL-009
+intervention_version: 0.2.0
+
+golden_hash: 8e441c603047ea143a4719f20f4ee98b43a3f73681c7bbecf7a9e2bb1c3f8e74
+assertion_hash: 019a62a0cba44a246ce3982b13bff8717faadab4955ad5eb2919cbbb3609526c
+schema_hash: 77c1174cae875f2b67ff752e9f3f4dc1c87496f5cc942860b8c6b9b01ad6062a
+metric_spec_hash: fb9049acde2466818c10101757171f03e3637f6555b8732e08a2782d3ab5fd27
+gate_hash: 0e2d258dbc63593d55b36d1b9753424228145f922090692e6ea91905b3301b44
+contract_hash: 44e2874d7e591273b667ce46707a967f05270dd013f921f791907e6a7b9e7acd
+runner_contract_hash: 0763c702ab75669bbfdb5389076f1723cd69fc1eec264bb1dba4bd45c0142ef5
+leakage_policy_hash: cea01638272742121c208c411cd8cc8b391a5a05512dbaed8249195227603fde
+golden_access_log_hash: 15fcc862fb407afe4959e62e55cda87ad74bd649d4ae90b24dc7ea57ccad96d1
+
+input_package_hash: f83fa17beb80e33851117dd7c4a6794e906e9786a2c54a8f4864e923311e0567
+upstream_freeze_ref: ../../upstream-preparation/cold-upstream-freeze-manifest.yaml
+case_seal_hash: 187cd77ffebafda98551243c8c923642fe711f57dcc86dcf4cc9cd81d37d0ba3
+
+planner_evaluator_isolated: true
+ready_for_cold_runs: true

@@ -1,0 +1,94 @@
+# v0.2 Capability Baseline — Research Reference
+# Summarized from release-manifest, capability-card, validation reports
+
+baseline_id: IP-V02-CAPABILITY-BASELINE-v1
+recorded_at: "2026-09-21T09:50:00+08:00"
+source_release: .aegis/capabilities/xbrl/implementation-planning/v0.2.0/
+
+capability:
+  id: xbrl-implementation-planning
+  version: 0.2.0
+  status: released
+  mechanism: RULE
+  runtime_ref: .claude/rules/xbrl-implementation-planning-v02.md
+
+input_capability:
+  accepts:
+    - requirement
+    - diff
+    - mapping
+    - impact
+  preconditions:
+    - all_four_upstream_artifacts_frozen
+    - xbrl_report_engineering_pipeline_context
+  rejects:
+    - missing_upstream_artifact
+    - unfrozen_upstream
+
+reasoning_capability:
+  supports:
+    - change_unit_decomposition_from_upstream
+    - action_taxonomy: [MODIFY, ADD, UNKNOWN, VERIFY_ONLY, NO_CHANGE]
+    - upstream_traceability_via_origin_field
+    - explicit_unknown_marking
+    - self_check_block
+  v02_rule_enhancements:
+    - IP-R03_mapper_companion_sweep
+    - IP-R04_requirement_verification_decomposition
+    - IP-R05_not_impacted_no_change
+    - IP-R01_dto_upstream_unknown_boundary
+    - IP-R02_table_verification_exception
+  assumptions:
+    - upstream_impact_analysis_is_authoritative_for_scope
+    - possibly_impacted_requires_conservative_action
+    - no_line_level_or_patch_level_output
+
+planning_capability:
+  output_artifact: implementation-plan.yaml
+  schema: implementation-plan.schema.yaml v1.0
+  change_unit_fields: [change_id, artifact, action, origin, ordering, verification, rollback, risk]
+  ordering: supported
+  verification_planning: per_change_unit
+  rollback_planning: per_change_unit
+
+evidence_capability:
+  traces_to:
+    - requirement_refs
+    - impact_item_ids
+    - mapping_refs
+  forbids:
+    - invented_artifacts
+    - unsupported_implementation_detail
+    - forced_resolution_of_ambiguity
+
+evaluation_capability:
+  metrics: [IPAR, IPCR, FAR, OAR, VCR, RCR, ETR, UCR, SCR, WCR, HCR, SBR]
+  validation_chain:
+    - treatment_lift: CASE-XBRL-003 LIFT_PARTIAL
+    - regression: CASE-XBRL-001 REGRESSION_PASS
+    - independent_cold: CASE-XBRL-009 COLD_VALIDATED_PASS
+  known_limitations:
+    - single_cold_case_generalization
+    - lift_partial_with_over_correction_signals
+    - no_skill_asset_beyond_rule_descriptor
+
+what_v02_supports:
+  - bounded_scope_xbrl_tasks_with_complete_upstream
+  - companion_mapper_verification_sweep_when_data_dependency_present
+  - requirement_derived_standalone_verification_cu
+  - not_impacted_hard_no_change_partial
+  - limited_cross_run_action_stabilization
+
+what_v02_does_not_support:
+  - direct_code_patch_generation
+  - multi_case_generalization_guarantee
+  - complex_cross_system_dependency_chains
+  - large_multi_phase_release_decomposition
+  - dynamic_reconciliation_when_golden_ia_granularity_diverges
+  - organization_wide_L5_claim
+
+core_assumptions:
+  - four_upstream_stages_sufficient_for_planning
+  - RULE_mechanism_adequate_without_skill
+  - evaluator_golden_represents_acceptable_planning_target
+  - conservative_unknown_preferred_over_false_modify

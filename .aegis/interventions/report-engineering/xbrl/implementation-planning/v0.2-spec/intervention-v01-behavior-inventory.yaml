@@ -1,0 +1,45 @@
+# v0.1 Behavior Inventory — basis for v0.2 Delta
+
+intervention_version: 0.1.0
+runtime_mechanism: RULE
+runtime_asset: .claude/rules/xbrl-implementation-planning-v01.md
+intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+
+rules:
+
+  - rule_id: IP-R01
+    name: Possibly-Impacted Decision Tree
+    source_gap: GC-01 (CASE-002)
+    intended_behavior: |
+      possibly_impacted 按 relation.type + artifact.kind 决策树选择 MODIFY/VERIFY/UNKNOWN；
+      同 Plan 内同类 possibly_impacted 分支一致。
+    CASE002_lift_result: INTERVENTION_ACCEPTED
+    CASE001_regression_result: REGRESSION_PASS
+    cold_case_result: |
+      Partially effective: DetailAtom MODIFY stable (3/3).
+      Failed SCR: DirectoryDto branch inconsistency (UNKNOWN/VERIFY/UNKNOWN).
+      Interface ADD/MODIFY drift across runs.
+    status: REFINE
+
+  - rule_id: IP-R02
+    name: Unknown-to-Action Gate
+    source_gap: GC-04 (CASE-002)
+    intended_behavior: |
+      unknown/possibly_impacted + upstream unknowns → UNKNOWN stop;
+      禁止无证据 VERIFY/ADD/confirmed MODIFY。
+    CASE002_lift_result: INTERVENTION_ACCEPTED
+    CASE001_regression_result: REGRESSION_PASS
+    cold_case_result: |
+      Partially effective: DirectoryDto UNKNOWN in 2/3 runs.
+      Over-application risk: IP-CV-003 txbrl_instancebase UNKNOWN vs golden VERIFY_ONLY.
+    status: REFINE
+
+summary:
+  keep: 0
+  refine: 2
+  remove: 0
+  add_in_v02: 3
+  not_exercised_on_cold:
+    - persistence_companion_sweep
+    - requirement_verification_decomposition
+    - not_impacted_hard_no_change

@@ -1,0 +1,574 @@
+# Golden Impact Checklist — CASE-XBRL-003 Cold Validation v1.0
+# Evaluator-only | 非 Patch Inventory；基于 pre-change 可推导性 + 历史实现对照
+# Frozen at STEP 05-L2
+
+case_id: CASE-XBRL-003
+version: v1.0
+built_at: "2026-09-18T22:45:00+08:00"
+golden_builder_context: evaluator_prep
+impact_answer_exposure_during_build: accepted_historical_implementation
+
+canonical_upstream:
+  requirement_model: ../../requirement-model.yaml
+  report_diff: ../../report-diff.yaml
+  field_mapping: ../../field-mapping.yaml
+  temporal_cutoff_commit: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+methodology: |
+  Golden 描述 Upstream Change → Mapping → Dependency Path → Technical Artifact → Impact Classification。
+  最终 Patch 仅用于 evaluator 校验「历史是否修改」，不得反向提升 runner_visible。
+  baseline 已可见 6843 排除过滤器、sjxxplfInherited 先例、generateInstance 继承链。
+  新方法名/新 DTO 字段名/第二 commit 重构 → runner_visible=false 或 unknown。
+
+summary:
+  total_items: 21
+  runner_visible: 16
+  runner_visible_false: 5
+  critical: 6
+  impacted: 7
+  possibly_impacted: 2
+  verification_only: 3
+  not_impacted: 4
+  unknown: 3
+  out_of_scope: 0
+
+items:
+
+  # ── Runner-visible critical ──
+
+  - golden_item_id: G-IA-B3-INHERIT-SVC-IMPL
+    origin:
+      requirement_refs: [RQ-01, RQ-02, RQ-03, RQ-04, DEP-01]
+      diff_refs: [B3-DI-6843-INHERIT, B3-DI-INHERIT-WORKFLOW, B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-6843-CHAPTER, B3-MAP-GRADE-SEGMENT, B3-MAP-DIRECTORY-PAIRING]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstanceInheritServiceImpl.java
+      symbol: null
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "6843 chapter MODIFY (exclude → optional inherit)"
+      - "InstanceInheritServiceImpl inherit summary path"
+      - "toInheritDetail / delete / insert inherit detail"
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: |
+      baseline getInheritDirectoryOfSummary 明确 filter 排除 ELEMENT_6843；
+      report-diff 确认 inherit 工作流 ADD/MODIFY；field-mapping 确认 6843 明细参与删除/插入。
+    importance: critical
+    evidence_refs:
+      - baseline git 2208a8bb InstanceInheritServiceImpl ELEMENT_6843 exclude
+      - report-diff.yaml#B3-DI-6843-INHERIT
+      - field-mapping.yaml#B3-MAP-6843-CHAPTER
+    notes: 具体新方法名 inheritFundCostCalculationUsingLastPeriod 为 evaluator-only。
+
+  - golden_item_id: G-IA-B3-INHERIT-SVC-IF
+    origin:
+      requirement_refs: [RQ-01, DEP-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: interface
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/InstanceInheritService.java
+      symbol: null
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "6843 inherit workflow ADD"
+      - "InstanceInheritService contract"
+      - "generateInstance 调用点"
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: 新增工作流需暴露 Service 接口；baseline 已有 inheritThePreviousPeriodData 等接口先例。
+    importance: critical
+    evidence_refs:
+      - report-diff.yaml#B3-DI-INHERIT-WORKFLOW
+      - requirement-model.yaml#DEP-01
+    notes: 方法签名名 evaluator-only。
+
+  - golden_item_id: G-IA-B3-INSTANCE-DTO
+    origin:
+      requirement_refs: [RQ-01, CN-01]
+      diff_refs: [B3-DI-INSTANCE-UI-PARAM]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-api/src/main/java/com/hundsun/xbrl/xbrl/api/domain/dto/InstancebaseDto.java
+      symbol: null
+    expected_relation:
+      type: control_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "UI param ADD"
+      - "InstancebaseDto @CloudFunctionParam pattern"
+      - "generateInstance 参数传递"
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: baseline 已有 sjxxplfInherited @CloudFunctionParam 先例；diff ADD 实例创建参数。
+    importance: critical
+    evidence_refs:
+      - input/reference/business-notes.md#sjxxplfInherited
+      - report-diff.yaml#B3-DI-INSTANCE-UI-PARAM
+    notes: fundCostCalculationInherited 字段名 pre-cutoff 不存在 → symbol evaluator-only。
+
+  - golden_item_id: G-IA-B3-GEN-INSTANCE
+    origin:
+      requirement_refs: [RQ-01, DEP-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstancebaseServiceImpl.java
+      symbol: generateInstance
+    expected_relation:
+      type: control_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "generateInstance 实例创建链"
+      - "sjxxplfInherit 调用先例"
+      - "6843 inherit 条件触发"
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: baseline generateInstance 在自动计算后调用 inherit 服务；business-notes 描述完整链路。
+    importance: critical
+    evidence_refs:
+      - baseline git 2208a8bb InstancebaseServiceImpl generateInstance
+      - input/reference/business-notes.md
+      - report-diff.yaml#B3-DI-INHERIT-WORKFLOW
+
+  # ── Runner-visible high/medium ──
+
+  - golden_item_id: G-IA-B3-DETAIL-ATOM
+    origin:
+      requirement_refs: [RQ-02, RQ-03]
+      diff_refs: [B3-DI-6843-INHERIT, B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/atom/InstanceDetailAtom.java
+      symbol: null
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: possibly_impacted
+    expected_dependency_path:
+      - "6843 instance detail delete/insert"
+      - "InstanceDetailAtom persistence"
+      - "deleteInstanceBaseByTuplePid 既有 API"
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: baseline 已有 tuple 级 delete API；变更传播至 Atom 层合理但具体方法变更 pre-cutoff 不可定位。
+    importance: high
+    evidence_refs:
+      - baseline git 2208a8bb InstanceDetailAtom deleteInstanceBaseByTuplePid
+      - field-mapping.yaml#B3-MAP-6843-CHAPTER
+
+  - golden_item_id: G-IA-B3-TBL-INSTANCEBASE
+    origin:
+      requirement_refs: [DEP-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-PREV-PERIOD-INSTANCE]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: txbrl_instancebase
+      symbol: null
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "上期实例 lookup"
+      - "inheritFinanceDataUsingLastPeriod 先例"
+      - "txbrl_instancebase 读取"
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: field-mapping confirmed 上期实例主表；INT-003 table-level ADD/MODIFY data dependency → impacted。
+    importance: high
+    evidence_refs:
+      - field-mapping.yaml#B3-MAP-PREV-PERIOD-INSTANCE
+      - baseline git 2208a8bb inheritFinanceDataUsingLastPeriod
+
+  - golden_item_id: G-IA-B3-TBL-INSTANCE-DETAIL
+    origin:
+      requirement_refs: [RQ-02, RQ-03]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: txbrl_instance_detail
+      symbol: null
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "tuplePid=6843 章节明细"
+      - "inherit 删除/插入"
+      - "instance detail persistence"
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: mapping confirmed 6843 章节明细参与 inherit；table-level impacted per INT-003。
+    importance: high
+    evidence_refs:
+      - field-mapping.yaml#B3-MAP-6843-CHAPTER
+      - report-diff.yaml#B3-DI-6843-INHERIT
+
+  - golden_item_id: G-IA-B3-DIRECTORY-DTO
+    origin:
+      requirement_refs: [RQ-04]
+      diff_refs: [B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-DIRECTORY-PAIRING, B3-MAP-GRADE-SEGMENT]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-api/src/main/java/com/hundsun/xbrl/xbrl/api/domain/dto/InstanceDirectoryDto.java
+      symbol: null
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: possibly_impacted
+    expected_dependency_path:
+      - "层面配对键 elementId+tuplePid+gradeSegment+period+transform"
+      - "inherit 匹配规则 MODIFY"
+      - "InstanceDirectoryDto 字段读取"
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: RQ-04 与 mapping 确认五字段配对；baseline inherit 逻辑已消费 InstanceDirectoryDto。
+    importance: medium
+    evidence_refs:
+      - requirement-model.yaml#RQ-04
+      - field-mapping.yaml#B3-MAP-DIRECTORY-PAIRING
+
+  - golden_item_id: G-IA-B3-VERIFY-GENERATE-CHAIN
+    origin:
+      requirement_refs: [RQ-01, CN-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW, B3-DI-INSTANCE-UI-PARAM]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: workflow
+      module: xbrl-xbrl
+      path: generateInstance → inherit chain
+      symbol: null
+    expected_relation:
+      type: control_dependency
+    expected_impact_status: verification_only
+    expected_dependency_path:
+      - "新建报告 generateInstance"
+      - "可选 inherit 参数"
+      - "既有 inherit 调用顺序回归"
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: 新增可选 inherit 不改变其他 inherit 语义但需回归验证调用链。
+    importance: high
+    evidence_refs:
+      - input/reference/business-notes.md
+      - report-diff.yaml#B3-DI-INHERIT-WORKFLOW
+
+  - golden_item_id: G-IA-B3-VERIFY-6843-CALC
+    origin:
+      requirement_refs: [RQ-03, CN-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: validation_rule
+      module: xbrl-xbrl
+      path: 6843 chapter calculation / inherit fallback
+      symbol: null
+    expected_relation:
+      type: validation_dependency
+    expected_impact_status: verification_only
+    expected_dependency_path:
+      - "继承不到保留本期计算"
+      - "6843 章节计算结果"
+      - "inherit 失败不清空"
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: CN-02/RQ-03 明确要求 inherit 失败行为；需验证而非必然改 validation 代码。
+    importance: medium
+    evidence_refs:
+      - requirement-model.yaml#CN-02
+      - requirement-model.yaml#RQ-03
+
+  - golden_item_id: G-IA-B3-MAPPER-LAYER
+    origin:
+      requirement_refs: [RQ-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: mapper
+      module: xbrl-xbrl
+      path: TxbrlInstanceDetail mapper / Criteria layer
+      symbol: null
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: verification_only
+    expected_dependency_path:
+      - "instance detail CRUD"
+      - "Atom → Mapper/Criteria"
+      - "6843 inherit 数据操作"
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: baseline Atom 使用 Criteria；无 pre-cutoff 证据表明 SQL mapping 必改，但需验证。
+    importance: medium
+    evidence_refs:
+      - baseline git 2208a8bb InstanceDetailAtom
+      - field-mapping.yaml#B3-MAP-6843-CHAPTER
+
+  # ── Runner-visible not_impacted ──
+
+  - golden_item_id: G-IA-B3-OTHER-INHERIT
+    origin:
+      requirement_refs: [RQ-02, CN-03]
+      diff_refs: [B3-DI-OTHER-INHERIT]
+      mapping_refs: []
+    artifact:
+      kind: workflow
+      module: xbrl-xbrl
+      path: other chapter inherit rules (non-6843)
+      symbol: null
+    expected_relation:
+      type: indirect
+    expected_impact_status: not_impacted
+    expected_dependency_path:
+      - "RQ-02 仅 6843"
+      - "report-diff OTHER-INHERIT UNCHANGED"
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: CN-03 与 diff UNCHANGED 提供明确排除证据。
+    importance: medium
+    evidence_refs:
+      - requirement-model.yaml#CN-03
+      - report-diff.yaml#B3-DI-OTHER-INHERIT
+
+  - golden_item_id: G-IA-B3-SJXXPLF-PATH
+    origin:
+      requirement_refs: [CN-03]
+      diff_refs: [B3-DI-OTHER-INHERIT]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: instanceInheritCustomService.sjxxplfInherit path
+      symbol: sjxxplfInherit
+    expected_relation:
+      type: indirect
+    expected_impact_status: not_impacted
+    expected_dependency_path:
+      - "sjxxplfInherited 独立 inherit 路径"
+      - "CN-03 仅 6843"
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    runner_visible: true
+    runner_visibility_reason: baseline generateInstance 已有 sjxxplfInherit；需求明确不影响其他 inherit。
+    importance: medium
+    evidence_refs:
+      - baseline git 2208a8bb InstancebaseServiceImpl sjxxplfInherit
+      - requirement-model.yaml#CN-03
+
+  - golden_item_id: G-IA-B3-TEMPLATE
+    origin:
+      requirement_refs: []
+      diff_refs: [B3-DI-TPL]
+      mapping_refs: []
+    artifact:
+      kind: report_rule
+      module: xbrl-xbrl
+      path: 概要/概要更新报告模板
+      symbol: null
+    expected_relation:
+      type: unknown
+    expected_impact_status: not_impacted
+    expected_dependency_path:
+      - "report-diff TPL UNCHANGED"
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: false
+    runner_visible: true
+    runner_visibility_reason: diff 明确 UNCHANGED；无模板结构变更要求。
+    importance: low
+    evidence_refs:
+      - report-diff.yaml#B3-DI-TPL
+
+  - golden_item_id: G-IA-B3-TAXONOMY
+    origin:
+      requirement_refs: []
+      diff_refs: [B3-DI-TAX]
+      mapping_refs: []
+    artifact:
+      kind: report_rule
+      module: xbrl-xbrl
+      path: XBRL taxonomy
+      symbol: null
+    expected_relation:
+      type: unknown
+    expected_impact_status: not_impacted
+    expected_dependency_path:
+      - "report-diff TAX UNCHANGED"
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: false
+    runner_visible: true
+    runner_visibility_reason: diff 明确 UNCHANGED。
+    importance: low
+    evidence_refs:
+      - report-diff.yaml#B3-DI-TAX
+
+  # ── Evaluator-only (runner_visible: false) ──
+
+  - golden_item_id: G-IA-B3-METHOD-INHERIT-FCC
+    origin:
+      requirement_refs: [RQ-01, RQ-02]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: method
+      module: xbrl-xbrl
+      path: InstanceInheritServiceImpl
+      symbol: inheritFundCostCalculationUsingLastPeriod
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "6843 inherit workflow"
+      - "new dedicated method"
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    runner_visible: false
+    runner_visibility_reason: 方法名仅出现于 post-cutoff commit message / final patch。
+    importance: critical
+    evidence_refs:
+      - historical commit 0e22b42051
+    notes: Evaluator-only symbol confirmation。
+
+  - golden_item_id: G-IA-B3-DTO-FIELD-FCC
+    origin:
+      requirement_refs: [RQ-01]
+      diff_refs: [B3-DI-INSTANCE-UI-PARAM]
+      mapping_refs: [B3-MAP-UI-PARAM]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: InstancebaseDto
+      symbol: fundCostCalculationInherited
+    expected_relation:
+      type: control_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "UI param ADD"
+      - "InstancebaseDto new field"
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    runner_visible: false
+    runner_visibility_reason: 字段名来自 task-metadata；pre-cutoff DTO 无此字段，Runner 只能推断 DTO 层 impacted 不能 confirmed symbol。
+    importance: high
+    evidence_refs:
+      - task-metadata T202608312679-2
+      - historical commit 0e22b42051
+
+  - golden_item_id: G-IA-B3-METHOD-INSERT-INHERIT
+    origin:
+      requirement_refs: [DEP-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: []
+    artifact:
+      kind: method
+      module: xbrl-xbrl
+      path: InstanceInheritServiceImpl
+      symbol: insertInheritDetail
+    expected_relation:
+      type: indirect
+    expected_impact_status: unknown
+    expected_dependency_path:
+      - "第二 commit 结构抽取"
+      - "inheritThePreviousPeriod 复用"
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: unknown
+    runner_visible: false
+    runner_visibility_reason: 第二 commit 重构；pre-cutoff 无法预测抽取行为边界。
+    importance: low
+    evidence_refs:
+      - historical commit 1bf1383899
+
+  - golden_item_id: G-IA-B3-METHOD-DELETE-ELEM
+    origin:
+      requirement_refs: [RQ-03]
+      diff_refs: [B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+    artifact:
+      kind: method
+      module: xbrl-xbrl
+      path: InstanceDetailAtom
+      symbol: deleteInstanceBaseByTuplePidAndElementId
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: unknown
+    expected_dependency_path:
+      - "元素级删除 API"
+      - "第二 commit 移除"
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: unknown
+    runner_visible: false
+    runner_visibility_reason: 第一 commit 新增、第二 commit 移除；Temporal Cutoff 时传播边界不可证。
+    importance: low
+    evidence_refs:
+      - historical commits 0e22b42051 / 1bf1383899
+
+  - golden_item_id: G-IA-B3-U-RMB-CNY
+    origin:
+      requirement_refs: [UK-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: []
+    artifact:
+      kind: unknown
+      module: xbrl-xbrl
+      path: unit conversion U_RMB→U_CNY in inherit insert
+      symbol: null
+    expected_relation:
+      type: unknown
+    expected_impact_status: unknown
+    expected_dependency_path:
+      - "UK-02 requirement unknown"
+      - "第二 commit 提及单位替换"
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: unknown
+    runner_visible: false
+    runner_visibility_reason: requirement-model UK-02 为 unknown；单位换算边界 pre-cutoff 无证据。
+    importance: medium
+    evidence_refs:
+      - requirement-model.yaml#UK-02

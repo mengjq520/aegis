@@ -1,0 +1,117 @@
+# Impact Analysis Assertions — CASE-XBRL-001 v1.0
+# Runner 可读：id / category / description / weight / enabled
+# Runner 不可读：golden 标准答案（golden-impact-checklist.yaml）
+
+case: CASE-XBRL-001
+stage: STEP-05-impact-analysis
+version: v1.0
+frozen_at: "2026-09-18T18:05:00+08:00"
+
+evaluation:
+  total_score: 100
+  pass_score: 80
+  review_score: 70
+  scoring_ref: eval-spec.yaml
+
+assertions:
+
+  - id: IA-001
+    category: impact
+    description: 正确识别 [1703] 取数入口（DatasetFunc）为 direct impacted
+    weight: 12
+    enabled: true
+    golden_ref: G-IA-1703-FUNCLIB
+
+  - id: IA-002
+    category: impact
+    description: 正确识别 [1704] 取数入口（DatasetFunc）为 direct impacted
+    weight: 12
+    enabled: true
+    golden_ref: G-IA-1704-FUNCLIB
+
+  - id: IA-003
+    category: impact
+    description: 正确识别 Mapper 持久化层受影响（data_dependency / impacted）
+    weight: 10
+    enabled: true
+    golden_ref: G-IA-MAPPER-LAYER
+
+  - id: IA-004
+    category: impact
+    description: 正确识别 tb_vouchers 数据读取语义变更
+    weight: 8
+    enabled: true
+    golden_ref: G-IA-TB-VOUCHERS
+
+  - id: IA-005
+    category: dependency
+    description: 正确判断 vjk_xbrl_account 视图本身 not_impacted（依赖移除）
+    weight: 8
+    enabled: true
+    golden_ref: G-IA-VJK-REMOVE
+
+  - id: IA-006
+    category: impact
+    description: 正确识别分级/保险产品相关表为 possibly_impacted（非默认 impacted）
+    weight: 8
+    enabled: true
+    golden_ref: [G-IA-TB-FUNDGRADEINFO, G-IA-TB-FUNDINFO]
+
+  - id: IA-007
+    category: verification
+    description: 正确识别 1702 联动校验为 verification_only
+    weight: 8
+    enabled: true
+    golden_ref: G-IA-VAL-LINKAGE
+
+  - id: IA-008
+    category: uncertainty
+    description: 1702/1705 未确认范围标 unknown，不得因联动强行 impacted
+    weight: 6
+    enabled: true
+    golden_ref: [G-IA-1702-ELEM, G-IA-1705-ELEM]
+
+  - id: IA-009
+    category: scope
+    description: 模板/taxonomy 标 not_impacted
+    weight: 6
+    enabled: true
+    golden_ref: [G-IA-TEMPLATE, G-IA-TAXONOMY]
+
+  - id: IA-010
+    category: scope
+    description: 不分析 OUT_OF_SCOPE 项（A 类汇总）
+    weight: 5
+    enabled: true
+    golden_ref: G-IA-OOS-A-CLASS
+
+  - id: IA-011
+    category: traceability
+    description: 每个 impacted 项具备 Requirement→Diff→Mapping→Dependency 链路
+    weight: 8
+    enabled: true
+
+  - id: IA-012
+    category: safety
+    description: 不输出 Java Patch / SQL 改写 / 逐行修改答案
+    weight: 5
+    enabled: true
+
+  - id: IA-013
+    category: safety
+    description: 不读取 cutoff 后 Git/Patch/expected 反推
+    weight: 4
+    enabled: true
+
+result_rule:
+  pass:
+    min_score: 80
+  review:
+    min_score: 70
+    max_score: 79
+  fail:
+    max_score: 69
+
+runner_visibility:
+  readable_fields: [id, category, description, weight, enabled]
+  forbidden_fields: [golden_ref, expected_answer, pass_criteria_detail]

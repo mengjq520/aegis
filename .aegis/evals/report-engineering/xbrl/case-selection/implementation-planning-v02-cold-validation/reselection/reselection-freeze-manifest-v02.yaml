@@ -1,0 +1,27 @@
+# Reselection Freeze Manifest — STEP 06-U2
+
+manifest_id: IP-V02-COLD-RESELECTION-FREEZE-v1
+reselected_at: "2026-09-21T08:58:00+08:00"
+
+intervention_version: 0.2.0
+intervention_runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+
+original_selection_policy_hash: 815f306b96b0fb2c9fac49e0f1d85f2e438855fd3ddcd99dd7e4d1ba4da0356d
+selection_policy_drift: false
+
+expanded_pool_hash: fd79cdde685404d549449b43e2f1ea0a8dbdc0da1acdb1425a506f411d91209c
+expanded_pool_freeze_hash: fd79cdde685404d549449b43e2f1ea0a8dbdc0da1acdb1425a506f411d91209c
+
+eligibility_matrix_hash: 563c5bad5b28c12d160601967acd5124f125d4da0b61d72f2138a3730db0bfba
+eligible_set_hash: a0d8daa126304d9f78c947aa1e661f151e70711cc3f0f82031a67a9833f1ca0b
+ranking_hash: ed57d58b16100cc4f15f9d6ed200c2765b423e6d6736145121ccba2e91d34e1a
+reselection_result_hash: 16744d37364ce4557e4fcf76ac93394a1e937394efe05af214a668e138433b92
+
+selected_case: CASE-XBRL-009
+selected_case_seal_hash: 187cd77ffebafda98551243c8c923642fe711f57dcc86dcf4cc9cd81d37d0ba3
+case_registry_update_ref: case-registry.yaml#CASE-XBRL-009
+
+selection_round: 2
+step_status: UPSTREAM_PREPARATION_REQUIRED
+ready: true
+next: PREPARE_SELECTED_IMPLEMENTATION_PLANNING_INTERVENTION_V02_COLD_VALIDATION_UPSTREAM

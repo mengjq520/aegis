@@ -161,6 +161,8 @@ fi
 # === LOW RISK: 框架资产 + 文档 → 直接放行 ===
 # 源仓根与 .claude 部署副本都算框架路径，避免源仓同步后把 workflows/hooks 误判为业务文件。
 case "$FILE" in
+  "$ROOT"/.dev-cli/*)
+    exit 0 ;;
   "$FRAMEWORK_DIR"/agents/*|"$FRAMEWORK_DIR"/skills/*|"$FRAMEWORK_DIR"/hooks/*|\
   "$FRAMEWORK_DIR"/workflows/*|"$FRAMEWORK_DIR"/rules/*|"$FRAMEWORK_DIR"/commands/*|\
   "$FRAMEWORK_DIR"/.aegis/*|\

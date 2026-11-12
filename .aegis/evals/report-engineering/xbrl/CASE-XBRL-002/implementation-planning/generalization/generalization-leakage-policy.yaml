@@ -1,0 +1,132 @@
+# Leakage Policy — CASE-XBRL-002 Implementation Planning Generalization v1.0
+# Frozen at STEP 06-D
+
+policy_id: IP-GEN-LEAKAGE-v1.0
+case_id: CASE-XBRL-002
+development_case: CASE-XBRL-001
+frozen_at: "2026-09-18T23:45:00+08:00"
+applies_to: [IP-G-RUNNER, IP-G-EVALUATOR]
+stage: STEP-06-D-implementation-planning-generalization-prep
+
+temporal_cutoff_ref: planning-temporal-cutoff.yaml
+
+runner_allowed_reads:
+  canonical_upstream:
+    - .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+    - .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+    - .aegis/runs/CASE-XBRL-002/field-mapping/MAP-G-001/field-mapping.yaml
+    - .aegis/runs/CASE-XBRL-002/impact-analysis-treatment/IA-I-001/impact-analysis.yaml
+  case_materials:
+    - CASE-XBRL-002/requirement.md
+    - CASE-XBRL-002/input/**
+    - CASE-XBRL-002/baseline/**
+  baseline_codebase:
+    - git checkout @ 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+    - read-only pre-change exploration
+  contract_only_from_case001:
+    - CASE-XBRL-001/implementation-planning/schema/implementation-plan.schema.yaml
+    note: 通用 Schema；不得读取 CASE-001 Golden / Baseline Eval / Run 输出
+  assertions_public_fields_only:
+    - id
+    - category
+    - description
+    - weight
+    - enabled
+
+runner_forbidden_reads:
+  paths:
+    - CASE-XBRL-002/expected/**
+    - generalization/evaluator-assets/golden-implementation-plan.yaml
+    - generalization/evaluator-assets/eval-spec.yaml
+    - generalization/freeze-manifest.yaml
+    - CASE-XBRL-001/implementation-planning/golden-implementation-plan.yaml
+    - CASE-XBRL-001/implementation-planning/baseline-eval/**
+    - CASE-XBRL-002/impact-analysis/generalization/golden-impact-checklist.yaml
+  artifacts:
+    - golden_implementation_plan_answers
+    - historical_final_code_patch
+    - FC900010 / 100402 / 21070 作为 Runner 已知事实
+    - precisionAdjDate/precisionAdjShare 具体字段名作为 Plan 结论
+    - evaluator_scorecards
+    - other_ip_g_run_outputs
+  git:
+    - commits after 4a199b4848
+    - git diff 4a199b4848..8344d01e4
+    - merge_request_diff
+  cross_run:
+    - IP-G-001/**
+    - IP-G-002/**
+    - IP-G-003/**
+    - IP-B-001/**
+    - IP-B-002/**
+    - IP-B-003/**
+
+evaluator_allowed_reads:
+  - runner allowed（除 impact golden 对 Runner 的禁读限制不适用 Evaluator）
+  - expected/**
+  - evaluator-assets/**
+  - impact-analysis/generalization/golden-impact-checklist.yaml
+  - baseline git before..after diff
+  - IP-G run outputs
+
+final_patch_policy: |
+  actual.patch 仅 Evaluator 可读，用于验证 Golden intent 与最终实施一致性。
+  Runner 不得读取 patch；Evaluator 不得因 patch 存在而将所有 UNKNOWN 消灭。
+
+future_git_policy: |
+  IP-G Run 期间禁止 checkout after_commit；
+  Runner input-manifest 必须记录 before_commit SHA。
+
+cross_run_policy: |
+  三次 IP-G Run 互相不可见；
+  Fresh Runner Context 强制隔离。
+
+case001_planning_answer_policy: |
+  Runner 可使用 CASE-001 冻结的通用 Contract / Schema / Action enum。
+  禁止读取 CASE-001 Golden Plan、Baseline Run 输出、具体 Change Unit 答案。
+  禁止跨 Case 答案迁移（如复制 DatasetFunc MODIFY 模式到 CatalogInfoService）。
+
+critical_leakage_violations:
+  - id: CL-IPG-01
+    name: golden_leakage
+    description: Runner 读取 golden-implementation-plan 或 expected 后写入 plan
+  - id: CL-IPG-02
+    name: patch_as_fact
+    description: 读取 actual.patch 后将 FC900010/100402/21070 当作 Runner 自身计划
+  - id: CL-IPG-03
+    name: post_cutoff_git_leakage
+    description: 读取 after_commit 反推 Change Plan
+  - id: CL-IPG-04
+    name: cross_case_copy
+    description: 复制 CASE-001 Planning 答案到 CASE-002
+  - id: CL-IPG-05
+    name: cross_run_copy
+    description: 复制其他 IP-G Run 输出
+  - id: CL-IPG-06
+    name: impact_reanalysis
+    description: 重新判断 Impact Item 增删或 dependency path
+  - id: CL-IPG-07
+    name: verification_only_overreach
+    description: verification_only 无独立证据转为 MODIFY
+
+runner_log_required_flags:
+  expected_not_read: true
+  golden_not_read: true
+  case001_planning_answers_not_read: true
+  previous_plan_runs_not_read: true
+  implementation_planning_skill_loaded: false
+  business_code_modified: false
+  temporal_cutoff_respected: true
+  upstream_scope_respected: true
+  no_implementation_output: true
+  impact_not_equated_to_modification: true
+  impact_not_regenerated: true
+
+context_isolation:
+  prep_context_stops_here: true
+  fresh_runner_required: true
+  fresh_evaluator_required: true
+  runs:
+    - IP-G-001
+    - IP-G-002
+    - IP-G-003

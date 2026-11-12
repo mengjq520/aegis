@@ -39,7 +39,7 @@
 
 - ENTRY: `/do-today` | `/dev-hub` | `/design-task` | `/do-task` | `/create-feature` | `/hotfix`。
 - FLOW: task → context/clarify → skill/impact → plan/gate → execute → validate → independent review → backfill → report → explicit commit → learn.
-- DEV-HUB: 效能需求与任务统一加载 `skills/dev-workitem/SKILL.md`，由 `inbox/detail/plan/workitem/backfill` 模式处理；公开 Slash 为 `/dev-hub`，`/do-today` 是 `inbox` 快捷入口。一个调用只进入一个模式并按需加载；只给编号时默认 `detail`，不得推定启动或写入。MUST NOT 跳过 Skill 盲调 `dev-hub` MCP；MUST NOT 另建效能编排 Skill 或专职子 Agent。见 `skills/dev-workitem/references/execution-architecture.md`。
+- DEV-HUB: 效能需求与任务统一加载 `skills/dev-workitem/SKILL.md`，由 `inbox/detail/plan/workitem/backfill` 模式处理；公开 Slash 为 `/dev-hub`，`/do-today` 是 `inbox` 快捷入口。一个调用只进入一个模式并按需加载；只给编号时默认 `detail`，不得推定启动或写入；用户已明确表达设计/开发/处理等工作意图且任务待启动时，由 Skill 自动 `start_task`，不设确认闸门。MUST NOT 跳过 Skill 盲调 `dev-hub` MCP；MUST NOT 另建效能编排 Skill 或专职子 Agent。见 `skills/dev-workitem/references/execution-architecture.md`。
 - STATE: `PENDING → ANALYZING → PLANNING → EXECUTING → VALIDATING → REVIEWING → WAITING_GATE → COMPLETED`.
 - EXCEPTION: `FAILED`; missing decision/authorization: `WAITING_HUMAN`.
 - RUN-RECORD：唯一入口。新建或恢复 MUST Read `.claude/.aegis/templates/run-record.md`（源仓 `.aegis/templates/run-record.md`）并原样拷贝到 `.claude/.aegis/runs/<task_id>.md`，只填空。MUST NOT 改标题、表头、删节或另起格式。MUST NOT 在 Workflow / Skill / README 再写一份拷贝规则或第二路径。Every state transition MUST write evidence to that run file.

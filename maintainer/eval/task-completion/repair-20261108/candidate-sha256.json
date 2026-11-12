@@ -1,0 +1,10 @@
+{
+  "SKILL.md": "9bd8353fd8d9805770f67c3950426aca1b9249ce6d4a7464947b943684b0611c",
+  "references/platform-completion-adapter-contract.md": "7294f81b7612201136fd8e14e0f12aafa75350fa1c5e182fad5f72769893d265",
+  "references/mcp-workload.md": "acc14c72c67c2fc1a4e4640a2909993c7a94f8fd03dba5fdcd4ba00631d90eb6",
+  "checks/task-completion-checker.md": "dfa5200fd6c18bb45ad59b236f876c8c5feb4d5e3f703dca053a68279c5d58f0",
+  "examples/task-completion-input.example.json": "62afbf2beecfe37c4a7a88dab9ee00b7192fcf582e0c5b16e870458925c12b70",
+  "scripts/create_task.py": "7bee6a51772cd96ae1ef34d2d8ae83da1ee7ff6131d2742850d4c6e85b117b03",
+  "scripts/submit_workload.py": "2f5d653cacdff515723f8e494433bde193908c87c50cc9fe49f36f6e8f554f93",
+  "scripts/finish_task.py": "54dd99aab20c92be5e4f9b40900d2ca12dd9f45c3d99f8af0f22f2d8ccc09432"
+}

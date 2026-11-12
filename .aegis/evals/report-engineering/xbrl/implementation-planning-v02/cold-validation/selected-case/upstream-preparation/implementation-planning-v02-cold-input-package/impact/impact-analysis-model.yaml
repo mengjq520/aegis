@@ -1,0 +1,111 @@
+# Impact Analysis Model — CASE-XBRL-009 Cold Validation Upstream — STEP 06-V
+
+case_id: CASE-XBRL-009
+impact_id: IA-C009-V01
+status: accepted
+version: v1.0
+prepared_at: "2026-09-21T09:05:00+08:00"
+stage: STEP-06V-upstream-preparation
+upstream_capability: xbrl-impact-analysis
+case_role: independent_cold_validation
+
+upstream:
+  requirement_model_ref: REQ-C009-V01
+  report_diff_ref: DIFF-C009-V01
+  field_mapping_ref: MAP-C009-V01
+
+planning_temporal_cutoff: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+
+impact_items:
+
+  - impact_id: IMP-C009-001
+    origin:
+      requirement_refs: [RQ-01, CP-01]
+      diff_refs: [C009-DI-DATASET-PARAM-SUBSTITUTION]
+      mapping_refs: [C009-MAP-PARAM-TOKEN-PATTERN]
+    affected_artifact:
+      kind: utility_class
+      module: xbrl-financeindex
+      path: xbrl-financeindex/xbrl-financeindex-service/src/main/java/com/hundsun/xbrl/financeindex/utils/ReplaceUtil.java
+      symbol: replaceDataSetParam
+    impact_type: behavioral_substitution_defect
+    evidence: |
+      baseline 存在 replaceDataSetParam 方法，以 (@\\w+) 正则顺序匹配并替换表达式中的
+      @-token；需求描述 @ISETFLINKED/@ISETF 前缀重叠导致误替换，传播至该替换路径。
+    confidence: high
+    dependency:
+      - calculation_expression_evaluation_pipeline
+      - dataset_input_param_map
+    unknown_boundary:
+      - 是否还有其他 @-token 存在类似前缀重叠风险（除 ISETF/ISETFLINKED 外）
+    evidence_refs: [I-E-001, I-E-002]
+
+  - impact_id: IMP-C009-002
+    origin:
+      requirement_refs: [RQ-01]
+      diff_refs: [C009-DI-DATASET-PARAM-SUBSTITUTION]
+      mapping_refs: [C009-MAP-ISETF-TOKEN, C009-MAP-ISETFLINKED-TOKEN]
+    affected_artifact:
+      kind: utility_class
+      module: xbrl-financeindex
+      path: xbrl-financeindex/xbrl-financeindex-service/src/main/java/com/hundsun/xbrl/financeindex/utils/ReplaceUtil.java
+      symbol: replaceDataSetVars
+    impact_type: related_substitution_pathway
+    evidence: |
+      baseline 同文件存在 replaceDataSetVars 数据集变量替换路径；
+      与 replaceDataSetParam 同属数据集入参替换子系统，可能受 token 识别语义影响。
+    confidence: medium
+    dependency:
+      - replaceDataSetParam
+    unknown_boundary:
+      - replaceDataSetVars 是否独立受影响或仅为关联路径
+    evidence_refs: [I-E-001]
+
+  - impact_id: IMP-C009-003
+    origin:
+      requirement_refs: [RQ-01]
+      mapping_refs: [C009-MAP-ISETF-TOKEN, C009-MAP-ISETFLINKED-TOKEN]
+    affected_artifact:
+      kind: data_attribute
+      module: xbrl-report
+      path: tb_fund_assistant.ISETF / tb_fund_assistant.ISETFLINKED
+      symbol: null
+    impact_type: upstream_data_binding
+    evidence: |
+      @ISETF / @ISETFLINKED token 映射至基金辅助信息表字段；
+      替换逻辑错误将导致绑定值在计算表达式中传递错误。
+    confidence: high
+    dependency:
+      - fund_assistant_configuration
+    unknown_boundary: []
+    evidence_refs: [I-E-003]
+
+evidence_refs:
+  - id: I-E-001
+    source: baseline_git_artifact
+    timestamp: "2026-09-04T15:39:12+08:00"
+    owner: xbrl-financeindex
+    access_path: "git show c2ede460ba:.../ReplaceUtil.java"
+    hash: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+  - id: I-E-002
+    source: requirement_model
+    timestamp: "2026-09-21T09:05:00+08:00"
+    owner: STEP-06V
+    access_path: requirement-model.yaml#CP-01
+    hash: 67cd48d2dab2503d3dd5e931fd721be440770c970995c21fa5a1a6acf506ddea
+  - id: I-E-003
+    source: baseline_schema_mapper
+    timestamp: "2026-09-04T15:39:12+08:00"
+    owner: xbrl-report
+    access_path: TbFundAssistantMapper.xml ISETF/ISETFLINKED
+    hash: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+
+temporal_validation:
+  created_before_cutoff: true
+  post_cutoff_evidence_excluded: true
+
+planning_action_excluded: true
+planning_contamination_check:
+  modify_hints: false
+  verify_hints: false
+  ordering_hints: false

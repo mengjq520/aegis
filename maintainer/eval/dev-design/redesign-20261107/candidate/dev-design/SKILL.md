@@ -1,0 +1,99 @@
+---
+name: dev-design
+type: skill
+description: >
+  编写软件架构设计、概要设计、详细设计，或整理已有设计成果。
+  触发：架构方案、模块与业务流程设计、接口与数据详细设计、设计说明书、设计成果汇总。
+  只给效能编号时先由工作项能力取得事实；本 Skill 不查询任务状态或回填平台。
+version: 3.0.0
+status: draft
+responsibility: 将需求与工程约束转换为可实施、可追溯的软件设计成果
+risk: low
+triggers:
+  - 架构设计
+  - 概要设计
+  - 详细设计
+  - 设计说明书
+  - 整理设计成果
+inputs:
+  - name: mode
+    required: false
+    description: architecture、overview、detailed 或 delivery；缺省按明确意图路由
+  - name: requirement
+    required: false
+    description: 需求背景、描述、范围与验收标准；设计模式必需，可提供可读取文件
+  - name: context
+    required: false
+    description: 已取得的现状证据、技术约束、上游设计或规范化任务事实，不重复查询
+  - name: artifacts
+    required: false
+    description: delivery 必需，待整理成果的路径、版本及已知审查结论
+  - name: output_path
+    required: false
+    description: 指定成果路径；缺省使用工作区 workflow_artifacts/design/<mode>/，重名时另建版本
+  - name: document_template
+    required: false
+    description: 用户指定的设计文件模板；未提供时使用包内模板
+outputs:
+  - name: design_result
+    format: both
+    description: 设计文件、验证结论、证据来源、待确认项与成果路径
+boundaries:
+  - 一次调用只进入一种模式，不自动继续其他设计阶段或平台交付
+  - 只生成本地设计成果，不修改业务代码、不执行数据库变更、不启动或回填任务
+  - 既有事实须有来源；拟新增内容明确标记为提案，关键未知项不能靠推测补齐
+  - 设计自检不代表独立审查或人工批准；保留原成果，不覆盖已批准版本
+failure_codes:
+  - code: AMBIGUOUS_MODE
+    meaning: 无法唯一确定设计模式，或显式模式与明确请求冲突
+  - code: MISSING_INPUT
+    meaning: 缺少当前模式所需需求或设计成果
+  - code: SOURCE_UNAVAILABLE
+    meaning: 指定来源不可读取
+  - code: BLOCKED_DECISION
+    meaning: 关键范围、规则或约束未决，无法形成可实施设计
+  - code: INCONSISTENT_DESIGN
+    meaning: 设计与需求、工程事实或上游约束存在未解决冲突
+  - code: OUTPUT_UNAVAILABLE
+    meaning: 无法写入成果，或缺少所需格式的生成与验证能力
+gates:
+  - none
+---
+
+# 软件设计
+
+先确定设计意图，再读取该模式材料。平台编号不是设计模式，也不是生成事实的依据。
+
+## 模式路由
+
+| 用户意图 | 模式 | 首次只读文件 | 完成条件 |
+| --- | --- | --- | --- |
+| 系统边界、技术选型、数据流、部署与容量架构 | `architecture` | [architecture.md](references/architecture.md) | 形成有依据的边界、方案决策及风险 |
+| 功能拆分、模块、业务流程、领域与接口概要 | `overview` | [overview.md](references/overview.md) | 需求可追溯到模块、流程与接口 |
+| 工程变更、接口字段、数据结构、事务与实现逻辑 | `detailed` | [detailed.md](references/detailed.md) | 说明实现位置、处理逻辑及验证方式 |
+| 汇总已有设计、统一术语、编排设计说明书 | `delivery` | [delivery.md](references/delivery.md) | 返回本地文件与一致性检查结果 |
+
+路由规则：
+
+1. 合法显式 `mode` 优先；用户只明确一种设计意图时可直接推定，无需补填参数。
+2. 模式非法、意图不明或显式模式与明确请求冲突时，返回 `AMBIGUOUS_MODE` 并询问；不凭需求正文中的关键词切换模式。
+3. 同时要求多种模式时，只执行有明确先后顺序的第一项；没有顺序则询问，不自行串联整个生命周期。
+4. 只有平台编号时，返回 `MISSING_INPUT`，由调用方取得规范化需求事实；不调用平台写工具。
+5. 旧 `designType` 可按 `ARCHITECTURE/OVERVIEW/DETAILED/DELIVERY` 映射；与 `mode` 冲突时停止。
+
+## 按需加载
+
+- 只读选定模式的首次文件；形成成果时再读 [设计模板](template/design.md)。
+- `context` 已包含的事实直接复用；仅对缺口读取原始资料，保留来源。
+- 用户提供正式模板时优先遵循它，并补齐当前模式的必要内容。
+- 不预读其他模式；`delivery` 读取实际成果，不加载其他模式的执行指南。
+
+## 共用执行与返回
+
+1. 从背景、描述和范围整理需求及 `AC-n`；区分已验证事实、用户输入、设计假设与未决事项。
+2. 按当前模式完成设计，只展开与本次范围相关的内容；缺少非关键资料可形成标明假设的草案，关键未决项返回 `BLOCKED_DECISION`。
+3. 将编号需求/AC 映射到设计章节及建议验证方式；核对来源、上下游一致性、异常路径与可实施性。
+4. 将完整正文写入 `output_path`，大型图表或结构化定义按需附加，不强制为每章建立文件。写入前检查已有内容，重名时保留原版本。
+5. 返回 `mode`、`result`（`ready_for_review`、`draft` 或 `blocked`）、`artifact_paths`、`validation_summary`、`open_issues`；阻断时附 `failure_code`。`ready_for_review` 仅表示本次自检通过。
+
+任务生命周期、审批与平台回填由调用方处理。本地成果生成不代表平台交付完成。

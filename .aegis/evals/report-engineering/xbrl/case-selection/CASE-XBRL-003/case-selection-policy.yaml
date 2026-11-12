@@ -1,0 +1,72 @@
+# CASE-XBRL-003 Selection Policy — Frozen BEFORE candidate scoring
+# STEP 05-L0 | Selection Agent must not read final Impact answers
+
+policy_id: CASE-003-SELECTION-POLICY-v1.0
+frozen_at: "2026-09-18T22:15:00+08:00"
+selection_purpose: independent_cold_validation
+
+selection_pool_definition: |
+  真实历史 XBRL Report Engineering 需求，来源：
+  - xbrl-report / XBRL-BUSAREA Git commit 元数据（T2026* 任务号）
+  - 既有 CASE_CANDIDATES.md 初筛列表
+  - 2026-09-18 Git log 扫描（report-engineering 相关任务）
+  排除已登记 CASE-XBRL-001 / CASE-XBRL-002 所用任务。
+
+selection_time_cutoff: "2026-09-18T22:15:00+08:00"
+
+inclusion_criteria:
+  - real_historical_xbrl_requirement
+  - accepted_result_or_confirmable_human_result
+  - pre_change_baseline_determinable
+  - temporal_cutoff_determinable
+  - sufficient_requirement_evidence
+  - report_or_element_change_semantics_formable
+  - field_mapping_semantics_formable
+  - technical_impact_verifiable_by_evaluator
+  - not_used_in_intervention_v01_design
+  - not_variant_of_case_001_or_002
+
+exclusion_criteria:
+  - EX-01: used_in_intervention_v01_design
+  - EX-02: case_specific_in_skill_or_checklist
+  - EX-03: no_reliable_accepted_result
+  - EX-04: no_pre_change_baseline
+  - EX-05: no_temporal_cutoff
+  - EX-06: patch_only_no_pre_change_evidence
+  - EX-07: not_xbrl_report_engineering
+  - EX-08: same_requirement_as_case_001_or_002
+  - EX-09: synthetic_benchmark
+  - EX-10: used_for_impact_runner_debug
+
+ranking_dimensions:
+  A: Reality / Authenticity          # weight 20
+  B: Independent from Intervention   # weight 20
+  C: Golden Reliability              # weight 20
+  D: Temporal Reconstructability      # weight 15
+  E: Input Completeness              # weight 10
+  F: Representativeness              # weight 10
+  G: Evaluability                    # weight  5
+
+selection_method: ranked_score
+tie_break_rule: |
+  1. 更高 Total Score
+  2. 若并列：selection_time_cutoff 之前进入候选池的 candidate_id 字典序最小
+  3. 若仍并列：deterministic_random seed=Aegis-XBRL-Impact-003
+
+selection_bias_guardrails:
+  - no_intervention_fit_scoring
+  - no_expected_ai_success_probability
+  - no_easiest_class_mapper_selection
+  - no_post_hoc_policy_change
+  - no_final_impact_answer_review_before_selection
+
+case_answer_not_used_for_selection: true
+intervention_fit_not_used_for_selection: true
+
+minimum_quality_gate:
+  total_score_min: 85
+  reality: PASS
+  independence: PASS
+  golden_reliability_pct_min: 80
+  temporal_cutoff: CLEAR
+  contamination: NONE

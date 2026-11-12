@@ -1,0 +1,68 @@
+# Intervention Lift Decision — CASE-XBRL-002 STEP 06-I
+
+decision_id: IP-INTERVENTION-LIFT-DECISION-v1
+case_id: CASE-XBRL-002
+case_role: planning_development_case
+evaluated_at: "2026-09-20T11:28:00+08:00"
+
+intervention_version: 0.1.0
+intervention_id: xbrl-implementation-planning-intervention-v0.1
+runtime_mechanism: RULE
+intervention_status: EXPERIMENTAL
+
+decision: INTERVENTION_ACCEPTED
+experiment_valid: true
+
+control_average: 95.0
+treatment_average: 100.0
+score_lift: 5.0
+
+target_gap_count: 2
+closed_gap_count: 2
+partially_closed_gap_count: 0
+not_closed_gap_count: 0
+worsened_gap_count: 0
+
+regression_count: 0
+critical_regression_count: 0
+high_regression_count: 0
+medium_regression_count: 0
+new_error_count: 0
+
+stable_but_wrong_control: 0
+stable_but_wrong_treatment: 0
+
+case_specific_leakage: false
+over_correction_detected: false
+unknown_inflation_detected: false
+verify_only_inflation_detected: false
+modification_suppression_detected: false
+ordering_suppression_detected: false
+verification_inflation_detected: false
+
+correct_preservation_diagnostic:
+  CPR: 1.000
+  frozen_metric: false
+  note: 14/14 control-all-correct items preserved in treatment
+
+runtime_mechanism_effective: true
+skill_candidate_effective: false
+planning_skill_required_final: false
+
+case001_regression_allowed: true
+cold_validation_allowed: false
+
+recommended_next_action: RUN_IMPLEMENTATION_PLANNING_INTERVENTION_REGRESSION_CASE_001
+
+rationale: |
+  Experiment Valid；唯一变量 intervention_v0.1。
+  GC-01/GC-04 两个 Approved Capability Gap 全部 CLOSED。
+  SCR 66.7%→100%；P03 target failures 7→0；P12 1→0。
+  7 IMPROVED、0 REGRESSED、14 UNCHANGED_CORRECT。
+  无 Over-correction、无 Unknown/VERIFY 假提升、无 Ordering 抑制。
+  Treatment 仅在 CASE-XBRL-002 development case 证明有效；
+  须 CASE-001 Negative Regression 后方可讨论 Cold Validation。
+
+acceptance_scope_limit: |
+  INTERVENTION_ACCEPTED 仅表示 v0.1 在 CASE-XBRL-002 上修复有效。
+  未证明跨 Case 泛化；未正式发布 Rule/Skill。

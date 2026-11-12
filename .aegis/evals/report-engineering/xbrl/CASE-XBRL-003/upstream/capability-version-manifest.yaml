@@ -1,0 +1,42 @@
+recorded_at: "2026-09-18T22:36:00+08:00"
+case_id: CASE-XBRL-003
+notes: 不得假定版本号；自项目 Registry / Release Record 读取
+
+requirement_understanding:
+  capability_id: xbrl-requirement-understanding
+  capability_version: v1.0.0
+  release_status: released (CASE-001 v0.2 regression)
+  skill_required: true
+  eval_spec_ref: CASE-XBRL-001/skill-lift-eval
+  schema_hash: null
+  prompt_hash: null
+  skill_hash: null
+
+report_element_diff:
+  capability_id: xbrl-report-element-diff
+  capability_version: v1.0.0
+  release_status: released (skill_required=false)
+  skill_required: false
+  implementation_mode: model_plus_contract
+  eval_spec_ref: CASE-XBRL-001/report-diff/baseline-eval
+  schema_hash: null
+  prompt_hash: null
+  skill_hash: null
+
+field_mapping:
+  capability_id: xbrl-field-mapping
+  capability_version: v1.0.0
+  release_record: capabilities/xbrl-field-mapping-v1.0.0.yaml
+  release_status: released_for_xbrl_pilot
+  skill_required: false
+  eval_spec_ref: CASE-XBRL-001/field-mapping/eval-spec.yaml
+  schema_path: CASE-XBRL-001/field-mapping/field-mapping.schema.yaml
+  schema_hash: 7f27918f94e2109ecc1d5a16c5cf9cc4f39b4da594d9232846ca740f36e5f250
+  prompt_hash: null
+  skill_hash: null
+
+impact_analysis:
+  capability_id: xbrl-impact-analysis
+  capability_version: v0.1.0
+  modified_in_this_stage: false
+  skill_hash: 633cf0aed24864974a9b2bbc2f3466e0796e079b7b7542c5d414659408af768d

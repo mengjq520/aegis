@@ -1,0 +1,35 @@
+flowchart LR
+  subgraph WEB["XBRL-WEB"]
+    MAIN["xbrl-web 主门户"]
+    CMPUI["xbrl-web-moduleapp 比对"]
+  end
+
+  subgraph GSV["GSV /xbrl/{svc}/v/{method}"]
+    S_XBRL["xbrl"]
+    S_REP["reportservice"]
+    S_VAL["xbrl-validate"]
+    S_ETL["etl"]
+    S_SM["systemmanagement"]
+    S_FIN["financeindex"]
+    S_CMP["compare"]
+  end
+
+  subgraph BACK["后端模块"]
+    M_XBRL["xbrl-xbrl"]
+    M_REP["xbrl-report"]
+    M_VAL["xbrl-validate"]
+    M_ETL["xbrl-etl"]
+    M_SM["xbrl-systemmanagement"]
+    M_FIN["xbrl-financeindex"]
+    M_CMP["xbrl-compare"]
+  end
+
+  MAIN --> S_XBRL --> M_XBRL
+  MAIN --> S_REP --> M_REP
+  MAIN --> S_VAL --> M_VAL
+  MAIN --> S_ETL --> M_ETL
+  MAIN --> S_SM --> M_SM
+  MAIN --> S_FIN --> M_FIN
+  CMPUI --> S_CMP --> M_CMP
+  M_XBRL -->|"RPC SubmitApi"| SUB["xbrl-reportsubmission"]
+  M_REP -.->|"RestTemplate /render-svg"| ECH["xbrl-echarts"]

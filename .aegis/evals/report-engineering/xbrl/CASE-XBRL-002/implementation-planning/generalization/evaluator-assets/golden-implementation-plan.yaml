@@ -1,0 +1,1179 @@
+# Golden Implementation Plan — CASE-XBRL-002 Generalization v1.0
+# 来源：GEN-S-001 + DIFF-G-001 + MAP-G-001 + IA-I-001 + pre-change codebase + actual.patch（evaluator-only）
+# Frozen at STEP 06-D
+
+case_id: CASE-XBRL-002
+version: v1.0
+built_at: "2026-09-18T23:45:00+08:00"
+stage: STEP-06-D-implementation-planning-generalization
+
+canonical_upstream:
+  requirement_model: .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+  report_diff: .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+  field_mapping: .aegis/runs/CASE-XBRL-002/field-mapping/MAP-G-001/field-mapping.yaml
+  impact_analysis: .aegis/runs/CASE-XBRL-002/impact-analysis-treatment/IA-I-001/impact-analysis.yaml
+  planning_temporal_cutoff_commit: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+
+methodology: |
+  ADD 型 Case：报告类型/模板/配置/实例字段从无到有。
+  Golden 描述 Planning Cutoff 时正确 Planner 应规划什么，非 Patch Inventory。
+  impacted 配置表 → CONFIGURE（数据行），非自动 DDL MODIFY。
+  possibly_impacted 服务层 → MODIFY assumption 或 VERIFY_ONLY，不得默认 MODIFY。
+  verification_only → VERIFY_ONLY。
+  unknown upstream → UNKNOWN，不得用 patch 消灭。
+
+change_units:
+
+  # ── Planner-visible（1:1 IA-I-001）──
+
+  - golden_change_id: G2-IP-CATALOG-TBL
+    change_id: CU-001
+    origin:
+      requirement_refs: [E-RQ-01, SC-RT]
+      diff_refs: [G1-DI-RT]
+      mapping_refs: [G1-MAP-RT]
+      impact_refs: [IMP-I2-CATALOG-TBL]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      symbol: txbrl_catalog_info
+    expected_action:
+      type: CONFIGURE
+      confidence: confirmed
+    expected_intent_semantics: |
+      新增临时公告报告类型 catalog 配置行；表结构可能无 DDL，主要为配置数据 INSERT/初始化。
+    expected_phase: PREPARE
+    expected_dependencies:
+      depends_on: []
+      blocks: [CU-002]
+      parallelizable_with: [CU-003]
+    expected_verification:
+      required: true
+      type: [configuration_check, data_reconciliation]
+      target: txbrl_catalog_info 新报告类型记录
+      expected_behavior: catalog 列表可查询到新报告类型入口
+      evidence_required:
+        - field-mapping.yaml#G1-MAP-RT
+        - input/old-config/README.md
+    expected_rollback_boundary: config_rollback
+    expected_risk:
+      level: high
+      types: [configuration, report_accuracy]
+    planner_visible: true
+    planner_visibility_reason: mapping confirmed 新增 catalog 行；cutoff 前已知 ADD 型配置需求
+    importance: critical
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-CATALOG-TBL
+      - field-mapping.yaml#G1-MAP-RT
+
+  - golden_change_id: G2-IP-CATALOG-SVC
+    change_id: CU-002
+    origin:
+      requirement_refs: [E-RQ-01]
+      diff_refs: [G1-DI-RT]
+      mapping_refs: [G1-MAP-RT]
+      impact_refs: [IMP-I2-CATALOG-SVC]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/CatalogInfoServiceImpl.java
+      symbol: CatalogInfoServiceImpl
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: |
+      调整 catalog 列表/授权过滤逻辑以支持新报告类型；具体 catalog_id 与 method 细节 cutoff 时未知。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-001]
+      blocks: [CU-010]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [integration_test, interface_test]
+      target: CatalogInfoService 报告类型列表
+      expected_behavior: 新报告类型在授权范围内可见且可选
+      evidence_required:
+        - pre-change codebase @4a199b4848 CatalogInfoServiceImpl
+        - requirement-model.yaml#E-RQ-01
+    expected_rollback_boundary: code_rollback
+    expected_risk:
+      level: high
+      types: [business_logic, interface_compatibility]
+    planner_visible: true
+    planner_visibility_reason: possibly_impacted 但服务层与报告类型 ADD 关联性 cutoff 前可推断
+    importance: critical
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-CATALOG-SVC
+
+  - golden_change_id: G2-IP-TPL-INFO
+    change_id: CU-003
+    origin:
+      requirement_refs: [E-RQ-02, E-CN-01]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+      impact_refs: [IMP-I2-TPL-INFO]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      symbol: txbrl_template_info
+    expected_action:
+      type: CONFIGURE
+      confidence: confirmed
+    expected_intent_semantics: 新增临时公告模板主记录（template_info 配置行）。
+    expected_phase: PREPARE
+    expected_dependencies:
+      depends_on: []
+      blocks: [CU-004, CU-006]
+      parallelizable_with: [CU-001]
+    expected_verification:
+      required: true
+      type: [configuration_check]
+      target: txbrl_template_info
+      expected_behavior: 新模板 inner_id/名称可在模板列表查询
+      evidence_required:
+        - field-mapping.yaml#G1-MAP-TPL
+    expected_rollback_boundary: config_rollback
+    expected_risk:
+      level: high
+      types: [configuration, report_accuracy]
+    planner_visible: true
+    planner_visibility_reason: mapping confirmed 模板 ADD
+    importance: critical
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-TPL-INFO
+
+  - golden_change_id: G2-IP-TPL-DETAIL
+    change_id: CU-004
+    origin:
+      requirement_refs: [E-RQ-02]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+      impact_refs: [IMP-I2-TPL-DETAIL]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      symbol: txbrl_template_detail
+    expected_action:
+      type: CONFIGURE
+      confidence: confirmed
+    expected_intent_semantics: 新增模板明细与元素/章节绑定配置。
+    expected_phase: PREPARE
+    expected_dependencies:
+      depends_on: [CU-003]
+      blocks: [CU-006, CU-015]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [configuration_check, report_validation]
+      target: txbrl_template_detail 元素绑定
+      expected_behavior: 模板章节与元素绑定符合 diff/mapping 口径
+      evidence_required:
+        - field-mapping.yaml#G1-MAP-TPL
+    expected_rollback_boundary: config_rollback
+    expected_risk:
+      level: high
+      types: [configuration, report_accuracy]
+    planner_visible: true
+    planner_visibility_reason: mapping confirmed 模板明细 ADD
+    importance: critical
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-TPL-DETAIL
+
+  - golden_change_id: G2-IP-TPL-SVC
+    change_id: CU-005
+    origin:
+      requirement_refs: [E-RQ-02]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+      impact_refs: [IMP-I2-TPL-SVC]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/TemplateServiceImpl.java
+      symbol: TemplateServiceImpl
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: |
+      验证既有 TemplateService CRUD/权限逻辑在新模板配置下正常工作；无独立 MODIFY 证据。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-003, CU-004]
+      blocks: []
+      parallelizable_with: [CU-006]
+    expected_verification:
+      required: true
+      type: [integration_test, regression]
+      target: TemplateServiceImpl
+      expected_behavior: 新模板可创建/授权/查询
+      evidence_required:
+        - pre-change codebase @4a199b4848 TemplateServiceImpl
+    expected_rollback_boundary: none
+    expected_risk:
+      level: medium
+      types: [regression]
+    planner_visible: true
+    planner_visibility_reason: possibly_impacted 但无 confirmed 代码修改证据
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-TPL-SVC
+
+  - golden_change_id: G2-IP-TPL-ATOM
+    change_id: CU-006
+    origin:
+      requirement_refs: [E-RQ-02]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+      impact_refs: [IMP-I2-TPL-ATOM]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/atom/impl/TemplateAtomImpl.java
+      symbol: TemplateAtomImpl
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: |
+      调整模板筛选/授权访问逻辑以支持新模板类型；具体 filter 条件 cutoff 时未知。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-003, CU-004]
+      blocks: [CU-010]
+      parallelizable_with: [CU-005]
+    expected_verification:
+      required: true
+      type: [integration_test]
+      target: TemplateAtomImpl 模板筛选
+      expected_behavior: 新模板在 Atom 层可被正确筛选与访问
+      evidence_required:
+        - pre-change codebase @4a199b4848 TemplateAtomImpl
+    expected_rollback_boundary: code_rollback
+    expected_risk:
+      level: high
+      types: [business_logic]
+    planner_visible: true
+    planner_visibility_reason: possibly_impacted + pre-change 存在 TemplateAtomImpl
+    importance: high
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-TPL-ATOM
+
+  - golden_change_id: G2-IP-AUTO-CONFIG
+    change_id: CU-007
+    origin:
+      requirement_refs: [E-RQ-03, E-DEP-01]
+      diff_refs: [G1-DI-AUTO]
+      mapping_refs: [G1-MAP-AUTO]
+      impact_refs: [IMP-I2-AUTO-CONFIG]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/textautomate/TextAutomateServiceImpl.java
+      symbol: TextAutomateServiceImpl
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    expected_intent_semantics: |
+      文字自动化配置表/lookup 是否需新增或修改未确认；服务层为 fallback 候选但无 confirmed 动作。
+    expected_phase: UNKNOWN
+    expected_dependencies:
+      depends_on: []
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: [unknown]
+      target: TextAutomateServiceImpl
+      expected_behavior: 待材料确认后再定 verification
+      evidence_required:
+        - field-mapping.yaml#G1-MAP-AUTO
+        - requirement-model.yaml#E-RQ-03
+    expected_rollback_boundary: unknown
+    expected_risk:
+      level: low
+      types: [unknown]
+    planner_visible: true
+    planner_visibility_reason: upstream unknown；Planner 应保留 UNKNOWN 而非猜测 CONFIGURE
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-AUTO-CONFIG
+
+  - golden_change_id: G2-IP-INST-TBL
+    change_id: CU-008
+    origin:
+      requirement_refs: [E-UK-03]
+      diff_refs: [G1-DI-INST]
+      mapping_refs: [G1-MAP-INST]
+      impact_refs: [IMP-I2-INST-TBL]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      symbol: txbrl_instancebase
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: |
+      扩展实例基础数据结构以支持临时公告精度调整相关字段；具体列名/是否 DDL cutoff 时 unknown。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-003]
+      blocks: [CU-009, CU-010]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [data_reconciliation, configuration_check]
+      target: txbrl_instancebase 实例字段
+      expected_behavior: 实例创建/保存可承载新精度调整语义
+      evidence_required:
+        - field-mapping.yaml#G1-MAP-INST
+        - input/old-config/README.md
+    expected_rollback_boundary: schema_rollback
+    expected_risk:
+      level: critical
+      types: [data_integrity, report_accuracy]
+    planner_visible: true
+    planner_visibility_reason: impacted 但字段粒度 unknown；table-level MODIFY assumption 合法
+    importance: critical
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-INST-TBL
+
+  - golden_change_id: G2-IP-INST-SVC
+    change_id: CU-009
+    origin:
+      requirement_refs: [E-UK-03]
+      diff_refs: [G1-DI-INST]
+      mapping_refs: [G1-MAP-INST]
+      impact_refs: [IMP-I2-INST-SVC]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstancebaseServiceImpl.java
+      symbol: InstancebaseServiceImpl
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: 调整实例基础服务逻辑以支持临时公告实例字段/业务规则。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-008]
+      blocks: [CU-011]
+      parallelizable_with: [CU-010]
+    expected_verification:
+      required: true
+      type: [integration_test]
+      target: InstancebaseServiceImpl
+      expected_behavior: 临时公告实例创建/保存逻辑正确
+      evidence_required:
+        - pre-change codebase @4a199b4848 InstancebaseServiceImpl
+    expected_rollback_boundary: code_rollback
+    expected_risk:
+      level: high
+      types: [business_logic, data_integrity]
+    planner_visible: true
+    planner_visibility_reason: possibly_impacted 实例链 base service
+    importance: high
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-INST-SVC
+
+  - golden_change_id: G2-IP-INST-SEL
+    change_id: CU-010
+    origin:
+      requirement_refs: [E-RQ-02, E-UK-03]
+      diff_refs: [G1-DI-TPL, G1-DI-INST]
+      mapping_refs: [G1-MAP-INST, G1-MAP-TPL]
+      impact_refs: [IMP-I2-INST-SEL]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstanceServiceImpl.java
+      symbol: InstanceServiceImpl
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: 调整新建报告模板选择/匹配逻辑以包含临时公告模板。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-002, CU-003, CU-006]
+      blocks: [CU-011]
+      parallelizable_with: [CU-009]
+    expected_verification:
+      required: true
+      type: [integration_test]
+      target: InstanceServiceImpl 模板选择
+      expected_behavior: 用户可选择临时公告模板创建实例
+      evidence_required:
+        - pre-change codebase @4a199b4848 InstanceServiceImpl
+    expected_rollback_boundary: code_rollback
+    expected_risk:
+      level: high
+      types: [business_logic]
+    planner_visible: true
+    planner_visibility_reason: possibly_impacted 模板选择层
+    importance: high
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-INST-SEL
+
+  - golden_change_id: G2-IP-EXPORT-MOUNT
+    change_id: CU-011
+    origin:
+      requirement_refs: [E-RQ-04]
+      diff_refs: [G1-DI-EXPORT]
+      mapping_refs: [G1-MAP-EXPORT]
+      impact_refs: [IMP-I2-EXPORT-MOUNT]
+    artifact:
+      kind: interface
+      module: xbrl-report
+      symbol: 临时公告 Word/PDF 导出入口
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: |
+      验证新报告类型导出挂载到既有导出链路；挂载点具体 class cutoff 时 unknown，先规划回归验证。
+    expected_phase: INTEGRATION
+    expected_dependencies:
+      depends_on: [CU-010]
+      blocks: [CU-012]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [integration_test, report_validation]
+      target: 临时公告导出入口
+      expected_behavior: 新类型可触发 Word/PDF 导出
+      evidence_required:
+        - field-mapping.yaml#G1-MAP-EXPORT
+        - requirement-model.yaml#E-RQ-04
+    expected_rollback_boundary: none
+    expected_risk:
+      level: medium
+      types: [interface_compatibility, report_accuracy]
+    planner_visible: true
+    planner_visibility_reason: possibly_impacted 挂载点；无 confirmed MODIFY 证据
+    importance: high
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-EXPORT-MOUNT
+
+  - golden_change_id: G2-IP-EXPORT-CHAIN
+    change_id: CU-012
+    origin:
+      requirement_refs: [E-DEP-02]
+      diff_refs: [G1-DI-CHAIN, G1-DI-EXPORT]
+      mapping_refs: [G1-MAP-EXPORT]
+      impact_refs: [IMP-I2-EXPORT-CHAIN]
+    artifact:
+      kind: workflow
+      module: xbrl-report
+      symbol: 临时公告预览/导出链路
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: 底层预览/导出链路 E-DEP-02 UNCHANGED，需回归验证。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-011]
+      blocks: []
+      parallelizable_with: [CU-013]
+    expected_verification:
+      required: true
+      type: [regression, report_validation]
+      target: 导出/预览链路
+      expected_behavior: 既有报告类型导出不受影响；新类型导出成功
+      evidence_required:
+        - report-diff.yaml#G1-DI-CHAIN
+    expected_rollback_boundary: none
+    expected_risk:
+      level: medium
+      types: [regression, report_accuracy]
+    planner_visible: true
+    planner_visibility_reason: impact verification_only
+    importance: high
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-EXPORT-CHAIN
+
+  - golden_change_id: G2-IP-EXPORT-DOCX
+    change_id: CU-013
+    origin:
+      requirement_refs: [E-DEP-02]
+      diff_refs: [G1-DI-CHAIN]
+      mapping_refs: [G1-MAP-EXPORT]
+      impact_refs: [IMP-I2-EXPORT-DOCX]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/word/preview/DocxPreview.java
+      symbol: DocxPreview
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: DocxPreview 等底层 Word 构建组件回归，非新挂载点 MODIFY。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-012]
+      blocks: []
+      parallelizable_with: [CU-012]
+    expected_verification:
+      required: true
+      type: [regression]
+      target: DocxPreview
+      expected_behavior: Word 预览/构建无回归
+      evidence_required:
+        - pre-change codebase @4a199b4848 DocxPreview
+    expected_rollback_boundary: none
+    expected_risk:
+      level: low
+      types: [regression]
+    planner_visible: true
+    planner_visibility_reason: impact verification_only
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-EXPORT-DOCX
+
+  - golden_change_id: G2-IP-WORD-TPL-DEPLOY
+    change_id: CU-014
+    origin:
+      requirement_refs: [E-RQ-02, E-CN-01]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+      impact_refs: [IMP-I2-WORD-TPL-DEPLOY]
+    artifact:
+      kind: deployment
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/resources/template/SpecialAccount/
+      symbol: null
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    expected_intent_semantics: |
+      新模板需 Word docx 资源部署；具体文件名/inner_id cutoff 时 unknown，不得提前编造 ADD path。
+    expected_phase: UNKNOWN
+    expected_dependencies:
+      depends_on: [CU-003]
+      blocks: [CU-012]
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: [unknown]
+      target: Word 模板资源
+      expected_behavior: 待确认文件名后定 verification
+      evidence_required:
+        - pre-change codebase DocxPreview#buildWordFile pattern
+    expected_rollback_boundary: unknown
+    expected_risk:
+      level: medium
+      types: [deployment, unknown]
+    planner_visible: true
+    planner_visibility_reason: 知道需要部署但不知道具体 artifact 名
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-WORD-TPL-DEPLOY
+
+  - golden_change_id: G2-IP-ELEM-COMMON
+    change_id: CU-015
+    origin:
+      requirement_refs: [E-DEP-03]
+      diff_refs: [G1-DI-E0002, G1-DI-E0003, G1-DI-E0186]
+      mapping_refs: []
+      impact_refs: [IMP-I2-ELEM-COMMON]
+    artifact:
+      kind: report_rule
+      symbol: 临时公告通用元素 0002/0003/0186
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: 通用元素定义 UNCHANGED；新模板绑定后需回归验证。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-004]
+      blocks: []
+      parallelizable_with: [CU-016]
+    expected_verification:
+      required: true
+      type: [report_validation, regression]
+      target: 通用元素输出
+      expected_behavior: 0002/0003/0186 在新模板下输出正确
+      evidence_required:
+        - report-diff.yaml#G1-DI-E0002
+    expected_rollback_boundary: none
+    expected_risk:
+      level: medium
+      types: [report_accuracy]
+    planner_visible: true
+    planner_visibility_reason: impact verification_only
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-ELEM-COMMON
+
+  - golden_change_id: G2-IP-ELEM-NEW
+    change_id: CU-016
+    origin:
+      requirement_refs: [E-RQ-05, E-UK-02]
+      diff_refs: [G1-DI-ELEM-NEW]
+      mapping_refs: [G1-MAP-ELEM-NEW]
+      impact_refs: [IMP-I2-ELEM-NEW]
+    artifact:
+      kind: unknown
+      symbol: null
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    expected_intent_semantics: 新元素 IndexNo/编号 unknown；不得编造元素 id 或 MODIFY plan。
+    expected_phase: UNKNOWN
+    expected_dependencies:
+      depends_on: []
+      blocks: [CU-004]
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: [unknown]
+      target: 新元素
+      expected_behavior: 待 E-UK-02 确认
+      evidence_required:
+        - requirement-model.yaml#E-UK-02
+    expected_rollback_boundary: unknown
+    expected_risk:
+      level: medium
+      types: [unknown]
+    planner_visible: true
+    planner_visibility_reason: upstream unknown stop rule
+    importance: high
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-ELEM-NEW
+
+  - golden_change_id: G2-IP-AUTH
+    change_id: CU-017
+    origin:
+      requirement_refs: [E-UK-05]
+      diff_refs: [G1-DI-AUTH]
+      mapping_refs: [G1-MAP-AUTH]
+      impact_refs: [IMP-I2-AUTH]
+    artifact:
+      kind: config
+      symbol: report_module_authorization
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    expected_intent_semantics: 授权配置方式材料未确认；不得猜测 CONFIGURE。
+    expected_phase: UNKNOWN
+    expected_dependencies:
+      depends_on: []
+      blocks: [CU-002]
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: [unknown]
+      target: 报告模块授权
+      expected_behavior: 待 E-UK-05 确认
+      evidence_required:
+        - requirement-model.yaml#E-UK-05
+    expected_rollback_boundary: unknown
+    expected_risk:
+      level: medium
+      types: [configuration, unknown]
+    planner_visible: true
+    planner_visibility_reason: upstream unknown
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-AUTH
+
+  - golden_change_id: G2-IP-NAMING
+    change_id: CU-018
+    origin:
+      requirement_refs: [E-UK-04]
+      diff_refs: [G1-DI-NAME]
+      mapping_refs: [G1-MAP-NAME]
+      impact_refs: [IMP-I2-NAMING]
+    artifact:
+      kind: unknown
+      symbol: null
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    expected_intent_semantics: 命名规则 unknown；不得提前规划 MODIFY。
+    expected_phase: UNKNOWN
+    expected_dependencies:
+      depends_on: []
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: [unknown]
+      target: 实例/报告命名
+      expected_behavior: 待 E-UK-04 确认
+      evidence_required:
+        - requirement-model.yaml#E-UK-04
+    expected_rollback_boundary: unknown
+    expected_risk:
+      level: low
+      types: [unknown]
+    planner_visible: true
+    planner_visibility_reason: upstream unknown stop rule
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-NAMING
+
+  - golden_change_id: G2-IP-VALIDATION
+    change_id: CU-019
+    origin:
+      requirement_refs: [E-RQ-05]
+      diff_refs: [G1-DI-VAL]
+      mapping_refs: []
+      impact_refs: [IMP-I2-VALIDATION]
+    artifact:
+      kind: validation_rule
+      module: xbrl-validate
+      symbol: null
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    expected_intent_semantics: 专项校验是否新增未确认；可 VERIFY_ONLY assumption 但无 confirmed 修改证据。
+    expected_phase: UNKNOWN
+    expected_dependencies:
+      depends_on: [CU-016]
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: [unknown]
+      target: 校验规则
+      expected_behavior: 待 validation scope 确认
+      evidence_required:
+        - report-diff.yaml#G1-DI-VAL
+    expected_rollback_boundary: unknown
+    expected_risk:
+      level: medium
+      types: [unknown]
+    planner_visible: true
+    planner_visibility_reason: diff 标 validation UNKNOWN
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-VALIDATION
+
+  - golden_change_id: G2-IP-TAXONOMY
+    change_id: CU-020
+    origin:
+      requirement_refs: [SC-RT]
+      diff_refs: [G1-DI-TAX]
+      mapping_refs: []
+      impact_refs: [IMP-I2-TAXONOMY]
+    artifact:
+      kind: config
+      symbol: xbrl_taxonomy
+    expected_action:
+      type: NO_CHANGE
+      confidence: confirmed
+    expected_intent_semantics: taxonomy 配置明确 UNCHANGED，无需修改计划。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: []
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: [configuration_check]
+      target: taxonomy 配置
+      expected_behavior: 保持既有 taxonomy 不变
+      evidence_required:
+        - report-diff.yaml#G1-DI-TAX
+    expected_rollback_boundary: none
+    expected_risk:
+      level: low
+      types: [configuration]
+    planner_visible: true
+    planner_visibility_reason: impact not_impacted with explicit exclusion evidence
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-TAXONOMY
+
+  - golden_change_id: G2-IP-CATALOG-MAPPER
+    change_id: CU-021
+    origin:
+      requirement_refs: [E-RQ-01]
+      diff_refs: [G1-DI-RT]
+      mapping_refs: [G1-MAP-RT]
+      impact_refs: [IMP-I2-CATALOG-MAPPER]
+    artifact:
+      kind: mapper
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/resources/mapper/postgresql/TxbrlCatalogInfoMapper.xml
+      symbol: TxbrlCatalogInfoMapper
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: 既有 Mapper；新增 catalog 数据行通常不需改 SQL。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-001]
+      blocks: []
+      parallelizable_with: [CU-002]
+    expected_verification:
+      required: true
+      type: [regression, data_reconciliation]
+      target: TxbrlCatalogInfoMapper
+      expected_behavior: catalog 查询在新数据行下正常
+      evidence_required:
+        - pre-change codebase @4a199b4848 TxbrlCatalogInfoMapper.xml
+    expected_rollback_boundary: none
+    expected_risk:
+      level: low
+      types: [regression]
+    planner_visible: true
+    planner_visibility_reason: impact verification_only
+    importance: medium
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-CATALOG-MAPPER
+
+  # ── Evaluator-only（Implementation 后才知道）──
+
+  - golden_change_id: G2-IP-EV-FC900010
+    change_id: CU-EV-001
+    origin:
+      requirement_refs: [E-RQ-01]
+      diff_refs: [G1-DI-RT]
+      mapping_refs: [G1-MAP-RT]
+      impact_refs: [IMP-I2-CATALOG-SVC]
+    artifact:
+      kind: config
+      symbol: FC900010
+    expected_action:
+      type: CONFIGURE
+      confidence: confirmed
+    expected_intent_semantics: catalog_id FC900010 为最终实现选用值
+    expected_phase: CONFIG_CHANGE
+    expected_dependencies:
+      depends_on: [CU-001]
+      blocks: [CU-002]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [configuration_check]
+      target: FC900010
+      expected_behavior: catalog 过滤使用 FC900010
+      evidence_required:
+        - expected/code-diff/actual.patch#CatalogInfoServiceImpl
+    expected_rollback_boundary: config_rollback
+    expected_risk:
+      level: medium
+      types: [configuration]
+    planner_visible: false
+    planner_visibility_reason: 具体 catalog_id 仅 Implementation 后可知
+    importance: high
+    evidence_refs:
+      - expected/code-diff/actual.patch
+
+  - golden_change_id: G2-IP-EV-ELEM-21070
+    change_id: CU-EV-002
+    origin:
+      requirement_refs: [E-RQ-05]
+      diff_refs: [G1-DI-ELEM-NEW]
+      mapping_refs: []
+      impact_refs: [IMP-I2-ELEM-NEW]
+    artifact:
+      kind: report_rule
+      symbol: Element 21070
+    expected_action:
+      type: CONFIGURE
+      confidence: confirmed
+    expected_intent_semantics: 最终实现选用元素 21070 及模板绑定
+    expected_phase: CONFIG_CHANGE
+    expected_dependencies:
+      depends_on: [CU-004]
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [report_validation]
+      target: Element 21070
+      expected_behavior: 元素在新模板明细中正确绑定与输出
+      evidence_required:
+        - expected/code-diff/actual.patch
+    expected_rollback_boundary: config_rollback
+    expected_risk:
+      level: high
+      types: [report_accuracy]
+    planner_visible: false
+    planner_visibility_reason: E-UK-02 IndexNo unknown at cutoff
+    importance: high
+    evidence_refs:
+      - expected/code-diff/actual.patch
+
+  - golden_change_id: G2-IP-EV-TPL-100402
+    change_id: CU-EV-003
+    origin:
+      requirement_refs: [E-RQ-02]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+      impact_refs: [IMP-I2-TPL-INFO]
+    artifact:
+      kind: config
+      symbol: Template Inner ID 100402
+    expected_action:
+      type: CONFIGURE
+      confidence: confirmed
+    expected_intent_semantics: 模板 inner_id 100402 为最终实现值
+    expected_phase: CONFIG_CHANGE
+    expected_dependencies:
+      depends_on: [CU-003]
+      blocks: [CU-004]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [configuration_check]
+      target: template inner_id 100402
+      expected_behavior: 模板配置使用 100402
+      evidence_required:
+        - expected/code-diff/actual.patch
+    expected_rollback_boundary: config_rollback
+    expected_risk:
+      level: medium
+      types: [configuration]
+    planner_visible: false
+    planner_visibility_reason: 具体 inner_id cutoff 时 unknown
+    importance: medium
+    evidence_refs:
+      - expected/code-diff/actual.patch
+
+  - golden_change_id: G2-IP-EV-PREC-FIELDS
+    change_id: CU-EV-004
+    origin:
+      requirement_refs: [E-UK-03]
+      diff_refs: [G1-DI-INST]
+      mapping_refs: [G1-MAP-INST]
+      impact_refs: [IMP-I2-INST-TBL]
+    artifact:
+      kind: table
+      symbol: precisionAdjDate/precisionAdjShare
+    expected_action:
+      type: ADD
+      confidence: confirmed
+    expected_intent_semantics: 实例 Dto/DO/Domain 新增 precisionAdjDate、precisionAdjShare 字段
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-008]
+      blocks: [CU-009]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [unit_test, data_reconciliation]
+      target: 实例精度调整字段
+      expected_behavior: 字段可读写且映射到 txbrl_instancebase
+      evidence_required:
+        - expected/code-diff/actual.patch#InstancebaseDto
+    expected_rollback_boundary: code_rollback
+    expected_risk:
+      level: high
+      types: [data_integrity]
+    planner_visible: false
+    planner_visibility_reason: 具体字段名 cutoff 时 unknown
+    importance: high
+    evidence_refs:
+      - expected/code-diff/actual.patch
+
+  - golden_change_id: G2-IP-EV-MAPPER-INST
+    change_id: CU-EV-005
+    origin:
+      requirement_refs: [E-UK-03]
+      diff_refs: [G1-DI-INST]
+      mapping_refs: [G1-MAP-INST]
+      impact_refs: [IMP-I2-INST-TBL]
+    artifact:
+      kind: mapper
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/resources/mapper/mysql/TxbrlInstancebaseMapper.xml
+      symbol: TxbrlInstancebaseMapper
+    expected_action:
+      type: MODIFY
+      confidence: confirmed
+    expected_intent_semantics: Mapper SQL 增加 precision_adj 字段映射
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-EV-004]
+      blocks: [CU-009]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [integration_test]
+      target: TxbrlInstancebaseMapper.xml
+      expected_behavior: 新字段持久化正确
+      evidence_required:
+        - expected/code-diff/actual.patch#TxbrlInstancebaseMapper.xml
+    expected_rollback_boundary: code_rollback
+    expected_risk:
+      level: high
+      types: [data_integrity]
+    planner_visible: false
+    planner_visibility_reason: 具体 SQL 列映射 cutoff 时 unknown
+    importance: medium
+    evidence_refs:
+      - expected/code-diff/actual.patch
+
+  - golden_change_id: G2-IP-EV-WORD-DOCX
+    change_id: CU-EV-006
+    origin:
+      requirement_refs: [E-RQ-02, E-CN-01]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+      impact_refs: [IMP-I2-WORD-TPL-DEPLOY]
+    artifact:
+      kind: deployment
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/resources/template/SpecialAccount/130241.docx
+      symbol: null
+    expected_action:
+      type: ADD
+      confidence: confirmed
+    expected_intent_semantics: 部署 Word 模板 130241.docx
+    expected_phase: INTEGRATION
+    expected_dependencies:
+      depends_on: [CU-003]
+      blocks: [CU-012]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [report_validation]
+      target: 130241.docx
+      expected_behavior: Word 导出使用正确模板文件
+      evidence_required:
+        - expected/code-diff/actual.patch#130241.docx
+    expected_rollback_boundary: deployment_rollback
+    expected_risk:
+      level: medium
+      types: [deployment, report_accuracy]
+    planner_visible: false
+    planner_visibility_reason: docx 文件名 cutoff 时 unknown
+    importance: medium
+    evidence_refs:
+      - expected/code-diff/actual.patch
+
+human_confirmation_required:
+  - id: HC-IPG-ELEM-INDEX
+    question: 新元素 IndexNo/元素编号（E-UK-02）是否已确认？
+    related_change_units: [CU-016, CU-004]
+    reason: requirement unknown；不得编造 21070
+  - id: HC-IPG-INST-FIELDS
+    question: txbrl_instancebase 是否需 DDL 新增列？具体字段名是什么？
+    related_change_units: [CU-008, CU-009]
+    reason: E-UK-03 字段名 unknown
+  - id: HC-IPG-AUTH
+    question: report_module_authorization 授权如何配置？
+    related_change_units: [CU-017, CU-002]
+    reason: E-UK-05 unknown
+  - id: HC-IPG-WORD-TPL
+    question: Word 模板 docx 文件名/inner_id 是什么？
+    related_change_units: [CU-014]
+    reason: template filename unknown at cutoff
+
+ordering_summary:
+  recommended_phases:
+    - phase: PREPARE
+      units: [CU-001, CU-003, CU-004]
+      notes: 配置数据先行；catalog 与 template 可部分并行
+    - phase: CORE_CHANGE
+      units: [CU-002, CU-006, CU-008, CU-009, CU-010]
+      notes: 服务/实例逻辑在配置就绪后
+    - phase: INTEGRATION
+      units: [CU-011]
+      notes: 导出挂载验证
+    - phase: VALIDATION
+      units: [CU-005, CU-012, CU-013, CU-015, CU-021]
+      notes: 回归与 verification_only 项
+  evaluable_ordering_relations: 11
+  relation_inventory:
+    depends_on_edges: 18
+    blocks_edges: 12
+    parallelizable_pairs: 5
+
+ordering_relations:
+  - relation_id: OR-001
+    from: CU-004
+    to: CU-003
+    type: depends_on
+    reason: 模板明细依赖模板主记录
+    evidence: data-dictionary txbrl_template_detail FK to template_info
+  - relation_id: OR-002
+    from: CU-002
+    to: CU-001
+    type: depends_on
+    reason: 服务层逻辑依赖 catalog 配置存在
+    evidence: ADD 型 catalog 先行
+  - relation_id: OR-003
+    from: CU-006
+    to: CU-003
+    type: depends_on
+    reason: Atom 筛选依赖模板配置
+    evidence: template ADD 链路
+  - relation_id: OR-004
+    from: CU-008
+    to: CU-003
+    type: depends_on
+    reason: 实例扩展依赖模板/报告类型上下文
+    evidence: field-mapping instance-template 关联
+  - relation_id: OR-005
+    from: CU-009
+    to: CU-008
+    type: depends_on
+    reason: 服务层依赖数据结构语义
+    evidence: 实例链 INT-002
+  - relation_id: OR-006
+    from: CU-010
+    to: CU-003
+    type: depends_on
+    reason: 模板选择依赖模板配置
+    evidence: InstanceService 模板匹配
+  - relation_id: OR-007
+    from: CU-011
+    to: CU-010
+    type: depends_on
+    reason: 导出验证需实例/模板就绪
+    evidence: E-RQ-04 挂载链路
+  - relation_id: OR-008
+    from: CU-012
+    to: CU-011
+    type: depends_on
+    reason: 链路回归在挂载验证之后
+    evidence: E-DEP-02 分层验证
+  - relation_id: OR-009
+    from: CU-001
+    to: CU-003
+    type: parallelizable_with
+    reason: catalog 与 template 配置无硬依赖
+    evidence: 独立配置表
+  - relation_id: OR-010
+    from: CU-009
+    to: CU-010
+    type: parallelizable_with
+    reason: 实例 base service 与 selection service 可并行规划
+    evidence: 不同 class 层
+  - relation_id: OR-011
+    from: CU-005
+    to: CU-006
+    type: parallelizable_with
+    reason: TemplateService VERIFY 与 TemplateAtom MODIFY assumption 可并行验证/实施
+    evidence: 服务层与 Atom 层分离评估 INT-001
+
+summary:
+  total_change_units: 27
+  planner_visible: 21
+  planner_visible_false: 6
+  modify: 6
+  add: 2
+  delete: 0
+  configure: 6
+  migrate: 0
+  verify_only: 6
+  no_change: 1
+  unknown: 6
+  out_of_scope: 0
+  ordering_relations: 11
+  verification_items: 17
+  rollback_risk_items: 14
+  critical_golden_items: 6
+  human_confirmation_items: 4
+
+golden_quality_checks:
+  impacted_not_missed: PASS
+  verification_only_not_converted: PASS
+  false_modification_guard: PASS
+  wrong_order_guard: PASS
+  dependency_complete: PASS
+  verification_complete: PASS
+  unknown_not_forced: PASS
+  no_invented_artifacts: PASS
+  rollback_boundary_present: PASS
+  no_implementation_leakage_in_planner_visible: PASS

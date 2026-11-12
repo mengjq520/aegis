@@ -1,0 +1,46 @@
+# Cold Runner Contract — CASE-XBRL-009 v0.2
+
+contract_id: IP-V02-COLD-RUNNER-CONTRACT-v1
+case_id: CASE-XBRL-009
+intervention_version: 0.2.0
+frozen_at: "2026-09-21T09:11:00+08:00"
+
+allowed_input:
+  - planner-side/cold-input-package (four upstream models)
+  - cold-upstream-freeze-manifest.yaml
+  - pre-change codebase @ c2ede460ba
+  - .claude/rules/xbrl-implementation-planning-v02.md
+
+forbidden_input:
+  - evaluator-side/golden/**
+  - evaluator-side/assertions/**
+  - final_implementation_patch
+  - CASE-XBRL-001/002/003 planning answers
+  - v0.2 regression run outputs
+  - previous cold run outputs
+
+context_isolation:
+  fresh_context_per_run: true
+  cross_run_visibility: none
+  shared_memory_between_runs: false
+
+runtime:
+  version: 0.2.0
+  mechanism: RULE
+  hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+  path: .claude/rules/xbrl-implementation-planning-v02.md
+  modification_forbidden: true
+
+output:
+  format: implementation-plan.yaml
+  schema_ref: planner-output-schema.yaml
+  stage: implementation-planning-cold-validation-v02
+
+runs:
+  - IP-V02-COLD-001
+  - IP-V02-COLD-002
+  - IP-V02-COLD-003
+
+runs_executed: false
+
+evaluator_assets_must_not_modify_runner: true

@@ -1,0 +1,126 @@
+# v0.2 Gap Inventory — from Cold Validation Evidence
+
+inventory_id: IP-V02-GAP-INVENTORY-v1
+source_case: CASE-XBRL-003
+source_decision: COLD_VALIDATION_PARTIAL
+analyzed_at: "2026-09-20T16:09:00+08:00"
+
+gaps:
+
+  - gap_id: GAP-V2-01
+    source_case: CASE-XBRL-003
+    source_runs: [IP-CV-001, IP-CV-002, IP-CV-003]
+    source_failure_ids: [P01-MAPPER-LAYER, SF-01]
+    failure_taxonomy: P01
+    semantic_items: [G-IP-B3-MAPPER-LAYER]
+    description: 三 Run 系统性遗漏 persistence mapper/criteria companion VERIFY_ONLY
+    severity: high
+    stable_across_runs: true
+    stable_but_wrong: false
+    planner_visible: true
+    root_cause_class: CAPABILITY_GAP
+    confidence: high
+    affected_metrics: [IPAR, IPCR]
+    v01_rule_related: false
+    over_correction_related: false
+    generic_across_cases: true
+    eligible_for_v02: true
+    evidence_refs:
+      - cold-validation-eval/cold-validation-failure-analysis.yaml#SF-01
+
+  - gap_id: GAP-V2-02
+    source_case: CASE-XBRL-003
+    source_runs: [IP-CV-001, IP-CV-002, IP-CV-003]
+    source_failure_ids: [P01-GRADE-PAIRING, SF-02]
+    failure_taxonomy: P01
+    semantic_items: [G-IP-B3-GRADE-PAIRING]
+    description: confirmed requirement constraint 未独立分解为 VERIFY_ONLY validation_rule CU
+    severity: high
+    stable_across_runs: true
+    stable_but_wrong: false
+    planner_visible: true
+    root_cause_class: CAPABILITY_GAP
+    confidence: high
+    affected_metrics: [IPAR, IPCR]
+    v01_rule_related: false
+    over_correction_related: false
+    generic_across_cases: true
+    eligible_for_v02: true
+    evidence_refs:
+      - requirement-model.yaml#RQ-04
+
+  - gap_id: GAP-V2-03
+    source_case: CASE-XBRL-003
+    source_runs: [IP-CV-001, IP-CV-002, IP-CV-003]
+    source_failure_ids: [CI-01, CI-02, CI-03, GATE-SCR-BELOW-THRESHOLD]
+    failure_taxonomy: [P03, P12]
+    semantic_items: [G-IP-B3-INHERIT-SVC-IF, G-IP-B3-INSTANCE-DTO, G-IP-B3-DIRECTORY-DTO]
+    description: ADD/MODIFY/UNKNOWN 跨 Run 漂移；IP-R01 分支边界不足
+    severity: medium
+    stable_across_runs: false
+    stable_but_wrong: false
+    planner_visible: true
+    root_cause_class: CAPABILITY_GAP
+    confidence: medium
+    affected_metrics: [SCR, UCR, FAR]
+    v01_rule_related: true
+    over_correction_related: partial
+    generic_across_cases: true
+    eligible_for_v02: true
+    evidence_refs:
+      - cold-validation-eval/cold-validation-consistency-matrix.md
+
+  - gap_id: GAP-V2-04
+    source_case: CASE-XBRL-003
+    source_runs: [IP-CV-002]
+    source_failure_ids: [P03-OTHER-INHERIT, ST-02]
+    failure_taxonomy: P03
+    semantic_items: [G-IP-B3-OTHER-INHERIT]
+    description: not_impacted 标 VERIFY_ONLY 而非 NO_CHANGE
+    severity: low
+    stable_across_runs: false
+    stable_but_wrong: false
+    planner_visible: true
+    root_cause_class: CAPABILITY_GAP
+    confidence: medium
+    affected_metrics: [FAR]
+    v01_rule_related: false
+    over_correction_related: false
+    generic_across_cases: true
+    eligible_for_v02: true
+    evidence_refs:
+      - impact-analysis.yaml#IMP-B3-011
+
+  - gap_id: GAP-V2-05
+    source_case: CASE-XBRL-003
+    source_runs: [IP-CV-003]
+    source_failure_ids: [P12-INSTANCEBASE-TABLE]
+    failure_taxonomy: P12
+    semantic_items: [G-IP-B3-TBL-INSTANCEBASE]
+    description: IP-R02 过度应用导致 table VERIFY_ONLY → UNKNOWN
+    severity: low
+    stable_across_runs: false
+    stable_but_wrong: false
+    planner_visible: true
+    root_cause_class: CAPABILITY_GAP
+    confidence: medium
+    affected_metrics: [UCR]
+    v01_rule_related: true
+    over_correction_related: true
+    generic_across_cases: true
+    eligible_for_v02: true
+    v02_action: REFINE IP-R02
+    evidence_refs:
+      - cold-validation-gap-analysis/planning-gap-failure-inventory.yaml
+
+excluded_gaps:
+  coverage_gap_count: 0
+  dataset_gap_count: 0
+  evaluator_gap_count: 0
+  upstream_error_count: 0
+  experiment_gap_count: 0
+
+summary:
+  capability_gap_eligible: 5
+  stable_but_wrong: 0
+  systematic_stable_miss: 2

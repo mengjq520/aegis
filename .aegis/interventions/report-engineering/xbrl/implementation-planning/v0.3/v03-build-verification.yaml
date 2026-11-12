@@ -1,0 +1,60 @@
+# v0.3 Build Verification — STEP 07-F
+
+verification_id: IP-V03-BUILD-VERIFICATION-v1
+verified_at: "2026-09-21T12:00:00+08:00"
+
+checks:
+  gap_evaluation_valid: true
+  research_direction_valid: true
+  research_direction_id: RD-V03-001
+  spec_ready: true
+  spec_hash_match: true
+  spec_independently_frozen: true
+  runtime_mechanism_match: true
+  runtime_mechanism: RULE
+  approved_delta_primary_fully_implemented: true
+  approved_delta_secondary_deferred_per_spec: true
+  traceability_complete: true
+  traceability_coverage: "100%"
+  unsupported_runtime_change_count: 0
+  case_specific_scan_pass: true
+  semantic_hardcode_count: 0
+  conflict_review_pass: true
+  contract_compatibility_pass: true
+  schema_compatibility_pass: true
+  v02_untouched: true
+  v02_loadable: true
+  v03_loadable: true
+  version_isolation_pass: true
+  hypothesis_binding_complete: true
+  hypothesis_binding_coverage: "100%"
+  regression_risk_binding_complete: true
+  development_exposure_index_complete: true
+  treatment_experiment_prepared: true
+  treatment_comparability: PASS
+  business_code_untouched: true
+  sixth_layer_created: false
+  treatment_executed: false
+  lift_evaluated: false
+  regression_executed: false
+  cold_case_selected: false
+
+delta_counts:
+  approved_primary_operations: 7
+  implemented: 7
+  missing: 0
+  keep: 3
+  refine: 2
+  add: 2
+  remove: 0
+  split: 0
+  merge: 0
+
+asset_type_counts:
+  rules_changed: 1
+  workflow_changed: 0
+  skill_changed: 0
+  agent_changed: 0
+  hooks_changed: 0
+
+build_decision: V03_BUILD_READY

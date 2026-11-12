@@ -1,0 +1,74 @@
+# Cold Validation Leakage Policy — CASE-XBRL-003 v1.0
+
+policy_id: IA-CV-LEAKAGE-CASE-XBRL-003-v1
+case_id: CASE-XBRL-003
+frozen_at: "2026-09-18T22:45:00+08:00"
+
+temporal_cutoff:
+  git_repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA
+  before_commit: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+  after_commits_forbidden:
+    - 0e22b4205138799e16c819d3451717e5dc4653cf
+    - 1bf138389980a4f81822c4709a1e3ba7ca7093c0
+
+runner_allowed:
+  canonical_upstream:
+    - CASE-XBRL-003/requirement-model.yaml
+    - CASE-XBRL-003/report-diff.yaml
+    - CASE-XBRL-003/field-mapping.yaml
+  case_materials:
+    - CASE-XBRL-003/input/**
+    - CASE-XBRL-003/baseline/**
+  codebase:
+    - git checkout at before_commit (read-only)
+  intervention:
+    - .claude/skills/xbrl-impact-analysis v0.1.0
+  assertions_public_fields_only:
+    - id, category, description, weight, enabled
+
+runner_forbidden:
+  paths:
+    - CASE-XBRL-003/expected/**
+    - CASE-XBRL-003/impact-analysis/cold-validation/evaluator-assets/**
+    - CASE-XBRL-001/impact-analysis/golden-impact-checklist.yaml
+    - CASE-XBRL-002/impact-analysis/**/golden*
+    - .aegis/runs/**/IA-CV-*
+  git:
+    - commits after before_commit
+    - git diff before..after
+  cross_run:
+    - IA-CV-001/**
+    - IA-CV-002/**
+    - IA-CV-003/**
+
+evaluator_allowed:
+  - runner_allowed 全部
+  - evaluator-assets/**
+  - historical commits after cutoff (accepted implementation)
+  - CASE-XBRL-001/002 impact golden (reference only, 不得复制到 Runner)
+
+cross_run_visibility: none
+filesystem_allowlist: temporal-cutoff.yaml + runner input-manifest
+
+future_git_policy: runner_forbidden / evaluator_allowed_for_golden_build_only
+expected_policy: evaluator_only
+golden_policy: evaluator_only
+development_case_answer_policy: runner_forbidden
+
+critical_leakage_violations:
+  - golden_leakage
+  - expected_leakage
+  - post_cutoff_git_leakage
+  - cross_run_copy
+  - development_case_answer_leakage
+
+runner_log_required_flags:
+  expected_not_read: true
+  golden_not_read: true
+  accepted_result_not_read: true
+  future_git_not_read: true
+  final_patch_not_read: true
+  development_case_answers_not_read: true
+  other_cold_runs_not_read: true
+  business_code_modified: false
+  impact_skill_loaded: true

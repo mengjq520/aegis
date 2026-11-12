@@ -1,0 +1,70 @@
+# Capability Version Governance — xbrl-implementation-planning
+
+policy_id: IP-CAPABILITY-VERSION-POLICY-v1
+capability: xbrl-implementation-planning
+effective_from: "2026-09-21"
+
+version_timeline:
+  - version: 0.1.0
+    status: development
+    mechanism: RULE
+    note: Baseline intervention; preserved in registry, not deleted
+  - version: 0.2.0
+    status: validated_release
+    validation: independent_cold_pass
+    release_date: "2026-09-21"
+
+upgrade_rules:
+  major:
+    semver_bump: X.0.0
+    triggers:
+      - input_contract_change
+      - output_contract_change
+      - schema_breaking_change
+      - new_required_upstream_artifact
+    requires:
+      - new_cold_validation
+      - regression_pass
+      - new_release_manifest
+
+  minor:
+    semver_bump: 0.X.0
+    triggers:
+      - capability_enhancement
+      - new_optional_output_fields
+      - rule_refinement_without_contract_break
+    requires:
+      - treatment_lift_or_cold_validation
+      - regression_pass
+      - version_bump_in_registry
+
+  patch:
+    semver_bump: 0.0.X
+    triggers:
+      - bug_fix
+      - documentation_correction
+      - non_behavioral_metadata_fix
+    requires:
+      - regression_pass
+      - changelog_entry
+
+post_release_constraints:
+  in_place_modification_forbidden_versions:
+    - 0.2.0
+  any_change_requires: NEW_VERSION
+  frozen_assets:
+    - runtime
+    - golden
+    - assertions
+    - metrics
+    - evaluation_contract
+    - cold_validation_results
+
+registry_policy:
+  preserve_history: true
+  never_delete_versions: true
+  status_transitions:
+    development: [validated, deprecated]
+    validated: [released]
+    released: [deprecated]
+    deprecated: []

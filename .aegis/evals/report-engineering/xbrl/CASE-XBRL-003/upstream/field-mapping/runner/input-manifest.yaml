@@ -1,0 +1,33 @@
+run_id: MAP-U3-001
+case_id: CASE-XBRL-003
+stage: U3-field-mapping
+runner_context: fresh
+executed_at: "2026-09-18T22:33:00+08:00"
+capability_id: xbrl-field-mapping
+capability_version: v1.0.0
+temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+upstream_accepted:
+  requirement_model_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+  report_diff_hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+
+allowed_inputs:
+  - path: requirement-model.yaml
+    role: accepted_upstream
+  - path: report-diff.yaml
+    role: accepted_upstream
+  - path: input/reference/business-notes.md
+    role: data_dictionary_hint
+  - path: baseline/baseline.yaml
+    role: pre_cutoff_domain_evidence
+
+forbidden_inputs_not_read:
+  - impact golden / expected
+  - final Java / Mapper / SQL patch
+  - CASE-001/002 mapping answers
+
+output_artifacts:
+  - field-mapping.yaml
+  - field-mapping.md
+  - evidence.yaml
+  - uncertainties.yaml

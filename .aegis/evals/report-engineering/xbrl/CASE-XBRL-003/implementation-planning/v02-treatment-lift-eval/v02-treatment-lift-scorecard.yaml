@@ -1,0 +1,129 @@
+# v0.2 Treatment Lift Scorecard — STEP 06-R
+
+scorecard_id: IP-V02-LIFT-SCORECARD-v1
+case_id: CASE-XBRL-003
+evaluated_at: "2026-09-20T16:46:00+08:00"
+eval_spec_ref: cold-validation/evaluator-assets/eval-spec.yaml
+golden_ref: cold-validation/evaluator-assets/golden-implementation-plan.yaml
+
+experiment:
+  control_version: 0.1.0
+  treatment_version: 0.2.0
+  only_variable: intervention_version
+  experiment_valid: true
+
+control_runs:
+  - IP-CV-001
+  - IP-CV-002
+  - IP-CV-003
+
+treatment_runs:
+  - IP-V02-TREAT-001
+  - IP-V02-TREAT-002
+  - IP-V02-TREAT-003
+
+runs:
+  IP-V02-TREAT-001:
+    execution_status: SUCCESS
+    total_score: 87.5
+    metrics:
+      IPAR: 0.8125
+      IPCR: 0.9091
+      FAR: 0.1111
+      OAR: 0.7500
+      VCR: 0.9231
+      RCR: 0.8000
+      ETR: 0.9000
+      UCR: 0.7500
+      SCR: 0.8125
+      WCR: 0.0000
+      HCR: 0.0000
+      SBR: 0.0625
+    failure_ids: [P12, P03, P04]
+
+  IP-V02-TREAT-002:
+    execution_status: SUCCESS
+    total_score: 90.0
+    metrics:
+      IPAR: 0.8750
+      IPCR: 0.9091
+      FAR: 0.0556
+      OAR: 0.7500
+      VCR: 0.9231
+      RCR: 0.8000
+      ETR: 0.9000
+      UCR: 0.7500
+      SCR: 0.8125
+      WCR: 0.0000
+      HCR: 0.0000
+      SBR: 0.0625
+    failure_ids: [P12, P04]
+
+  IP-V02-TREAT-003:
+    execution_status: SUCCESS
+    total_score: 91.0
+    metrics:
+      IPAR: 0.8750
+      IPCR: 0.9091
+      FAR: 0.0000
+      OAR: 0.7500
+      VCR: 0.9231
+      RCR: 0.8000
+      ETR: 0.9000
+      UCR: 0.8750
+      SCR: 0.8125
+      WCR: 0.0000
+      HCR: 0.0000
+      SBR: 0.0625
+    failure_ids: [P04]
+
+aggregate:
+  control_average_score: 83.33
+  treatment_average_score: 89.50
+  score_lift: 6.17
+
+  control_IPAR: 0.7812
+  treatment_IPAR: 0.8542
+  IPAR_delta: 0.0730
+
+  control_IPCR: 0.8333
+  treatment_IPCR: 0.9091
+  IPCR_delta: 0.0758
+
+  control_FAR_max: 0.1429
+  treatment_FAR_max: 0.1111
+  FAR_delta: -0.0318
+
+  control_OAR: 0.7500
+  treatment_OAR: 0.7500
+  OAR_delta: 0.0000
+
+  control_VCR: 0.8571
+  treatment_VCR: 0.9231
+  VCR_delta: 0.0660
+
+  control_RCR: 0.8000
+  treatment_RCR: 0.8000
+  RCR_delta: 0.0000
+
+  control_ETR: 0.9000
+  treatment_ETR: 0.9000
+  ETR_delta: 0.0000
+
+  control_UCR: 0.8667
+  treatment_UCR: 0.7917
+  UCR_delta: -0.0750
+
+  control_SCR: 0.5625
+  treatment_SCR: 0.8125
+  SCR_delta: 0.2500
+
+  control_WCR: 0.0000
+  treatment_WCR: 0.0000
+
+  control_HCR: 0.0000
+  treatment_HCR: 0.0000
+
+  control_SBR: 0.0000
+  treatment_SBR: 0.0625
+  SBR_delta: 0.0625

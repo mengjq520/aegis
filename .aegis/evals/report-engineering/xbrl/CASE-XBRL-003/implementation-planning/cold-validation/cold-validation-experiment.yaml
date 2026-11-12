@@ -1,0 +1,72 @@
+# Planning Cold Validation Experiment — CASE-XBRL-003 v1.0
+# Frozen at STEP 06-L2 | IP-CV Runs NOT EXECUTED
+
+experiment_id: IMPLEMENTATION-PLANNING-COLD-CASE-XBRL-003-v1
+case_id: CASE-XBRL-003
+case_role: independent_cold_validation
+frozen_at: "2026-09-20T15:09:00+08:00"
+status: READY_FOR_EXECUTION
+
+capability:
+  id: xbrl-implementation-planning
+  version: 0.1.0
+
+intervention:
+  version: 0.1.0
+  mechanism: RULE
+  hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+  runtime_asset_path: .claude/rules/xbrl-implementation-planning-v01.md
+  runtime_asset_hash: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+
+development_evidence:
+  baseline_and_regression_case: CASE-XBRL-001
+  development_and_intervention_case: CASE-XBRL-002
+
+validation_case: CASE-XBRL-003
+
+runs:
+  - IP-CV-001
+  - IP-CV-002
+  - IP-CV-003
+
+runs_executed: true
+runs_executed_at: "2026-09-20T15:21:00+08:00"
+run_execution_ref: .aegis/runs/CASE-XBRL-003/implementation-planning-cold-validation/run-execution-manifest.yaml
+
+requirement_model_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+report_diff_hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+field_mapping_hash: af941333180fc14b5df92798692e40926df929c97c1080a1e1dcae5c68c40206
+impact_analysis_hash: 78a8d12d12d9f7f665575b0ea7eb62147dfd930771eb903b1bb871788d889230
+
+schema_version: v1.0
+schema_ref: CASE-XBRL-001/implementation-planning/schema/implementation-plan.schema.yaml
+eval_spec_version: v1.0
+golden_version: v1.0
+gate_version: IP-CV-GATE-CASE-XBRL-003-v1
+runner_prompt_version: v1.0-cv
+planning_temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+context_isolation_required: true
+case_seal_required: true
+planning_case_seal_hash: d828c32474e59d3a5667524e6de845c88cebd4e31db7e9b4330b8aecc95fb22c
+
+planning_answer_exposure_required: NONE
+selection_bias_review: PASS
+
+model_policy:
+  baseline: model_plus_contract_plus_rule
+  cross_run_visibility: none
+
+precondition_checklist:
+  case_seal_valid: true
+  upstream_all_accepted: true
+  upstream_hash_frozen: true
+  intervention_hash_verified: true
+  intervention_regression_pass_version: true
+  temporal_cutoff_frozen: true
+  golden_frozen: true
+  eval_spec_frozen: true
+  gate_frozen_before_runs: true
+  leakage_policy_frozen: true
+  runner_prompt_frozen: true
+  ip_cv_not_executed: true

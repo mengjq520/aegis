@@ -1,0 +1,14 @@
+flowchart TB
+  A["ReportValidateApi.validateReport"] --> B["ValidateServiceImpl"]
+  B --> C["组装 ReportData + 规则 engineFunc"]
+  C --> D{"CheckerType"}
+  D -->|TEXT_VALIDATE| E["展开 TEXT_VALIDATE1/2/3"]
+  D -->|JZ_JYQ / QT_JYQ| F["服务内专项/汇总 无 IChecker"]
+  D -->|其它 code| G["CheckerFactory.getChecker"]
+  E --> G
+  G --> H["existsChecker 匹配 → newInstance"]
+  H --> I["IChecker 执行"]
+  I --> J["CheckerCollecter.collectResult"]
+  J --> K["写 TSC_CHECK_RESULT / 更新实例检查状态"]
+  C --> L["前置条件 condition/*Checker"]
+  L --> D

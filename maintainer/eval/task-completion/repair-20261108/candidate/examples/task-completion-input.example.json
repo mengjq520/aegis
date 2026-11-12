@@ -1,0 +1,11 @@
+{
+  "task_no": "替换为真实任务编号",
+  "product_no": "替换为平台回读产品编号",
+  "work_date": "2026-11-08",
+  "actual_hours": 4,
+  "completion_progress": 100,
+  "work_description": "完成设计方案并核验回填内容。",
+  "strict_matching_mode": "须从平台读取，不得猜测",
+  "developer_tasks": [],
+  "developer_tasks_skip_reason": "本示例未要求建立开发任务；实际执行依确认范围填写"
+}

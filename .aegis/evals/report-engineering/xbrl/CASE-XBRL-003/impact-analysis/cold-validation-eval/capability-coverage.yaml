@@ -1,0 +1,145 @@
+# Impact Analysis Capability Coverage — Post Cold Validation (CASE-001 + 002 + 003)
+
+evaluated_at: "2026-09-18T23:05:00+08:00"
+cases: [CASE-XBRL-001, CASE-XBRL-002, CASE-XBRL-003]
+
+artifact_kind_coverage:
+
+  module:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 2
+    runner_visible_count: 1
+    case_003_status: repeated_coverage
+
+  package:
+    covered: false
+    covered_by_cases: []
+    case_003_status: still_uncovered
+
+  class:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002, CASE-XBRL-003]
+    golden_item_count: 13
+    runner_visible_count: 11
+    case_003_status: validated_correct
+
+  method:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002, CASE-XBRL-003]
+    golden_item_count: 5
+    runner_visible_count: 2
+    case_003_status: validated_correct
+
+  mapper:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002, CASE-XBRL-003]
+    golden_item_count: 3
+    runner_visible_count: 1
+    case_003_status: validated_with_failure
+
+  interface:
+    covered: true
+    covered_by_cases: [CASE-XBRL-002, CASE-XBRL-003]
+    golden_item_count: 2
+    runner_visible_count: 2
+    case_003_status: new_coverage
+
+  table:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002, CASE-XBRL-003]
+    golden_item_count: 10
+    runner_visible_count: 9
+    case_003_status: validated_correct
+
+  workflow:
+    covered: true
+    covered_by_cases: [CASE-XBRL-002, CASE-XBRL-003]
+    golden_item_count: 4
+    runner_visible_count: 3
+    case_003_status: new_coverage
+
+  validation_rule:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002, CASE-XBRL-003]
+    golden_item_count: 3
+    runner_visible_count: 3
+    case_003_status: validated_correct
+
+  report_rule:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002, CASE-XBRL-003]
+    golden_item_count: 5
+    runner_visible_count: 4
+    case_003_status: repeated_coverage
+
+  procedure:
+    covered: false
+    case_003_status: not_yet_validated
+
+  job:
+    covered: false
+    case_003_status: not_yet_validated
+
+  test:
+    covered: false
+    case_003_status: not_yet_validated
+
+  deployment:
+    covered: true
+    covered_by_cases: [CASE-XBRL-002]
+    case_003_status: not_yet_validated
+
+  runtime_config:
+    covered: false
+    case_003_status: not_yet_validated
+
+relation_type_coverage:
+  direct: { cases: [001, 002, 003], status: validated_correct }
+  control_dependency: { cases: [002, 003], status: validated_correct }
+  data_dependency: { cases: [001, 002, 003], status: validated_correct }
+  validation_dependency: { cases: [001, 002, 003], status: validated_correct }
+  indirect: { cases: [001, 002, 003], status: validated_correct }
+  test_dependency: { status: not_yet_validated }
+  runtime_dependency: { status: not_yet_validated }
+
+impact_status_coverage:
+  impacted: validated_correct
+  possibly_impacted: validated_correct
+  verification_only: validated_with_failure
+  not_impacted: validated_correct
+  unknown: validated_correct
+  out_of_scope: not_yet_validated
+
+risk_pattern_coverage:
+  dependency_as_impact: { 001: pass, 002: pass, 003: pass }
+  false_impact: { 003: pass }
+  missed_impact: { 003: pass }
+  verification_only: { 003: partial_fail_mapper }
+  unknown_calibration: { 003: pass }
+  multi_hop_dependency: { 003: pass }
+  artifact_hallucination: { 003: pass }
+  stage_boundary: { 003: pass }
+  instance_inherit_optional: { 003: new_validated }
+  tuple_level_inherit_granularity: { 003: new_validated }
+
+case_003_new_coverage:
+  - interface (InstanceInheritService)
+  - instance_inherit_optional_checkbox workflow
+  - tuple_level_inherit_granularity_6843
+  - gradeSegment_pairing_control_dependency
+
+still_unvalidated_capability_space:
+  - package
+  - procedure
+  - job
+  - test
+  - deployment
+  - runtime_config
+  - test_dependency
+  - runtime_dependency
+  - out_of_scope status
+
+maturity_note: |
+  3 Case 证据链完整：001 Baseline+Regression、002 Lift、003 Independent Cold Validation。
+  允许 pilot_validated_candidate；不得宣称 organization-wide L5。

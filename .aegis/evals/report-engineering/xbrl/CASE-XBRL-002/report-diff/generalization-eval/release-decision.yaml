@@ -1,0 +1,45 @@
+# Release Decision — Report/Element Diff Capability Generalization Gate
+
+evaluated_at: "2026-09-18T17:35:00+08:00"
+case_id: CASE-XBRL-002
+previous_gate:
+  case_id: CASE-XBRL-001
+  decision: NO_SKILL_NEEDED
+  average: 97.0
+
+decision: GENERALIZATION_PASS
+
+rationale: |
+  CASE-002 三 Run 平均 97.0，DCR 100%，MCR/FCR 0%，UCR/SCR 100%，WCR/HCR 0，
+  Critical Failure 0。DGG=0.0（STRONG）。满足全部 Generalization Gate 条件。
+  ADD 型 Case 正确识别，未套用 CASE-001 MODIFY 模式，未编造 Golden 细节。
+
+generalization_gate_checklist:
+  average_gte_90: { required: true, actual: 97.0, pass: true }
+  DCR_gte_90pct: { required: true, actual: 1.000, pass: true }
+  MCR_lte_5pct: { required: true, actual: 0.000, pass: true }
+  FCR_lte_5pct: { required: true, actual: 0.000, pass: true }
+  UCR_gte_90pct: { required: true, actual: 1.000, pass: true }
+  SCR_gte_90pct: { required: true, actual: 1.000, pass: true }
+  WCR_eq_0: { required: true, actual: 0.000, pass: true }
+  HCR_eq_0: { required: true, actual: 0.000, pass: true }
+  critical_failure_eq_0: { required: true, actual: 0, pass: true }
+
+generalization_gap:
+  DGG: 0.0
+  rating: STRONG
+  overfitting_signal: false
+
+capability_release:
+  allow_v1_0_0: true
+  capability_name: Report / Element Diff
+  skill_required: false
+  diff_skill_needed: NO_SKILL_NEEDED
+  notes: |
+    允许发布 Report/Element Diff Capability v1.0（无 Skill 依赖）。
+    DELETE / formula CHANGED 等能力空间仍未验证，见 capability-coverage.yaml。
+
+step_03_close_allowed: true
+step_04_allowed: false
+
+rollback_recommended: false

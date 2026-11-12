@@ -1,0 +1,25 @@
+# Runtime Version Isolation Review — v0.1 / v0.2 coexistence
+
+review_id: IP-V02-VERSION-ISOLATION-v1
+reviewed_at: "2026-09-20T16:19:00+08:00"
+
+v01_loadable: true
+v01_path: .claude/rules/xbrl-implementation-planning-v01.md
+v01_hash: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+v01_modified: false
+
+v02_loadable: true
+v02_path: .claude/rules/xbrl-implementation-planning-v02.md
+v02_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+
+versions_coexist: true
+separate_asset_paths: true
+default_runtime_changed: false
+experiment_can_select_v02: true
+experiment_selection_mechanism: intervention_version field in runner prompt
+production_runtime_affected: false
+
+current_validated_intervention: 0.1.0
+built_unvalidated_intervention: 0.2.0
+
+status: PASS

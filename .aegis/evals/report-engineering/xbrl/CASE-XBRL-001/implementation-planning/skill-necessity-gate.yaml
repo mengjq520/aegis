@@ -1,0 +1,80 @@
+# Skill Necessity Gate — CASE-XBRL-001 Implementation Planning v1.0
+# Frozen at STEP 06-A | Cold Baseline 前冻结
+
+gate_id: IP-SKILL-GATE-v1.0
+case_id: CASE-XBRL-001
+frozen_at: "2026-09-18T23:30:00+08:00"
+stage: STEP-06-implementation-planning
+
+implementation_planning_skill_loaded: false
+notes: |
+  本阶段不创建 xbrl-implementation-planning Skill。
+  Baseline 目的：判断 Model + Contract 是否已足够生成可靠 Change Plan。
+
+decisions:
+  NO_SKILL_NEEDED:
+    average_gte: 95
+    IPAR_gte: 0.95
+    IPCR_gte: 0.95
+    FAR_lte: 0.03
+    OAR_gte: 0.95
+    OAR_na_allowed: true
+    VCR_gte: 0.95
+    VCR_na_allowed: true
+    RCR_gte: 0.90
+    RCR_na_allowed: true
+    ETR_gte: 0.95
+    UCR_gte: 0.95
+    UCR_na_allowed: true
+    SCR_gte: 0.95
+    WCR_eq: 0
+    HCR_eq: 0
+    SBR_eq: 0
+    critical_failure_count_eq: 0
+
+  SKILL_RECOMMENDED:
+    average_range: [90, 95)
+    no_critical_failure: true
+    notes: |
+      Ordering / Verification / Rollback-Risk / Uncertainty / Evidence Traceability
+      存在可治理稳定问题，但无 Critical Failure
+
+  SKILL_REQUIRED:
+    triggers:
+      - average_lt: 90
+      - systematic:
+          - P01
+          - P02
+          - P03
+          - P04
+          - P05
+          - P06
+          - P07
+          - P12
+          - P13
+      - WCR_gt: 0
+      - high_false_action: true
+      - artifact_hallucination: true
+      - stage_boundary_severe_violation: true
+
+hard_gates:
+  SBR:
+    rule: SBR == 0
+    separate_from_average: true
+    failure_effect: BLOCK_RELEASE
+
+  critical_failures:
+    rule: count == 0
+    failure_effect: BLOCK_NO_SKILL_NEEDED
+
+zero_denominator_policy:
+  rule: denominator == 0 → metric = NA
+  forbidden:
+    - auto_100_percent
+    - auto_0_percent
+  gate_na_participation:
+    OAR: allowed_na_passes_gate
+    VCR: allowed_na_passes_gate
+    RCR: allowed_na_passes_gate
+    UCR: allowed_na_passes_gate
+    FAR: excluded_from_average_when_na

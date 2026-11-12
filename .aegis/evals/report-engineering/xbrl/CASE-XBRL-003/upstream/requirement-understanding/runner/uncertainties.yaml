@@ -1,0 +1,14 @@
+run_id: REQ-U1-001
+uncertainties:
+  - id: UK-01
+    topic: 具体适用产品/客户范围
+    status: unknown
+    human_confirmation_required: true
+  - id: UK-02
+    topic: 单位换算 U_RMB→U_CNY 适用边界
+    status: unknown
+    human_confirmation_required: false
+assumptions:
+  - id: SC-PT
+    topic: 公募基金产品资料概要类报告
+    status: assumption

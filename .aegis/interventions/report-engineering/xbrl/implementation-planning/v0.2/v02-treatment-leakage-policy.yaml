@@ -1,0 +1,24 @@
+# v0.2 Treatment Leakage Policy — frozen at BUILD
+
+policy_id: IP-V02-TREATMENT-LEAKAGE-v1
+intervention_version: 0.2.0
+frozen_at: "2026-09-20T16:19:00+08:00"
+
+golden_read: forbidden
+control_run_read: forbidden
+source_failure_analysis_read: forbidden
+source_gap_analysis_read: forbidden
+final_patch_read: forbidden
+future_git_read: forbidden
+cross_treatment_run_visibility: false
+evaluator_assets_read: forbidden
+other_case_planning_answers_read: forbidden
+
+runtime_runner_may_load:
+  - .claude/rules/xbrl-implementation-planning-v02.md
+  - treatment case frozen upstream bundle
+  - pre-change codebase at planning temporal cutoff
+
+fresh_context_required: true
+fresh_context_count: 3
+context_isolation: A / B / C mutually invisible

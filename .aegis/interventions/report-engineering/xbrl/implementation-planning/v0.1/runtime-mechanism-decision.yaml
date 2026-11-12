@@ -1,0 +1,48 @@
+# Runtime Mechanism Decision — Implementation Planning Intervention v0.1
+
+decision_id: IP-RUNTIME-MECHANISM-v0.1
+intervention_id: xbrl-implementation-planning-intervention-v0.1
+version: 0.1.0
+source_case: CASE-XBRL-002
+source_stage: STEP-06G
+decided_at: "2026-09-20T10:45:00+08:00"
+
+approved_gap_clusters:
+  - GC-01
+  - GC-04
+
+approved_intervention_candidates:
+  - IC-01
+  - IC-02
+
+rejected_intervention_candidates:
+  - IC-03
+  - GC-DATASET-01
+  - GC-COV-01
+
+candidate_mechanisms:
+  - RULE
+  - SKILL
+
+selected_mechanism: RULE
+
+selection_reason: |
+  STEP 06-G 确认 Gap 仅为 2 条通用 Guardrail（possibly_impacted 决策树 + Unknown Stop），
+  无多步骤 Planning 推理流程需求；P04/P05/P06-P08/P09/P13/P18 均为 0。
+  IP-G-002=100 证明 Contract+Rule 可达；不符合 Skill 使用条件。
+
+why_rule_is_sufficient: |
+  IC-01/IC-02 各对应单条可执行决策树，可在 Runner 加载 Rule 后直接约束 Action 选择。
+  无需独立 Skill 工作流、Checklist 链或额外 I/O 行为。
+  Estimated guardrail count: 2 (IP-R01, IP-R02)。
+
+why_skill_is_not_required: |
+  多个 Gap 不属于同一套多步骤 Planning procedure；
+  简单 Rules 可可靠约束已确认 Capability Gap；
+  违反 Minimum Effective Intervention 原则去建 Skill。
+
+case_specific: false
+
+capability_implementation_candidate: model_plus_contract_plus_rule
+
+intervention_status: EXPERIMENTAL

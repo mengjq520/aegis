@@ -1,0 +1,17 @@
+case_id: CASE-XBRL-003
+reviewed_at: "2026-09-18T22:36:00+08:00"
+
+impact_golden_read: false
+impact_expected_read: false
+final_impact_patch_used: false
+case001_impact_answers_used: false
+case002_impact_answers_used: false
+impact_intervention_design_answers_used: false
+future_git_used: false
+cross_stage_answer_leakage: false
+
+notes: |
+  Field Mapping 消费 Accepted Report Diff 属于合法 upstream 依赖，非 leakage。
+  Runner/Evaluator 分阶段隔离；未读取 after_commits 实现代码。
+
+impact_leakage_count: 0

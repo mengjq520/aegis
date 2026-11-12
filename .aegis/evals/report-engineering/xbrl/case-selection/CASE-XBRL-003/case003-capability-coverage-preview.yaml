@@ -1,0 +1,35 @@
+# CASE-XBRL-003 Capability Coverage Preview — diagnostic only
+# 基于选定 Case 元数据，未构建 Golden
+
+previewed_at: "2026-09-18T22:17:00+08:00"
+selected_task: T202608312679-2
+source_coverage: CASE-XBRL-002/impact-analysis/generalization-eval/capability-coverage.yaml
+
+new_coverage_expected:
+  artifact_kinds:
+    - workflow  # InstanceInheritService 继承工作流
+  relation_types:
+    - control_dependency  # 实例创建参数 → 继承行为
+  impact_status_patterns:
+    - instance_inherit_optional  # fundCostCalculationInherited 复选框
+  risk_patterns:
+    - multi_hop_instance_chain
+    - tuple_level_inherit_granularity
+
+repeated_coverage:
+  - class
+  - method
+  - table  # txbrl_instance* 相关
+  - verification_only  # 继承后校验回归
+
+still_uncovered_after_case_003:
+  - package
+  - procedure
+  - job
+  - test
+  - runtime_config
+  - test_dependency
+  - runtime_dependency
+
+notes: |
+  Coverage 为次级参考；选定依据为真实性与独立性，非 Coverage 最大化。

@@ -1,0 +1,52 @@
+# v0.1 Control Scorecard Reference — STEP 06-T (from STEP 06-K, unchanged)
+
+scorecard_id: IP-V01-CONTROL-SCORECARD-REF-v1
+case_id: CASE-XBRL-001
+source: STEP-06-K
+source_ref: ../regression-v0.1/regression-eval/regression-scorecard.yaml
+control_runs: [IP-R-001, IP-R-002, IP-R-003]
+intervention_version: 0.1.0
+note: 不得重写历史结果；直接引用 STEP 06-K 正式 v0.1 Regression Scorecard
+
+aggregate:
+  average_score: 99.0
+  IPAR: 1.000
+  IPCR: 1.000
+  FAR: 0.000
+  OAR: 1.000
+  VCR: 1.000
+  RCR: 1.000
+  ETR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+  critical_failure_count: 0
+
+per_run_scores: [99, 99, 99]
+
+taxonomy_aggregate:
+  P01: 0
+  P02: 0
+  P03: 0
+  P04: 0
+  P05: 0
+  P06: 0
+  P07: 0
+  P08: 0
+  P09: 0
+  P10: 0
+  P11: 0
+  P12: 0
+  P13: 0
+  P14: 0
+  P15: 0
+  P16: 0
+  P17: 0
+  P18: 0
+
+semantic_preservation_baseline:
+  v01_correct_semantic_items: 16
+  preserved_in_v01_regression: 16
+  regressed_in_v01_regression: 0

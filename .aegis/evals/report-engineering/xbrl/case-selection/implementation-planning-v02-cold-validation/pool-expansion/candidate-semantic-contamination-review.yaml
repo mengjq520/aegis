@@ -1,0 +1,122 @@
+# Candidate Semantic Contamination Review — STEP 06-U1
+
+review_id: IP-V02-EXPANDED-CONTAMINATION-REVIEW-v1
+reviewed_at: "2026-09-20T17:30:00+08:00"
+semantic_review: true
+string_match_only: false
+
+candidates:
+
+  - case_id: CASE-XBRL-004
+    case_id_exposure: NONE
+    semantic_fact_exposure: NONE
+    planning_answer_exposure: NONE
+    used_for_v01_design: false
+    used_for_v01_cold_analysis: false
+    used_for_v02_gap: false
+    used_for_v02_spec: false
+    used_for_v02_rule_design: false
+    used_for_v02_build: false
+    used_for_v02_treatment: false
+    used_for_v02_regression: false
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+    reason: 未出现在 v0.2 traceability / rule delta
+
+  - case_id: CASE-XBRL-005
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+    reason: 客户精度调整；与 v0.2 Gap 无关联
+
+  - case_id: CASE-XBRL-006
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+    reason: 继承修复但业务事实为未分配利润章节，非 CASE-003 费用测算继承 Gap 来源
+
+  - case_id: CASE-XBRL-007
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+    reason: DatasetFunc 边界调整；未参与 v0.2 设计
+
+  - case_id: CASE-XBRL-008
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+    reason: 专户 SQL 过滤；未参与 v0.2 设计
+
+  - case_id: CASE-XBRL-009
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+    reason: ReplaceUtil 修复；commit 含回归测试；未参与 v0.2 设计
+
+  - case_id: CASE-XBRL-010
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+    reason: 校验器计算修复；未参与 v0.2 设计
+
+  - case_id: CASE-XBRL-011
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+    reason: QD 校验规则新增；未参与 v0.2 设计
+
+  - case_id: null
+    pool_ref: PCAND-V02-002
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+
+  - case_id: null
+    pool_ref: PCAND-V02-003
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+
+  - case_id: null
+    pool_ref: PCAND-V02-004
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+
+  - case_id: null
+    pool_ref: PCAND-V02-005
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+
+  - case_id: null
+    pool_ref: PCAND-V02-006
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+
+  - case_id: null
+    pool_ref: PCAND-V02-007
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PARTIAL_REVIEW_REQUIRED
+    reason: temporal partial
+
+  - case_id: null
+    pool_ref: PCAND-V02-008
+    development_exposure_match: NO_MATCH
+    contamination_status: CLEAN
+    candidate_status: PRE_ELIGIBLE
+
+  - case_id: CASE-XBRL-003
+    development_exposure_match: CONFIRMED_MATCH
+    contamination_status: CONTAMINATED
+    candidate_status: INELIGIBLE
+
+summary:
+  CLEAN: 14
+  PARTIAL: 0
+  CONTAMINATED: 1
+  PRE_ELIGIBLE: 13
+  PARTIAL_REVIEW_REQUIRED: 2

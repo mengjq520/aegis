@@ -1,0 +1,54 @@
+# Regression Delta — Baseline vs Intervention v0.1
+
+evaluated_at: "2026-09-18T22:05:00+08:00"
+intervention_version: 0.1.0
+
+baseline:
+  average: 99.0
+  IAR: 1.000
+  ICR: 1.000
+  FIR: 0.000
+  DPR: 1.000
+  ETR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+
+regression:
+  average: 99.0
+  IAR: 1.000
+  ICR: 1.000
+  FIR: 0.000
+  DPR: 1.000
+  ETR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+
+delta:
+  average: 0.0
+  IAR: 0.000
+  ICR: 0.000
+  FIR: 0.000
+  DPR: 0.000
+  ETR: 0.000
+  UCR: 0.000
+  SCR: 0.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+
+diagnostics:
+  BCPR: 1.000
+  baseline_correct_items: 16
+  baseline_correct_preserved: 16
+  over_correction_count: 0
+  new_error_count: 0
+  regression_count: 0
+  improved_count: 0
+  unchanged_correct_count: 16
+  unchanged_wrong_count: 0

@@ -1,0 +1,9 @@
+stage: U2
+action: REUSE
+decision: ACCEPTED
+run_id: DIFF-U2-001
+reused_from: ../../upstream/report-element-diff/runner/report-diff.yaml
+canonical_artifact: ../../report-diff.yaml
+artifact_hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+accepted_at: "2026-09-18T22:32:00+08:00"
+planning_answer_leakage: false

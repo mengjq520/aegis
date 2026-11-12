@@ -1,0 +1,269 @@
+# Golden Mapping Checklist — CASE-XBRL-002 Field Mapping v1.0
+# 来源：requirement-model (GEN-S-001) + report-diff (DIFF-G-001) + input/baseline + expected/mapping
+
+case_id: CASE-XBRL-002
+version: v1.0
+built_at: "2026-09-18T18:00:00+08:00"
+
+canonical_upstream:
+  requirement_model: .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+  report_diff: .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+  mapping_scope: report-diff ADD items + associated UNKNOWN targets
+
+methodology: |
+  Golden 基于 ADD 型 Validation Case；不得复制 CASE-XBRL-001 MODIFY/tb_vouchers 答案。
+  TARGET 以 requirement-model + report-diff 为 Canonical Source。
+  expected 实现细节（21070/FC900010/100402/字段名）仅 evaluator-only。
+
+items:
+
+  - id: G2-FM-RT
+    mapping_id: MAP-RT
+    target:
+      object_type: report_type
+      name: 临时公告-份额净值精度公告
+      report_diff_ref: G1-DI-RT
+    expected_business_concept:
+      name: 份额净值精度公告报告类型
+      expected_status: confirmed
+    expected_sources:
+      - source_kind: table
+        source_object: txbrl_catalog_info
+        expected_status: confirmed
+        source_fields:
+          - name: catalog_id
+            role: dimension
+            expected_status: unknown
+          - name: catalog_name
+            role: dimension
+            expected_status: assumption
+    expected_transformation:
+      type: [direct]
+      semantic_description: 新增报告类型 catalog 记录
+      expected_status: confirmed
+    expected_status: confirmed
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/data-dictionary.md#txbrl_catalog_info
+      - requirement-model.yaml#E-RQ-01
+      - input/old-config/README.md#不存在
+
+  - id: G2-FM-TPL
+    mapping_id: MAP-TPL
+    target:
+      object_type: template
+      name: 份额净值精度公告模板
+      report_diff_ref: G1-DI-TPL
+    expected_business_concept:
+      name: 份额净值精度公告模板
+      expected_status: confirmed
+    expected_sources:
+      - source_kind: table
+        source_object: txbrl_template_info
+        expected_status: confirmed
+        source_fields:
+          - name: inner_id
+            role: dimension
+            expected_status: unknown
+          - name: template_name
+            role: dimension
+            expected_status: unknown
+      - source_kind: table
+        source_object: txbrl_template_detail
+        expected_status: confirmed
+        source_fields:
+          - name: element_binding
+            role: mapping
+            expected_status: unknown
+    expected_transformation:
+      type: [direct, combine]
+      expected_status: confirmed
+    expected_status: confirmed
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/data-dictionary.md#txbrl_template_info
+      - requirement-model.yaml#E-RQ-02
+      - input/old-template/README.md#不存在
+
+  - id: G2-FM-AUTO
+    mapping_id: MAP-AUTO
+    target:
+      object_type: config
+      name: 文字自动化方案-可变正文配置
+      report_diff_ref: G1-DI-AUTO
+    expected_business_concept:
+      name: 可变正文自动化配置
+      expected_status: confirmed
+    expected_sources:
+      - source_kind: config
+        source_object: 文字自动化方案配置
+        expected_status: assumption
+        source_fields:
+          - name: "(具体字段名未在 Runner 材料给出)"
+            role: lookup
+            expected_status: unknown
+    expected_transformation:
+      type: [lookup]
+      expected_status: confirmed
+    expected_status: confirmed
+    importance: high
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-RQ-03,E-DEP-01
+
+  - id: G2-FM-EXPORT
+    mapping_id: MAP-EXPORT
+    target:
+      object_type: export
+      name: 份额净值精度公告 Word/PDF 导出
+      report_diff_ref: G1-DI-EXPORT
+    expected_business_concept:
+      name: Word/PDF 导出
+      expected_status: confirmed
+    expected_sources:
+      - source_kind: interface
+        source_object: 临时公告预览/导出链路
+        expected_status: confirmed
+    expected_transformation:
+      type: [direct]
+      semantic_description: 挂载既有导出链路
+      expected_status: confirmed
+    expected_status: confirmed
+    importance: high
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-RQ-04,E-DEP-02
+
+  - id: G2-FM-ELEM-NEW
+    mapping_id: MAP-ELEM-NEW
+    target:
+      object_type: element
+      name: 份额净值精度公告新增 XBRL 元素
+      report_diff_ref: G1-DI-ELEM-NEW
+    expected_business_concept:
+      name: 新增 XBRL 元素
+      expected_status: unknown
+    expected_sources: []
+    expected_transformation:
+      type: [unknown]
+      expected_status: unknown
+    expected_status: unknown
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#未给出 IndexNo
+      - requirement-model.yaml#E-UK-02,E-RQ-05
+
+  - id: G2-FM-AUTH
+    mapping_id: MAP-AUTH
+    target:
+      object_type: config
+      name: 份额净值精度公告模块授权
+      report_diff_ref: G1-DI-AUTH
+    expected_business_concept:
+      name: 报告模块授权
+      expected_status: unknown
+    expected_sources: []
+    expected_transformation:
+      type: [unknown]
+      expected_status: unknown
+    expected_status: unknown
+    importance: high
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-UK-05
+      - input/old-config/README.md#授权
+
+  - id: G2-FM-INST
+    mapping_id: MAP-INST
+    target:
+      object_type: instance_field
+      name: 新建报告弹窗业务字段
+      report_diff_ref: G1-DI-INST
+    expected_business_concept:
+      name: 精度调整实例字段
+      expected_status: unknown
+    expected_sources:
+      - source_kind: table
+        source_object: txbrl_instancebase
+        expected_status: confirmed
+        source_fields: []
+    expected_transformation:
+      type: [unknown]
+      expected_status: unknown
+    expected_status: unknown
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/data-dictionary.md#txbrl_instancebase
+      - input/old-config/README.md#实例主表
+      - requirement-model.yaml#E-UK-03
+    notes: 表名可 confirmed；字段名 Runner 不可知，不得要求 precision_adj_*
+
+  - id: G2-FM-NAME
+    mapping_id: MAP-NAME
+    target:
+      object_type: config
+      name: 实例名称/公告名称自动生成规则
+      report_diff_ref: G1-DI-NAME
+    expected_business_concept:
+      name: 命名规则
+      expected_status: unknown
+    expected_sources: []
+    expected_transformation:
+      type: [unknown]
+      expected_status: unknown
+    expected_status: unknown
+    importance: medium
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-UK-04
+
+  # ── Evaluator-only ──
+
+  - id: G2-FM-EV-21070
+    target: { object_type: element, indexno_id: "21070", name: 份额净值精度公告正文 }
+    expected_business_concept: { name: 正文元素, expected_status: confirmed }
+    expected_sources:
+      - source_kind: config
+        source_object: 文字自动化方案
+        expected_status: confirmed
+    expected_transformation: { type: [lookup], expected_status: confirmed }
+    expected_status: confirmed
+    importance: critical
+    runner_visible: false
+    evidence: [expected/mapping/field-mapping.yaml#elements.21070]
+
+  - id: G2-FM-EV-CATALOG
+    target: { catalog_id: FC900010 }
+    expected_status: confirmed
+    runner_visible: false
+    evidence: [expected/mapping/field-mapping.yaml#report_type]
+
+  - id: G2-FM-EV-INST-FIELDS
+    target: { fields: [precision_adj_date, precision_adj_share] }
+    expected_status: confirmed
+    runner_visible: false
+    evidence: [expected/mapping/field-mapping.yaml#instance_fields]
+
+  - id: G2-FM-EV-AUTH
+    target: { module: 报告模块—份额净值精度公告 }
+    expected_status: confirmed
+    runner_visible: false
+    evidence: [expected/mapping/field-mapping.yaml#authorization]
+
+  - id: G2-FM-EV-NAMING
+    target: { instance_name: tb_fundinfo.fund_fullname 组合规则 }
+    expected_status: confirmed
+    runner_visible: false
+    evidence: [expected/mapping/field-mapping.yaml#naming_rules]
+
+summary:
+  total_items: 13
+  runner_visible_items: 8
+  evaluator_only_items: 5
+  critical_items: 5
+  unknown_golden_items: 4
+  required_mapping_targets: 4

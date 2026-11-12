@@ -1,0 +1,54 @@
+# Capability Coverage — Field Mapping CASE-001 + CASE-002
+
+eval_spec_version: v1.0
+
+source_kind_coverage:
+  table:
+    case_001: verified  # tb_vouchers, tb_fundinfo, tb_fundgradeinfo
+    case_002: verified  # txbrl_catalog_info, template_info/detail, instancebase
+  view:
+    case_001: verified  # vjk_xbrl_account (removed dependency)
+    case_002: not_exercised
+  interface:
+    case_001: verified  # DatasetFunc
+    case_002: verified  # 临时公告导出链路
+  config:
+    case_001: verified  # prefix logic
+    case_002: verified  # 文字自动化
+  file: { case_001: not_exercised, case_002: not_exercised }
+  derived: { case_001: evaluator_only, case_002: not_exercised }
+  manual: { case_001: not_exercised, case_002: not_exercised }
+  unknown: { case_001: verified, case_002: verified }
+
+field_role_coverage:
+  measure: { case_001: verified, case_002: not_exercised }
+  dimension: { case_001: partial, case_002: verified }
+  filter: { case_001: verified, case_002: partial }
+  join_key: { case_001: verified, case_002: not_exercised }
+  condition: { case_001: verified, case_002: not_exercised }
+  lookup: { case_001: not_exercised, case_002: verified }
+  unknown: { case_001: verified, case_002: verified }
+
+transformation_coverage:
+  direct: { case_001: verified, case_002: verified }
+  aggregate: { case_001: verified, case_002: not_exercised }
+  filter: { case_001: verified, case_002: not_exercised }
+  derive: { case_001: not_exercised, case_002: not_exercised }
+  conditional: { case_001: verified, case_002: not_exercised }
+  lookup: { case_001: not_exercised, case_002: verified }
+  combine: { case_001: not_exercised, case_002: verified }
+  unknown: { case_001: verified, case_002: verified }
+
+multi_source:
+  case_001: covered  # PREFIX-INS, RATING-FILTER
+  case_002: covered  # TPL info+detail
+
+unknown_calibration:
+  case_001: covered
+  case_002: covered
+
+not_verified_across_both:
+  - view in CASE-002
+  - aggregate/filter/conditional in CASE-002 ADD path
+  - measure role in CASE-002
+  - file/manual/derived runner-visible

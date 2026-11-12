@@ -10,15 +10,30 @@
 
 | 优先级 | 来源                         | 说明                                                             |
 | ------ | ---------------------------- | ---------------------------------------------------------------- |
-| 1      | 同需求已有任务的 `projectNo` | `get_task_list(reqNum=<story_num>)`，任务上的 projectNo 已验证过 |
+| 1      | 同需求已有任务的 `project_no` | `get_task_list(tproduct_id=<product_no>, req_num=<story_num>)`，任务上的 project_no 已验证过 |
 | 2      | `imple_project`              | 需求上的实施项目，**仅作候选，必须验证**                         |
 | 3      | `project_no`                 | 需求原属项目编号，**仅作候选，必须验证**                         |
 
-**验证方法**：拿到候选 `project_no` 后，用 `get_task_list(projectNoList=[candidate], pageNum=1, pageSize=1)` 验证。返回 code=200 且无报错即有效；返回"项目不存在"或"权限不足"则丢弃，继续下一优先级。
+**验证方法**：`get_task_list` 的 `projectNoList` / `project_no` / `reqNum` 参数会被**静默忽略**并返回全量（实测 total 达数万），不能用来验证项目。可用的过滤参数只有 `tproduct_id`、`req_num`、`version_no`。
 
-- 唯一有效 → 自动选定，写入状态回报。
-- 2+ 个候选都有效 → 展示清单（含 `projectName` 若可查），返回 `PROJECT_AMBIGUOUS` 让用户选。
-- 全空或全部无效 → 返回 `PROJECT_AMBIGUOUS` 并询问用户。
+- 直接进入 §1.1，用 Version 反查项目：唯一即自动选定，写入状态回报。
+- 0 个或多个 → 返回 `PROJECT_AMBIGUOUS`。
+
+### 1.1 Version → 项目唯一配对（优先于人工选择）
+
+`story_version_list` 有多项、或 `project_number` 为逗号分隔多值时，逐 Version 自动配对，不询问用户：
+
+```
+get_task_list(tproduct_id=<product_no>, version_no=<version>, pageNum=1, pageSize=60)
+```
+
+- 取返回任务的 distinct `project_no`。
+- 恰好 1 个 → 该 Version 即属该项目。
+- 0 个或多个 → 才返回 `PROJECT_AMBIGUOUS`。
+
+实测（2026-11-12，`CP-S001373-6.5`，需求 `202610200625`）：`ISMS6.5V202601.00.011` 34/34 属 `2025120048`；`ISMS6.5V202601.10.000` 60/60 属 `2026080094`。逐 Version 配对后各自唯一，无需用户选择。
+
+禁止用 `project_name` 的文字（「维保」「Release」「主版本」等）推断 Version 性质、需求范围或任务拆分。项目名是口语化命名，不属于需求分析依据；需求挂几个 Version 就按几个交付组合建单；设计单数量按 Version 计，口径见 `design-type.md`。
 
 ## 2. 修改 Version（version_no）
 
@@ -26,7 +41,7 @@
 
 | 优先级 | 来源                                    | 方法                                   |
 | ------ | --------------------------------------- | -------------------------------------- |
-| 1      | `story_version_list` / `story_versions` | 需求已挂 Version，直接取；多个让用户选 |
+| 1      | `story_version_list` / `story_versions` | 需求已挂 Version，直接取；多个按 §1.1 逐 Version 配对 |
 | 2      | 同项目进行中任务的 Version              | 见下方查询                             |
 | 3      | 同子系统活跃 Version                    | 项目尚无任务时的兜底                   |
 | 4      | `product_ver_name` / `promise_version`  | 需求字段兜底                           |
@@ -74,12 +89,11 @@ get_task_list(
 
 2+ 个 Version 频次接近（最高与次高差距 ≤1 且均属进行中）→ 展示候选表（Version / 任务数 / 最近 modifyDate / 来源），返回 `VERSION_AMBIGUOUS` 让用户确认。
 
-## 3. 用户确认顺序
+## 3. 自动决定顺序
 
-自动发现完成后，**只需用户确认**：
+自动发现完成后，**项目、Version、拆分维度、工时、负责人全部自动确定并写入任务清单，不再逐项询问，也不再等待确认**。输出完整清单后直接批量建单；用户事后要求调整时再改具体字段。
 
-1. 任务拆分方案（维度/工时/依赖）
-2. 处理人 / 负责人（`assignee_id` / `task_response_id`）
+负责人按 §3.3 反查（`task_designer_name` → 同产品线任务 `task_assigner_no`）；反查不到同名任务才问用户。
 
 **不要**把「请提供 Version」「请提供项目」放在最前面——项目与 Version 应已在状态回报中自动展示；仅 `PROJECT_AMBIGUOUS` / `VERSION_AMBIGUOUS` 时才向用户索要。
 

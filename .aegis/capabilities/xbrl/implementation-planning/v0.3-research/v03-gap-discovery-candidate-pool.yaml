@@ -1,0 +1,316 @@
+# v0.3 Gap Discovery Candidate Pool — STEP 07-B
+# Observed problems only; no solutions
+
+pool_id: IP-V03-GAP-DISCOVERY-POOL-v1
+created_at: "2026-09-21T11:40:00+08:00"
+phase: GAP_DISCOVERY
+synthetic_gap: forbidden
+
+evidence_sources:
+  - v0.2_cold_validation_CASE-XBRL-009
+  - v0.2_regression_CASE-XBRL-001
+  - v0.2_treatment_lift_CASE-XBRL-003
+  - v0.2_generalization_CASE-XBRL-002
+  - real_xbrl_task_metadata
+  - evaluator_failure_records
+
+capability_gaps:
+
+  - gap_id: GAP-V03-D01
+    gap_type: G05
+    gap_type_name: Unknown Boundary Gap
+    task_family: TF-03-multi-layer-inherit-workflow
+    source: v0.2_treatment_lift + v01_cold_failure_mining
+    scenario: possibly_impacted persistence/DTO 层存在 upstream field ambiguity
+    observed_behavior: 三 Run 稳定输出 UNKNOWN，与期望 impacted MODIFY 不一致（Modification Suppression）
+    expected_behavior: 在 impact 明确标记 impacted 且 diff/mapping 支持时，应规划 MODIFY 而非稳定 UNKNOWN
+    frequency: high
+    severity: high
+    confidence: high
+    evidence_refs:
+      - .aegis/evals/.../v02-gap-lift-matrix.yaml#GAP-V2-03
+      - .aegis/evals/.../v02-treatment-lift-decision.yaml#regression_signals
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D02
+    gap_type: G05
+    gap_type_name: Unknown Boundary Gap
+    task_family: TF-03-multi-layer-inherit-workflow
+    source: v0.2_treatment_lift + v01_cold_stochastic_failures
+    scenario: possibly_impacted DTO（Directory/Inherit DTO）upstream 信号不足
+    observed_behavior: 2/3 Run 输出 MODIFY，期望 UNKNOWN（Excessive Certainty / P12）
+    expected_behavior: upstream ambiguity 存在时应保守 UNKNOWN，不应跨 Run 漂移为 MODIFY
+    frequency: medium
+    severity: high
+    confidence: high
+    evidence_refs:
+      - .aegis/evals/.../v02-gap-lift-matrix.yaml#GAP-V2-05b
+      - .aegis/evals/.../cold-validation-failure-analysis.yaml#ST-01
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D03
+    gap_type: G06
+    gap_type_name: Verification Planning Gap
+    task_family: TF-03-multi-layer-inherit-workflow
+    source: v0.2_treatment_lift + gap_clusters
+    scenario: impact 标记 not_impacted 的 workflow artifact
+    observed_behavior: 1/3 Run 仍输出 VERIFY_ONLY 而非 NO_CHANGE
+    expected_behavior: not_impacted 项应稳定 NO_CHANGE，不产生虚假验证 CU
+    frequency: low
+    severity: medium
+    confidence: medium
+    evidence_refs:
+      - .aegis/evals/.../v02-gap-lift-matrix.yaml#GAP-V2-04
+      - .aegis/evals/.../planning-capability-gap-clusters.yaml#GC-CV-04
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D04
+    gap_type: G03
+    gap_type_name: Cross-System Planning Gap
+    task_family: TF-02-report-template-element-addition
+    source: v0.1_generalization_eval
+    scenario: ADD/CONFIGURE 型任务（新报告类型 + 模板 + 元素 + 实例字段）
+    observed_behavior: SCR 66.7%；possibly_impacted 服务层 MODIFY vs VERIFY_ONLY 跨 Run 不稳定
+    expected_behavior: ADD 型任务应有稳定 action 决策，跨 Run 语义一致
+    frequency: high
+    severity: high
+    confidence: high
+    evidence_refs:
+      - .aegis/evals/.../CASE-XBRL-002/.../planning-generalization-gap.yaml
+      - .aegis/evals/.../CASE-XBRL-002/case.yaml
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D05
+    gap_type: G03
+    gap_type_name: Cross-System Planning Gap
+    task_family: TF-01-element-logic-fix + TF-02 + TF-03
+    source: v0.2_release_validation_chain
+    scenario: Capability maturity / validation coverage
+    observed_behavior: Independent cold 仅覆盖单一 bug-fix 形态（ReplaceUtil）；inherit/ADD 形态无 cold pass
+    expected_behavior: Released capability 应对主要 task family 有独立验证覆盖
+    frequency: structural
+    severity: medium
+    confidence: high
+    evidence_refs:
+      - .aegis/capabilities/.../v0.2.0/capability-card.md
+      - .aegis/evals/.../IMPLEMENTATION-PLANNING-V02-COLD-FINAL-EVALUATION-REPORT.md
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D06
+    gap_type: G02
+    gap_type_name: Dependency Reasoning Gap
+    task_family: TF-03-multi-layer-inherit-workflow
+    source: v01_cold_gap_clusters + v02_partial_closure
+    scenario: Service MODIFY 触发跨层 data_dependency（Service→Mapper→Table→DTO）
+    observed_behavior: v0.2 关闭 Mapper sweep 后，多层依赖链 action 传播仍不稳定（stable-wrong / over-certainty）
+    expected_behavior: 依赖链应系统性推导 companion action 与 ordering，而非逐条 Rule 补丁
+    frequency: high
+    severity: high
+    confidence: medium
+    evidence_refs:
+      - .aegis/evals/.../planning-capability-gap-clusters.yaml#GC-CV-01
+      - .aegis/evals/.../v02-gap-lift-matrix.yaml#GAP-V2-03
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D07
+    gap_type: G07
+    gap_type_name: Change Decomposition Gap
+    task_family: TF-03-multi-layer-inherit-workflow
+    source: v01_cold_cross_run_inconsistencies
+    scenario: 5+ artifact 同时变更（Interface/DTO/Directory/Workflow/Mapper）
+    observed_behavior: action 跨 Run 漂移（ADD/MODIFY/UNKNOWN 组合不一致）；SCR 81.25% post-v0.2
+    expected_behavior: 大型需求应产出稳定 decomposition 与 ordering
+    frequency: high
+    severity: medium
+    confidence: high
+    evidence_refs:
+      - .aegis/evals/.../cold-validation-failure-analysis.yaml#cross_run_inconsistencies
+      - case-registry.yaml CASE-XBRL-003
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D08
+    gap_type: G02
+    gap_type_name: Dependency Reasoning Gap
+    task_family: TF-03-multi-layer-inherit-workflow
+    source: v01_cold_systematic_failures (partially closed v0.2)
+    scenario: requirement-confirmed 验证责任未独立分解
+    observed_behavior: v0.1 三 Run 均遗漏独立 validation_rule CU；v0.2 CLOSED 但仅 CASE-003 验证
+    expected_behavior: confirmed requirement constraint 应稳定产出 standalone verification CU（跨 task family 泛化待证）
+    frequency: medium
+    severity: medium
+    confidence: medium
+    evidence_refs:
+      - .aegis/evals/.../planning-capability-gap-clusters.yaml#GC-CV-02
+      - .aegis/evals/.../v02-gap-lift-matrix.yaml#GAP-V2-02
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: false
+      note: v0.2 closed on CASE-003 only; generalization unproven — retained as DISCOVERED
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D09
+    gap_type: G10
+    gap_type_name: Evaluation Gap
+    task_family: all
+    source: metric_analysis CASE-002/003
+    scenario: SCR/UCR/SBR 组合判定
+    observed_behavior: SCR 提升可掩盖 stable-wrong（UCR 下降 7.5pp；SBR 新信号 6.25%）
+    expected_behavior: 评估体系应区分 stochastic drift、stable-wrong、over-correction
+    frequency: recurring
+    severity: medium
+    confidence: medium
+    evidence_refs:
+      - .aegis/evals/.../v02-treatment-lift-decision.yaml#metrics
+      - .aegis/evals/.../planning-generalization-gap.yaml#gate_gaps
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D10
+    gap_type: G08
+    gap_type_name: Multi-Agent Collaboration Gap
+    task_family: TF-01-production-fix + TF-03-inherit
+    source: pipeline_architecture + CASE-001 production issue
+    scenario: 四上游 stage 独立产出，粒度/语义不一致
+    observed_behavior: Planning 单向下游消费，无法触发 upstream 回写或粒度协商
+    expected_behavior: upstream 矛盾应在 planning 前被检测或协商，而非 silent propagation
+    frequency: medium
+    severity: medium
+    confidence: medium
+    evidence_refs:
+      - .aegis/evals/.../CASE-XBRL-001/requirement.md
+      - .aegis/evals/.../planning-failure-analysis.yaml
+    authenticity_check:
+      really_occurred: true
+      repeated: false
+      business_impact: true
+      capability_boundary: true
+      not_single_case: true
+    lifecycle_status: DISCOVERED
+
+  - gap_id: GAP-V03-D11
+    gap_type: G09
+    gap_type_name: Knowledge Asset Gap
+    task_family: all
+    source: release_manifest + skill_necessity
+    scenario: 相似 task family 重复出现（inherit、ADD、logic fix）
+    observed_behavior: RULE-only，无领域模式库；每次全量 Rule 推理
+    expected_behavior: 可复用 planning pattern 降低重复错误与 token 消耗
+    frequency: structural
+    severity: medium
+    confidence: low
+    evidence_refs:
+      - .aegis/capabilities/.../v0.2.0/release-manifest.yaml
+      - .aegis/evals/.../skill-necessity-decision.yaml
+    authenticity_check:
+      really_occurred: true
+      repeated: true
+      business_impact: false
+      capability_boundary: true
+      not_single_case: true
+      note: structural observation; business impact indirect — lower confidence
+    lifecycle_status: DISCOVERED
+
+case_specific_issues:
+
+  - issue_id: CS-V03-001
+    classification: CASE_SPECIFIC
+    case: CASE-XBRL-001
+    gap_type: G01
+    scenario: Golden checklist 16 项 vs IA accepted 19 项
+    observed_behavior: Run 额外产出 IMP-ATOM-LAYER 等 CU，评估标记 informational
+    reason_excluded: 仅 CASE-001 evaluator golden 粒度设计问题；Run 行为正确跟随 IA
+    evidence_refs:
+      - .aegis/evals/.../planning-failure-analysis.yaml#IPFAIL-INFO-001
+
+  - issue_id: CS-V03-002
+    classification: CASE_SPECIFIC
+    case: CASE-XBRL-001
+    gap_type: G10
+    scenario: Golden summary verification_items 计数
+    observed_behavior: summary 13 vs 逐项 required 12 轻微不一致
+    reason_excluded: evaluator artifact inconsistency，非 planning capability 行为
+    evidence_refs:
+      - .aegis/evals/.../planning-failure-analysis.yaml#EG-IP-002
+
+  - issue_id: CS-V03-003
+    classification: CASE_SPECIFIC
+    case: CASE-XBRL-001
+    gap_type: G04
+    scenario: Mapper XML possibly_impacted 单独 UNKNOWN
+    observed_behavior: Run 产出 IMP-MAPPER-XML-MYSQL UNKNOWN，Golden 合并入 Mapper Layer
+    reason_excluded: 单 case evaluator 合并策略；Run 正确保留 XML 层不确定性
+    evidence_refs:
+      - .aegis/evals/.../planning-failure-analysis.yaml#IPFAIL-INFO-002
+
+task_families_sampled:
+  - id: TF-01
+    name: Element Logic Fix / Production Bug Fix
+    examples: [T202608240450-1, T202607210624]
+    cases: [CASE-XBRL-001, CASE-XBRL-009]
+    v02_support: strong_on_bounded_scope
+  - id: TF-02
+    name: Report Template Element Addition
+    examples: [T202606012306]
+    cases: [CASE-XBRL-002]
+    v02_support: partial_SCR_failure
+  - id: TF-03
+    name: Multi-layer Inherit Workflow Feature
+    examples: [T202608312679-2]
+    cases: [CASE-XBRL-003]
+    v02_support: partial_lift_with_over_correction
+
+summary:
+  capability_gap_candidates: 11
+  validated_capability_gaps: 10
+  case_specific_excluded: 3
+  pending_generalization_proof: 1

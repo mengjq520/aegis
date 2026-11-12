@@ -1,0 +1,91 @@
+# Planning-specific Contamination Review — STEP 06-L0
+# 检查 Planning Intervention 设计污染；Impact 使用 alone ≠ Planning 污染
+
+reviewed_at: "2026-09-20T14:28:00+08:00"
+intervention_version_under_test: 0.1.0
+intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+
+reviews:
+
+  - candidate_id: PCAND-001
+    registry_case_id: CASE-XBRL-003
+    task_number: T202608312679-2
+    used_in_step06_contract_design: false
+    used_in_step06_schema_design: false
+    used_in_step06_runner_prompt_design: false
+    used_in_step06_eval_design: false
+    used_in_step06_gate_design: false
+    used_in_step06_failure_taxonomy_design: false
+    used_in_step06_gap_analysis: false
+    used_in_intervention_spec: false
+    used_in_rule_authoring: false
+    used_in_skill_authoring: false
+    used_in_regression_design: false
+    used_as_prompt_example: false
+    case_specific_artifacts_in_runtime_rule: false
+    final_change_plan_seen: false
+    final_patch_semantics_used: false
+    planning_answer_used_to_debug_runner: false
+    impact_cold_validation_used: true
+    impact_use_causes_planning_contamination: false
+    independence:
+      requirement_independence: PASS
+      business_change_independence: PASS
+      report_change_independence: PASS
+      mapping_pattern_independence: PASS
+      impact_pattern_independence: PASS
+      planning_action_pattern_independence: PASS
+      implementation_result_independence: PASS
+      intervention_design_independence: PASS
+    planning_contamination_status: CLEAN
+
+  - candidate_id: PCAND-002
+    task_number: T202608240953-1
+    used_in_step06_gap_analysis: false
+    used_in_planning_intervention_design: false
+    final_change_plan_seen: false
+    final_patch_semantics_used: false
+    intervention_design_independence: PASS
+    planning_contamination_status: CLEAN
+
+  - candidate_id: PCAND-003
+    task_number: T202608261170-1
+    planning_contamination_status: CLEAN
+
+  - candidate_id: PCAND-004
+    task_number: T202608310960-1
+    planning_contamination_status: CLEAN
+
+  - candidate_id: PCAND-005
+    task_number: T202608240872-1
+    planning_contamination_status: CLEAN
+    notes: 预览主题与 CASE-002 部分重叠，但未参与 Planning Intervention 设计
+
+  - candidate_id: PCAND-006
+    task_number: T202608312127-1
+    planning_contamination_status: CLEAN
+
+  - candidate_id: PCAND-007
+    task_number: T202608133494-5
+    planning_contamination_status: CLEAN
+
+  - candidate_id: PCAND-008
+    task_number: T202609073928-1
+    planning_contamination_status: CLEAN
+
+summary:
+  contaminated_count: 0
+  partial_count: 0
+  clean_count: 8
+  eligible_after_contamination: 8
+
+case_xbrl_003_planning_review:
+  participated_in_candidate_pool: true
+  impact_stage_use_only: true
+  planning_specific_contamination: CLEAN
+  impact_use_auto_excludes_planning: false
+  rationale: |
+    CASE-003 仅用于 Impact Runner/Evaluator/Cold Validation。
+    STEP 06 Contract/Gap/Intervention/Regression 均基于 CASE-001/002。
+    Runtime Rule 无 CASE-003 专属 artifact。
+    未在 Planning 设计阶段读取最终 Change Plan / Patch 语义。

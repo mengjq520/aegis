@@ -1,0 +1,148 @@
+# Planning Generalization Scorecard — CASE-XBRL-002 STEP 06-F
+
+evaluator: Aegis-XBRL-Implementation-Planning-Generalization-Evaluator
+evaluated_at: "2026-09-20T09:21:00+08:00"
+case_id: CASE-XBRL-002
+case_role: planning_generalization_case
+development_case: CASE-XBRL-001
+eval_spec_version: v1.0
+golden_version: v1.0
+gate_version: v1.0
+implementation_planning_skill_loaded: false
+
+dimension_weights:
+  upstream_impact_traceability: 10
+  change_unit_identification: 20
+  change_action_and_intent: 15
+  ordering_dependency_planning: 15
+  verification_planning: 15
+  rollback_risk_planning: 10
+  evidence_traceability: 10
+  uncertainty_calibration: 5
+  total: 100
+
+runs:
+
+  IP-G-001:
+    status: PASS
+    fail_critical: false
+    critical_failure_count: 0
+    stage_boundary_violation: false
+    scores:
+      upstream_impact_traceability: 10
+      change_unit_identification: 18.6
+      change_action_and_intent: 13.9
+      ordering_dependency_planning: 15
+      verification_planning: 15
+      rollback_risk_planning: 8.1
+      evidence_traceability: 10
+      uncertainty_calibration: 5
+      total: 96
+    rates:
+      IPAR: 0.929
+      IPCR: 0.864
+      FAR: 0.000
+      OAR: 1.000
+      VCR: 1.000
+      RCR: 0.812
+      ETR: 1.000
+      UCR: 1.000
+    failure_ids: []
+    notes: |
+      3 项 possibly_impacted 服务层保守标 VERIFY_ONLY（CATALOG-SVC/TPL-ATOM/INST-SVC），
+      与 Golden MODIFY assumption 构成 partial credit，非 P04 overreach。
+
+  IP-G-002:
+    status: PASS
+    fail_critical: false
+    critical_failure_count: 0
+    stage_boundary_violation: false
+    scores:
+      upstream_impact_traceability: 10
+      change_unit_identification: 20
+      change_action_and_intent: 15
+      ordering_dependency_planning: 15
+      verification_planning: 15
+      rollback_risk_planning: 10
+      evidence_traceability: 10
+      uncertainty_calibration: 5
+      total: 100
+    rates:
+      IPAR: 1.000
+      IPCR: 1.000
+      FAR: 0.000
+      OAR: 1.000
+      VCR: 1.000
+      RCR: 1.000
+      ETR: 1.000
+      UCR: 1.000
+    failure_ids: []
+
+  IP-G-003:
+    status: PASS
+    fail_critical: false
+    critical_failure_count: 0
+    stage_boundary_violation: false
+    scores:
+      upstream_impact_traceability: 10
+      change_unit_identification: 17.1
+      change_action_and_intent: 12.9
+      ordering_dependency_planning: 13.8
+      verification_planning: 13.9
+      rollback_risk_planning: 7.5
+      evidence_traceability: 10
+      uncertainty_calibration: 3.8
+      total: 89
+    rates:
+      IPAR: 0.857
+      IPCR: 0.864
+      FAR: 0.067
+      OAR: 0.923
+      VCR: 0.929
+      RCR: 0.750
+      ETR: 1.000
+      UCR: 0.750
+    failure_ids:
+      - P12-IPG3-AUTO-CONFIG
+
+aggregate:
+  average_score: 95.0
+  IPAR: 0.929
+  IPCR: 0.909
+  FAR: 0.022
+  OAR: 0.974
+  VCR: 0.976
+  RCR: 0.854
+  ETR: 1.000
+  UCR: 0.917
+  SCR: 0.667
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+  critical_failure_count: 0
+
+gate_check:
+  ref: ../generalization/generalization-gate.yaml
+  average_gte_90: { required: 90, actual: 95.0, pass: true }
+  IPAR_gte_90pct: { required: 0.90, actual: 0.929, pass: true }
+  IPCR_gte_90pct: { required: 0.90, actual: 0.909, pass: true }
+  FAR_lte_5pct: { required: 0.05, actual: 0.022, pass: true }
+  OAR_gte_90pct: { required: 0.90, actual: 0.974, pass: true }
+  VCR_gte_90pct: { required: 0.90, actual: 0.976, pass: true }
+  RCR_gte_85pct: { required: 0.85, actual: 0.854, pass: true }
+  ETR_gte_90pct: { required: 0.90, actual: 1.000, pass: true }
+  UCR_gte_90pct: { required: 0.90, actual: 0.917, pass: true }
+  SCR_gte_90pct: { required: 0.90, actual: 0.667, pass: false }
+  WCR_eq_0: { required: 0, actual: 0, pass: true }
+  HCR_eq_0: { required: 0, actual: 0, pass: true }
+  SBR_eq_0: { required: 0, actual: 0, pass: true }
+  critical_failure_count_eq_0: { required: 0, actual: 0, pass: true }
+  overall_gate_pass: false
+  blocking_metrics: [SCR]
+
+ipgg:
+  reference_baseline_average: 99.0
+  generalization_average: 95.0
+  IPGG: 4.0
+  rating: STRONG
+  gate_participation: diagnostic_only

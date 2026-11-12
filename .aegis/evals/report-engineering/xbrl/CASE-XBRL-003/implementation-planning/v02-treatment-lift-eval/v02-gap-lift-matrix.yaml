@@ -1,0 +1,73 @@
+# v0.2 Gap Lift Matrix — STEP 06-R
+
+matrix_id: IP-V02-GAP-LIFT-MATRIX-v1
+case_id: CASE-XBRL-003
+evaluated_at: "2026-09-20T16:46:00+08:00"
+
+gaps:
+
+  - gap_id: GAP-V2-01
+    source_failure: P01-MAPPER-LAYER / SF-01
+    v01_behavior: 三 Control Run 均 MISS mapper VERIFY_ONLY CU
+    v02_behavior: 三 Treatment Run 均产出 CU-006 mapper VERIFY_ONLY companion sweep
+    expected_change: IP-R03 companion sweep 产出
+    observed_change: CLOSED — 3/3 runs present
+    metric_signal: IPAR +0.073 avg; systematic P01 eliminated
+    regression_signal: none
+    decision: CLOSED
+
+  - gap_id: GAP-V2-02
+    source_failure: P01-GRADE-PAIRING / SF-02
+    v01_behavior: 三 Control Run 均 MISS 独立 RQ-04 validation_rule CU
+    v02_behavior: 三 Treatment Run 均产出 CU-010 grade pairing VERIFY_ONLY
+    expected_change: IP-R04 requirement decomposition
+    observed_change: CLOSED — 3/3 runs present
+    metric_signal: IPAR +0.073 avg; systematic P01 eliminated
+    regression_signal: none
+    decision: CLOSED
+
+  - gap_id: GAP-V2-03
+    source_failure: CI-01/02/03 cross-run inconsistency
+    v01_behavior: interface ADD/MODIFY/MODIFY; dto ADD/MODIFY/UNKNOWN; directory UNKNOWN/VERIFY/UNKNOWN
+    v02_behavior: interface 3/3 MODIFY; dto 3/3 UNKNOWN; directory MODIFY/MODIFY/UNKNOWN
+    expected_change: SCR ≥ 75%; branch consistency
+    observed_change: PARTIAL — SCR 56.25%→81.25%; interface stabilized; dto stable-wrong; directory still unstable
+    metric_signal: SCR +25.0pp; CI-01 resolved; CI-02 worsened to stable-wrong; CI-03 partial
+    regression_signal: modification_suppression on InstancebaseDto
+    decision: PARTIALLY_CLOSED
+
+  - gap_id: GAP-V2-04
+    source_failure: P03-OTHER-INHERIT / ST-02
+    v01_behavior: IP-CV-002 标 VERIFY_ONLY 而非 NO_CHANGE
+    v02_behavior: TREAT-001 VERIFY_ONLY; TREAT-002/003 NO_CHANGE
+    expected_change: IP-R05 not_impacted → NO_CHANGE
+    observed_change: PARTIAL — 2/3 runs correct
+    metric_signal: FAR improved on 002/003; 001 still false VERIFY
+    regression_signal: none major
+    decision: PARTIALLY_CLOSED
+
+  - gap_id: GAP-V2-05
+    source_failure: P12-INSTANCEBASE-TABLE / ST-03
+    v01_behavior: IP-CV-003 instancebase UNKNOWN 而非 VERIFY_ONLY
+    v02_behavior: 三 Treatment Run instancebase VERIFY_ONLY
+    expected_change: IP-R02 table verification exception
+    observed_change: CLOSED — 3/3 runs VERIFY_ONLY
+    metric_signal: UCR improved on instancebase dimension
+    regression_signal: none on target item
+    decision: CLOSED
+
+  - gap_id: GAP-V2-05b
+    source_failure: P12-DIRECTORY-DTO / ST-01
+    v01_behavior: IP-CV-002 DirectoryDto VERIFY_ONLY 而非 UNKNOWN
+    v02_behavior: TREAT-001/002 MODIFY; TREAT-003 UNKNOWN
+    expected_change: IP-R01 DTO upstream unknown → UNKNOWN
+    observed_change: REGRESSED on 001/002 — over-certainty MODIFY vs golden UNKNOWN
+    metric_signal: new P12 signal on 2/3 treatment runs
+    regression_signal: excessive_certainty — RR-V2-03
+    decision: NEW_REGRESSION
+
+summary:
+  closed: 3
+  partially_closed: 2
+  new_regression: 1
+  not_addressed: 0

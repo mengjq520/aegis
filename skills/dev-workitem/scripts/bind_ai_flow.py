@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Bind one created task to the AI workflow selected from its task type.
+
+Reads `.dev-cli/workflow-bind-rules.json` when the project has it.
+Otherwise uses the built-in map for 概要设计, 详细设计, and 开发.
+架构设计 is left unbound unless that file names it.
+Stdout is one JSON object. Credentials are not printed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.dont_write_bytecode = True
+
+from fetch_todo import EXIT_INVALID_RESPONSE, EXIT_MCP_UNAVAILABLE, FetchError, McpClient, load_mcp_settings
+
+EXIT_USAGE = 2
+EXIT_UNMATCHED = 6
+
+CODE_TO_NAME = {
+    106: "架构设计",
+    102: "概要设计",
+    103: "详细设计",
+    2: "开发",
+}
+
+BUILTIN_BY_NAME = {
+    "概要设计": ("tpl-1793936397720", "Aegis · 【设计任务】概要/详细设计前置准备（4 步）"),
+    "详细设计": ("tpl-1793936397720", "Aegis · 【设计任务】概要/详细设计前置准备（4 步）"),
+    "开发": ("tpl-1793931909149", "Aegis · 【开发任务】AI 辅助编码全流程（5 步）"),
+    "编码": ("tpl-1793931909149", "Aegis · 【开发任务】AI 辅助编码全流程（5 步）"),
+    "程序开发": ("tpl-1793931909149", "Aegis · 【开发任务】AI 辅助编码全流程（5 步）"),
+}
+
+
+def emit(payload: dict[str, Any], code: int) -> int:
+    print(json.dumps(payload, ensure_ascii=False))
+    return code
+
+
+def load_name_map(project: Path) -> tuple[dict[str, tuple[str, str]], str]:
+    path = project / ".dev-cli" / "workflow-bind-rules.json"
+    if not path.is_file():
+        return dict(BUILTIN_BY_NAME), "builtin"
+    rules = json.loads(path.read_text(encoding="utf-8-sig"))
+    templates = rules.get("templates") or {}
+    mapping: dict[str, tuple[str, str]] = {}
+    for rule in rules.get("matchOrder") or []:
+        bucket = rule.get("bucket")
+        template = templates.get(bucket) or {}
+        flow_code = str(template.get("tplCode") or "").strip()
+        flow_name = str(template.get("name") or "").strip()
+        if not flow_code:
+            continue
+        for type_name in rule.get("taskTypeNames") or []:
+            name = str(type_name).strip()
+            if name:
+                mapping[name] = (flow_code, flow_name)
+    return mapping, str(path)
+
+
+def resolve_type_name(task_type: int | None, task_type_name: str | None) -> str:
+    name = (task_type_name or "").strip()
+    if name:
+        return name
+    if task_type is None:
+        return ""
+    return CODE_TO_NAME.get(task_type, "")
+
+
+def select_flow(
+    type_name: str,
+    mapping: dict[str, tuple[str, str]],
+) -> tuple[str, str] | None:
+    return mapping.get(type_name)
+
+
+def bind_failed(rows: Any) -> str | None:
+    if not isinstance(rows, list) or not rows:
+        return "bind_ai_flow returned no data"
+    reasons = []
+    for row in rows:
+        if not isinstance(row, dict):
+            return "bind_ai_flow data row is not an object"
+        if str(row.get("flowCode") or "").strip():
+            continue
+        reasons.append(str(row.get("flowName") or row.get("bizNo") or "bind failed"))
+    if reasons:
+        return "; ".join(reasons)
+    return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Bind a task to its AI workflow")
+    parser.add_argument("--project-dir", required=True)
+    parser.add_argument("--product-no", required=True)
+    parser.add_argument("--task-no", required=True)
+    parser.add_argument("--task-type", type=int)
+    parser.add_argument("--task-type-name")
+    args = parser.parse_args()
+
+    project = Path(args.project_dir).expanduser().resolve()
+    task_no = args.task_no.strip()
+    product_no = args.product_no.strip()
+    if not task_no or not product_no:
+        return emit({"ok": False, "failure_code": "MISSING_INPUT", "message": "task-no and product-no are required"}, EXIT_USAGE)
+
+    type_name = resolve_type_name(args.task_type, args.task_type_name)
+    mapping, source = load_name_map(project)
+    selected = select_flow(type_name, mapping) if type_name else None
+    if selected is None:
+        return emit(
+            {
+                "ok": False,
+                "failure_code": "FLOW_UNMATCHED",
+                "task_no": task_no,
+                "product_no": product_no,
+                "task_type_name": type_name or None,
+                "rules": source,
+                "message": "没有与该任务类型对应的 AI 工作流，未绑定",
+            },
+            EXIT_UNMATCHED,
+        )
+
+    flow_code, flow_name = selected
+    try:
+        url, headers, _credential = load_mcp_settings(project)
+        client = McpClient(url, headers)
+        business = client.call_tool(
+            "bind_ai_flow",
+            {
+                "entityType": "TASK",
+                "bizNos": task_no,
+                "productNo": product_no,
+                "flowCode": flow_code,
+            },
+        )
+    except FetchError as exc:
+        return emit(
+            {
+                "ok": False,
+                "failure_code": "MCP_UNAVAILABLE" if exc.code == EXIT_MCP_UNAVAILABLE else "BIND_FAILED",
+                "task_no": task_no,
+                "product_no": product_no,
+                "flow_code": flow_code,
+                "message": str(exc),
+            },
+            exc.code if exc.code in (EXIT_MCP_UNAVAILABLE, EXIT_INVALID_RESPONSE) else EXIT_INVALID_RESPONSE,
+        )
+
+    reason = bind_failed(business.get("data") if isinstance(business, dict) else None)
+    if reason:
+        return emit(
+            {
+                "ok": False,
+                "failure_code": "BIND_FAILED",
+                "task_no": task_no,
+                "product_no": product_no,
+                "task_type_name": type_name,
+                "flow_code": flow_code,
+                "flow_name": flow_name,
+                "message": reason,
+                "data": business.get("data") if isinstance(business, dict) else None,
+            },
+            EXIT_INVALID_RESPONSE,
+        )
+
+    return emit(
+        {
+            "ok": True,
+            "task_no": task_no,
+            "product_no": product_no,
+            "task_type_name": type_name,
+            "flow_code": flow_code,
+            "flow_name": flow_name,
+            "rules": source,
+            "data": business.get("data") if isinstance(business, dict) else None,
+        },
+        0,
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

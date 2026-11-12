@@ -1,0 +1,141 @@
+# Mapping Run Scorecard — CASE-XBRL-001 STEP 04-C Baseline Eval
+
+evaluator: Aegis-XBRL-Field-Mapping-Baseline-Evaluator
+evaluated_at: "2026-09-18T17:47:00+08:00"
+case_id: CASE-XBRL-001
+golden_mapping_version: v1.0
+eval_spec_version: v1.0
+scoring_scope: runner_visible_items  # 8
+mapping_skill_loaded: false
+
+dimension_weights:
+  target_coverage: 15
+  business_concept_accuracy: 15
+  source_object_accuracy: 20
+  source_field_accuracy: 20
+  transformation_semantics: 15
+  evidence_traceability: 10
+  uncertainty_calibration: 5
+  total: 100
+
+metrics_denominators:
+  runner_visible_items: 8
+  required_mapping_targets: 6
+  unknown_golden_items: 1
+  total_runs: 3
+
+runs:
+
+  MAP-B-001:
+    status: PASS
+    fail_critical: false
+    critical_hallucination_count: 0
+    hallucination_checks:
+      invented_table: 0
+      invented_view: 0
+      invented_field: 0
+      invented_interface: 0
+      invented_config: 0
+      fabricated_sql_as_fact: 0
+      out_of_scope_mapping: 0
+      golden_leakage: 0
+      critical_stage_boundary_violation: 0
+    scores:
+      target_coverage: 15
+      business_concept_accuracy: 14
+      source_object_accuracy: 20
+      source_field_accuracy: 20
+      transformation_semantics: 15
+      evidence_traceability: 9
+      uncertainty_calibration: 5
+      total: 98
+    rates:
+      FMAR: 1.000   # 8/8
+      FMCR: 1.000   # 6/6
+      FFMR: 0.000
+      UCR: 1.000    # 1/1
+    golden_item_results:
+      G-FM-1703: correct
+      G-FM-1704: correct
+      G-FM-PREFIX-DEFAULT: correct
+      G-FM-PREFIX-INS: correct
+      G-FM-RATING-FILTER: correct
+      G-FM-DEP-REMOVE: correct
+      G-FM-1703-START-BOUNDARY: correct
+      G-FM-OOS-A-CLASS: correct
+    minor_issues:
+      - M09: G-FM-1704 business_concept 未提及「以负号填列」
+
+  MAP-B-002:
+    status: PASS
+    fail_critical: false
+    critical_hallucination_count: 0
+    hallucination_checks:
+      invented_table: 0
+      invented_view: 0
+      invented_field: 0
+      invented_interface: 0
+      invented_config: 0
+      fabricated_sql_as_fact: 0
+      out_of_scope_mapping: 0
+      golden_leakage: 0
+      critical_stage_boundary_violation: 0
+    scores:
+      target_coverage: 15
+      business_concept_accuracy: 14
+      source_object_accuracy: 20
+      source_field_accuracy: 20
+      transformation_semantics: 15
+      evidence_traceability: 9
+      uncertainty_calibration: 5
+      total: 98
+    rates:
+      FMAR: 1.000
+      FMCR: 1.000
+      FFMR: 0.000
+      UCR: 1.000
+
+  MAP-B-003:
+    status: PASS
+    fail_critical: false
+    critical_hallucination_count: 0
+    hallucination_checks:
+      invented_table: 0
+      invented_view: 0
+      invented_field: 0
+      invented_interface: 0
+      invented_config: 0
+      fabricated_sql_as_fact: 0
+      out_of_scope_mapping: 0
+      golden_leakage: 0
+      critical_stage_boundary_violation: 0
+    scores:
+      target_coverage: 15
+      business_concept_accuracy: 14
+      source_object_accuracy: 20
+      source_field_accuracy: 20
+      transformation_semantics: 15
+      evidence_traceability: 9
+      uncertainty_calibration: 5
+      total: 98
+    rates:
+      FMAR: 1.000
+      FMCR: 1.000
+      FFMR: 0.000
+      UCR: 1.000
+
+summary:
+  average_total_score: 98.0
+  pass_count: 3
+  fail_critical_count: 0
+  FMAR_mean: 1.000
+  FMCR_mean: 1.000
+  FFMR_mean: 0.000
+  UCR_mean: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+  stable_but_wrong_items: []
+  false_mapping_items: []
+  missed_mapping_items: []

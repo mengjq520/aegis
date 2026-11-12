@@ -1,0 +1,87 @@
+# v0.3 Success Criteria — STEP 07-E
+
+criteria_id: IP-V03-SUCCESS-CRITERIA-v1
+created_at: "2026-09-21T11:55:00+08:00"
+hypothesis_ref: H-V03-PRIMARY-01
+
+capability_metrics:
+  primary:
+    - metric_id: CM-V03-01
+      name: Modification Suppression Rate (inverse P04)
+      target: 0 failures on CASE-003 treatment (3/3 runs)
+      gate: blocking
+    - metric_id: CM-V03-02
+      name: Excessive Certainty Rate (P12 DTO)
+      target: 0 failures on CASE-003 treatment (3/3 runs)
+      gate: blocking
+    - metric_id: CM-V03-03
+      name: Stable-Wrong Rate (SBR)
+      target: 0.0
+      gate: blocking
+  secondary:
+    - metric_id: CM-V03-04
+      name: Treatment Lift Decision
+      target: LIFT_ACCEPTED or LIFT_PARTIAL with zero stable-wrong
+      gate: blocking_for_release
+
+quality_metrics:
+  - metric_id: QM-V03-01
+    name: IPAR
+    target: gte_v02_treatment_on_case_003
+    gate: advisory
+  - metric_id: QM-V03-02
+    name: IPCR
+    target: gte_v02_treatment_on_case_003
+    gate: advisory
+  - metric_id: QM-V03-03
+    name: FAR
+    target: lte_v02_treatment_on_case_003
+    gate: advisory
+  - metric_id: QM-V03-04
+    name: UCR
+    target: gte_v02_best_run_no_regression
+    gate: blocking
+
+stability_metrics:
+  - metric_id: SM-V03-01
+    name: SCR
+    target: gte_0.90_on_case_003
+    gate: advisory_primary_blocking_secondary
+  - metric_id: SM-V03-02
+    name: Cross-run semantic variance
+    target: 0 on CASE-003 treatment
+    gate: advisory
+
+generalization_metrics:
+  regression:
+    - metric_id: GM-V03-01
+      name: CASE-001 Regression
+      target: REGRESSION_PASS
+      score_delta_max: 0.0
+      gate: blocking
+  generalization_secondary:
+    - metric_id: GM-V03-02
+      name: CASE-002 SCR
+      target: gte_0.90
+      gate: secondary_track
+  cold_validation:
+    - metric_id: GM-V03-03
+      name: Independent Cold Validation
+      target: COLD_VALIDATED_PASS
+      min_runs: 3
+      min_score: 95
+      gate: blocking_for_release
+      note: new cold case required; not CASE-009 reuse for rule design
+
+release_readiness:
+  primary_track_minimum:
+    - CM-V03-01
+    - CM-V03-02
+    - CM-V03-03
+    - QM-V03-04
+    - GM-V03-01
+    - GM-V03-03
+  full_v03_minimum:
+    - all_primary_track
+    - GM-V03-02
+    - SM-V03-01

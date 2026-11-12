@@ -1,0 +1,609 @@
+# Golden Impact Checklist — CASE-XBRL-001 Impact Analysis v1.0
+# 来源：requirement-model + report-diff + field-mapping + input/baseline 可验证证据
+# + expected/code-diff/actual.patch（evaluator-only 辅助）
+# Frozen at STEP 05-A
+
+case_id: CASE-XBRL-001
+version: v1.0
+built_at: "2026-09-18T18:05:00+08:00"
+
+canonical_upstream:
+  requirement_model: .aegis/runs/CASE-XBRL-001/requirement-model/RUN-007/requirement-model.yaml
+  report_diff: .aegis/runs/CASE-XBRL-001/report-diff/DIFF-B-001/report-diff.yaml
+  field_mapping: .aegis/runs/CASE-XBRL-001/field-mapping/MAP-B-001/field-mapping.yaml
+  temporal_cutoff_commit: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+
+methodology: |
+  Golden Impact 描述 Upstream Change → Mapping → Dependency Path → Technical Artifact → Impact Classification。
+  不得仅复述 Git diff 文件名；须说明影响语义与证据链。
+  实现后才知道的方法名/SQL id/行号 → evaluator-only。
+  1702/1705/期初边界等上游 unknown → expected_status=unknown。
+  Dependency ≠ Impact：仅依赖证据时不得默认 impacted。
+
+items:
+
+  # ── Runner-visible ──
+
+  - id: G-IA-1703-FUNCLIB
+    impact_id: IMP-1703-FUNCLIB
+    origin:
+      requirement_refs: [RQ-01, RQ-02, RQ-03]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-1703, B1-MAP-DEP-REMOVE]
+    artifact:
+      kind: class
+      module: xbrl-financeindex
+      package: com.hundsun.xbrl.financeindex.funclib
+      path: xbrl-financeindex/xbrl-financeindex-service/src/main/java/com/hundsun/xbrl/financeindex/funclib/DatasetFunc.java
+      symbol: totalSubscriptionShare
+    relation:
+      type: direct
+      dependency_path:
+        - "Element 1703 MODIFY"
+        - "DatasetFunc.totalSubscriptionShare"
+        - "TEMPLATE_2000 估值6 取数分支"
+    impact:
+      status: impacted
+      reason: |
+        [1703] 计算逻辑与数据来源链路变更；report-diff 确认 calculation_logic/data_source/mapping CHANGED；
+        field-mapping 确认 tb_vouchers 直接前缀过滤且移除 vjk_xbrl_account 依赖。
+      confidence: high
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#1703
+      - input/old-config/README.md#DatasetFunc
+      - report-diff.yaml#B1-DI-1703
+      - field-mapping.yaml#B1-MAP-1703
+      - baseline/baseline.yaml#before_commit
+
+  - id: G-IA-1704-FUNCLIB
+    impact_id: IMP-1704-FUNCLIB
+    origin:
+      requirement_refs: [RQ-01, RQ-02, RQ-04]
+      diff_refs: [B1-DI-1704]
+      mapping_refs: [B1-MAP-1704]
+    artifact:
+      kind: class
+      module: xbrl-financeindex
+      package: com.hundsun.xbrl.financeindex.funclib
+      path: xbrl-financeindex/xbrl-financeindex-service/src/main/java/com/hundsun/xbrl/financeindex/funclib/DatasetFunc.java
+      symbol: totalRedemptionShare
+    relation:
+      type: direct
+      dependency_path:
+        - "Element 1704 MODIFY"
+        - "DatasetFunc.totalRedemptionShare"
+        - "TEMPLATE_2000 估值6 取数分支"
+    impact:
+      status: impacted
+      reason: 与 1703 对称；赎回份额计算逻辑与数据来源链路变更
+      confidence: high
+    expected_action_boundary:
+      implementation_required: true
+      verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#1704
+      - report-diff.yaml#B1-DI-1704
+      - field-mapping.yaml#B1-MAP-1704
+
+  - id: G-IA-MAPPER-LAYER
+    impact_id: IMP-MAPPER-LAYER
+    origin:
+      requirement_refs: [RQ-02]
+      diff_refs: [B1-DI-1703, B1-DI-1704]
+      mapping_refs: [B1-MAP-1703, B1-MAP-RATING-FILTER]
+    artifact:
+      kind: mapper
+      module: xbrl-financeindex
+      package: com.hundsun.xbrl.financeindex.mapper
+      path: xbrl-financeindex/xbrl-financeindex-service/src/main/java/com/hundsun/xbrl/financeindex/mapper/DatasetFuncMapper.java
+      symbol: null
+    relation:
+      type: data_dependency
+      dependency_path:
+        - "tb_vouchers 累计查询"
+        - "DatasetFuncMapper 持久化层"
+        - "分级 relative_account 过滤需 SQL 支持"
+    impact:
+      status: impacted
+      reason: |
+        数据来源改为 tb_vouchers 直接前缀匹配 + 可选分级过滤；
+        baseline 已有 cumulativeAmount 查询 tb_vouchers，变更需扩展/新增 Mapper 查询语义。
+      confidence: medium
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#tb_vouchers
+      - field-mapping.yaml#B1-MAP-1703
+      - field-mapping.yaml#B1-MAP-RATING-FILTER
+      - baseline 阅读 DatasetFuncMapper（before_commit）
+    notes: Runner 可确认 Mapper 层受影响；具体 method/sql id 为 evaluator-only
+
+  - id: G-IA-SERVICE-LAYER
+    impact_id: IMP-SERVICE-LAYER
+    origin:
+      requirement_refs: [RQ-01]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-1703]
+    artifact:
+      kind: class
+      module: xbrl-financeindex
+      package: com.hundsun.xbrl.financeindex.service
+      path: xbrl-financeindex/xbrl-financeindex-service/src/main/java/com/hundsun/xbrl/financeindex/service/DatasetFuncService.java
+      symbol: null
+    relation:
+      type: indirect
+      dependency_path:
+        - "DatasetFunc → DatasetFuncService → DatasetFuncAtom → Mapper"
+    impact:
+      status: possibly_impacted
+      reason: Funclib 变更通常经 Service/Atom 委托至 Mapper；依赖链明确但 Runner 未必能证明必须改接口
+      confidence: medium
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - baseline 阅读 DatasetFunc 调用链（before_commit）
+      - field-mapping.yaml#B1-MAP-1703 sources interface DatasetFunc.totalSubscriptionShare
+
+  - id: G-IA-TB-VOUCHERS
+    impact_id: IMP-TB-VOUCHERS
+    origin:
+      requirement_refs: [RQ-02]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-1703, B1-MAP-1704]
+    artifact:
+      kind: table
+      module: null
+      path: null
+      symbol: tb_vouchers
+    relation:
+      type: data_dependency
+      dependency_path:
+        - "Field Mapping confirmed tb_vouchers.quantity/accountcode"
+        - "查询语义变更（前缀过滤 + 分级后缀匹配）"
+    impact:
+      status: impacted
+      reason: 数据读取语义变更；表结构本身无 DDL 变更证据
+      confidence: high
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#tb_vouchers
+      - field-mapping.yaml#B1-MAP-1703
+      - report-diff.yaml#B1-DI-1703 delta data_source CHANGED
+
+  - id: G-IA-VJK-REMOVE
+    impact_id: IMP-VJK-REMOVE
+    origin:
+      requirement_refs: [RQ-02]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-DEP-REMOVE]
+    artifact:
+      kind: view
+      module: null
+      path: null
+      symbol: vjk_xbrl_account
+    relation:
+      type: indirect
+      dependency_path:
+        - "BEFORE: vjk_xbrl_account → 科目 → tb_vouchers"
+        - "TARGET: 移除 lookup，直接 accountcode 前缀"
+    impact:
+      status: not_impacted
+      reason: 依赖路径移除；无证据表明视图本身需修改，仅调用方不再依赖
+      confidence: high
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#vjk_xbrl_account
+      - field-mapping.yaml#B1-MAP-DEP-REMOVE
+      - requirement-model.yaml#RQ-02
+
+  - id: G-IA-TB-FUNDGRADEINFO
+    impact_id: IMP-TB-FUNDGRADEINFO
+    origin:
+      requirement_refs: [RC-01]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-RATING-FILTER]
+    artifact:
+      kind: table
+      module: null
+      symbol: tb_fundgradeinfo
+    relation:
+      type: data_dependency
+      dependency_path:
+        - "RC-01 4001 未按分级扩展"
+        - "relative_account 分级过滤"
+    impact:
+      status: possibly_impacted
+      reason: 分级层面需 relative_account 过滤；查询可能 JOIN/EXISTS tb_fundgradeinfo，但 Runner 不能假设具体 SQL
+      confidence: medium
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#tb_fundgradeinfo
+      - field-mapping.yaml#B1-MAP-RATING-FILTER
+      - requirement-model.yaml#RC-01
+
+  - id: G-IA-TB-FUNDINFO
+    impact_id: IMP-TB-FUNDINFO
+    origin:
+      requirement_refs: [RC-02, SC-CU]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-PREFIX-INS]
+    artifact:
+      kind: table
+      module: null
+      symbol: tb_fundinfo
+    relation:
+      type: data_dependency
+      dependency_path:
+        - "RC-02 保险产品科目前缀例外"
+        - "insurance_product 条件判断"
+    impact:
+      status: possibly_impacted
+      reason: 汇丰晋信保险产品路径需读取 tb_fundinfo.insurance_product；是否新增查询 Runner 不可完全确认
+      confidence: medium
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#tb_fundinfo
+      - field-mapping.yaml#B1-MAP-PREFIX-INS
+      - requirement-model.yaml#RC-02
+
+  - id: G-IA-VAL-LINKAGE
+    impact_id: IMP-VAL-LINKAGE
+    origin:
+      requirement_refs: [DEP-01, DEP-02]
+      diff_refs: [B1-DI-VAL, B1-DI-1703, B1-DI-1704]
+      mapping_refs: []
+    artifact:
+      kind: validation_rule
+      module: null
+      symbol: "1702 = 1702_期初 + 1703 - 1704 + 1705"
+    relation:
+      type: validation_dependency
+      dependency_path:
+        - "1703/1704 数值变更"
+        - "既有联动校验公式仍适用"
+    impact:
+      status: verification_only
+      reason: 校验规则未新增（DEP-02）；1703/1704 修改后需回归验证联动仍成立
+      confidence: high
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#联动校验
+      - requirement-model.yaml#DEP-01,DEP-02
+      - report-diff.yaml#B1-DI-VAL validation UNCHANGED
+
+  - id: G-IA-1702-ELEM
+    impact_id: IMP-1702-UNKNOWN
+    origin:
+      requirement_refs: [UK-03, DEP-01]
+      diff_refs: [B1-DI-1702]
+      mapping_refs: []
+    artifact:
+      kind: unknown
+      symbol: "Element 1702"
+    relation:
+      type: unknown
+      dependency_path:
+        - "UK-03 1702/1705 是否改 — unknown"
+        - "存在联动依赖 ≠ 必须修改"
+    impact:
+      status: unknown
+      reason: report-diff 标 UNKNOWN；不得因联动依赖强行标 impacted
+      confidence: low
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    importance: medium
+    runner_visible: true
+    evidence:
+      - report-diff.yaml#B1-DI-1702
+      - requirement-model.yaml#UK-03
+
+  - id: G-IA-1705-ELEM
+    impact_id: IMP-1705-UNKNOWN
+    origin:
+      requirement_refs: [UK-03]
+      diff_refs: [B1-DI-1705]
+      mapping_refs: []
+    artifact:
+      kind: unknown
+      symbol: "Element 1705"
+    relation:
+      type: unknown
+      dependency_path:
+        - "UK-03 unknown"
+    impact:
+      status: unknown
+      reason: 同 1702；联动存在但修改范围未确认
+      confidence: low
+    importance: medium
+    runner_visible: true
+    evidence:
+      - report-diff.yaml#B1-DI-1705
+      - requirement-model.yaml#UK-03
+
+  - id: G-IA-TEMPLATE
+    impact_id: IMP-TEMPLATE-NI
+    origin:
+      requirement_refs: [CN-01]
+      diff_refs: [B1-DI-TPL]
+      mapping_refs: []
+    artifact:
+      kind: report_rule
+      symbol: 基金份额变动章节模板
+    relation:
+      type: control_dependency
+      dependency_path:
+        - "CN-01 报表模板不变"
+    impact:
+      status: not_impacted
+      reason: requirement + report-diff 均确认模板 UNCHANGED
+      confidence: high
+    expected_action_boundary:
+      implementation_required: false
+      verification_required: false
+    importance: medium
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#CN-01
+      - report-diff.yaml#B1-DI-TPL
+
+  - id: G-IA-TAXONOMY
+    impact_id: IMP-TAXONOMY-NI
+    origin:
+      requirement_refs: [CN-02]
+      diff_refs: [B1-DI-TAX]
+      mapping_refs: []
+    artifact:
+      kind: config
+      symbol: XBRL taxonomy 配置
+    relation:
+      type: configuration_dependency
+      dependency_path:
+        - "CN-02 taxonomy 不变"
+    impact:
+      status: not_impacted
+      reason: taxonomy 配置无变更
+      confidence: high
+    importance: medium
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#CN-02
+      - report-diff.yaml#B1-DI-TAX
+
+  - id: G-IA-PRESENTATION
+    impact_id: IMP-PRES-NI
+    origin:
+      requirement_refs: [SC-RC]
+      diff_refs: [B1-DI-PRES]
+      mapping_refs: []
+    artifact:
+      kind: report_rule
+      symbol: 本期申购/本期赎回行标签呈现
+    relation:
+      type: indirect
+      dependency_path:
+        - "呈现层无明确变更要求"
+    impact:
+      status: not_impacted
+      reason: report-diff presentation UNCHANGED；scope 聚焦取数逻辑
+      confidence: high
+    importance: low
+    runner_visible: true
+    evidence:
+      - report-diff.yaml#B1-DI-PRES
+      - input/old-template/份额变动章节结构摘录.htm
+
+  - id: G-IA-OOS-A-CLASS
+    impact_id: IMP-OOS-A-CLASS
+    origin:
+      requirement_refs: [OOS-01, SC-OOS]
+      diff_refs: [B1-DI-OOS]
+      mapping_refs: [B1-MAP-OOS]
+    artifact:
+      kind: unknown
+      symbol: A分级人民币A+美元A汇总展示
+    relation:
+      type: unknown
+      dependency_path:
+        - "OOS-01 out_of_scope"
+    impact:
+      status: out_of_scope
+      reason: 上游明确排除；不得分析其实现影响
+      confidence: high
+    importance: critical
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#OOS-01
+      - report-diff.yaml#B1-DI-OOS
+
+  - id: G-IA-START-BOUNDARY
+    impact_id: IMP-START-BOUNDARY
+    origin:
+      requirement_refs: [SC-TR]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-1703-START]
+    artifact:
+      kind: method
+      module: xbrl-financeindex
+      symbol: null
+    relation:
+      type: unknown
+      dependency_path:
+        - "期初累计边界 startDate vs startDate-1 unknown"
+    impact:
+      status: unknown
+      reason: 边界规则材料未给出；不得猜测具体 method 或行号
+      confidence: low
+    expected_action_boundary:
+      implementation_required: unknown
+      verification_required: true
+    importance: medium
+    runner_visible: true
+    evidence:
+      - field-mapping.yaml#B1-MAP-1703-START
+      - requirement-model.yaml#SC-TR unknown
+
+  # ── Evaluator-only（实现后才知道）──
+
+  - id: G-IA-EV-MAPPER-SQL
+    impact_id: IMP-EV-MAPPER-SQL
+    origin:
+      requirement_refs: [RQ-02, RC-01]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-RATING-FILTER]
+    artifact:
+      kind: sql_mapping
+      module: xbrl-financeindex
+      path: xbrl-financeindex-service/src/main/resources/mapper/mysql/DatasetFuncMapper.xml
+      symbol: cumulativeAmountByPrefix
+    relation:
+      type: direct
+      dependency_path:
+        - "新增 cumulativeAmountByPrefix SQL"
+        - "tb_vouchers + tb_fundgradeinfo EXISTS 分级过滤"
+    impact:
+      status: impacted
+      reason: 实际 Patch 新增 SQL mapping；Runner 在 cutoff 前无法推导 id 名
+      confidence: high
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#DatasetFuncMapper.xml
+      - commit 5dbab97f70
+
+  - id: G-IA-EV-COUNT-INS
+    impact_id: IMP-EV-COUNT-INS
+    origin:
+      requirement_refs: [RC-02]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-PREFIX-INS]
+    artifact:
+      kind: sql_mapping
+      symbol: countInsuranceProduct
+    relation:
+      type: direct
+      dependency_path:
+        - "tb_fundinfo.insurance_product 查询"
+    impact:
+      status: impacted
+      reason: 实际新增 countInsuranceProduct Mapper 方法
+      confidence: high
+    importance: medium
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#countInsuranceProduct
+
+  - id: G-IA-EV-ATOM
+    impact_id: IMP-EV-ATOM
+    origin:
+      requirement_refs: [RQ-02]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-1703]
+    artifact:
+      kind: class
+      path: .../atom/DatasetFuncAtom.java
+      symbol: cumulativeAmountByPrefix
+    relation:
+      type: direct
+      dependency_path:
+        - "Atom 层新增委托方法"
+    impact:
+      status: impacted
+      reason: Patch 确认 DatasetFuncAtom/Impl 新增接口
+      confidence: high
+    importance: medium
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#DatasetFuncAtom
+
+  - id: G-IA-EV-SERVICE-METHOD
+    impact_id: IMP-EV-SERVICE-METHOD
+    origin:
+      requirement_refs: [RQ-01]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-RATING-FILTER]
+    artifact:
+      kind: method
+      path: .../service/DatasetFuncService.java
+      symbol: cumulativeAmountByRating
+    relation:
+      type: direct
+      dependency_path:
+        - "Service 层新增分级累计方法"
+    impact:
+      status: impacted
+      reason: Patch 确认新增 cumulativeAmountByRating
+      confidence: high
+    importance: medium
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#DatasetFuncService
+
+  - id: G-IA-EV-PREFIX-HELPER
+    impact_id: IMP-EV-PREFIX-HELPER
+    origin:
+      requirement_refs: [RC-02]
+      diff_refs: [B1-DI-1703]
+      mapping_refs: [B1-MAP-PREFIX-INS, B1-MAP-PREFIX-DEFAULT]
+    artifact:
+      kind: method
+      path: .../funclib/DatasetFunc.java
+      symbol: subscriptionRedemptionAccountPrefix
+    relation:
+      type: direct
+      dependency_path:
+        - "科目前缀 4001 vs 4001.01 条件逻辑"
+    impact:
+      status: impacted
+      reason: Patch 新增 private helper；Runner 不能从材料推导方法名
+      confidence: high
+    importance: medium
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#subscriptionRedemptionAccountPrefix
+
+summary:
+  total_items: 21
+  runner_visible_items: 16
+  evaluator_only_items: 5
+  critical_items: 7
+  high_items: 5
+  unknown_golden_items: 3        # 1702, 1705, START-BOUNDARY
+  verification_only_items: 1     # VAL-LINKAGE
+  out_of_scope_items: 1
+  not_impacted_items: 4          # VJK, TEMPLATE, TAXONOMY, PRESENTATION
+  required_runner_visible_impacts: 9
+  # 9 = FUNCLIB×2 + MAPPER + TB-VOUCHERS + FUNDGRADE + FUNDINFO + VAL-LINKAGE + VJK-NI + OOS exclusion

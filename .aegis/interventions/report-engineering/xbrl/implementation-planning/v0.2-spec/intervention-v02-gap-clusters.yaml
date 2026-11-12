@@ -1,0 +1,63 @@
+# v0.2 Gap Clusters — eligible CAPABILITY_GAP only
+
+clusters_id: IP-V02-GAP-CLUSTERS-v1
+source: CASE-XBRL-003 cold-validation-gap-analysis
+
+clusters:
+
+  - cluster_id: GC-V2-01
+    name: Persistence Companion Sweep
+    source_gaps: [GAP-V2-01]
+    failure_taxonomy: [P01]
+    root_cause_class: CAPABILITY_GAP
+    severity: high
+    stable_across_runs: true
+    v02_address: ADD IP-R03
+    description: MODIFY + data_dependency → mandatory mapper/criteria VERIFY_ONLY sweep
+
+  - cluster_id: GC-V2-02
+    name: Requirement Verification Decomposition
+    source_gaps: [GAP-V2-02]
+    failure_taxonomy: [P01]
+    root_cause_class: CAPABILITY_GAP
+    severity: high
+    stable_across_runs: true
+    v02_address: ADD IP-R04
+    description: confirmed requirement constraint → independent VERIFY_ONLY validation_rule CU
+
+  - cluster_id: GC-V2-03
+    name: Action Calibration (SCR / Branch Consistency)
+    source_gaps: [GAP-V2-03]
+    failure_taxonomy: [P03, P12]
+    root_cause_class: CAPABILITY_GAP
+    severity: medium
+    stable_across_runs: false
+    v02_address: REFINE IP-R01, ADD IP-R05
+    description: possibly_impacted branch consistency + interface ADD/MODIFY calibration
+
+  - cluster_id: GC-V2-04
+    name: Evidence Boundary Calibration (Unknown vs VERIFY_ONLY)
+    source_gaps: [GAP-V2-05]
+    failure_taxonomy: [P12]
+    root_cause_class: CAPABILITY_GAP
+    severity: low
+    stable_across_runs: false
+    v02_address: REFINE IP-R02
+    description: Unknown only when evidence insufficient; table-level VERIFY when impact confirms
+
+  - cluster_id: GC-V2-05
+    name: Not-Impacted NO_CHANGE Gate
+    source_gaps: [GAP-V2-04]
+    failure_taxonomy: [P03]
+    root_cause_class: CAPABILITY_GAP
+    severity: low
+    stable_across_runs: false
+    v02_address: ADD IP-R05 (shared with GC-V2-03)
+    description: not_impacted without modification evidence → NO_CHANGE not VERIFY_ONLY
+
+coverage:
+  GAP-V2-01: ADDRESSED_BY_V02
+  GAP-V2-02: ADDRESSED_BY_V02
+  GAP-V2-03: ADDRESSED_BY_V02
+  GAP-V2-04: ADDRESSED_BY_V02
+  GAP-V2-05: ADDRESSED_BY_V02

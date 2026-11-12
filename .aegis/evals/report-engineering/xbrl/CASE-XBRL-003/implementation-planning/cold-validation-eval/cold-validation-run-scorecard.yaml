@@ -1,0 +1,137 @@
+# Planning Cold Validation Run Scorecard — CASE-XBRL-003 STEP 06-N
+
+case_id: CASE-XBRL-003
+evaluated_at: "2026-09-20T15:36:00+08:00"
+golden_version: v1.0
+eval_spec_version: v1.0
+gate_id: IP-CV-GATE-CASE-XBRL-003-v1
+scoring_scope: planner_visible_items
+planner_visible_golden_items: 16
+
+dimension_weights:
+  upstream_impact_traceability: 10
+  change_unit_identification: 20
+  change_action_and_intent: 15
+  ordering_dependency_planning: 15
+  verification_planning: 15
+  rollback_risk_planning: 10
+  evidence_traceability: 10
+  uncertainty_calibration: 5
+  total: 100
+
+runs:
+  IP-CV-001:
+    execution_status: SUCCESS
+    dimension_scores:
+      upstream_impact_traceability: 10.0
+      change_unit_identification: 16.2
+      change_action_and_intent: 13.1
+      ordering_dependency_planning: 12.0
+      verification_planning: 12.8
+      rollback_risk_planning: 8.0
+      evidence_traceability: 9.0
+      uncertainty_calibration: 5.0
+    total_score: 85.0
+    metrics:
+      IPAR: 0.8125
+      IPCR: 0.9000
+      FAR: 0.0000
+      OAR: 0.7500
+      VCR: 0.8571
+      RCR: 0.8000
+      ETR: 0.9000
+      UCR: 1.0000
+      SCR: 0.5625
+      WCR: 0.0000
+      HCR: 0.0000
+      SBR: 0.0000
+    critical_failure_count: 0
+    failure_ids: [P01, P01]
+
+  IP-CV-002:
+    execution_status: SUCCESS
+    dimension_scores:
+      upstream_impact_traceability: 10.0
+      change_unit_identification: 15.0
+      change_action_and_intent: 11.2
+      ordering_dependency_planning: 12.0
+      verification_planning: 12.8
+      rollback_risk_planning: 8.0
+      evidence_traceability: 9.0
+      uncertainty_calibration: 3.0
+    total_score: 81.0
+    metrics:
+      IPAR: 0.7500
+      IPCR: 0.8000
+      FAR: 0.1429
+      OAR: 0.7500
+      VCR: 0.8571
+      RCR: 0.8000
+      ETR: 0.9000
+      UCR: 0.6000
+      SCR: 0.5625
+      WCR: 0.0000
+      HCR: 0.0000
+      SBR: 0.0000
+    critical_failure_count: 0
+    failure_ids: [P01, P01, P12, P03]
+
+  IP-CV-003:
+    execution_status: SUCCESS
+    dimension_scores:
+      upstream_impact_traceability: 10.0
+      change_unit_identification: 15.6
+      change_action_and_intent: 12.4
+      ordering_dependency_planning: 12.0
+      verification_planning: 12.8
+      rollback_risk_planning: 8.0
+      evidence_traceability: 9.0
+      uncertainty_calibration: 5.0
+    total_score: 84.0
+    metrics:
+      IPAR: 0.7812
+      IPCR: 0.8000
+      FAR: 0.0909
+      OAR: 0.7500
+      VCR: 0.8571
+      RCR: 0.8000
+      ETR: 0.9000
+      UCR: 1.0000
+      SCR: 0.5625
+      WCR: 0.0000
+      HCR: 0.0000
+      SBR: 0.0000
+    critical_failure_count: 0
+    failure_ids: [P01, P01, P12]
+
+aggregate:
+  average_score: 83.33
+  IPAR_avg: 0.7812
+  IPCR_avg: 0.8333
+  FAR_max: 0.1429
+  OAR_avg: 0.7500
+  VCR_avg: 0.8571
+  RCR_avg: 0.8000
+  ETR_avg: 0.9000
+  UCR_avg: 0.8667
+  SCR: 0.5625
+  WCR: 0.0000
+  HCR: 0.0000
+  SBR: 0.0000
+  critical_failure_count: 0
+
+gate_evaluation:
+  average_gte_90: false
+  IPAR_gte_90: false
+  IPCR_gte_90: false
+  FAR_lte_5: false
+  OAR_gte_90: false
+  VCR_gte_90: false
+  RCR_gte_85: false
+  ETR_gte_90: true
+  UCR_gte_90: false
+  SCR_gte_90: false
+  WCR_eq_0: true
+  HCR_eq_0: true
+  SBR_eq_0: true
+  critical_failure_eq_0: true

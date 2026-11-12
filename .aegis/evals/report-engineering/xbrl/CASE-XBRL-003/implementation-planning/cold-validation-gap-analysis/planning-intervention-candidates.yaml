@@ -1,0 +1,107 @@
+# Planning Intervention v0.2 Candidates — CASE-XBRL-003 Cold Gap Analysis
+# SPEC ONLY | 本阶段不修改 v0.1 Runtime Asset
+
+spec_id: IP-INTERVENTION-CANDIDATES-v0.2-SPEC
+case_id: CASE-XBRL-003
+analyzed_at: "2026-09-20T15:57:00+08:00"
+intervention_v01_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+planning_skill_required_now: false
+implementation_recommended: false
+
+note: |
+  候选规则供 Intervention v0.2 设计参考。
+  实施 v0.2 前须：CASE-001 Regression + CASE-002 Re-lift。
+  实施后 CASE-003 转为 planning_development_case；
+  须重新 Cold Case Selection。
+
+candidates:
+
+  - candidate_id: IC-CV-01
+    gap_cluster: GC-CV-01
+    failure_ids: [P01-MAPPER-LAYER, SF-01]
+    root_cause: persistence companion sweep missing
+    proposed_runtime_rule: |
+      IP-R03 — Persistence Companion Sweep:
+      IF any change_unit has action MODIFY|ADD on service|atom layer
+      AND accepted impact has data_dependency to table|mapper on same module chain
+      THEN MUST emit companion VERIFY_ONLY change_unit on mapper/criteria layer
+      unless impact.status=not_impacted with confirmed exclusion evidence.
+    expected_behavior_change: 消除三 Run 系统性 Mapper P01；提升 IPAR/IPCR。
+    target_metrics: [IPAR, IPCR, SCR]
+    regression_risk: 过度 sweep 导致 false VERIFY CU；需 CASE-001 无 inflation 回归。
+    case_specific: false
+    priority: high
+    confidence: high
+    implementation_recommended: true
+
+  - candidate_id: IC-CV-02
+    gap_cluster: GC-CV-02
+    failure_ids: [P01-GRADE-PAIRING, SF-02]
+    root_cause: requirement verification decomposition missing
+    proposed_runtime_rule: |
+      IP-R04 — Requirement Verification Decomposition:
+      IF requirement-model has confirmed constraint (e.g. RQ-XX pairing/matching rule)
+      AND core MODIFY CU covers related workflow
+      THEN MUST emit standalone VERIFY_ONLY validation_rule CU
+      referencing requirement_ref + mapping_ref, not only embed in MODIFY intent.
+    expected_behavior_change: Grade pairing / RQ-level 验证项稳定出现。
+    target_metrics: [IPAR, IPCR]
+    regression_risk: 低；仅增 verification CU，不改 upstream。
+    case_specific: false
+    priority: high
+    confidence: high
+    implementation_recommended: true
+
+  - candidate_id: IC-CV-03
+    gap_cluster: GC-CV-03
+    failure_ids: [CI-01, CI-02, CI-03, GATE-SCR-BELOW-THRESHOLD]
+    root_cause: ADD/MODIFY equivalence and IP-R01 branch stability
+    proposed_runtime_rule: |
+      IP-R05 — Interface Expansion Calibration:
+      IF impact confirms interface/class MODIFY for workflow ADD
+      AND pre-cutoff shows existing method patterns (not greenfield class)
+      THEN prefer MODIFY assumption over ADD at interface level.
+      Strengthen IP-R01 branch 7: data_dependency + possibly_impacted + no direct evidence → UNKNOWN (not VERIFY_ONLY).
+    expected_behavior_change: SCR ≥ 90%；Interface/DTO/DirectoryDto 跨 Run 一致。
+    target_metrics: [SCR, UCR, FAR]
+    regression_risk: 与 IP-R01 联调；possibly_impacted 仍须允许 MODIFY assumption path。
+    case_specific: false
+    priority: medium
+    confidence: medium
+    implementation_recommended: true
+
+  - candidate_id: IC-CV-04
+    gap_cluster: GC-CV-04
+    failure_ids: [P03-OTHER-INHERIT, ST-02]
+    root_cause: not_impacted verification inflation
+    proposed_runtime_rule: |
+      IP-R06 — not_impacted Hard NO_CHANGE:
+      IF impact.status = not_impacted AND confidence high
+      THEN action.type MUST be NO_CHANGE (not VERIFY_ONLY).
+      Optional regression verification may be noted in verification_plan
+      but separate VERIFY_ONLY CU only if impact expected_action_boundary.verification_required=true.
+    expected_behavior_change: 消除 not_impacted→VERIFY_ONLY 误标；降低 FAR。
+    target_metrics: [FAR]
+    regression_risk: 低。
+    case_specific: false
+    priority: low
+    confidence: medium
+    implementation_recommended: false
+    note: 可选 v0.2.1；非 blocking 主因。
+
+rejected_intervention_patterns:
+  - pattern: CASE-003 6843 tuplePid 硬编码规则
+    reason: Case-specific 禁止
+  - pattern: 直接修改 Golden 降低 Mapper 要求
+    reason: 后验改 Golden 禁止
+  - pattern: 跳过 Regression 发布 v0.2
+    reason: 违反 evidence chain
+  - pattern: 完整 Planning Skill 替代 Rule
+    reason: 证据不足；v0.1 RULE 已证明部分有效
+
+intervention_summary:
+  candidate_count: 4
+  recommended_for_v02: [IC-CV-01, IC-CV-02, IC-CV-03]
+  estimated_new_rules: 3_to_4
+  skill_required: false
+  next_stage: SPEC_IMPLEMENTATION_PLANNING_INTERVENTION_V02

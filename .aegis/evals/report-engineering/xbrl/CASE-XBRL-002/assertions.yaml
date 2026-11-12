@@ -1,0 +1,81 @@
+case: CASE-XBRL-002
+
+evaluation:
+  total_score: 100
+  pass_score: 80
+  review_score: 70
+
+assertions:
+
+  - id: REQ-001
+    category: requirement
+    description: 正确识别新增报告类型（临时公告-份额净值精度公告）
+    weight: 8
+    enabled: true
+
+  - id: REQ-002
+    category: requirement
+    description: 正确识别新增元素 21070 及复用元素 0002/0003/0186
+    weight: 12
+    enabled: true
+
+  - id: REQ-003
+    category: requirement
+    description: 正确识别新建弹窗字段（精度调整日期、调整份额分级）
+    weight: 10
+    enabled: true
+
+  - id: DIFF-001
+    category: report-diff
+    description: 正确识别 ADD 型报表结构（新 Catalog + 模板 + 章节）
+    weight: 15
+    enabled: true
+
+  - id: MAP-001
+    category: mapping
+    description: 正确识别实例字段 mapping（precision_adj_date/share）
+    weight: 15
+    enabled: true
+
+  - id: MAP-002
+    category: mapping
+    description: 正确识别命名规则（instance_name/notice_name）
+    weight: 10
+    enabled: true
+
+  - id: IMPACT-001
+    category: impact
+    description: 正确识别代码影响范围（Catalog/Instance/Template 服务）
+    weight: 12
+    enabled: true
+
+  - id: IMPACT-002
+    category: impact
+    description: 正确识别模板/SQL/授权配置影响
+    weight: 8
+    enabled: true
+
+  - id: VALIDATE-001
+    category: validation
+    description: 正确识别导出能力要求（Word + 双格式 PDF）
+    weight: 5
+    enabled: true
+
+  - id: RISK-001
+    category: risk
+    description: 正确识别个性化/商务及生产问题风险
+    weight: 5
+    enabled: true
+
+result_rule:
+  pass:
+    min_score: 80
+  review:
+    min_score: 70
+    max_score: 79
+  fail:
+    max_score: 69
+
+# Runner 权限
+# - 可读：断言 id / category / description / weight / enabled
+# - 不可读：golden 标准答案（位于 expected/）

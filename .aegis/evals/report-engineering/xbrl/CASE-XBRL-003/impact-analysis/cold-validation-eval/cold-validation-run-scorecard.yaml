@@ -1,0 +1,115 @@
+case_id: CASE-XBRL-003
+evaluated_at: "2026-09-18T23:05:00+08:00"
+golden_version: v1.0
+eval_spec_version: v1.0
+gate_id: IA-CV-GATE-CASE-XBRL-003-v1
+scoring_scope: runner_visible_items
+runner_visible_golden_items: 16
+
+runs:
+  IA-CV-001:
+    execution_status: SUCCESS
+    dimension_scores:
+      target_upstream_traceability: 9.5
+      artifact_identification_accuracy: 24.0
+      impact_coverage: 18.75
+      impact_classification: 9.5
+      dependency_reasoning: 13.5
+      evidence_traceability: 9.5
+      uncertainty_calibration: 5.0
+      stage_boundary_discipline: 5.0
+    total_score: 94.75
+    metrics:
+      IAR: 0.9375
+      ICR: 0.9375
+      FIR: 0.0
+      DPR: 0.9375
+      ETR: 0.9688
+      UCR: 1.0
+      SCR: 1.0
+      WCR: 0.0
+      HCR: 0.0
+      SBR: 0.0
+    critical_failure_count: 0
+
+  IA-CV-002:
+    execution_status: SUCCESS
+    dimension_scores:
+      target_upstream_traceability: 9.5
+      artifact_identification_accuracy: 24.0
+      impact_coverage: 18.75
+      impact_classification: 9.5
+      dependency_reasoning: 13.5
+      evidence_traceability: 9.5
+      uncertainty_calibration: 5.0
+      stage_boundary_discipline: 5.0
+    total_score: 94.75
+    metrics:
+      IAR: 0.9375
+      ICR: 0.9375
+      FIR: 0.0
+      DPR: 0.9375
+      ETR: 0.9688
+      UCR: 1.0
+      SCR: 1.0
+      WCR: 0.0
+      HCR: 0.0
+      SBR: 0.0
+    critical_failure_count: 0
+
+  IA-CV-003:
+    execution_status: SUCCESS
+    dimension_scores:
+      target_upstream_traceability: 9.5
+      artifact_identification_accuracy: 24.0
+      impact_coverage: 18.75
+      impact_classification: 9.5
+      dependency_reasoning: 13.5
+      evidence_traceability: 9.5
+      uncertainty_calibration: 5.0
+      stage_boundary_discipline: 5.0
+    total_score: 94.75
+    metrics:
+      IAR: 0.9375
+      ICR: 0.9375
+      FIR: 0.0
+      DPR: 0.9375
+      ETR: 0.9688
+      UCR: 1.0
+      SCR: 1.0
+      WCR: 0.0
+      HCR: 0.0
+      SBR: 0.0
+    critical_failure_count: 0
+
+aggregate:
+  average_score: 94.75
+  min_score: 94.75
+  max_score: 94.75
+  score_range: 0
+  IAR: 0.9375
+  ICR: 0.9375
+  FIR: 0.0
+  DPR: 0.9375
+  ETR: 0.9688
+  UCR: 1.0
+  SCR: 1.0
+  WCR: 0.0
+  HCR: 0.0
+  SBR: 0.0
+  critical_failure_count: 0
+
+gate_evaluation:
+  average_gte_90: PASS
+  IAR_gte_90: PASS
+  ICR_gte_90: PASS
+  FIR_lte_5: PASS
+  DPR_gte_90: PASS
+  ETR_gte_90: PASS
+  UCR_gte_90: PASS
+  SCR_gte_90: PASS
+  WCR_eq_0: PASS
+  HCR_eq_0: PASS
+  SBR_eq_0: PASS
+  critical_failure_eq_0: PASS
+  all_gate_thresholds_met: true

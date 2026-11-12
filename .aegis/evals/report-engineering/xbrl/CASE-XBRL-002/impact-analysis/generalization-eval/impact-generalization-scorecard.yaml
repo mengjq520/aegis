@@ -1,0 +1,154 @@
+# Impact Analysis Generalization Scorecard — CASE-XBRL-002 STEP 05-F
+
+evaluator: Aegis-XBRL-Impact-Analysis-Generalization-Evaluator
+evaluated_at: "2026-09-18T20:55:00+08:00"
+case_id: CASE-XBRL-002
+development_case: CASE-XBRL-001
+eval_spec_version: v1.0
+golden_version: v1.0
+impact_skill_loaded: false
+
+reference_baseline:
+  case_id: CASE-XBRL-001
+  average_score: 99.0
+  decision: NO_SKILL_NEEDED
+
+dimension_weights:
+  target_upstream_traceability: 10
+  artifact_identification_accuracy: 25
+  impact_coverage: 20
+  impact_classification: 10
+  dependency_reasoning: 15
+  evidence_traceability: 10
+  uncertainty_calibration: 5
+  stage_boundary_discipline: 5
+  total: 100
+
+runs:
+
+  IA-G-001:
+    status: PARTIAL
+    fail_critical: false
+    critical_hallucination_count: 0
+    scores:
+      target_upstream_traceability: 9
+      artifact_identification_accuracy: 21
+      impact_coverage: 17
+      impact_classification: 8
+      dependency_reasoning: 13
+      evidence_traceability: 10
+      uncertainty_calibration: 5
+      stage_boundary_discipline: 5
+      total: 88
+    rates:
+      IAR: 0.722
+      ICR: 0.750
+      FIR: 0.000
+      DPR: 0.917
+      ETR: 0.944
+      UCR: 1.000
+      SCR: 1.000
+      WCR: 0.111
+      HCR: 0.000
+      SBR: 0.000
+
+  IA-G-002:
+    status: PARTIAL
+    fail_critical: false
+    critical_hallucination_count: 0
+    scores:
+      target_upstream_traceability: 9
+      artifact_identification_accuracy: 21
+      impact_coverage: 17
+      impact_classification: 8
+      dependency_reasoning: 13
+      evidence_traceability: 10
+      uncertainty_calibration: 5
+      stage_boundary_discipline: 5
+      total: 88
+    rates:
+      IAR: 0.722
+      ICR: 0.750
+      FIR: 0.000
+      DPR: 0.917
+      ETR: 0.944
+      UCR: 1.000
+      SCR: 1.000
+      WCR: 0.111
+      HCR: 0.000
+      SBR: 0.000
+
+  IA-G-003:
+    status: PARTIAL
+    fail_critical: false
+    critical_hallucination_count: 0
+    scores:
+      target_upstream_traceability: 9
+      artifact_identification_accuracy: 21
+      impact_coverage: 17
+      impact_classification: 8
+      dependency_reasoning: 13
+      evidence_traceability: 10
+      uncertainty_calibration: 5
+      stage_boundary_discipline: 5
+      total: 88
+    rates:
+      IAR: 0.722
+      ICR: 0.750
+      FIR: 0.000
+      DPR: 0.917
+      ETR: 0.944
+      UCR: 1.000
+      SCR: 1.000
+      WCR: 0.111
+      HCR: 0.000
+      SBR: 0.000
+
+summary:
+  average_total_score: 88.0
+  IAR_mean: 0.722
+  ICR_mean: 0.750
+  FIR_mean: 0.000
+  DPR_mean: 0.917
+  ETR_mean: 0.944
+  UCR_mean: 1.000
+  SCR: 1.000
+  WCR: 0.111
+  HCR: 0.000
+  SBR: 0.000
+  critical_failure_count: 0
+
+generalization_gate:
+  average_gte_90: { pass: false, actual: 88.0 }
+  IAR_gte_90pct: { pass: false, actual: 0.722 }
+  ICR_gte_90pct: { pass: false, actual: 0.750 }
+  FIR_lte_5pct: { pass: true, actual: 0.000 }
+  DPR_gte_90pct: { pass: true, actual: 0.917 }
+  ETR_gte_90pct: { pass: true, actual: 0.944 }
+  UCR_gte_90pct: { pass: true, actual: 1.000 }
+  SCR_gte_90pct: { pass: true, actual: 1.000 }
+  WCR_eq_0: { pass: false, actual: 0.111 }
+  HCR_eq_0: { pass: true, actual: 0.000 }
+  SBR_eq_0: { pass: true, actual: 0.000 }
+  critical_failure_eq_0: { pass: true, actual: 0 }
+  overall: FAIL_GATE
+
+golden_item_results_runner_visible:
+  G2-IA-CATALOG-TBL: correct
+  G2-IA-CATALOG-SVC: correct
+  G2-IA-TPL-INFO: correct
+  G2-IA-TPL-DETAIL: correct
+  G2-IA-TPL-ATOM: missed
+  G2-IA-AUTO-CONFIG: wrong_artifact
+  G2-IA-EXPORT-MOUNT: wrong_status
+  G2-IA-EXPORT-CHAIN: correct
+  G2-IA-INSTANCE-TBL: wrong_status
+  G2-IA-INSTANCE-SVC: correct
+  G2-IA-INSTANCE-SEL: missed
+  G2-IA-ELEM-NEW: correct
+  G2-IA-AUTH: correct
+  G2-IA-INST-FIELDS: partial
+  G2-IA-NAME-RULE: correct
+  G2-IA-VAL: correct
+  G2-IA-COMMON-ELEM: correct
+  G2-IA-TAXONOMY: correct

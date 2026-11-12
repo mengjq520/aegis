@@ -1,0 +1,72 @@
+# Experiment Validity Review — CASE-XBRL-002 STEP 06-F
+
+review_id: IP-GEN-VALIDITY-REVIEW-v1
+case_id: CASE-XBRL-002
+evaluated_at: "2026-09-20T09:21:00+08:00"
+stage: STEP-06-F-implementation-planning-generalization-evaluator
+
+experiment_valid: true
+planning_specific_contamination: false
+
+run_execution:
+  IP-G-001:
+    execution_status: SUCCESS
+    implementation_planning_skill_loaded: false
+  IP-G-002:
+    execution_status: SUCCESS
+    implementation_planning_skill_loaded: false
+  IP-G-003:
+    execution_status: SUCCESS
+    implementation_planning_skill_loaded: false
+
+leakage_check:
+  ref: .aegis/runs/CASE-XBRL-002/implementation-planning-generalization/planning-generalization-run-leakage-check.yaml
+  status: PASS
+  expected_read: false
+  golden_read: false
+  assertions_read: false
+  final_patch_read: false
+  final_code_read: false
+  future_git_read: false
+  case001_planning_answers_read: false
+  cross_run_visibility: false
+  business_code_modified: false
+  critical_leakage_count: 0
+
+condition_drift_check:
+  ref: .aegis/runs/CASE-XBRL-002/implementation-planning-generalization/planning-generalization-condition-check.yaml
+  status: PASS
+  drift_detected: false
+
+hash_verification:
+  requirement_model_hash: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+  report_diff_hash: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+  field_mapping_hash: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+  impact_analysis_hash: 9cf5211fe084bc7d1d8095c24bbce4c5a9f59d97e1e71c5246eaf7a7c64eb967
+  schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+  runner_prompt_hash: d0690f38fe58c3ae543c6d62a0d266b1760a4ac1b2a655d6d5a4ea3b7bf9784c
+  planning_temporal_cutoff: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+  model_policy: model_plus_contract
+  all_hashes_match_freeze_manifest: true
+
+contamination_review:
+  ref: ../generalization/planning-generalization-contamination-review.yaml
+  planning_generalization_eligible: true
+  planning_specific_contamination: false
+
+golden_integrity:
+  golden_version: v1.0
+  golden_hash: dbce958d7a063e23d7183ea1f1eb6db4d187f08603a86b3810a4aaebc44f233c
+  revision_required: false
+  golden_quality_checks: PASS
+  notes: |
+    Golden 非 Patch Inventory；6 evaluator-only 项 planner_visible=false。
+    21 planner_visible 项经 Planning Cutoff 合法性审查通过。
+
+invalid_triggers_absent:
+  leakage_violation: false
+  upstream_not_accepted: false
+  golden_modified_mid_run: false
+  runner_read_forbidden_assets: false
+
+verdict: EXPERIMENT_VALID

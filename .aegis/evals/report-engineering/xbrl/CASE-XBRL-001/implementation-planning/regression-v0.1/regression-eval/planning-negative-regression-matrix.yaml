@@ -1,0 +1,23 @@
+# Planning Negative Regression Matrix — CASE-XBRL-001 STEP 06-K
+
+evaluated_at: "2026-09-20T14:11:00+08:00"
+case_id: CASE-XBRL-001
+intervention_version: 0.1.0
+
+regressions: []
+
+summary:
+  unchanged_correct: 16
+  improved: 0
+  regressed: 0
+  unchanged_wrong: 0
+  new_error: 0
+  not_evaluable: 0
+
+critical_regression_count: 0
+high_regression_count: 0
+medium_regression_count: 0
+low_regression_count: 0
+release_blocking_count: 0
+
+no_regression_items: true

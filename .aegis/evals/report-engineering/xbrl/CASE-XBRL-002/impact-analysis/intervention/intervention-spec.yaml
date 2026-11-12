@@ -1,0 +1,94 @@
+# Impact Analysis Intervention Spec v0.1 — STEP 05-G
+# 非 Skill；通用 Contract 增强规则，不得含 Case 特定答案
+
+intervention_id: IA-INTERVENTION-v0.1
+created_at: "2026-09-18T21:05:00+08:00"
+status: PROPOSED
+create_skill: false
+
+source_gap_ids:
+  - GAP-CAP-001
+  - GAP-CAP-002
+  - GAP-CAP-003
+  - GAP-CAP-004
+
+source_failure_ids:
+  - F-G2-001
+  - F-G2-002
+  - F-G2-003
+  - F-G2-004
+
+interventions:
+
+  - intervention_id: INT-001
+    name: atom_layer_exploration
+    source_gap_ids: [GAP-CAP-001]
+    root_cause: Service 层识别后未下探 Atom/DAO 层
+    generalizable_rule: |
+      当 field-mapping 指向 table 且 TemplateService/TemplateAtom 共存时，
+      必须分别评估 Service 层与 Atom 层 possibly_impacted，
+      不得仅用 Service 替代 Atom。
+    expected_behavior_change: 模板相关 ADD 需求额外输出 Atom 层 artifact（若 codebase 存在）
+    prohibited_case_specific_content:
+      - 不得硬编码 TemplateAtomImpl 为必答
+      - 不得硬编码任何 Case 特定 class 名
+    verification_metrics: [ICR, IAR]
+    success_criteria: ADD 模板 Case 中 Atom 层不再系统性遗漏
+    regression_risks: MODIFY Case 可能过度输出 Atom 层 — 需 CASE-001 regression
+
+  - intervention_id: INT-002
+    name: instance_creation_chain
+    source_gap_ids: [GAP-CAP-002]
+    root_cause: 实例主表识别后未追踪实例创建/模板选择服务链
+    generalizable_rule: |
+      当 diff 含 instance_field ADD 且 mapping 指向 txbrl_instancebase 时，
+      必须追踪 InstancebaseService 与 InstanceService（模板选择）两层，
+      分别评估 possibly_impacted。
+    expected_behavior_change: 新建报告类需求输出完整实例创建链
+    prohibited_case_specific_content:
+      - 不得硬编码 InstanceServiceImpl
+      - 不得假设特定 method 名
+    verification_metrics: [ICR, impact_coverage dimension]
+    success_criteria: 实例创建链 high-importance 项不再遗漏
+    regression_risks: 低 — CASE-001 无 instance ADD
+
+  - intervention_id: INT-003
+    name: table_level_impact_semantic
+    source_gap_ids: [GAP-CAP-003, GAP-EVAL-001]
+    root_cause: 字段名 unknown 时错误降级表级 impacted
+    generalizable_rule: |
+      当 field-mapping confirmed 指向 table 且 diff 为 ADD 型数据依赖，
+      table 级 status 应为 impacted（数据/configuration ADD），
+      字段/method 级保持 unknown；不得因字段名 unknown 降级表级。
+    expected_behavior_change: mapping confirmed table + ADD → impacted at table granularity
+    prohibited_case_specific_content:
+      - 不得硬编码 precision_adj 等字段名
+      - 不得引用 post-cutoff patch 字段
+    verification_metrics: [WCR, IAR, impact_classification dimension]
+    success_criteria: WCR 中 table-level 误降级消除
+    regression_risks: 需与 Evaluator GAP-EVAL-001 规则对齐
+
+  - intervention_id: INT-004
+    name: mount_vs_chain_boundary
+    source_gap_ids: [GAP-CAP-004]
+    root_cause: 混淆底层链路 verification 与新类型挂载点
+    generalizable_rule: |
+      当 requirement ADD 新报告类型导出/挂载，且 diff 同时标记
+      底层链路 UNCHANGED 时：
+      - 底层服务/工作流 → verification_only
+      - 新类型挂载点/导出入口 → possibly_impacted
+      两者必须分列为不同 impact item。
+    expected_behavior_change: ADD export 需求输出 mount + chain 两项
+    prohibited_case_specific_content:
+      - 不得硬编码 DocxPreview/InstanceExport 类名
+      - 不得假设特定 interface 名
+    verification_metrics: [WCR, I04 rate]
+    success_criteria: export mount Stable-but-Wrong 消除
+    regression_risks: 低
+
+skill_intervention_required: true
+skill_creation_allowed: false
+notes: |
+  Intervention 作用于 Runner Contract / Prompt 通用规则，
+  非 Case 特定 Skill。实施后 CASE-002 降级 development_case，
+  须 CASE-XBRL-003 重新 Cold Validation。

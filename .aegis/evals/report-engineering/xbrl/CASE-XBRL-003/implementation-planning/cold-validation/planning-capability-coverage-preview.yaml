@@ -1,0 +1,86 @@
+# Planning Capability Coverage Preview — CASE-XBRL-003 Cold Validation
+# Golden-side preview only | 不得进入 Runner Prompt
+
+preview_id: IP-CV-COVERAGE-PREVIEW-v1
+case_id: CASE-XBRL-003
+frozen_at: "2026-09-20T15:09:00+08:00"
+
+prior_cases:
+  CASE-XBRL-001:
+    role: planning_baseline_and_regression
+    key_patterns: [MODIFY funclib/mapper, VERIFY_ONLY service/atom, UNKNOWN tables]
+  CASE-XBRL-002:
+    role: planning_development
+    key_patterns: [ADD instance_field, possibly_impacted calibration, export mount]
+
+action_coverage:
+  MODIFY:
+    case_001: true
+    case_002: true
+    case_003: true
+    case_003_status: validated_correct
+  VERIFY_ONLY:
+    case_001: true
+    case_002: true
+    case_003: true
+    case_003_status: repeated_coverage
+  UNKNOWN:
+    case_001: true
+    case_002: true
+    case_003: true
+    case_003_status: repeated_coverage
+  NO_CHANGE:
+    case_001: true
+    case_002: true
+    case_003: true
+    case_003_status: repeated_coverage
+  ADD:
+    case_002: true
+    case_003: false
+    case_003_status: still_uncovered_at_planner_visible
+
+ordering_pattern_coverage:
+  core_before_integration:
+    case_001: true
+    case_003: true
+    case_003_status: new_pattern_inherit_chain
+  validation_after_core:
+    case_001: true
+    case_003: true
+    case_003_status: repeated_coverage
+
+verification_coverage:
+  report_validation:
+    case_001: true
+    case_003: true
+  integration_test:
+    case_001: true
+    case_003: true
+  data_reconciliation:
+    case_001: true
+    case_003: true
+
+artifact_kind_coverage:
+  class: { case_003: validated_correct }
+  interface: { case_003: new_coverage }
+  table: { case_003: repeated_coverage }
+  mapper: { case_003: repeated_coverage }
+  workflow: { case_003: new_coverage }
+  atom: { case_003: new_coverage }
+
+new_capability_coverage:
+  - instance_inherit_workflow
+  - ui_param_control_chain
+  - chapter_tuple_inherit_6843
+
+repeated_capability_coverage:
+  - VERIFY_ONLY on data layer
+  - UNKNOWN on possibly_impacted DTO
+  - NO_CHANGE on template/taxonomy
+
+still_unvalidated_planning_space:
+  - ADD at planner_visible level (CASE-003 defers field symbol to evaluator-only)
+  - CONFIGURE / MIGRATE
+  - multi-module cross-repo planning
+
+coverage_preview_in_runner_prompt: false

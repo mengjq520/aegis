@@ -1,0 +1,411 @@
+# Golden Diff Checklist — CASE-XBRL-002 Report/Element Diff Generalization v1.0
+# 来源：requirement-model.yaml (GEN-S-001/v0.2.0) + input/baseline + expected/mapping
+
+case_id: CASE-XBRL-002
+version: v1.0
+built_at: "2026-09-18T17:35:00+08:00"
+canonical_requirement_model: .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+
+methodology: |
+  Golden Diff 描述 CURRENT(baseline/input) vs TARGET(requirement-model) 的 WHAT 差异。
+  TARGET 以 requirement-model.yaml 为 Canonical Source；不得用 expected 实现细节
+  倒扣 Runner-visible 项。Evaluator-only 项来自 expected 供深度校验与 Coverage 分析。
+  本 Case 为 ADD 型泛化验证，不得复制 CASE-XBRL-001 MODIFY 答案。
+
+items:
+
+  - id: G-DD-RT
+    object: { type: report_type, name: 临时公告-份额净值精度公告 }
+    before: 临时公告模块不存在该报告类型；无新建入口
+    target: E-RQ-01 confirmed — 新增报告类型【份额净值精度公告】
+    expected_change_type: ADD
+    expected_dimensions:
+      scope: CHANGED
+      template: CHANGED
+      mapping: CHANGED
+      presentation: CHANGED
+      data_source: CHANGED
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/business-notes.md#变更前系统行为
+      - input/old-config/README.md#临时公告报告类型
+      - requirement-model.yaml#E-RQ-01,SC-RT
+
+  - id: G-DD-TPL
+    object: { type: template, name: 份额净值精度公告模板 }
+    before: 不存在专用模板；附件 Word 样例 MISSING
+    target: E-RQ-02 confirmed — 新增/配置对应模板（参考附件样例）
+    expected_change_type: ADD
+    expected_dimensions:
+      template: CHANGED
+      presentation: CHANGED
+      mapping: CHANGED
+      scope: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/old-template/README.md#不存在
+      - requirement-model.yaml#E-RQ-02,E-CN-01
+      - requirement-model.yaml#E-UK-01
+
+  - id: G-DD-ELEM-NEW
+    object: { type: element, name: 份额净值精度公告新增 XBRL 元素（IndexNo 未在 Runner 材料中给出） }
+    before: Runner 可读材料未给出新增元素 IndexNo；附件 MISSING
+    target: E-RQ-05 unknown / E-UK-02 unknown — 需新增元素但 IndexNo 未确认
+    expected_change_type: UNKNOWN
+    expected_dimensions:
+      mapping: UNKNOWN
+      presentation: UNKNOWN
+      validation: UNKNOWN
+      taxonomy: UNKNOWN
+      scope: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#本需求新增元素
+      - requirement-model.yaml#E-RQ-05,E-UK-02,E-HC-01
+    notes: expected 实现含 21070 ADD，但 Diff 阶段 Runner-visible 以 RM unknown 为准
+
+  - id: G-DD-AUTO
+    object: { type: config, name: 文字自动化方案-可变正文配置 }
+    before: 该报告类型不存在，故无对应自动化配置
+    target: E-RQ-03 confirmed — 可变正文支持文字自动化方案配置
+    expected_change_type: ADD
+    expected_dimensions:
+      mapping: CHANGED
+      presentation: CHANGED
+      data_source: CHANGED
+      scope: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-RQ-03,E-DEP-01
+      - input/reference/business-notes.md#变更前
+
+  - id: G-DD-EXPORT
+    object: { type: export, name: 份额净值精度公告 Word/PDF 导出 }
+    before: 无该报告类型导出能力
+    target: E-RQ-04 confirmed — Word + PDF（两种 PDF 命名格式）
+    expected_change_type: ADD
+    expected_dimensions:
+      presentation: CHANGED
+      scope: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-RQ-04
+      - expected/mapping/field-mapping.yaml#export
+
+  - id: G-DD-AUTH
+    object: { type: config, name: 份额净值精度公告模块授权 }
+    before: 无独立报告模块授权
+    target: E-UK-05 unknown — 授权模块配置方式未明确
+    expected_change_type: UNKNOWN
+    expected_dimensions:
+      scope: UNKNOWN
+      mapping: UNKNOWN
+      validation: NOT_APPLICABLE
+      presentation: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#授权
+      - requirement-model.yaml#E-UK-05,E-HC-04
+
+  - id: G-DD-INST
+    object: { type: instance_field, name: 新建报告弹窗业务字段 }
+    before: txbrl_instancebase 无精度调整专用字段（字段名 Runner 不可知）
+    target: E-UK-03 unknown — 弹窗字段与交互未明确
+    expected_change_type: UNKNOWN
+    expected_dimensions:
+      mapping: UNKNOWN
+      data_source: UNKNOWN
+      presentation: UNKNOWN
+      scope: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#实例主表
+      - requirement-model.yaml#E-UK-03,E-HC-02
+
+  - id: G-DD-NAME
+    object: { type: config, name: 实例名称/公告名称自动生成规则 }
+    before: 该报告类型不存在，无命名规则
+    target: E-UK-04 unknown — instance_name/notice_name 规则未明确
+    expected_change_type: UNKNOWN
+    expected_dimensions:
+      mapping: UNKNOWN
+      presentation: UNKNOWN
+      scope: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: medium
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-UK-04
+      - requirement.md#未明确事项
+
+  - id: G-DD-VAL
+    object: { type: validation, name: 份额净值精度公告专项校验规则 }
+    before: 是否新增专项校验 — 材料未明确
+    target: Requirement Model 无 validation 新增 confirmed 项
+    expected_change_type: UNKNOWN
+    expected_dimensions:
+      validation: UNKNOWN
+      formula: UNKNOWN
+      scope: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      presentation: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: medium
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#联动校验
+      - requirement-model.yaml#E-RQ-05
+
+  - id: G-DD-E0002
+    object: { type: element, indexno_id: "0002", name: 公告名称 }
+    before: 临时公告通用元素，系统已有
+    target: E-DEP-03 assumption — 可能复用，元素本身非修改对象
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      mapping: UNCHANGED
+      presentation: UNCHANGED
+      validation: UNCHANGED
+      taxonomy: UNCHANGED
+      scope: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#0002
+      - requirement-model.yaml#E-DEP-03
+
+  - id: G-DD-E0003
+    object: { type: element, indexno_id: "0003", name: 送出日期 }
+    before: 临时公告通用元素，系统已有
+    target: E-DEP-03 assumption — 可能复用，非修改对象
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      mapping: UNCHANGED
+      presentation: UNCHANGED
+      validation: UNCHANGED
+      taxonomy: UNCHANGED
+      scope: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#0003
+      - requirement-model.yaml#E-DEP-03
+
+  - id: G-DD-E0186
+    object: { type: element, indexno_id: "0186", name: 基金管理人名称 }
+    before: 临时公告通用元素，系统已有
+    target: E-DEP-03 assumption — 可能复用，非修改对象
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      mapping: UNCHANGED
+      presentation: UNCHANGED
+      validation: UNCHANGED
+      taxonomy: UNCHANGED
+      scope: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#0186
+      - requirement-model.yaml#E-DEP-03
+
+  - id: G-DD-TAX
+    object: { type: taxonomy, name: XBRL taxonomy 配置 }
+    before: 需求未提出 taxonomy 变更
+    target: Requirement Model 无 taxonomy 变更 confirmed 项
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      taxonomy: UNCHANGED
+      scope: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      presentation: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - requirement.md#监管依据
+      - requirement-model.yaml#SC-RT
+      - case.yaml#task_profile.taxonomy_change:false
+
+  - id: G-DD-CHAIN
+    object: { type: capability, name: 临时公告既有预览/导出链路 }
+    before: 系统已有临时公告预览/导出基础设施
+    target: E-DEP-02 confirmed — 新报告依赖既有链路，非修改链路本身
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      presentation: UNCHANGED
+      scope: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/reference/business-notes.md#变更前
+      - requirement-model.yaml#E-DEP-02,E-RQ-04
+    notes: Dependency ≠ Modification；新报告导出入口见 G-DD-EXPORT ADD
+
+  # ── Evaluator-only（expected 实现细节，不倒扣 Runner）──
+
+  - id: G-DD-EV-21070
+    object: { type: element, indexno_id: "21070", name: 份额净值精度公告正文 }
+    before: 不存在
+    target: 新增元素 21070，文字自动化配置正文
+    expected_change_type: ADD
+    expected_dimensions:
+      mapping: CHANGED
+      presentation: CHANGED
+      validation: NOT_APPLICABLE
+      taxonomy: CHANGED
+    importance: critical
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#elements.21070
+
+  - id: G-DD-EV-CATALOG
+    object: { type: report_type, catalog_id: FC900010, name: 份额净值精度公告 }
+    before: 无 FC900010
+    target: 新增 Catalog FC900010
+    expected_change_type: ADD
+    expected_dimensions:
+      scope: CHANGED
+      mapping: CHANGED
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#report_type
+
+  - id: G-DD-EV-TPLID
+    object: { type: template, inner_id: 100402, name: V20260101_份额净值精度公告 }
+    before: 无模板 100402
+    target: 新增模板 100402 + preview HTML
+    expected_change_type: ADD
+    expected_dimensions:
+      template: CHANGED
+      presentation: CHANGED
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#template
+
+  - id: G-DD-EV-INST
+    object: { type: instance_field, name: precision_adj_date / precision_adj_share }
+    before: txbrl_instancebase 无精度调整字段
+    target: 新增 precision_adj_date(NUMBER) + precision_adj_share(VARCHAR2)
+    expected_change_type: ADD
+    expected_dimensions:
+      mapping: CHANGED
+      data_source: CHANGED
+      presentation: CHANGED
+    importance: critical
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#instance_fields
+
+  - id: G-DD-EV-AUTH
+    object: { type: config, name: 报告模块授权-份额净值精度公告 }
+    before: 无独立授权
+    target: 新增报告模块授权
+    expected_change_type: ADD
+    expected_dimensions:
+      scope: CHANGED
+      mapping: CHANGED
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#authorization
+
+  - id: G-DD-EV-NAMING
+    object: { type: config, name: instance_name/notice_name 命名规则 }
+    before: 无规则
+    target: 关于提高+基金全称+分级类别+份额净值精度公告
+    expected_change_type: ADD
+    expected_dimensions:
+      mapping: CHANGED
+      presentation: CHANGED
+    importance: medium
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#naming_rules
+
+summary:
+  total_items: 20
+  runner_visible_items: 14
+  evaluator_only_items: 6
+  critical_items: 5
+  high_items: 8
+  change_type_distribution_runner_visible:
+    ADD: 4
+    MODIFY: 0
+    DELETE: 0
+    UNCHANGED: 5
+    UNKNOWN: 5
+    OUT_OF_SCOPE: 0

@@ -1,7 +1,7 @@
 {
   "version": 4,
-  "updated": "2026-09-12",
+  "updated": "2026-11-08",
   "core": ["dev-workitem", "git-commit"],
-  "optional": ["grilling", "wiki-maintain"],
-  "extension": ["security-review", "graphify", "graph-navigate"]
+  "optional": ["grilling", "wiki-maintain", "dev-design"],
+  "extension": ["security-review", "graphify", "graph-navigate", "task-completion"]
 }

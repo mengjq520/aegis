@@ -1,0 +1,40 @@
+# Planning Upstream Leakage Review — STEP 06-L1
+
+case_id: CASE-XBRL-003
+reviewed_at: "2026-09-20T14:59:00+08:00"
+
+planning_golden_read_by_runner: false
+final_change_plan_read_by_runner: false
+final_patch_read_by_runner: false
+final_code_read_by_runner: false
+future_git_read_by_runner: false
+
+case001_planning_answers_used: false
+case002_planning_answers_used: false
+planning_intervention_gap_answers_used: false
+planning_regression_answers_used: false
+planning_intervention_loaded_in_upstream: false
+cross_stage_future_answer_leakage: false
+
+impact_artifact_planning_action_leakage: false
+impact_artifact_ordering_leakage: false
+impact_artifact_rollback_plan_leakage: false
+impact_artifact_verification_plan_leakage: false
+
+evaluator_final_evidence_used:
+  requirement: false
+  report_diff: false
+  field_mapping: false
+  impact: true
+
+evaluator_context_isolated: true
+planner_future_access_to_evaluator: false
+
+planning_runner_leakage_count: 0
+planning_answer_exposure: NONE
+
+notes: |
+  U1-U3 全部 REUSE，未重跑 Runner。
+  U4 Impact BIND 自 IA-CV-001；Impact Cold Evaluator 曾使用 final evidence，
+  但 canonical impact-analysis.yaml 不含 Planning Action/Order/Verification 泄漏。
+  Planning Intervention v0.1 未加载。

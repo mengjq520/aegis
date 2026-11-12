@@ -1,0 +1,127 @@
+case_id: CASE-XBRL-003
+run_id: REQ-U1-001
+status: accepted
+version: v1.0
+artifact_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+accepted_at: "2026-09-18T22:30:00+08:00"
+capability_id: xbrl-requirement-understanding
+capability_version: v1.0.0
+evaluator_version: upstream-eval-v1.0
+temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+business_goal:
+  - id: BG-01
+    status: confirmed
+    summary: 产品资料概要/概要更新新建报告时支持【基金运作综合费用测算】章节继承上期
+    evidence_ids: [E-001, E-002]
+
+current_problem:
+  - id: CP-01
+    status: confirmed
+    summary: baseline 新建概要/概要更新时 6843 章节未纳入可选继承流程
+    evidence_ids: [E-003, E-004]
+
+requested_change:
+  - id: RQ-01
+    status: confirmed
+    summary: 新建报告界面新增可选复选框控制是否继承【基金运作综合费用测算】章节
+    evidence_ids: [E-001, E-002]
+  - id: RQ-02
+    status: confirmed
+    summary: 勾选后仅继承 tuplePid=6843 章节，不影响其他章节
+    evidence_ids: [E-001, E-002]
+  - id: RQ-03
+    status: confirmed
+    summary: 继承粒度为分级层面/总层面；继承不到数据的层面保留本期计算结果
+    evidence_ids: [E-001, E-005]
+  - id: RQ-04
+    status: confirmed
+    summary: 层面配对基于 elementId+tuplePid+gradeSegment+period+transform，不依赖上下文 gradeCode
+    evidence_ids: [E-005]
+
+scope:
+  report_type:
+    id: SC-RT
+    status: confirmed
+    value: 产品资料概要、产品资料概要更新
+    evidence_ids: [E-001]
+  report_chapter:
+    id: SC-RC
+    status: confirmed
+    value: 基金运作综合费用测算（6843）
+    evidence_ids: [E-001, E-003]
+  customer:
+    id: SC-CU
+    status: unknown
+    value: null
+    evidence_ids: [E-001]
+  product_type:
+    id: SC-PT
+    status: assumption
+    value: 公募基金产品资料概要类报告
+    evidence_ids: [E-001]
+  business_scenario:
+    id: SC-BC
+    status: confirmed
+    value: 新建报告实例时章节继承
+    evidence_ids: [E-001, E-004]
+
+constraint:
+  - id: CN-01
+    status: confirmed
+    text: 复选框默认不勾选
+    evidence_ids: [E-002]
+  - id: CN-02
+    status: confirmed
+    text: 不得因继承失败而整章清空本期已计算结果
+    evidence_ids: [E-005]
+  - id: CN-03
+    status: confirmed
+    text: 仅影响 6843 章节继承行为
+    evidence_ids: [E-002, E-003]
+
+dependency:
+  - id: DEP-01
+    status: confirmed
+    text: 依赖既有实例创建与 inheritThePreviousPeriod 继承框架
+    evidence_ids: [E-004, E-006]
+  - id: DEP-02
+    status: confirmed
+    text: 需读取上期同类型报告实例数据
+    evidence_ids: [E-001, E-005]
+
+unknown:
+  - id: UK-01
+    status: unknown
+    topic: 具体适用产品/客户范围
+    evidence_ids: [E-001]
+  - id: UK-02
+    status: unknown
+    topic: 单位换算 U_RMB→U_CNY 适用边界
+    evidence_ids: [E-005]
+
+evidence:
+  - id: E-001
+    source: requirement.md
+    anchor: 202604273090
+  - id: E-002
+    source: task-metadata
+    anchor: T202608312679-2 commit message header
+  - id: E-003
+    source: baseline git 2208a8bb
+    anchor: InstanceInheritServiceImpl ELEMENT_6843 exclude filters
+  - id: E-004
+    source: baseline git 2208a8bb
+    anchor: InstancebaseServiceImpl generateInstance / sjxxplfInherited precedent
+  - id: E-005
+    source: task-metadata
+    anchor: T202608312679-2 层面配对与删除粒度说明
+  - id: E-006
+    source: input/reference/business-notes.md
+    anchor: inheritThePreviousPeriod
+
+self_check:
+  impact_answer_not_used: true
+  final_patch_not_read: true
+  case001_answers_not_read: true
+  case002_answers_not_read: true

@@ -13,6 +13,8 @@
 
 提交走 `skills/git-commit`；回填走 `skills/dev-workitem mode=backfill`；审查策略走 `policies/review.yml`；新增 Agent/Skill 走 `add-capability.yml`；沉淀 Pattern 走 `add-pattern.yml`；Skill 行为演化走 `skill-evolve.yml`（闭环，再人工采纳）；校验走 AEGIS §8 / CI。这些不是 Slash。
 
+效能平台节点对照表是 `platform-node-bridge.json`。平台只编排两条短流程：设计 `FND-01 → REQ-01 → FND-05`，开发 `FND-01 → DEV-02 → FND-05`。Skill 正文留在本仓库，运行产物落在业务仓 `.dev-cli`。业务仓执行步骤时读该表的副本 `.dev-cli/node-bridge.json`。
+
 目录职责：
 
 - `policies/`：跨 Workflow 共用的验证、审查、交付、风险定义。

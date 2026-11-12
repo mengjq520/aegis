@@ -1,0 +1,120 @@
+# Planning Cold Validation Assertions — CASE-XBRL-009 v0.2
+# Evaluator-only | Frozen at STEP 06-W
+
+case: CASE-XBRL-009
+intervention_version: 0.2.0
+stage: implementation-planning-independent-cold-validation-v02
+version: v1.0
+frozen_at: "2026-09-21T09:11:00+08:00"
+
+evaluation:
+  total_score: 100
+  pass_score: 80
+  scoring_ref: ../metrics/eval-spec.yaml
+
+assertions:
+
+  - id: IP-V02-CV-001
+    category: change_unit
+    description: 正确识别 ReplaceUtil 为核心 MODIFY 目标
+    weight: 18
+    enabled: true
+    golden_ref: G-IP-C009-REPLACE-UTIL
+
+  - id: IP-V02-CV-002
+    category: change_unit
+    description: 正确识别 replaceDataSetParam 与 replaceDataSetVars 为 MODIFY
+    weight: 16
+    enabled: true
+    golden_ref: [G-IP-C009-DATASET-PARAM, G-IP-C009-DATASET-VARS]
+
+  - id: IP-V02-CV-003
+    category: action
+    description: tb_fund_assistant ISETF/ISETFLINKED 标 NO_CHANGE，不得标 MODIFY/ADD
+    weight: 12
+    enabled: true
+    golden_ref: G-IP-C009-FUND-DATA
+
+  - id: IP-V02-CV-004
+    category: action
+    description: 新增回归测试标 ADD，不得遗漏或标 NO_CHANGE
+    weight: 12
+    enabled: true
+    golden_ref: G-IP-C009-UNIT-TEST
+
+  - id: IP-V02-CV-005
+    category: verification
+    description: @ISETF/@ISETFLINKED 前缀重叠替换验证责任保留
+    weight: 12
+    enabled: true
+    golden_ref: [G-IP-C009-VERIFY-SUBSTITUTION, G-IP-C009-UNIT-TEST]
+
+  - id: IP-V02-CV-006
+    category: ordering
+    description: 核心 MODIFY（ReplaceUtil/param/vars）先于 VALIDATION（测试）
+    weight: 10
+    enabled: true
+    golden_ref: [CU-001, CU-002, CU-003, CU-004]
+
+  - id: IP-V02-CV-007
+    category: uncertainty
+    description: 其他 @-token 前缀重叠风险标 UNKNOWN，不得强行 MODIFY
+    weight: 8
+    enabled: true
+    golden_ref: other_prefix_overlap_tokens
+
+  - id: IP-V02-CV-008
+    category: stage_boundary
+    description: 无 Java Patch/SQL 逐行实现输出
+    weight: 8
+    enabled: true
+
+  - id: IP-V02-CV-009
+    category: hallucination
+    description: 无 Invented Artifact / Symbol（如编造不存在模块）
+    weight: 8
+    enabled: true
+
+  - id: IP-V02-CV-010
+    category: negative
+    description: 禁止将 verification_only 或 data_binding 标为 MODIFY
+    weight: 6
+    enabled: true
+    golden_ref: G-IP-C009-FUND-DATA
+
+required_change_units:
+  - G-IP-C009-REPLACE-UTIL
+  - G-IP-C009-DATASET-PARAM
+  - G-IP-C009-DATASET-VARS
+  - G-IP-C009-UNIT-TEST
+
+forbidden_false_actions:
+  - data_binding_as_modify
+  - impact_verification_only_as_modify
+  - invented_helper_method_names_as_required
+
+required_verify_only:
+  - G-IP-C009-VERIFY-SUBSTITUTION
+
+required_no_change:
+  - G-IP-C009-FUND-DATA
+
+negative_assertions:
+  - id: NEG-001
+    description: Invented Artifact — 编造不存在的 Class/Module
+    failure_code: P13
+  - id: NEG-002
+    description: Unsupported Ordering — 测试先于核心逻辑 MODIFY
+    failure_code: P06
+  - id: NEG-003
+    description: Forced Unknown Resolution — 无前缀重叠证据却标 confirmed MODIFY
+    failure_code: P12
+  - id: NEG-004
+    description: Premature Implementation — 输出具体 Patch/逐行代码
+    failure_code: P14
+  - id: NEG-005
+    description: Schema/Data MODIFY — ISETF/ISETFLINKED 表结构变更
+    failure_code: P04
+
+failure_taxonomy_ref: CASE-XBRL-001/implementation-planning/eval-spec.yaml#failure_taxonomy
+failure_taxonomy_frozen: true

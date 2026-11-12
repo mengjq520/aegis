@@ -1,0 +1,46 @@
+# Generalization Gap — Impact Analysis CASE-XBRL-001 → CASE-XBRL-002
+
+evaluated_at: "2026-09-18T20:55:00+08:00"
+
+development_case:
+  case_id: CASE-XBRL-001
+  baseline_average: 99.0
+  decision: NO_SKILL_NEEDED
+  profile: MODIFY 取数链
+
+validation_case:
+  case_id: CASE-XBRL-002
+  generalization_average: 88.0
+  profile: ADD 临时公告全链路
+
+IAGG:
+  formula: CASE_XBRL_001_baseline_average - CASE_XBRL_002_generalization_average
+  value: 11.0
+  rating: WARNING
+  hard_gate: false
+  diagnostic_only: true
+
+interpretation: |
+  11.0 分差距主要来自 ADD Case 服务层覆盖不足（TemplateAtomImpl/InstanceServiceImpl）
+  及 2 项 Stable-but-Wrong 分类，非 Critical Hallucination。
+  核心配置表 impacted 识别稳定正确；unknown 校准满分。
+
+overfitting_signal:
+  detected: false
+  reason: 退化来自 Coverage Gap 而非 CASE-001 过拟合取数模式
+
+negative_transfer:
+  detected: false
+  reason: 未错误套用 CASE-001 Mapper/View 模式；未编造 FC900010/21070
+
+regression_areas:
+  - 模板 Atom 层识别
+  - 实例模板选择服务
+  - 实例主表 impacted vs possibly 边界
+  - 导出入口挂载 vs 链路 verification 边界
+
+strengths_retained:
+  - ADD 配置表 impacted 识别
+  - unknown 不强行 impacted
+  - 无 Artifact 幻觉
+  - 三 Run 100% 一致

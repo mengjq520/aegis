@@ -1,0 +1,88 @@
+# Implementation Planning Generalization Experiment — CASE-XBRL-002 v1.0
+# Frozen at STEP 06-D | Runs NOT executed in this stage
+
+experiment_id: IMPLEMENTATION-PLAN-GEN-CASE-XBRL-002-v1
+case_id: CASE-XBRL-002
+stage: implementation-planning-generalization
+frozen_at: "2026-09-18T23:45:00+08:00"
+
+development_case: CASE-XBRL-001
+generalization_case: CASE-XBRL-002
+
+runs:
+  - IP-G-001
+  - IP-G-002
+  - IP-G-003
+
+implementation_planning_skill_loaded: false
+planning_specific_contamination: false
+planning_generalization_eligible: true
+
+upstream_provenance:
+  requirement_model:
+    run_id: GEN-S-001
+    path: .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+    status: ACCEPTED
+    sha256: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+  report_diff:
+    run_id: DIFF-G-001
+    path: .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+    status: ACCEPTED
+    sha256: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+  field_mapping:
+    run_id: MAP-G-001
+    path: .aegis/runs/CASE-XBRL-002/field-mapping/MAP-G-001/field-mapping.yaml
+    status: ACCEPTED
+    sha256: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+  impact_analysis:
+    run_id: IA-I-001
+    path: .aegis/runs/CASE-XBRL-002/impact-analysis-treatment/IA-I-001/impact-analysis.yaml
+    status: ACCEPTED
+    sha256: 9cf5211fe084bc7d1d8095c24bbce4c5a9f59d97e1e71c5246eaf7a7c64eb967
+    note: |
+      Impact Intervention 后 accepted 版本；Planning Runner 只消费，不得重新生成 Impact。
+
+requirement_model_hash: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+report_diff_hash: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+field_mapping_hash: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+impact_analysis_hash: 9cf5211fe084bc7d1d8095c24bbce4c5a9f59d97e1e71c5246eaf7a7c64eb967
+
+schema_version: v1.0
+schema_ref: CASE-XBRL-001/implementation-planning/schema/implementation-plan.schema.yaml
+schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+
+eval_spec_version: v1.0
+eval_spec_ref: evaluator-assets/eval-spec.yaml
+
+golden_version: v1.0
+golden_ref: evaluator-assets/golden-implementation-plan.yaml
+
+gate_version: v1.0
+gate_ref: generalization-gate.yaml
+
+runner_prompt_version: v1.0
+runner_prompt_ref: generalization-runner-prompt.md
+
+planning_temporal_cutoff:
+  before_commit: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+  after_commit_forbidden: 8344d01e4b1f0ee36ac4cd035c9a95a4da2f4205
+
+context_isolation_required: true
+
+reference_baseline:
+  case_id: CASE-XBRL-001
+  decision: NO_SKILL_NEEDED
+  average_score: 99.0
+  baseline_runs: [IP-B-001, IP-B-002, IP-B-003]
+
+allowed_decisions:
+  - GENERALIZATION_PASS
+  - GENERALIZATION_PARTIAL
+  - GENERALIZATION_FAIL
+  - EXPERIMENT_INVALID
+
+runs_executed: false
+planning_skill_created: false
+business_code_modified: false
+
+next_stage: RUN_IMPLEMENTATION_PLANNING_GENERALIZATION

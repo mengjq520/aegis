@@ -1,0 +1,81 @@
+# Impact Analysis Generalization Experiment — CASE-XBRL-002
+# Frozen at STEP 05-D | 不执行 Run
+
+experiment_id: IA-GEN-CASE-XBRL-002-v1
+case_id: CASE-XBRL-002
+development_case: CASE-XBRL-001
+stage: impact-analysis-generalization
+frozen_at: "2026-09-18T20:30:00+08:00"
+
+impact_skill_loaded: false
+model_policy: model_plus_contract
+runner_prompt_version: v1.0
+context_isolation_required: true
+
+schema_version: v1.0
+schema_source: ../../CASE-XBRL-001/impact-analysis/schema/impact-analysis.schema.yaml
+eval_spec_version: v1.0
+golden_version: v1.0
+generalization_gate_version: v1.0
+capability_coverage_version: v1.0
+
+upstream_artifacts:
+  requirement_model:
+    path: .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+    run_id: GEN-S-001
+    hash: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+  report_diff:
+    path: .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+    run_id: DIFF-G-001
+    hash: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+  field_mapping:
+    path: .aegis/runs/CASE-XBRL-002/field-mapping/MAP-G-001/field-mapping.yaml
+    run_id: MAP-G-001
+    hash: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+
+temporal_cutoff:
+  git_repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA
+  before_commit: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+  policy_ref: generalization-leakage-policy.yaml
+
+allowed_inputs:
+  - requirement-model.yaml
+  - report-diff.yaml
+  - field-mapping.yaml
+  - CASE-XBRL-002/input/**
+  - CASE-XBRL-002/baseline/**
+  - pre-change codebase @ 4a199b4848
+  - assertions.yaml (public fields)
+
+forbidden_inputs:
+  - CASE-XBRL-002/expected/**
+  - golden-impact-checklist.yaml
+  - generalization eval outputs
+  - CASE-XBRL-001 impact golden/evaluator
+  - IA-G other runs
+  - post-cutoff git / patch / MR
+
+runs:
+  - IA-G-001
+  - IA-G-002
+  - IA-G-003
+
+output_per_run:
+  base_path: .aegis/runs/CASE-XBRL-002/impact-analysis/
+
+case_independence:
+  independent_requirement: true
+  independent_change_scope: true
+  independent_mapping_scope: true
+  independent_technical_impact: true
+  independent_accepted_result: true
+  verdict: INDEPENDENT
+  notes: ADD 型临时公告 vs CASE-001 MODIFY 取数；不同 Story/任务/代码域
+
+reference_baseline:
+  case_id: CASE-XBRL-001
+  decision: NO_SKILL_NEEDED
+  average_score: 99.0
+
+status: PREPARED
+ready_for_ia_g_runs: true

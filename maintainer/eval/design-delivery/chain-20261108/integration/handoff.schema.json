@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Design handoff",
+  "type": "object",
+  "required": [
+    "task_no",
+    "requirement_id",
+    "product_no",
+    "task_title",
+    "requirement_title",
+    "design_type",
+    "artifact_path",
+    "diagram_paths",
+    "design_revision",
+    "self_check",
+    "acceptance"
+  ],
+  "properties": {
+    "task_no": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requirement_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product_no": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requirement_title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "design_type": {
+      "enum": [
+        "架构设计",
+        "概要设计",
+        "详细设计"
+      ]
+    },
+    "diagram_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "design_revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "self_check": {
+      "type": "object",
+      "required": [
+        "status",
+        "open_issues"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ready_for_review",
+            "draft",
+            "blocked"
+          ]
+        },
+        "open_issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "acceptance": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence_path",
+            "artifact_identity"
+          ],
+          "properties": {
+            "status": {
+              "const": "accepted"
+            },
+            "evidence_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_identity": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

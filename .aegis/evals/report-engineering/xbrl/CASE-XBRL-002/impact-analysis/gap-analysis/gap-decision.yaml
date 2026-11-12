@@ -1,0 +1,57 @@
+# Gap Decision — STEP 05-G
+
+decided_at: "2026-09-18T21:05:00+08:00"
+case_id: CASE-XBRL-002
+stage: STEP-05-G-impact-generalization-gap-analysis
+
+decision: CAPABILITY_FIX_REQUIRED
+
+primary_gap_type: CAPABILITY_GAP
+secondary_gap_types:
+  - DATASET_GAP
+  - COVERAGE_GAP
+  - EVALUATOR_GAP
+
+capability_gap_count: 4
+coverage_gap_count: 2
+dataset_gap_count: 2
+evaluator_gap_count: 1
+upstream_error_count: 0
+experiment_gap_count: 0
+
+critical_capability_gap_count: 0
+stable_but_wrong_count: 2
+
+generalization_negative_transfer: false
+
+skill_intervention_required: true
+skill_creation_allowed: false
+intervention_spec: ../intervention/intervention-spec.yaml
+
+case_002_status:
+  current: development_case
+  prior: independent_validation
+  upon_intervention: development_case
+  used_for_intervention_design: true
+  notes: |
+    CASE-002 历史评测结果有效保留。
+    一旦应用 INT-001~004 修改 Contract/Prompt，
+    CASE-002 立即降级为 development_case。
+
+step_05_close_allowed: false
+implementation_discovery_allowed: true
+new_validation_case_required: true
+next_validation_case: CASE-XBRL-003
+
+recommended_next_action: BUILD_IMPACT_INTERVENTION_V01
+
+rationale: |
+  PARTIAL 主因 4 项 CAPABILITY_GAP（2 Missed + 2 Stable-but-Wrong），
+  非 Upstream/Experiment 问题。无 Critical Hallucination。
+  Dataset/Evaluator 为次要贡献。Coverage 缺口不阻塞 intervention 但需 CASE-003。
+  允许 Implementation Discovery 探索模式，但不得宣称 Impact Capability 正式 Release。
+
+pipeline_status:
+  impact_capability_release: NOT_RELEASED
+  discovery_mode: ALLOWED
+  step_06_formal: BLOCKED

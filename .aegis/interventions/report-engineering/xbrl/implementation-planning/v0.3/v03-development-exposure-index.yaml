@@ -1,0 +1,55 @@
+# v0.3 Development Exposure Index — STEP 07-F
+
+index_id: IP-V03-DEVELOPMENT-EXPOSURE-INDEX-v1
+created_at: "2026-09-21T12:00:00+08:00"
+
+cases:
+
+  - case_id: CASE-XBRL-001
+    used_for_gap_discovery: false
+    used_for_gap_evaluation: true
+    used_for_research_direction: true
+    used_for_spec: true
+    used_for_build_debug: false
+    planning_answer_exposure: NONE
+    role_for_v03: regression_anchor
+    cold_eligible: true
+
+  - case_id: CASE-XBRL-002
+    used_for_gap_discovery: true
+    used_for_gap_evaluation: true
+    used_for_research_direction: true
+    used_for_spec: true
+    used_for_build_debug: false
+    planning_answer_exposure: NONE
+    role_for_v03: generalization_secondary
+    cold_eligible: false
+
+  - case_id: CASE-XBRL-003
+    used_for_gap_discovery: true
+    used_for_gap_evaluation: true
+    used_for_research_direction: true
+    used_for_spec: true
+    used_for_build_debug: false
+    planning_answer_exposure: NONE
+    role_for_v03: planning_development_case
+    cold_eligible: false
+
+  - case_id: CASE-XBRL-009
+    used_for_gap_discovery: false
+    used_for_gap_evaluation: false
+    used_for_research_direction: false
+    used_for_spec: false
+    used_for_build_debug: false
+    planning_answer_exposure: NONE
+    role_for_v03: v02_cold_only
+    cold_eligible: false
+    note: v0.2 independent cold; not used in v0.3 build
+
+treatment_case: CASE-XBRL-003
+regression_case: CASE-XBRL-001
+
+summary:
+  development_case_count: 1
+  cold_ineligible_from_exposure: [CASE-XBRL-002, CASE-XBRL-003]
+  status: READY

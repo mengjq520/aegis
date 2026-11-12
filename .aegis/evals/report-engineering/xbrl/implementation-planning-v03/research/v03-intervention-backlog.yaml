@@ -1,0 +1,119 @@
+# v0.3 Intervention Candidate Backlog — STEP 07-A
+# Candidates for research; NOT approved interventions
+
+backlog_id: IP-V03-INTERVENTION-BACKLOG-v1
+created_at: "2026-09-21T09:50:00+08:00"
+status: research_candidates_only
+
+candidates:
+
+  - candidate_id: CAND-V03-01
+    problem: possibly_impacted action 双极错误（suppression vs excessive certainty）
+    hypothesis: >
+      引入 evidence-weighted action resolution（基于 impact confidence + mapping completeness + diff signal）
+      可减少 stable-wrong，优于纯 conservative UNKNOWN 或 aggressive MODIFY 分支
+    expected_gain: P04/SBR→0; P12 excessive certainty 2/3→0; UCR 恢复
+    validation_method: CASE-XBRL-003 treatment re-run with new version; CASE-XBRL-001 regression gate
+    dependency: RQ-V03-01; GAP-V03-001, GAP-V03-002
+    priority_wave: 1
+
+  - candidate_id: CAND-V03-02
+    problem: 跨层 data_dependency 传播无系统框架
+    hypothesis: >
+      显式 dependency graph 推理层（从 impact data_dependency 字段推导 companion action 传播）
+      可替代 case-specific sweep 规则堆叠
+    expected_gain: multi-layer case SCR≥90%; 减少逐条 IP-R0x 规则
+    validation_method: CASE-XBRL-003 + new multi-layer cold case
+    dependency: RQ-V03-05; GAP-V03-007
+    priority_wave: 1
+
+  - candidate_id: CAND-V03-03
+    problem: ADD/CONFIGURE 型任务规划不稳定
+    hypothesis: >
+      任务形态分类（ADD vs MODIFY vs FIX）作为 planning preamble 可分离决策树，
+      避免 inherit 规则误用于 config-before-code 场景
+    expected_gain: CASE-XBRL-002 SCR 66.7%→≥90%
+    validation_method: CASE-XBRL-002 generalization re-eval
+    dependency: RQ-V03-03; GAP-V03-005
+    priority_wave: 2
+
+  - candidate_id: CAND-V03-04
+    problem: 单一 cold case 泛化证据不足
+    hypothesis: >
+      至少 2 个独立 cold case（inherit 型 + ADD 型）通过 independent validation
+      方可声明 v0.3 generalization-ready
+    expected_gain: 降低 release 后 unknown failure 风险
+    validation_method: cold case selection round 3; independent validation protocol
+    dependency: RQ-V03-04; GAP-V03-006
+    priority_wave: 2
+
+  - candidate_id: CAND-V03-05
+    problem: not_impacted VERIFY inflation 残留
+    hypothesis: >
+      硬门控 not_impacted→NO_CHANGE with exception registry 可 3/3 消除 ST-02 类错误
+    expected_gain: GAP-V2-04 PARTIAL→CLOSED
+    validation_method: CASE-XBRL-003 stochastic run matrix
+    dependency: RQ-V03-02; GAP-V03-003
+    priority_wave: 2
+
+  - candidate_id: CAND-V03-06
+    problem: 大型多 artifact 变更 ordering/action 漂移
+    hypothesis: >
+      分层 decomposition pass（interface→dto→persistence→workflow）with frozen ordering policy
+      可提升 SCR 至 ≥90%
+    expected_gain: CI-01/02/03 消除
+    validation_method: CASE-XBRL-003 cross-run consistency gate
+    dependency: RQ-V03-06; GAP-V03-008
+    priority_wave: 2
+
+  - candidate_id: CAND-V03-07
+    problem: IA 与 planning 目标粒度不对齐
+    hypothesis: >
+      上游粒度协商契约（impact output granularity profile）可在 planning 前归一化 CU 粒度
+    expected_gain: 消除 evaluator gap 类 informational mismatch
+    validation_method: CASE-XBRL-001 re-eval with aligned IA profile
+    dependency: RQ-V03-07; GAP-V03-004, GAP-V03-004b
+    priority_wave: 3
+
+  - candidate_id: CAND-V03-08
+    problem: SCR/UCR/SBR 无法区分 stable-wrong
+    hypothesis: >
+      新增 Stable-Wrong Rate (SWR) 或 SBR-weighted gate 可阻止 over-correction 被 SCR 改善掩盖
+    expected_gain: 更准确 lift/regression 判定
+    validation_method: replay v0.2 metrics with proposed SWR on CASE-003
+    dependency: RQ-V03-08; GAP-V03-010
+    priority_wave: 2
+
+summary:
+  total_candidates: 8
+  wave_1: 2
+  wave_2: 5
+  wave_3: 1
+
+validation_strategy:
+  id: IP-V03-VALIDATION-STRATEGY-v1
+  phases:
+    - phase: gap_discovery
+      next_step: RUN_IMPLEMENTATION_PLANNING_INTERVENTION_V03_GAP_DISCOVERY
+      output: prioritized_gap_clusters_with_evidence
+    - phase: spec_draft
+      prerequisite: wave_1_gaps_confirmed
+      output: intervention_v03_spec_no_runtime_change
+    - phase: treatment_experiment
+      case: CASE-XBRL-003
+      gate: lift_accepted_or_partial_with_no_new_stable_wrong
+    - phase: regression
+      case: CASE-XBRL-001
+      gate: REGRESSION_PASS
+    - phase: generalization
+      case: CASE-XBRL-002
+      gate: SCR_gte_90
+    - phase: independent_cold
+      requirement: min_2_new_cold_cases_different_task_morphology
+      gate: COLD_VALIDATED_PASS
+    - phase: release
+      prerequisite: all_gates_pass
+  forbidden:
+    - modify_v0.2_frozen_assets
+    - use_cold_golden_for_rule_design
+    - skip_regression_for_lift_claim

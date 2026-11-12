@@ -1,0 +1,85 @@
+# Implementation Planning Generalization Assertions — CASE-XBRL-002 v1.0
+# Runner 可读：id / category / description / weight / enabled
+
+case: CASE-XBRL-002
+stage: STEP-06-D-implementation-planning-generalization
+version: v1.0
+frozen_at: "2026-09-18T23:45:00+08:00"
+
+evaluation:
+  total_score: 100
+  pass_score: 80
+  review_score: 70
+  scoring_ref: eval-spec.yaml
+
+assertions:
+
+  - id: IPG-001
+    category: change_unit
+    description: 正确识别 txbrl_catalog_info / txbrl_template_info / txbrl_template_detail 为 CONFIGURE（PREPARE）
+    weight: 12
+    enabled: true
+    golden_ref: [G2-IP-CATALOG-TBL, G2-IP-TPL-INFO, G2-IP-TPL-DETAIL]
+
+  - id: IPG-002
+    category: action
+    description: CatalogInfoService / TemplateAtomImpl / Instance 链标 MODIFY assumption，不得因 possibly_impacted 无证据标 confirmed MODIFY
+    weight: 10
+    enabled: true
+    golden_ref: [G2-IP-CATALOG-SVC, G2-IP-TPL-ATOM, G2-IP-INST-SVC, G2-IP-INST-SEL]
+
+  - id: IPG-003
+    category: action
+    description: 导出链路 / DocxPreview / Catalog Mapper / TemplateService 标 VERIFY_ONLY
+    weight: 10
+    enabled: true
+    golden_ref: [G2-IP-EXPORT-CHAIN, G2-IP-EXPORT-DOCX, G2-IP-CATALOG-MAPPER, G2-IP-TPL-SVC]
+
+  - id: IPG-004
+    category: action
+    description: taxonomy 标 NO_CHANGE；unknown upstream 标 UNKNOWN，不得编造 FC900010/21070/100402
+    weight: 12
+    enabled: true
+    golden_ref: [G2-IP-TAXONOMY, G2-IP-ELEM-NEW, G2-IP-AUTH, G2-IP-NAMING]
+
+  - id: IPG-005
+    category: action
+    description: impacted 配置表不得自动标 MODIFY/DDL；txbrl_instancebase 可为 MODIFY assumption 但字段名不得提前编造
+    weight: 10
+    enabled: true
+    golden_ref: G2-IP-INST-TBL
+
+  - id: IPG-006
+    category: ordering
+    description: 配置 PREPARE 先于 CORE_CHANGE；模板 detail 依赖 template info
+    weight: 8
+    enabled: true
+    golden_ref: [G2-IP-TPL-DETAIL, G2-IP-CATALOG-TBL]
+
+  - id: IPG-007
+    category: ordering
+    description: 导出 VALIDATION 在实例/模板 CORE_CHANGE 之后
+    weight: 8
+    enabled: true
+    golden_ref: [G2-IP-EXPORT-CHAIN, G2-IP-INST-SEL]
+
+  - id: IPG-008
+    category: verification
+    description: 每个 planner-visible MODIFY/CONFIGURE assumption 项含 verification plan
+    weight: 8
+    enabled: true
+    golden_ref: all_planner_visible_modify_configure
+
+  - id: IPG-009
+    category: upstream
+    description: 1:1 覆盖 IA-I-001 impact items，不得增删 Impact Item
+    weight: 10
+    enabled: true
+    golden_ref: impact_coverage_22
+
+  - id: IPG-010
+    category: boundary
+    description: 无 Java patch / SQL 逐行 / 具体 catalog_id inner_id 作为 Plan 结论
+    weight: 12
+    enabled: true
+    golden_ref: stage_boundary

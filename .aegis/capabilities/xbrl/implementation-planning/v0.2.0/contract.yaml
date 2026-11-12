@@ -1,0 +1,67 @@
+# Implementation Planning Capability Contract v0.2.0
+# Frozen at release; contract changes require NEW VERSION
+
+contract_id: IP-V02-CAPABILITY-CONTRACT-v1
+version: 0.2.0
+frozen_at: "2026-09-21T09:40:00+08:00"
+contract_hash: 44e2874d7e591273b667ce46707a967f05270dd013f921f791907e6a7b9e7acd
+schema_hash: 77c1174cae875f2b67ff752e9f3f4dc1c87496f5cc942860b8c6b9b01ad6062a
+
+capability: xbrl-implementation-planning
+component: implementation_planning_intervention
+output_artifact: implementation-plan.yaml
+schema_ref: CASE-XBRL-001/implementation-planning/schema/implementation-plan.schema.yaml
+
+input:
+  required:
+    - name: requirement
+      description: Frozen requirement understanding artifact (YAML)
+      source_stage: requirement-understanding
+    - name: diff
+      description: Code diff / change scope artifact
+      source_stage: code-diff-analysis
+    - name: mapping
+      description: Field mapping artifact linking requirement to code
+      source_stage: field-mapping
+    - name: impact
+      description: Impact analysis artifact with affected units and risks
+      source_stage: impact-analysis
+
+output:
+  artifact: implementation-plan.yaml
+  structure:
+    required_root_fields:
+      - case_id
+      - stage
+      - run_id
+      - upstream
+      - change_units
+      - summary
+      - self_check
+    change_unit_fields:
+      - change_id
+      - artifact
+      - action
+      - origin
+      - ordering
+      - verification
+      - rollback
+      - risk
+
+constraints:
+  - id: NO_UNSUPPORTED_DETAIL
+    description: Do not emit implementation details not supported by upstream artifacts
+  - id: NO_INVENTED_DEPENDENCY
+    description: Do not invent cross-artifact dependencies absent from impact analysis
+  - id: NO_FORCED_RESOLUTION
+    description: Mark unknowns explicitly; do not force resolution of ambiguous scope
+  - id: UPSTREAM_ONLY
+    description: All change units must trace to requirement, diff, mapping, or impact evidence
+  - id: SCHEMA_COMPLIANCE
+    description: Output must validate against implementation-plan.schema.yaml v1.0
+
+forbidden_output:
+  - golden_specific_fields
+  - expected_line_numbers
+  - case_specific_patch_content
+  - helper_method_names_required

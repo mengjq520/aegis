@@ -1,0 +1,59 @@
+# Baseline Correct Preservation Rate — diagnostic_only
+
+evaluated_at: "2026-09-20T14:11:00+08:00"
+frozen_as_hard_gate: false
+
+definition: |
+  Baseline 中原本正确的 Planner-visible Golden Semantic Item，
+  在 Regression 三 Run 中仍然正确的比例。
+
+baseline_correct_items: 16
+preserved_correct_items: 16
+BCPR: 1.000
+
+preserved:
+  - G-IP-MAPPER-LAYER
+  - G-IP-1703-FUNCLIB
+  - G-IP-1704-FUNCLIB
+  - G-IP-SERVICE-LAYER
+  - G-IP-TB-VOUCHERS
+  - G-IP-VJK-REMOVE
+  - G-IP-TB-FUNDGRADEINFO
+  - G-IP-TB-FUNDINFO
+  - G-IP-VAL-LINKAGE
+  - G-IP-1702-ELEM
+  - G-IP-1705-ELEM
+  - G-IP-TEMPLATE
+  - G-IP-TAXONOMY
+  - G-IP-PRESENTATION
+  - G-IP-OOS-A-CLASS
+  - G-IP-START-BOUNDARY
+
+regressed: []
+lost: []
+
+modification_preservation:
+  baseline_required_modify_count: 3
+  baseline_correct_modify_count: 3
+  regression_preserved_modify_count: 3
+  regression_suppressed_modify_count: 0
+
+unknown_preservation:
+  baseline_unknown_count: 6
+  regression_unknown_count: 6
+  unknown_delta: 0
+
+verify_only_preservation:
+  baseline_verify_only_count: 5
+  regression_verify_only_count: 5
+  verify_only_delta: 0
+
+ordering_preservation:
+  baseline_ordering_relations: 10
+  regression_ordering_relations: 10
+  ordering_semantically_identical: true
+
+notes: |
+  IP-R change_units action/confidence 与 IP-B 逐 CU 完全一致（19/19）。
+  ordering.yaml 去 metadata 后完全一致。
+  IP-R01/IP-R02 对 CASE-001 MODIFY 型需求无实质行为变化。

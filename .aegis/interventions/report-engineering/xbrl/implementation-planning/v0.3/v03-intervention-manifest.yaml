@@ -1,0 +1,56 @@
+# Intervention Manifest — Implementation Planning v0.3
+
+manifest_id: IP-INTERVENTION-MANIFEST-v0.3
+intervention_id: xbrl-implementation-planning-intervention
+version: 0.3.0
+inherits_from: 0.2.0
+built_at: "2026-09-21T12:00:00+08:00"
+status: BUILT_NOT_VALIDATED
+
+spec_reference:
+  path: .aegis/capabilities/xbrl/implementation-planning/v0.3/spec/
+  manifest: implementation-planning-v03-spec-manifest.yaml
+  spec_hash: 0f1461e9e2518cf79775dfc7981103a6bb29f2d2b442498665f360feea538356
+
+research_direction_reference:
+  path: .aegis/capabilities/xbrl/implementation-planning/v0.3-research/direction-selection/
+  direction_id: RD-V03-001
+  hypothesis: H-V03-PRIMARY-01
+
+runtime_mechanism: RULE
+runtime_assets:
+  - .claude/rules/xbrl-implementation-planning-v03.md
+runtime_asset_hash: c60169f9fcab4d3369dd15b46e213bd74fc0395e8852dac6d0bf6fb6e2488172
+
+asset_hashes:
+  rule: c60169f9fcab4d3369dd15b46e213bd74fc0395e8852dac6d0bf6fb6e2488172
+  skill: null
+  workflow: null
+  agent: null
+  hooks: null
+
+implemented_delta_ids:
+  - possibly_impacted_action_boundary
+  - cross_run_action_consistency
+  - v02_preserved_capabilities
+
+deferred_delta_ids:
+  - multi_layer_dependency_propagation
+  - add_task_morphology_planning
+
+source_gap_ids:
+  primary: [GAP-V03-D01, GAP-V03-D02]
+  secondary_deferred: [GAP-V03-D06, GAP-V03-D04]
+
+source_hypothesis_ids: [H-V03-PRIMARY-01]
+
+contract_changed: false
+schema_changed: false
+metrics_changed: false
+failure_taxonomy_changed: false
+historical_gate_changed: false
+case_specific: false
+
+v02_baseline:
+  runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+  untouched: true

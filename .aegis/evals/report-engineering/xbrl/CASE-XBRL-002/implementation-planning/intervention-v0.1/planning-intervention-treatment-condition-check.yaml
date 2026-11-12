@@ -1,0 +1,33 @@
+# Treatment Condition Drift Check — CASE-XBRL-002 STEP 06-H
+
+check_id: IP-INTERVENTION-TREATMENT-CONDITION-v0.1
+case_id: CASE-XBRL-002
+checked_at: "2026-09-20T10:45:00+08:00"
+
+expected_consistent_across_runs:
+  intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+  intervention_version: 0.1.0
+  intervention_mechanism: RULE
+  schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+  runner_prompt_hash: d0690f38fe58c3ae543c6d62a0d266b1760a4ac1b2a655d6d5a4ea3b7bf9784c
+  requirement_model_hash: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+  report_diff_hash: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+  field_mapping_hash: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+  impact_analysis_hash: 9cf5211fe084bc7d1d8095c24bbce4c5a9f59d97e1e71c5246eaf7a7c64eb967
+  planning_temporal_cutoff: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+  model_policy: model_plus_contract_plus_rule
+
+run_verification:
+  IP-I-001:
+    intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+    drift_detected: false
+  IP-I-002:
+    intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+    drift_detected: false
+  IP-I-003:
+    intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+    drift_detected: false
+
+intervention_drift_detected: false
+upstream_drift_detected: false
+status: PASS

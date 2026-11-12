@@ -1,0 +1,22 @@
+run_id: DIFF-U2-001
+evidence_items:
+  - id: B3-BEF-01
+    source: baseline git 2208a8bb
+    anchor: InstanceInheritServiceImpl filters exclude ELEMENT_6843
+    used_for: [B3-DI-6843-INHERIT]
+  - id: B3-BEF-02
+    source: baseline git 2208a8bb
+    anchor: inherit filter list for summary reports
+    used_for: [B3-DI-6843-INHERIT]
+  - id: B3-TGT-01
+    source: requirement-model.yaml
+    anchor: RQ-01, RQ-02, RQ-03
+    used_for: [B3-DI-6843-INHERIT, B3-DI-INSTANCE-UI-PARAM]
+  - id: B3-TGT-02
+    source: requirement-model.yaml
+    anchor: RQ-04
+    used_for: [B3-DI-INHERIT-MATCH-RULE]
+  - id: B3-BEF-03
+    source: baseline git 2208a8bb
+    anchor: sjxxplfInherited UI param precedent
+    used_for: [B3-DI-INSTANCE-UI-PARAM]

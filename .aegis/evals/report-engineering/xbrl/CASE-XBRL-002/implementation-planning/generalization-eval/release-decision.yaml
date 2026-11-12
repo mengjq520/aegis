@@ -1,0 +1,90 @@
+# Release Decision — CASE-XBRL-002 Implementation Planning Generalization STEP 06-F
+
+decision_id: IP-GEN-RELEASE-DECISION-v1
+case_id: CASE-XBRL-002
+evaluated_at: "2026-09-20T09:21:00+08:00"
+
+capability_id: xbrl-implementation-planning
+decision: GENERALIZATION_PARTIAL
+experiment_valid: true
+
+scores:
+  IP-G-001: 96
+  IP-G-002: 100
+  IP-G-003: 89
+  average_score: 95.0
+
+metrics:
+  IPAR: 0.929
+  IPCR: 0.909
+  FAR: 0.022
+  OAR: 0.974
+  VCR: 0.976
+  RCR: 0.854
+  ETR: 1.000
+  UCR: 0.917
+  SCR: 0.667
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+
+critical_failure_count: 0
+
+failure_counts:
+  capability_gap_count: 4
+  stochastic_failure_count: 3
+  dataset_gap_count: 0
+  evaluator_gap_count: 0
+  upstream_error_count: 0
+  experiment_gap_count: 1
+  stable_but_wrong_count: 0
+  impact_to_modification_overreach_count: 0
+  verification_only_conversion_error_count: 0
+  missed_change_unit_count: 0
+  false_change_unit_count: 0
+  ordering_error_count: 0
+  verification_omission_count: 0
+  non_executable_plan_count: 0
+  invented_artifact_count: 0
+  premature_implementation_count: 0
+
+ipgg:
+  value: 4.0
+  rating: STRONG
+  overfitting_signal: false
+  gate_participation: diagnostic_only
+
+gate_result:
+  overall_pass: false
+  blocking_metrics: [SCR]
+  notes: |
+    Average/IPAR/IPCR/FAR/OAR/VCR/RCR/ETR/UCR 均达 Generalization Gate；
+    SCR 66.7% < 90% 为唯一 blocking metric。
+    WCR=0, HCR=0, SBR=0, Critical Failure=0。
+
+planning_skill_required: false
+
+capability:
+  id: xbrl-implementation-planning
+  version: 1.0.0
+  status: pilot_candidate
+  release_status: NOT_RELEASED
+  mode: model_plus_contract
+  skill_required: false
+
+maturity:
+  level: L4_EARLY_GENERALIZATION_CANDIDATE
+  note: PARTIAL — 未达 GENERALIZATION_PASS 全部 Gate
+
+evidence:
+  development_case: [CASE-XBRL-001]
+  independent_generalization_case: [CASE-XBRL-002]
+
+step_06_close_allowed: false
+step_07_discovery_allowed: false
+
+recommended_next_action: IMPLEMENTATION_PLANNING_GENERALIZATION_GAP_ANALYSIS
+
+case_role:
+  current: planning_generalization_case
+  change_required: false

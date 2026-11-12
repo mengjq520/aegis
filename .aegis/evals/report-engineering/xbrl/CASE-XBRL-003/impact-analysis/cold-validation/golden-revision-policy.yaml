@@ -1,0 +1,27 @@
+# Golden Revision Policy — CASE-XBRL-003 Cold Validation v1.0
+
+policy_id: IA-CV-GOLDEN-REVISION-CASE-XBRL-003-v1
+case_id: CASE-XBRL-003
+frozen_at: "2026-09-18T22:45:00+08:00"
+golden_version: v1.0
+
+rules:
+  - IA-CV-001 开始后，Golden 原则上不得修改
+  - 不得因 Runner 答法与预期不一致而修改 Golden
+  - 不得因 Capability 分数接近阈值而放宽 Golden
+
+allowed_revision_triggers:
+  - OBJECTIVE_GOLDEN_ERROR
+  - EVIDENCE_ERROR
+  - TEMPORAL_VISIBILITY_ERROR
+
+revision_process:
+  - 保留 golden-impact-checklist.yaml 为 v1
+  - 新建 golden-impact-checklist-v2.yaml
+  - 记录 revision_reason.yaml
+  - 已开始的 IA-CV Run → EXPERIMENT_INVALID
+
+forbidden_revision_triggers:
+  - runner_score_low
+  - intervention_tuning
+  - case_specific_prompt_hint

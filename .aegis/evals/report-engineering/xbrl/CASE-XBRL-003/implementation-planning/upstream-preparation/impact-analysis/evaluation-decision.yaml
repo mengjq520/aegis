@@ -1,0 +1,28 @@
+run_id: IA-CV-001
+evaluator_context: fresh
+evaluator_version: upstream-eval-v1.0
+eval_spec_ref: impact-analysis/cold-validation-eval/release-decision.yaml
+evaluated_at: "2026-09-20T14:59:00+08:00"
+
+decision: ACCEPTED
+action: REUSE
+
+checks:
+  upstream_hash_chain_valid: PASS
+  no_planning_action_leakage: PASS
+  no_implementation_order_leakage: PASS
+  no_verification_plan_leakage: PASS
+  no_rollback_plan_leakage: PASS
+  cold_validation_pass: PASS
+  planning_intervention_not_loaded: PASS
+
+failure_items: []
+
+notes: |
+  复用 Impact Cold Validation IA-CV-001（COLD_VALIDATION_PASS avg 94.75）。
+  未重跑 Impact Runner；绑定为 Planning 正式 upstream canonical artifact。
+  Evaluator 侧历史 final evidence 用于 Impact Cold Eval，与 Planning Runner 硬隔离。
+
+evaluator_final_evidence_used: true
+evaluator_context_isolated: true
+planner_future_access_to_evaluator: false

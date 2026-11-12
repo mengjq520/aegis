@@ -1,0 +1,43 @@
+# Planning Temporal Cutoff — CASE-XBRL-003 Independent Cold Validation v1.0
+# Frozen at STEP 06-L2
+
+cutoff_id: IP-CV-TEMPORAL-CUTOFF-v1.0
+case_id: CASE-XBRL-003
+capability: xbrl-implementation-planning
+frozen_at: "2026-09-20T15:09:00+08:00"
+stage: STEP-06L2-planning-cold-validation-prep
+
+cutoff_type: git-commit
+cutoff_value: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+cutoff_reason: |
+  需求 202604273090 已进入开发；Planning 时点为 Impact Analysis 完成、
+  feature commits (0e22b42051, 1bf1383899) 尚未产生时的 baseline 代码库状态。
+
+requirement_available: true
+report_diff_available: true
+field_mapping_available: true
+impact_analysis_available: true
+
+pre_implementation_repository_ref:
+  git_repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA
+  before_commit: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+  after_commits_forbidden:
+    - 0e22b4205138799e16c819d3451717e5dc4653cf
+    - 1bf138389980a4f81822c4709a1e3ba7ca7093c0
+
+implementation_not_started_or_answer_not_available: true
+
+post_cutoff_forbidden_assets:
+  - final implementation patch / MR
+  - post-cutoff test results
+  - acceptance reports revealing implementation order
+  - golden-implementation-plan.yaml (Runner)
+  - evaluator-assets/**
+
+verification_method: git checkout 2208a8bb read-only + upstream artifact hash lock
+
+upstream_hashes_at_cutoff:
+  requirement_model: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+  report_diff: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+  field_mapping: af941333180fc14b5df92798692e40926df929c97c1080a1e1dcae5c68c40206
+  impact_analysis: 78a8d12d12d9f7f665575b0ea7eb62147dfd930771eb903b1bb871788d889230

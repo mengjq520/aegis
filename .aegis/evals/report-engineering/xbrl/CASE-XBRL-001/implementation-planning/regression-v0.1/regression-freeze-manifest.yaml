@@ -1,0 +1,51 @@
+# Regression Freeze Manifest — CASE-XBRL-001 STEP 06-J
+
+manifest_id: IP-REGRESSION-FREEZE-CASE-XBRL-001-v01
+experiment_id: IMPLEMENTATION-PLAN-REGRESSION-CASE-XBRL-001-v01
+case_id: CASE-XBRL-001
+case_role: planning_baseline_and_regression_case
+frozen_at: "2026-09-20T12:12:00+08:00"
+frozen_before_runs: true
+
+control_runs:
+  - IP-B-001
+  - IP-B-002
+  - IP-B-003
+control_path: .aegis/runs/CASE-XBRL-001/implementation-planning/
+control_modified: false
+
+regression_runs:
+  - IP-R-001
+  - IP-R-002
+  - IP-R-003
+regression_path: .aegis/runs/CASE-XBRL-001/implementation-planning-regression/
+
+intervention_version: 0.1.0
+intervention_id: xbrl-implementation-planning-intervention-v0.1
+intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+runtime_mechanism: RULE
+runtime_asset_path: .claude/rules/xbrl-implementation-planning-v01.md
+runtime_asset_hash: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+
+lift_decision_ref: CASE-XBRL-002/implementation-planning/intervention-v0.1/lift-eval/intervention-lift-decision.yaml
+lift_decision: INTERVENTION_ACCEPTED
+
+requirement_model_hash: ef2f65043ee050d9fe1fa99a3c73963e5dc9912b96c5c21f3e66e5f2a93d51d5
+report_diff_hash: ae1bbff893d5537ae04e9c6c7fdbc6c2dba0732c04f54f9bfbcba1f2cbc3f4b5
+field_mapping_hash: 75b21141a6789a67c94779b4f8d0040f3aeb43424144f08d5eb5545277f24d02
+impact_analysis_hash: afc104d648aea04e520f2b7ec7ab7cfe23651e6dd4c5bec3aec961ede694920a
+schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+runner_prompt_hash: cf25925bae4ba80908947d7d390bfe9cfe33926e9e89ef7d4da0aa054a1cf459
+planning_temporal_cutoff_hash: 123a1df65c2f1c4264e9a3440723c3bf77decfe110eb6fa1de04ffb1975622e3
+planning_temporal_cutoff: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+
+model_policy_baseline: model_plus_contract
+model_policy_regression: model_plus_contract_plus_rule
+input_scope: unchanged_from_baseline
+
+only_experimental_variable: intervention_v0.1
+
+intervention_status: lift_accepted_regression_passed
+regression_eval_ref: ../regression-eval/regression-decision.yaml
+regression_decision: REGRESSION_PASS
+ready: true

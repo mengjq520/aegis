@@ -1,0 +1,65 @@
+{
+  "checks": {
+    "required_frontmatter": true,
+    "name_matches_directory": true,
+    "one_scalar_responsibility": true,
+    "relative_links_resolve": true,
+    "four_mode_references": true,
+    "no_persona_or_old_name": true,
+    "baseline_unchanged": true,
+    "no_trailing_whitespace": true,
+    "yaml_parse": true,
+    "list_contracts": true
+  },
+  "links": [
+    [
+      "SKILL.md",
+      "references/architecture.md",
+      true
+    ],
+    [
+      "SKILL.md",
+      "references/overview.md",
+      true
+    ],
+    [
+      "SKILL.md",
+      "references/detailed.md",
+      true
+    ],
+    [
+      "SKILL.md",
+      "references/delivery.md",
+      true
+    ],
+    [
+      "SKILL.md",
+      "template/design.md",
+      true
+    ],
+    [
+      "references/architecture.md",
+      "../template/design.md",
+      true
+    ],
+    [
+      "references/overview.md",
+      "../template/design.md",
+      true
+    ],
+    [
+      "references/delivery.md",
+      "../template/design.md",
+      true
+    ],
+    [
+      "references/detailed.md",
+      "../template/design.md",
+      true
+    ]
+  ],
+  "repository_harness_exit_code": 1,
+  "evaluation_status": "PendingEvaluation",
+  "behavioral_evaluation_executed": false,
+  "publication_authorized": false
+}

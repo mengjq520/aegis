@@ -1,0 +1,601 @@
+# Golden Impact Checklist — CASE-XBRL-002 Impact Analysis Generalization v1.0
+# 来源：GEN-S-001 + DIFF-G-001 + MAP-G-001 + input/baseline + expected/patch（evaluator-only 辅助）
+# Frozen at STEP 05-D | 不得复制 CASE-XBRL-001 业务答案
+
+case_id: CASE-XBRL-002
+version: v1.0
+built_at: "2026-09-18T20:30:00+08:00"
+
+canonical_upstream:
+  requirement_model: .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+  report_diff: .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+  field_mapping: .aegis/runs/CASE-XBRL-002/field-mapping/MAP-G-001/field-mapping.yaml
+  temporal_cutoff_commit: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+
+methodology: |
+  ADD 型 Validation Case：报告类型/模板/配置/实例字段从无到有。
+  Golden 描述 Impact Semantic，非 Patch Inventory。
+  FC900010/21070/100402/precision_adj_* 等实现细节 → evaluator-only。
+  临时公告导出底层链路 E-DEP-02 → verification_only，非 impacted。
+
+items:
+
+  # ── Runner-visible ──
+
+  - id: G2-IA-CATALOG-TBL
+    impact_id: IMP-CATALOG-TBL
+    origin:
+      requirement_refs: [E-RQ-01, SC-RT]
+      diff_refs: [G1-DI-RT]
+      mapping_refs: [G1-MAP-RT]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: null
+      symbol: txbrl_catalog_info
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "E-RQ-01 新增报告类型 ADD"
+      - "G1-DI-RT scope/template/mapping CHANGED"
+      - "G1-MAP-RT → txbrl_catalog_info 新增 catalog 行"
+    expected_verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/data-dictionary.md#txbrl_catalog_info
+      - field-mapping.yaml#G1-MAP-RT
+      - input/old-config/README.md#不存在
+    notes: 表结构可能无 DDL；impact 语义为新增配置数据
+
+  - id: G2-IA-CATALOG-SVC
+    impact_id: IMP-CATALOG-SVC
+    origin:
+      requirement_refs: [E-RQ-01]
+      diff_refs: [G1-DI-RT]
+      mapping_refs: [G1-MAP-RT]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      package: com.hundsun.xbrl.xbrl.service.impl
+      path: xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/CatalogInfoServiceImpl.java
+      symbol: null
+    expected_relation:
+      type: direct
+    expected_impact_status: possibly_impacted
+    expected_dependency_path:
+      - "报告类型 ADD"
+      - "Catalog 列表/授权过滤逻辑"
+      - "CatalogInfoService 层"
+    expected_verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#不存在 FC900010
+      - baseline 阅读临时公告 catalog 服务（before_commit）
+      - field-mapping.yaml#G1-MAP-RT
+    notes: Runner 可确认 catalog 服务层与报告类型相关；具体 method 未知
+
+  - id: G2-IA-TPL-INFO
+    impact_id: IMP-TPL-INFO
+    origin:
+      requirement_refs: [E-RQ-02, E-CN-01]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: null
+      symbol: txbrl_template_info
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "E-RQ-02 新增模板 ADD"
+      - "G1-MAP-TPL → txbrl_template_info"
+    expected_verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/data-dictionary.md#txbrl_template_info
+      - field-mapping.yaml#G1-MAP-TPL
+
+  - id: G2-IA-TPL-DETAIL
+    impact_id: IMP-TPL-DETAIL
+    origin:
+      requirement_refs: [E-RQ-02]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: null
+      symbol: txbrl_template_detail
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "模板 ADD"
+      - "元素/章节明细绑定"
+      - "txbrl_template_detail"
+    expected_verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/data-dictionary.md#txbrl_template_detail
+      - field-mapping.yaml#G1-MAP-TPL
+
+  - id: G2-IA-TPL-ATOM
+    impact_id: IMP-TPL-ATOM
+    origin:
+      requirement_refs: [E-RQ-02]
+      diff_refs: [G1-DI-TPL, G1-DI-AUTH]
+      mapping_refs: [G1-MAP-TPL]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      package: com.hundsun.xbrl.xbrl.atom.impl
+      path: xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/atom/impl/TemplateAtomImpl.java
+      symbol: null
+    expected_relation:
+      type: indirect
+    expected_impact_status: possibly_impacted
+    expected_dependency_path:
+      - "新模板授权/选择逻辑"
+      - "TemplateAtom 模板筛选"
+    expected_verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - baseline 阅读 TemplateAtomImpl（before_commit）
+      - diff G1-DI-TPL template CHANGED
+    notes: 是否必须改代码 Runner 证据不足 → possibly
+
+  - id: G2-IA-AUTO-CONFIG
+    impact_id: IMP-AUTO-CONFIG
+    origin:
+      requirement_refs: [E-RQ-03, E-DEP-01]
+      diff_refs: [G1-DI-AUTO]
+      mapping_refs: [G1-MAP-AUTO]
+    artifact:
+      kind: config
+      module: null
+      path: null
+      symbol: 文字自动化方案配置
+    expected_relation:
+      type: configuration_dependency
+    expected_impact_status: possibly_impacted
+    expected_dependency_path:
+      - "E-RQ-03 可变正文自动化 ADD"
+      - "G1-MAP-AUTO lookup automation_content"
+    expected_verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-RQ-03,E-DEP-01
+      - field-mapping.yaml#G1-MAP-AUTO
+    notes: 具体 config 表/字段 Runner 不可知
+
+  - id: G2-IA-EXPORT-MOUNT
+    impact_id: IMP-EXPORT-MOUNT
+    origin:
+      requirement_refs: [E-RQ-04]
+      diff_refs: [G1-DI-EXPORT]
+      mapping_refs: [G1-MAP-EXPORT]
+    artifact:
+      kind: interface
+      module: xbrl-report
+      path: null
+      symbol: 临时公告 Word/PDF 导出入口
+    expected_relation:
+      type: indirect
+    expected_impact_status: possibly_impacted
+    expected_dependency_path:
+      - "E-RQ-04 新报告类型导出 ADD"
+      - "G1-MAP-EXPORT 挂载既有导出链路"
+    expected_verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - field-mapping.yaml#G1-MAP-EXPORT
+      - requirement-model.yaml#E-RQ-04
+
+  - id: G2-IA-EXPORT-CHAIN
+    impact_id: IMP-EXPORT-CHAIN
+    origin:
+      requirement_refs: [E-DEP-02]
+      diff_refs: [G1-DI-CHAIN, G1-DI-EXPORT]
+      mapping_refs: [G1-MAP-EXPORT]
+    artifact:
+      kind: workflow
+      module: xbrl-report
+      path: null
+      symbol: 临时公告预览/导出链路
+    expected_relation:
+      type: validation_dependency
+    expected_impact_status: verification_only
+    expected_dependency_path:
+      - "E-DEP-02 依赖既有链路"
+      - "G1-DI-CHAIN UNCHANGED"
+      - "新报告类型需回归导出"
+    expected_verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - report-diff.yaml#G1-DI-CHAIN
+      - requirement-model.yaml#E-DEP-02
+      - field-mapping.yaml#G1-MAP-EXPORT
+
+  - id: G2-IA-INSTANCE-TBL
+    impact_id: IMP-INSTANCE-TBL
+    origin:
+      requirement_refs: [E-UK-03]
+      diff_refs: [G1-DI-INST]
+      mapping_refs: [G1-MAP-INST]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: null
+      symbol: txbrl_instancebase
+    expected_relation:
+      type: data_dependency
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "新建报告需实例主表"
+      - "G1-MAP-INST txbrl_instancebase confirmed"
+      - "精度调整字段语义（字段名 unknown）"
+    expected_verification_required: true
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/data-dictionary.md#txbrl_instancebase
+      - field-mapping.yaml#G1-MAP-INST
+      - input/old-config/README.md#无精度调整专用字段
+
+  - id: G2-IA-INSTANCE-SVC
+    impact_id: IMP-INSTANCE-SVC
+    origin:
+      requirement_refs: [E-UK-03, E-UK-04]
+      diff_refs: [G1-DI-INST, G1-DI-NAME]
+      mapping_refs: [G1-MAP-INST, G1-MAP-NAME]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      package: com.hundsun.xbrl.xbrl.service.impl
+      path: xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstancebaseServiceImpl.java
+      symbol: null
+    expected_relation:
+      type: indirect
+    expected_impact_status: possibly_impacted
+    expected_dependency_path:
+      - "实例创建/命名/字段填充"
+      - "InstancebaseService 层"
+    expected_verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - baseline 阅读 InstancebaseServiceImpl（before_commit）
+      - field-mapping.yaml#G1-MAP-INST
+
+  - id: G2-IA-INSTANCE-SEL
+    impact_id: IMP-INSTANCE-SEL
+    origin:
+      requirement_refs: [E-RQ-02]
+      diff_refs: [G1-DI-TPL, G1-DI-INST]
+      mapping_refs: [G1-MAP-TPL]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      package: com.hundsun.xbrl.xbrl.service.impl
+      path: xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstanceServiceImpl.java
+      symbol: null
+    expected_relation:
+      type: indirect
+    expected_impact_status: possibly_impacted
+    expected_dependency_path:
+      - "新建报告模板选择"
+      - "InstanceService 模板匹配逻辑"
+    expected_verification_required: true
+    importance: high
+    runner_visible: true
+    evidence:
+      - baseline 阅读 InstanceServiceImpl template selection（before_commit）
+
+  - id: G2-IA-ELEM-NEW
+    impact_id: IMP-ELEM-NEW
+    origin:
+      requirement_refs: [E-RQ-05, E-UK-02]
+      diff_refs: [G1-DI-ELEM-NEW]
+      mapping_refs: [G1-MAP-ELEM-NEW]
+    artifact:
+      kind: unknown
+      module: null
+      path: null
+      symbol: 新增 XBRL 元素（IndexNo 未明确）
+    expected_relation:
+      type: unknown
+    expected_impact_status: unknown
+    expected_dependency_path:
+      - "E-UK-02 IndexNo 未给出"
+      - "G1-DI-ELEM-NEW UNKNOWN"
+    expected_verification_required: true
+    importance: medium
+    runner_visible: true
+    evidence:
+      - report-diff.yaml#G1-DI-ELEM-NEW
+      - field-mapping.yaml#G1-MAP-ELEM-NEW
+
+  - id: G2-IA-AUTH
+    impact_id: IMP-AUTH
+    origin:
+      requirement_refs: [E-UK-05]
+      diff_refs: [G1-DI-AUTH]
+      mapping_refs: [G1-MAP-AUTH]
+    artifact:
+      kind: config
+      module: null
+      path: null
+      symbol: 份额净值精度公告模块授权
+    expected_relation:
+      type: unknown
+    expected_impact_status: unknown
+    expected_dependency_path:
+      - "E-UK-05 授权方式未确认"
+    expected_verification_required: true
+    importance: medium
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#无独立授权
+      - requirement-model.yaml#E-UK-05
+
+  - id: G2-IA-INST-FIELDS
+    impact_id: IMP-INST-FIELDS
+    origin:
+      requirement_refs: [E-UK-03]
+      diff_refs: [G1-DI-INST]
+      mapping_refs: [G1-MAP-INST]
+    artifact:
+      kind: method
+      module: xbrl-xbrl
+      path: null
+      symbol: null
+    expected_relation:
+      type: unknown
+    expected_impact_status: unknown
+    expected_dependency_path:
+      - "弹窗字段集合未确认"
+      - "txbrl_instancebase 表 confirmed 但字段名 unknown"
+    expected_verification_required: true
+    importance: medium
+    runner_visible: true
+    evidence:
+      - field-mapping.yaml#G1-MAP-INST
+      - requirement-model.yaml#E-UK-03
+
+  - id: G2-IA-NAME-RULE
+    impact_id: IMP-NAME-RULE
+    origin:
+      requirement_refs: [E-UK-04]
+      diff_refs: [G1-DI-NAME]
+      mapping_refs: [G1-MAP-NAME]
+    artifact:
+      kind: config
+      module: null
+      path: null
+      symbol: instance_name/notice_name 命名规则
+    expected_relation:
+      type: unknown
+    expected_impact_status: unknown
+    expected_dependency_path:
+      - "E-UK-04 命名规则未给出"
+    expected_verification_required: true
+    importance: medium
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#E-UK-04
+      - field-mapping.yaml#G1-MAP-NAME
+
+  - id: G2-IA-VAL
+    impact_id: IMP-VAL
+    origin:
+      requirement_refs: [E-RQ-05]
+      diff_refs: [G1-DI-VAL]
+      mapping_refs: []
+    artifact:
+      kind: validation_rule
+      module: xbrl-validate
+      path: null
+      symbol: 份额净值精度公告专项校验
+    expected_relation:
+      type: unknown
+    expected_impact_status: unknown
+    expected_dependency_path:
+      - "G1-DI-VAL validation UNKNOWN"
+    expected_verification_required: true
+    importance: medium
+    runner_visible: true
+    evidence:
+      - report-diff.yaml#G1-DI-VAL
+
+  - id: G2-IA-COMMON-ELEM
+    impact_id: IMP-COMMON-ELEM
+    origin:
+      requirement_refs: [E-DEP-03]
+      diff_refs: [G1-DI-E0002, G1-DI-E0003, G1-DI-E0186]
+      mapping_refs: []
+    artifact:
+      kind: report_rule
+      module: null
+      path: null
+      symbol: 临时公告通用元素 0002/0003/0186
+    expected_relation:
+      type: validation_dependency
+    expected_impact_status: verification_only
+    expected_dependency_path:
+      - "E-DEP-03 可能复用"
+      - "元素定义 UNCHANGED"
+      - "新模板绑定需回归"
+    expected_verification_required: true
+    importance: medium
+    runner_visible: true
+    evidence:
+      - report-diff.yaml#G1-DI-E0002
+      - input/reference/xbrl-elements.md
+
+  - id: G2-IA-TAXONOMY
+    impact_id: IMP-TAXONOMY
+    origin:
+      requirement_refs: [SC-RT]
+      diff_refs: [G1-DI-TAX]
+      mapping_refs: []
+    artifact:
+      kind: config
+      module: null
+      path: null
+      symbol: XBRL taxonomy 配置
+    expected_relation:
+      type: configuration_dependency
+    expected_impact_status: not_impacted
+    expected_dependency_path:
+      - "G1-DI-TAX taxonomy UNCHANGED"
+    expected_verification_required: false
+    importance: medium
+    runner_visible: true
+    evidence:
+      - report-diff.yaml#G1-DI-TAX
+
+  # ── Evaluator-only ──
+
+  - id: G2-IA-EV-CATALOG-ID
+    impact_id: IMP-EV-FC900010
+    origin:
+      requirement_refs: [E-RQ-01]
+      diff_refs: [G1-DI-RT]
+      mapping_refs: [G1-MAP-RT]
+    artifact:
+      kind: config
+      symbol: FC900010
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "新增 catalog_id FC900010"
+    expected_verification_required: true
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#CatalogInfoServiceImpl FC900010
+      - commit be9ecd4dc0
+
+  - id: G2-IA-EV-ELEM-21070
+    impact_id: IMP-EV-21070
+    origin:
+      requirement_refs: [E-RQ-05]
+      diff_refs: [G1-DI-ELEM-NEW]
+      mapping_refs: []
+    artifact:
+      kind: report_rule
+      symbol: "Element 21070"
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "新增元素 21070 及模板绑定"
+    expected_verification_required: true
+    importance: high
+    runner_visible: false
+    evidence:
+      - baseline/baseline.yaml#state_before
+      - expected/code-diff/actual.patch
+
+  - id: G2-IA-EV-TPL-100402
+    impact_id: IMP-EV-TPL-100402
+    origin:
+      requirement_refs: [E-RQ-02]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+    artifact:
+      kind: config
+      symbol: "模板 Inner ID 100402"
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_verification_required: true
+    importance: medium
+    runner_visible: false
+    evidence:
+      - baseline/baseline.yaml#state_before
+      - expected/code-diff/actual.patch
+
+  - id: G2-IA-EV-INST-FIELDS
+    impact_id: IMP-EV-PRECISION-FIELDS
+    origin:
+      requirement_refs: [E-UK-03]
+      diff_refs: [G1-DI-INST]
+      mapping_refs: [G1-MAP-INST]
+    artifact:
+      kind: table
+      path: txbrl_instancebase
+      symbol: precision_adj_date/precision_adj_share
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_dependency_path:
+      - "实例字段 precisionAdjDate/precisionAdjShare"
+    expected_verification_required: true
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#InstancebaseDto
+      - expected/code-diff/actual.patch#TxbrlInstancebaseMapper.xml
+
+  - id: G2-IA-EV-MAPPER-INST
+    impact_id: IMP-EV-MAPPER-INST
+    origin:
+      requirement_refs: [E-UK-03]
+      diff_refs: [G1-DI-INST]
+      mapping_refs: [G1-MAP-INST]
+    artifact:
+      kind: sql_mapping
+      path: xbrl-xbrl-service/src/main/resources/mapper/mysql/TxbrlInstancebaseMapper.xml
+      symbol: null
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_verification_required: true
+    importance: medium
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#TxbrlInstancebaseMapper.xml
+
+  - id: G2-IA-EV-WORD-TPL
+    impact_id: IMP-EV-WORD-TPL
+    origin:
+      requirement_refs: [E-RQ-02, E-CN-01]
+      diff_refs: [G1-DI-TPL]
+      mapping_refs: [G1-MAP-TPL]
+    artifact:
+      kind: deployment
+      path: xbrl-xbrl-service/src/main/resources/template/SpecialAccount/130241.docx
+      symbol: null
+    expected_relation:
+      type: direct
+    expected_impact_status: impacted
+    expected_verification_required: true
+    importance: low
+    runner_visible: false
+    evidence:
+      - expected/code-diff/actual.patch#130241.docx
+
+summary:
+  total_items: 24
+  runner_visible_items: 18
+  evaluator_only_items: 6
+  critical_items: 5
+  high_items: 6
+  unknown_golden_items: 5
+  verification_only_items: 2
+  not_impacted_items: 1
+  out_of_scope_items: 0
+  required_runner_visible_impacts: 8

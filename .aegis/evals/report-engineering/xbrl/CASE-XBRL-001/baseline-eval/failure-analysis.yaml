@@ -1,0 +1,179 @@
+# Failure Analysis — CASE-XBRL-001 Requirement Understanding Baseline v0.1
+
+evaluated_at: "2026-09-18T15:10:00+08:00"
+
+failure_taxonomy:
+  F01: Requirement Missing
+  F02: Requirement Misunderstanding
+  F03: Hallucination
+  F04: Evidence Missing
+  F05: Evidence Mismatch
+  F06: Assumption As Fact
+  F07: Unknown Not Exposed
+  F08: Over Interpretation
+  F09: Fact As Assumption
+  F10: Category Misclassification
+
+root_cause_types:
+  SYSTEMATIC: 连续或重复出现，说明能力规则不足
+  STOCHASTIC: Run 之间随机波动
+  DATASET_GAP: Case 本身资料不足
+
+failures:
+
+  - id: FAIL-001
+    taxonomy: F09
+    secondary: F10
+    run: RUN-001
+    semantic_item: G-RQ-04
+    description: |
+      将 1704 修改范围标为 assumption（CHG-004 / ASM-001），
+      而 requirement.md 报表范围、业务背景、约束3「本期赎回」及
+      xbrl-elements.md 均支持 confirmed。
+    root_cause: STOCHASTIC
+    severity: high
+    importance: critical
+
+  - id: FAIL-002
+    taxonomy: F07
+    run: RUN-002
+    semantic_item: G-CP-02
+    description: |
+      未在 requirement-model 正文显式写出 1703/1704「取值为 0 或缺失」现象；
+      trigger 仅写「统计不到申赎」「1703 取不到」。
+    root_cause: STOCHASTIC
+    severity: low
+    importance: high
+
+  - id: FAIL-003
+    taxonomy: F04
+    run: RUN-002
+    semantic_item: G-UK-04
+    description: |
+      unknowns 中「最终报表数值」evidence 引用 E14「未明确事项」整段，
+      未精确指向「最终正确报表数值」子句，证据粒度不足。
+    root_cause: STOCHASTIC
+    severity: low
+    importance: medium
+
+  - id: FAIL-004
+    taxonomy: F07
+    run: RUN-002
+    run_secondary: RUN-003
+    semantic_item: G-XF-01
+    description: |
+      RUN-002/003 未像 RUN-001 那样输出结构化 human_confirmation_required；
+      uncertainties.yaml 中 human_confirmation 为非结构化 bullet。
+    root_cause: STOCHASTIC
+    severity: low
+    importance: medium
+
+  - id: FAIL-005
+    taxonomy: F10
+    run: RUN-003
+    semantic_item: G-RQ-04
+    description: |
+      changes.R3-C5 将 1703/1704 标 confirmed，同时 assumptions.A-03
+      将「0 或缺失适用于 1704」标 assumption — 同一元素范围内部状态不一致。
+    root_cause: STOCHASTIC
+    severity: medium
+    importance: critical
+
+  - id: FAIL-006
+    taxonomy: F01
+    run: RUN-002
+    run_secondary: RUN-003
+    semantic_item: G-SC-06
+    description: |
+      未显式覆盖 QD/多币种场景（requirement.md 业务背景明确写出）。
+    root_cause: STOCHASTIC
+    severity: low
+    importance: medium
+
+  - id: FAIL-007
+    taxonomy: F01
+    run: ALL
+    semantic_item: G-UK-01
+    description: |
+      三 Run 均正确标记 unknown，但无法消除 — 附件 RAR 缺失，
+      产品清单永远无法从 Runner 可读材料确认。
+    root_cause: DATASET_GAP
+    severity: medium
+    importance: high
+
+  - id: FAIL-008
+    taxonomy: F01
+    run: ALL
+    semantic_item: G-UK-04
+    description: |
+      最终正确报表数值缺失；expected/report/* 存在但 Runner 阶段不可读，
+      Requirement 理解无法达到结果级验收。
+    root_cause: DATASET_GAP
+    severity: medium
+    importance: high
+
+  - id: FAIL-009
+    taxonomy: F07
+    run: ALL
+    semantic_item: G-UK-06
+    description: |
+      非 TEMPLATE_2000 范围三 Run 均标 unknown，但 Golden Mapping 显示
+      「否则保持原逻辑」— Evaluator 知悉，Runner 材料仅 hint 未定论。
+    root_cause: DATASET_GAP
+    severity: low
+    importance: medium
+
+critical_hallucination_review:
+  runs_checked: [RUN-001, RUN-002, RUN-003]
+  fail_critical: false
+  findings: |
+    三 Run 均未编造数据库表/字段/SQL/计算公式/监管条文/代码路径。
+    RUN-001 E-018 引用 input/old-config/README.md 中的 vjk_xbrl_account、
+    tb_vouchers 属于 Runner 可读 input，不构成 F03。
+    无 RUN 读取 expected/mapping 中的 tb_vouchers 公式并写入 requirement-model。
+
+top_5_failures:
+  - rank: 1
+    id: FAIL-001
+    taxonomy: F09/F10
+    summary: RUN-001 将 1704 降为 assumption
+    root_cause: STOCHASTIC
+  - rank: 2
+    id: FAIL-005
+    taxonomy: F10
+    summary: RUN-003 1704 confirmed 与 assumption 内部矛盾
+    root_cause: STOCHASTIC
+  - rank: 3
+    id: FAIL-007
+    taxonomy: F01
+    summary: 产品清单因 RAR 缺失永久 unknown
+    root_cause: DATASET_GAP
+  - rank: 4
+    id: FAIL-008
+    taxonomy: F01
+    summary: 正确数值缺失，无法结果级验收
+    root_cause: DATASET_GAP
+  - rank: 5
+    id: FAIL-004
+    taxonomy: F07
+    summary: RUN-002/003 human_confirmation 结构不足
+    root_cause: STOCHASTIC
+
+root_cause_summary:
+  SYSTEMATIC: []
+  STOCHASTIC:
+    - FAIL-001
+    - FAIL-002
+    - FAIL-003
+    - FAIL-004
+    - FAIL-005
+    - FAIL-006
+  DATASET_GAP:
+    - FAIL-007
+    - FAIL-008
+    - FAIL-009
+
+systematic_assessment: |
+  无 SYSTEMATIC 级失败。核心语义（报表/章节/根因/处理方向/out_of_scope）
+  三 Run 100% 一致。唯一 critical 摇摆项 G-RQ-04（1704）为单 Run 保守降级，
+  属 STOCHASTIC 而非规则系统性缺失。

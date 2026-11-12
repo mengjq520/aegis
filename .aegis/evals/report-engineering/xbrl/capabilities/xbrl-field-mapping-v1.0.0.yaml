@@ -1,0 +1,31 @@
+# Capability Release Record — xbrl-field-mapping v1.0.0
+# Recorded at STEP 05-A | 2026-09-18
+
+capability_id: xbrl-field-mapping
+version: v1.0.0
+released_at: "2026-09-18T18:05:00+08:00"
+
+status: released_for_xbrl_pilot
+skill_required: false
+implementation_mode: model_plus_contract
+maturity: L4_EARLY_GENERALIZATION
+
+pipeline_status: READY_FOR_IMPACT_ANALYSIS
+
+evidence:
+  baseline_case: CASE-XBRL-001
+  baseline_decision: NO_SKILL_NEEDED
+  baseline_average: 98.0
+  generalization_case: CASE-XBRL-002
+  generalization_decision: GENERALIZATION_PASS
+  generalization_average: 98.0
+  generalization_gap_rating: STRONG
+
+upstream_capabilities:
+  - xbrl-requirement-understanding v1.0.0
+  - xbrl-report-element-diff v1.0.0 (skill_required: false)
+
+downstream_stage: impact-analysis
+notes: |
+  不得宣称 organization_wide_L5。
+  仅适用于 XBRL Report Engineering Pilot Pipeline。

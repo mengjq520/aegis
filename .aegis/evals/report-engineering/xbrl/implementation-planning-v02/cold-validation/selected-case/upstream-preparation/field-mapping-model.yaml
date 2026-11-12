@@ -1,0 +1,87 @@
+# Field Mapping Model — CASE-XBRL-009 Cold Validation Upstream — STEP 06-V
+
+case_id: CASE-XBRL-009
+mapping_id: MAP-C009-V01
+status: accepted
+version: v1.0
+prepared_at: "2026-09-21T09:05:00+08:00"
+stage: STEP-06V-upstream-preparation
+upstream_capability: xbrl-field-mapping
+requirement_model_ref: REQ-C009-V01
+report_diff_ref: DIFF-C009-V01
+
+planning_temporal_cutoff: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+
+mappings:
+
+  - mapping_id: C009-MAP-ISETF-TOKEN
+    source_field:
+      name: ISETF
+      domain: 基金辅助信息
+      storage:
+        table: tb_fund_assistant
+        column: ISETF
+      evidence_ids: [M-E-001]
+    target_element:
+      name: "@ISETF"
+      type: calculation_dataset_param_token
+      context: 报告计算表达式中的数据集入参占位符
+    mapping_relation: dataset_param_token_to_fund_attribute
+    data_source: fund_assistant_configuration
+    mapping_evidence: baseline schema mapper defines ISETF column mapping
+    confidence: high
+    report_diff_ref: C009-DI-DATASET-PARAM-SUBSTITUTION
+
+  - mapping_id: C009-MAP-ISETFLINKED-TOKEN
+    source_field:
+      name: ISETFLINKED
+      domain: 基金辅助信息
+      storage:
+        table: tb_fund_assistant
+        column: ISETFLINKED
+      evidence_ids: [M-E-001]
+    target_element:
+      name: "@ISETFLINKED"
+      type: calculation_dataset_param_token
+      context: 报告计算表达式中的数据集入参占位符（ETF 联接标识）
+    mapping_relation: dataset_param_token_to_fund_attribute
+    data_source: fund_assistant_configuration
+    mapping_evidence: baseline schema mapper defines ISETFLINKED column mapping
+    confidence: high
+    report_diff_ref: C009-DI-DATASET-PARAM-SUBSTITUTION
+
+  - mapping_id: C009-MAP-PARAM-TOKEN-PATTERN
+    source_field:
+      name: dataset_input_parameters
+      domain: 计算引擎入参 Map
+      description: 以 @ 前缀标识的数据集入参 token 集合
+      evidence_ids: [M-E-002]
+    target_element:
+      name: calculation_expression_placeholders
+      type: expression_token_set
+      pattern: "@\\w+"
+    mapping_relation: param_map_key_to_expression_token
+    data_source: calculation_runtime_param_map
+    mapping_evidence: baseline ReplaceUtil.replaceDataSetParam 使用 @-token 正则匹配
+    confidence: medium
+    report_diff_ref: C009-DI-DATASET-PARAM-SUBSTITUTION
+
+evidence_refs:
+  - id: M-E-001
+    source: baseline_schema_mapper
+    timestamp: "2026-09-04T15:39:12+08:00"
+    owner: xbrl-report
+    access_path: "xbrl-report-service/.../TbFundAssistantMapper.xml (ISETF/ISETFLINKED columns)"
+    hash: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+  - id: M-E-002
+    source: baseline_git_artifact
+    timestamp: "2026-09-04T15:39:12+08:00"
+    owner: xbrl-financeindex
+    access_path: "git show c2ede460ba:.../ReplaceUtil.java#replaceDataSetParam"
+    hash: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+
+temporal_validation:
+  created_before_cutoff: true
+  post_cutoff_evidence_excluded: true
+
+code_change_hints_excluded: true

@@ -1,0 +1,117 @@
+# Capability Evolution — Baseline → v0.1 → v0.2
+
+case_id: CASE-XBRL-001
+evaluated_at: "2026-09-18T16:30:00+08:00"
+golden_checklist_version: v0.1
+scoring_scope: runner_visible_items  # 25
+
+generations:
+
+  baseline:
+    label: No Skill
+    runs: [RUN-001, RUN-002, RUN-003]
+    average_score: 90.3
+    AR: 0.947
+    CR: 0.932
+    CCR: 0.947
+    UCR: 0.926
+    SCR: 0.880
+    HCR: 0.000
+    WCR: null  # 未计算
+    stable_but_wrong_items: []
+
+  skill_v0_1:
+    label: xbrl-requirement-understanding v0.1
+    runs: [RUN-004, RUN-005, RUN-006]
+    average_score: 97.0
+    AR: 0.960
+    CR: 0.955
+    CCR: 0.947
+    UCR: 1.000
+    SCR: 1.000
+    HCR: 0.000
+    WCR: 0.120
+    stable_but_wrong_items: [G-DP-02, G-XF-01, G-XF-02]
+
+  skill_v0_2:
+    label: xbrl-requirement-understanding v0.2.0
+    runs: [RUN-007, RUN-008, RUN-009]
+    average_score: 96.7
+    AR: 0.960
+    CR: 0.955
+    CCR: 1.000
+    UCR: 1.000
+    SCR: 1.000
+    HCR: 0.000
+    WCR: 0.000
+    stable_but_wrong_items: []
+
+lift:
+
+  baseline_to_v0_1:
+    average_score: 6.7
+    AR: 0.013
+    CR: 0.023
+    CCR: 0.000
+    UCR: 0.074
+    SCR: 0.120
+    WCR: null
+
+  v0_1_to_v0_2:
+    average_score: -0.3
+    AR: 0.000
+    CR: 0.000
+    CCR: 0.053
+    UCR: 0.000
+    SCR: 0.000
+    WCR: -0.120  # 12% → 0%
+    notes: |
+      总分微降（96.7 vs 97.0）因 RUN-008/009 evidence 粒度 STOCHASTIC 波动；
+      核心 FIX 指标 CCR +5.3pp、WCR 归零，Regression Gate 通过。
+
+  baseline_to_v0_2_total:
+    average_score: 6.4
+    AR: 0.013
+    CR: 0.023
+    CCR: 0.053
+    UCR: 0.074
+    SCR: 0.120
+    WCR: 0.000
+
+key_capability_shifts:
+
+  - capability: dependency_extraction
+    baseline: confirmed (G-DP-02)
+    v0_1: omitted
+    v0_2: confirmed
+    direction: restored
+
+  - capability: mutual_exclusion_test
+    baseline: conflict (G-XF-01/02)
+    v0_1: conflict (inherited)
+    v0_2: ambiguity + HC
+    direction: fixed
+
+  - capability: 1704_scope_stability
+    baseline: 2:1 split (RUN-001 assumption)
+    v0_1: confirmed (3/3)
+    v0_2: confirmed (3/3)
+    direction: maintained
+
+  - capability: scope_qd_multicurrency
+    baseline: partial (RUN-002/003 missing)
+    v0_1: confirmed (3/3)
+    v0_2: confirmed (3/3)
+    direction: maintained
+
+  - capability: human_confirmation_structure
+    baseline: partial (RUN-002/003 unstructured)
+    v0_1: 4 structured HC (3/3)
+    v0_2: 4 structured HC (3/3)
+    direction: maintained
+
+  - capability: presentation_labels_explicit
+    baseline: confirmed (3/3)
+    v0_1: confirmed (presentation_labels field)
+    v0_2: implied (RQ text only)
+    direction: minor_regression

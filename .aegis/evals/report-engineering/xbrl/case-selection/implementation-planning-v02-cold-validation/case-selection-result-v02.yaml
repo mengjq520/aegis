@@ -1,0 +1,64 @@
+# Implementation Planning v0.2 Cold Validation — Case Selection Result — STEP 06-U
+
+selection_id: IP-V02-COLD-SELECTION-RESULT-v1
+capability: xbrl-implementation-planning
+intervention_version: 0.2.0
+selection_stage: STEP-06U
+evaluated_at: "2026-09-20T17:20:00+08:00"
+
+decision: NO_ELIGIBLE_CASE
+
+selected_case: null
+planning_role: null
+
+candidate_count: 8
+eligible_count: 0
+clean_count: 6
+partial_count: 0
+contaminated_count: 4
+
+highest_scoring_clean_candidate: PCAND-V02-005
+highest_score: 77
+gate_minimum: 85
+gate_passed: false
+
+selection_policy_id: IP-V02-COLD-SELECTION-POLICY-v1.0
+tie_break_used: false
+
+planning_contamination: null
+planning_answer_exposure: NONE
+intervention_tested_before_selection: false
+final_planning_answer_viewed_before_selection: false
+final_patch_detail_viewed_before_selection: false
+
+selection_bias_check:
+  expected_performance_used: false
+  rule_coverage_used: false
+  pass_probability_used: false
+  final_answer_viewed: false
+
+sealed: false
+case_seal_created: false
+
+lift_precondition:
+  lift_decision: LIFT_PARTIAL
+  lift_experiment_valid: true
+  regression_decision: REGRESSION_PASS
+  composite_status: treatment_lift_accepted_regression_passed
+  precondition_met: true
+
+v02_runtime:
+  version: 0.2.0
+  mechanism: RULE
+  hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+  status: treatment_lift_accepted_regression_passed
+  modified_in_U: false
+
+recommended_next_action: EXPAND_REAL_XBRL_IMPLEMENTATION_PLANNING_COLD_CASE_POOL
+
+rationale: |
+  前置条件满足：LIFT_PARTIAL + REGRESSION_PASS → treatment_lift_accepted_regression_passed。
+  候选池 8 个真实历史 Case；排除 CASE-XBRL-001/002/003 后 6 个 Planning-specific CLEAN。
+  但全部未达 Frozen Gate Total ≥ 85（最高 PCAND-V02-005 = 77）。
+  不得放宽污染标准或降低 Gate 以强行选 Case。
+  需要扩展真实 XBRL Planning Cold Case 池后再执行 Selection。

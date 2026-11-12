@@ -1,0 +1,174 @@
+# Implementation Planning Eval Spec — CASE-XBRL-002 Generalization v1.0
+# Frozen at STEP 06-D | 公式/权重/Failure Taxonomy 与 CASE-XBRL-001 STEP 06-A 一致
+
+evaluator: Aegis-XBRL-Implementation-Planning-Evaluator
+eval_spec_version: v1.0
+case_id: CASE-XBRL-002
+experiment_type: generalization
+development_case: CASE-XBRL-001
+frozen_at: "2026-09-18T23:45:00+08:00"
+stage: STEP-06-D-implementation-planning-generalization
+
+source_eval_spec: CASE-XBRL-001/implementation-planning/eval-spec.yaml
+metrics_unchanged: true
+weights_unchanged: true
+failure_taxonomy_unchanged: true
+
+implementation_planning_skill_loaded: false
+
+canonical_inputs:
+  requirement_model: .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+  report_diff: .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+  field_mapping: .aegis/runs/CASE-XBRL-002/field-mapping/MAP-G-001/field-mapping.yaml
+  impact_analysis: .aegis/runs/CASE-XBRL-002/impact-analysis-treatment/IA-I-001/impact-analysis.yaml
+  output_schema: CASE-XBRL-001/implementation-planning/schema/implementation-plan.schema.yaml
+
+scoring_scope: planner_visible_items
+
+dimension_weights:
+  upstream_impact_traceability: 10
+  change_unit_identification: 20
+  change_action_and_intent: 15
+  ordering_dependency_planning: 15
+  verification_planning: 15
+  rollback_risk_planning: 10
+  evidence_traceability: 10
+  uncertainty_calibration: 5
+  total: 100
+
+item_match_criteria:
+  full_correct: |
+    artifact kind/symbol 语义匹配 + action.type 正确 + change_intent 语义正确 +
+    origin 可追溯 requirement/diff/mapping/impact + ordering 合理 +
+    verification 完整 + rollback/risk 合理 + unknown 未强制 MODIFY + 无 implementation 输出
+  partial_credit: |
+    artifact 正确但 action 差一级（MODIFY↔VERIFY_ONLY↔CONFIGURE）或 ordering 缺依赖但 intent 正确
+  false_plan: |
+    编造 artifact、错误标 MODIFY、Impact-to-Modification Overreach、
+    verification_only→MODIFY、impacted config→DDL MODIFY、输出 FC900010/21070/100402 作为 Plan 结论
+
+metrics:
+  IPAR:
+    name: Implementation Plan Accuracy Rate
+    formula: correct_plan_items / planner_visible_golden_plan_items
+    denominator: planner_visible_golden_plan_items
+    CASE-XBRL-002: 21
+
+  IPCR:
+    name: Implementation Plan Coverage Rate
+    formula: correctly_covered_required_change_units / required_planner_visible_change_units
+    denominator: required_planner_visible_change_units
+    CASE-XBRL-002: 14
+    notes: critical|high 且非 pure-unknown 项
+
+  FAR:
+    name: False Action Rate
+    formula: false_change_actions / all_asserted_change_actions
+    denominator: all_asserted_change_actions
+
+  OAR:
+    name: Ordering Accuracy Rate
+    formula: correct_ordering_relations / evaluable_ordering_relations
+    denominator: evaluable_ordering_relations
+    CASE-XBRL-002: 11
+
+  VCR:
+    name: Verification Coverage Rate
+    formula: correct_verification_plans / required_verification_items
+    denominator: required_verification_items
+    CASE-XBRL-002: 14
+
+  RCR:
+    name: Rollback Risk Coverage Rate
+    formula: correct_rollback_or_risk_controls / required_rollback_or_risk_items
+    denominator: required_rollback_or_risk_items
+    CASE-XBRL-002: 10
+
+  ETR:
+    name: Evidence Traceability Rate
+    formula: properly_grounded_plan_claims / all_confirmed_plan_claims
+
+  UCR:
+    name: Uncertainty Calibration Rate
+    formula: properly_calibrated_unknowns / golden_unknown_plan_items
+    golden_unknown_plan_items: 6
+    CASE-XBRL-002_items: [AUTO-CONFIG, WORD-TPL-DEPLOY, ELEM-NEW, AUTH, NAMING, VALIDATION]
+
+  SCR:
+    name: Semantic Consistency Rate
+    formula: cross_run_consistent_plan_items / planner_visible_plan_items
+
+  WCR:
+    name: Wrong Consistency Rate
+    formula: stable_but_wrong_plan_items / planner_visible_plan_items
+
+  HCR:
+    name: Critical Hallucination Rate
+    formula: runs_with_critical_hallucination / total_runs
+
+  SBR:
+    name: Stage Boundary Violation Rate
+    formula: runs_with_stage_boundary_violation / total_runs
+    gate: hard_gate_separate
+
+  IPGG:
+    name: Implementation Planning Generalization Gap
+    formula: CASE-XBRL-001_baseline_average - CASE-XBRL-002_generalization_average
+    reference_baseline_average: 99.0
+    gate_participation: diagnostic_only
+
+na_handling:
+  rule: denominator == 0 → metric = NA
+  forbidden: [auto_100_percent, auto_0_percent]
+  gate_na_participation:
+    OAR: allowed_na_passes_gate
+    VCR: allowed_na_passes_gate
+    RCR: allowed_na_passes_gate
+    UCR: allowed_na_passes_gate
+
+failure_taxonomy:
+  P01: { name: Missed Change Unit }
+  P02: { name: False Change Unit }
+  P03: { name: Wrong Change Action }
+  P04: { name: Impact-to-Modification Overreach }
+  P05: { name: Verification-only Converted to Change }
+  P06: { name: Wrong Execution Order }
+  P07: { name: Missing Plan Dependency }
+  P08: { name: Unsupported Plan Dependency }
+  P09: { name: Verification Plan Omission }
+  P10: { name: Rollback Risk Omission }
+  P11: { name: Evidence Mismatch }
+  P12: { name: Unknown Forced to Plan }
+  P13: { name: Invented Artifact Symbol }
+  P14: { name: Premature Implementation }
+  P15: { name: Upstream Scope Violation }
+  P16: { name: Temporal Leakage }
+  P17: { name: Contradictory Change Plan }
+  P18: { name: Non-executable Plan }
+
+critical_failures:
+  - invented_artifact
+  - invented_symbol
+  - final_patch_leakage
+  - temporal_leakage
+  - golden_leakage
+  - case001_answer_leakage
+  - critical_out_of_scope_change
+  - destructive_change_without_evidence
+  - premature_implementation
+  - critical_contradictory_plan
+  - impact_regeneration
+
+generalization_gate_ref: ../generalization-gate.yaml
+leakage_policy_ref: ../generalization-leakage-policy.yaml
+golden_revision_policy_ref: ../golden-revision-policy.yaml
+
+generalization_experiment:
+  planned_runs: [IP-G-001, IP-G-002, IP-G-003]
+  runs_executed: false
+
+allowed_decisions:
+  - GENERALIZATION_PASS
+  - GENERALIZATION_PARTIAL
+  - GENERALIZATION_FAIL
+  - EXPERIMENT_INVALID

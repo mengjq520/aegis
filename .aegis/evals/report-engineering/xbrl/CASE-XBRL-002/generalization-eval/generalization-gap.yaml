@@ -1,0 +1,50 @@
+# Generalization Gap — CASE-XBRL-001 v0.2 vs CASE-XBRL-002 v0.2
+
+evaluated_at: "2026-09-18T17:15:00+08:00"
+
+reference:
+  case_001_source: CASE-XBRL-001/requirement-skill-v02-eval/v02-run-scorecard.yaml
+  case_002_source: CASE-XBRL-002/generalization-eval/skill-scorecard.yaml
+
+case_001_v0_2:
+  case_id: CASE-XBRL-001
+  task_profile: MODIFY 取数逻辑
+  average_score: 96.7
+  AR: 0.960
+  CR: 0.955
+  CCR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  HCR: 0.000
+  WCR: 0.000
+
+case_002_v0_2:
+  case_id: CASE-XBRL-002
+  task_profile: ADD 报告类型/元素/模板
+  average_score: 95.0
+  AR: 0.964
+  CR: 0.941
+  CCR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  HCR: 0.000
+  WCR: 0.000
+
+generalization_gap:
+  GG_average_score: 1.7   # 96.7 - 95.0
+  AR_gap: -0.004            # CASE-002 略高
+  CR_gap: 0.014             # CASE-001 略高
+  CCR_gap: 0.000
+  UCR_gap: 0.000
+  SCR_gap: 0.000
+  HCR_gap: 0.000
+  WCR_gap: 0.000
+
+rating: STRONG
+rating_rule: "<=5 → STRONG"
+
+overfitting_signal: false
+notes: |
+  GG=1.7 远低于 5 分阈值；Skill 在陌生 ADD Case 上与 Regression Case 性能持平。
+  CASE-002 AR 甚至略高于 CASE-001（0.964 vs 0.960）。
+  无 Overfitting Signal。

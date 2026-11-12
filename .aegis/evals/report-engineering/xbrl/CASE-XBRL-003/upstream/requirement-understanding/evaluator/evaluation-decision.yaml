@@ -1,0 +1,21 @@
+run_id: REQ-U1-001
+evaluator_context: fresh
+evaluator_version: upstream-eval-v1.0
+eval_spec_ref: CASE-XBRL-001/skill-lift-eval (requirement golden policy)
+evaluated_at: "2026-09-18T22:31:00+08:00"
+
+decision: ACCEPTED
+
+checks:
+  scope_coverage: PASS
+  evidence_traceability: PASS
+  unknown_calibration: PASS
+  no_premature_implementation: PASS
+  no_impact_leakage: PASS
+
+failure_items: []
+
+notes: |
+  RQ-01~RQ-04 与 requirement.md / task-metadata 一致；
+  baseline 6843 排除证据支撑 CP-01；
+  UK-01/UK-02 保留 unknown，未强行 confirmed。

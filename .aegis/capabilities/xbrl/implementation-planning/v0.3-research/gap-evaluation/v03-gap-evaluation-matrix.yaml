@@ -1,0 +1,220 @@
+# v0.3 Gap Evaluation Matrix — STEP 07-C
+# Evaluates gaps only; no solutions
+
+matrix_id: IP-V03-GAP-EVALUATION-MATRIX-v1
+created_at: "2026-09-21T11:48:00+08:00"
+phase: GAP_EVALUATION
+evaluated_pool: ../v03-gap-discovery-candidate-pool.yaml
+
+evaluations:
+
+  - gap_id: GAP-V03-D01
+    gap_type: G05
+    problem_statement: possibly_impacted 场景下 modification suppression（稳定 UNKNOWN 替代 MODIFY）
+    evidence_strength: HIGH
+    frequency: HIGH
+    business_impact: HIGH
+    capability_scope: true
+    generalization: HIGH
+    validation_feasibility: HIGH
+    research_priority: 1
+    decision: VALIDATED_GAP
+    evidence_chain:
+      gap: Modification suppression on InstancebaseDto
+      evidence: v02-treatment-lift 3/3 runs stable UNKNOWN; SBR 6.25%; UCR -7.5pp
+      impact: 漏规划 MODIFY → 下游编码遗漏 → 交付质量风险
+      generalization: TF-03 inherit family; pattern applies to possibly_impacted persistence layer
+
+  - gap_id: GAP-V03-D02
+    gap_type: G05
+    problem_statement: ambiguous DTO 场景下 excessive certainty（错误 MODIFY 替代 UNKNOWN）
+    evidence_strength: HIGH
+    frequency: MEDIUM
+    business_impact: HIGH
+    capability_scope: true
+    generalization: HIGH
+    validation_feasibility: HIGH
+    research_priority: 2
+    decision: VALIDATED_GAP
+    evidence_chain:
+      gap: Excessive certainty on DirectoryDto
+      evidence: 2/3 treatment runs MODIFY vs golden UNKNOWN; P12 signal
+      impact: 多余编码与验证成本；错误实施优先级
+      generalization: TF-03 DTO boundary; pairs with D01 as dual failure mode
+
+  - gap_id: GAP-V03-D03
+    gap_type: G06
+    problem_statement: not_impacted workflow 仍产出 VERIFY_ONLY 而非 NO_CHANGE
+    evidence_strength: MEDIUM
+    frequency: LOW
+    business_impact: MEDIUM
+    capability_scope: true
+    generalization: MEDIUM
+    validation_feasibility: HIGH
+    research_priority: 6
+    decision: VALIDATED_GAP
+    evidence_chain:
+      gap: VERIFY inflation on not_impacted
+      evidence: 1/3 v0.2 treatment runs; v0.1 ST-02; IP-R05 partial
+      impact: 虚假验证 CU 混淆实施优先级
+      generalization: not_impacted 门控为通用 planning 约束
+
+  - gap_id: GAP-V03-D04
+    gap_type: G03
+    problem_statement: ADD/CONFIGURE 型任务 action 决策跨 Run 不稳定
+    evidence_strength: HIGH
+    frequency: HIGH
+    business_impact: HIGH
+    capability_scope: true
+    generalization: HIGH
+    validation_feasibility: HIGH
+    research_priority: 4
+    decision: VALIDATED_GAP
+    evidence_chain:
+      gap: TF-02 SCR 66.7%
+      evidence: CASE-XBRL-002 generalization 3/3 runs; possibly_impacted service layer drift
+      impact: ADD 型真实客户需求（国泰君安 T202606012306）规划不可重复
+      generalization: TF-02 distinct from TF-01/TF-03; cross-system task morphology
+
+  - gap_id: GAP-V03-D05
+    gap_type: G03
+    problem_statement: Release validation 仅覆盖单一 bug-fix cold 形态
+    evidence_strength: HIGH
+    frequency: HIGH
+    business_impact: MEDIUM
+    capability_scope: true
+    generalization: HIGH
+    validation_feasibility: HIGH
+    research_priority: 7
+    decision: VALIDATED_GAP
+    evidence_chain:
+      gap: Single cold case generalization limit
+      evidence: CASE-009 only cold pass; capability-card Known Limitations
+      impact: Capability 成熟度声明风险；Release 后 unknown failure
+      generalization: Applies to all task families TF-01/02/03
+
+  - gap_id: GAP-V03-D06
+    gap_type: G02
+    problem_statement: 跨层 data_dependency 链 action 传播与 ordering 不稳定
+    evidence_strength: HIGH
+    frequency: HIGH
+    business_impact: HIGH
+    capability_scope: true
+    generalization: HIGH
+    validation_feasibility: MEDIUM
+    research_priority: 3
+    decision: VALIDATED_GAP
+    evidence_chain:
+      gap: Multi-layer dependency propagation failure
+      evidence: GC-CV-01; GAP-V2-03 partial; stable-wrong post Mapper sweep close
+      impact: inherit 类多模块任务规划错误传播
+      generalization: TF-03; potentially XBRL report-engineering multi-layer changes
+
+  - gap_id: GAP-V03-D07
+    gap_type: G07
+    problem_statement: 5+ artifact 大型变更 decomposition/ordering 跨 Run 漂移
+    evidence_strength: HIGH
+    frequency: HIGH
+    business_impact: MEDIUM
+    capability_scope: true
+    generalization: MEDIUM
+    validation_feasibility: HIGH
+    research_priority: 5
+    decision: VALIDATED_GAP
+    evidence_chain:
+      gap: Large change decomposition instability
+      evidence: CI-01/02/03; SCR 81.25% post-v0.2; T202608312679-2
+      impact: 大型需求交付可预测性下降
+      generalization: TF-03 primary; may extend to large TF-02 ADD chains
+
+  - gap_id: GAP-V03-D08
+    gap_type: G02
+    problem_statement: requirement-confirmed 验证分解泛化性未证
+    evidence_strength: MEDIUM
+    frequency: MEDIUM
+    business_impact: MEDIUM
+    capability_scope: true
+    generalization: LOW
+    validation_feasibility: MEDIUM
+    research_priority: 9
+    decision: POTENTIAL_GAP
+    evidence_chain:
+      gap: Verification decomposition generalization unproven
+      evidence: v0.1 3/3 miss; v0.2 CLOSED on CASE-003 only
+      impact: 若规则 CASE-003 特化则无法复用
+      generalization: needs second task family evidence
+    promotion_criteria: second case with RQ-confirmed validation pattern passes/fails consistently
+
+  - gap_id: GAP-V03-D09
+    gap_type: G10
+    problem_statement: SCR/UCR/SBR 无法可靠检测 stable-wrong
+    evidence_strength: MEDIUM
+    frequency: HIGH
+    business_impact: MEDIUM
+    capability_scope: true
+    generalization: HIGH
+    validation_feasibility: HIGH
+    research_priority: 8
+    decision: VALIDATED_GAP
+    evidence_chain:
+      gap: Metric masking over-correction
+      evidence: v0.2 lift SCR↑ UCR↓ SBR↑ on CASE-003; CASE-002 SCR gate fail
+      impact: v0.3 实验可能 false acceptance/rejection
+      generalization: All planning eval experiments
+
+  - gap_id: GAP-V03-D10
+    gap_type: G08
+    problem_statement: 上游四 stage 粒度不一致时 Planning 无检测/协商
+    evidence_strength: MEDIUM
+    frequency: LOW
+    business_impact: MEDIUM
+    capability_scope: partial
+    generalization: MEDIUM
+    validation_feasibility: LOW
+    research_priority: 10
+    decision: POTENTIAL_GAP
+    evidence_chain:
+      gap: Upstream granularity divergence silent propagation
+      evidence: CASE-001 informational observations; pipeline architecture; production issue context
+      impact: upstream error propagates; may be upstream-stage responsibility
+      generalization: pipeline-level; boundary between planning vs upstream capabilities unclear
+    promotion_criteria: direct evidence of planning-stage detectable divergence in ≥2 cases
+
+  - gap_id: GAP-V03-D11
+    gap_type: G09
+    problem_statement: 无领域 planning pattern 知识沉淀
+    evidence_strength: LOW
+    frequency: MEDIUM
+    business_impact: LOW
+    capability_scope: true
+    generalization: MEDIUM
+    validation_feasibility: LOW
+    research_priority: 11
+    decision: POTENTIAL_GAP
+    evidence_chain:
+      gap: RULE-only full re-reasoning each task
+      evidence: release manifest skill_required=false; NO_SKILL_NEEDED baseline
+      impact: indirect — token/efficiency; no direct failure pattern
+      generalization: structural observation across cases
+    promotion_criteria: demonstrated failure reduction from pattern reuse in ≥2 task families
+
+case_specific_confirmations:
+
+  - gap_id: CS-V03-001
+    decision: CASE_SPECIFIC
+    reason: evaluator golden granularity only on CASE-001
+
+  - gap_id: CS-V03-002
+    decision: CASE_SPECIFIC
+    reason: evaluator artifact inconsistency
+
+  - gap_id: CS-V03-003
+    decision: CASE_SPECIFIC
+    reason: single case golden merge strategy
+
+summary:
+  evaluated: 11
+  validated_gap: 8
+  potential_gap: 3
+  case_specific: 3
+  rejected: 0

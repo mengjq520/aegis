@@ -1,13 +1,15 @@
 {
-  "$schema":
-    "https://json.schemastore.org/claude-code-settings.json",
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "model": "claude-opus-4-6",
   "includeCoAuthorBy": true,
   "permissions": {
     "defaultMode": "bypassPermissions",
     "allow": [
-      "Read", "Edit", "Write",
-      "Glob", "Grep",
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
       "Bash(bun:*)",
       "Bash(git status*)",
       "Bash(git commit:*)",
@@ -22,5 +24,17 @@
       "Read(./.env)",
       "Read(./secrets/**)"
     ]
+  },
+  "workspace": {
+    "name": "个人版XBRL6.5",
+    "description": "托管信息披露XBRL6.5",
+    "id": "WS202611050016"
+  },
+  "enabledMcpjsonServers": [
+    "dev-hundsun"
+  ],
+  "env": {
+    "ENABLE_TOOL_SEARCH": "true",
+    "AEGIS_RELAX": "1"
   }
 }

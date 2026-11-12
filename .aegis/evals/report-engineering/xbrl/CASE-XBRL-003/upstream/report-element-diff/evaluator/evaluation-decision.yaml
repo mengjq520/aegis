@@ -1,0 +1,22 @@
+run_id: DIFF-U2-001
+evaluator_context: fresh
+evaluator_version: upstream-eval-v1.0
+eval_spec_ref: CASE-XBRL-001/report-diff/baseline-eval
+evaluated_at: "2026-09-18T22:33:00+08:00"
+
+decision: ACCEPTED
+
+checks:
+  requirement_alignment: PASS
+  change_type_accuracy: PASS
+  dependency_not_diff: PASS
+  evidence_traceability: PASS
+  no_field_mapping_leakage: PASS
+  no_impact_leakage: PASS
+
+failure_items: []
+
+notes: |
+  MODIFY/ADD 与 RQ-01~RQ-04 一致；
+  UNCHANGED 项未误标 MODIFY；
+  无 UNKNOWN 强行 confirmed。

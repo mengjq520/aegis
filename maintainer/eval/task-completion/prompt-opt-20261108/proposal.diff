@@ -1,0 +1,492 @@
+--- baseline/SKILL.md
++++ candidate/SKILL.md
+@@ -5,8 +5,8 @@
+   设计方案已回填且符合任务主题后，先完成设计任务，再确认当日工时入账，
+   最后创建关联开发任务并回读。
+   触发：任务完成、填报工时并完成、task-completion。
+-version: 1.4.0
+-status: stable
++version: 1.5.0
++status: draft
+ responsibility: 先完成设计任务，再确认当日工时，最后创建关联开发任务并回读
+ targets: [claude, cursor]
+ tier: extension
+@@ -38,7 +38,16 @@
+     description: 工作日期 yyyy-MM-dd
+   - name: actual_hours
+     required: true
+-    description: 设计任务当日实际工时（0–24，非开发任务预估工时）
++    description: 设计任务当日实际工时（大于 0 且不超过 24，非开发任务预估工时）
++  - name: delivery_result
++    required: false
++    description: 串接时提供当前任务 DELIVERED 及回读证据；独立调用仍须读取平台核验方案
++  - name: follow_up
++    required: true
++    description: none（说明不建开发任务的理由）或 development（完整 developer_tasks）；不支持隐式建立后续设计任务
++  - name: operation_record
++    required: false
++    description: 恢复时必须提供原完成、工时与子任务操作证据，避免重复提交
+   - name: completion_progress
+     required: false
+     description: 完成百分比，默认 100
+@@ -47,12 +56,12 @@
+     description: 当日工作实际说明
+ outputs:
+   - name: completion_result
+-    format: markdown
+-    description: 工时登记、子任务创建、父任务完成与回读摘要
++    format: both
++    description: 结构化父任务、工时、必需子任务状态及证据、恢复位置与人类可读摘要
+ boundaries:
+   - 工时登记只运行 `scripts/submit_workload.py`；禁止 Agent 直调 `submit_task_workload`
+   - 创建任务只运行 `scripts/create_task.py`；禁止 Agent 直调 `create_task`
+-  - `finish_task` 只运行 `scripts/finish_task.py`；设计方案未回填或与任务主题不一致时不得调用
++  - "`finish_task` 只运行 `scripts/finish_task.py`；设计方案未回填或与任务主题不一致时不得调用"
+   - 不负责重新设计、回填设计方案、生成 Word、擅自上传附件
+   - actual_hours 为设计实际工时，developer_tasks[].estimated_hours 为开发预估工时，禁止混淆
+   - 开发任务完成走 finish_develop_task，不在本 Skill 默认路径
+@@ -65,6 +74,8 @@
+     meaning: submit_task_workload 返回失败
+   - code: FINISH_REJECTED
+     meaning: finish_task 被平台拒绝（含严格匹配不支持接口完成）
++  - code: WORKLOG_UNVERIFIED
++    meaning: 工时是否入账未知，停止补记及后续写入
+   - code: PARTIAL
+     meaning: 部分写入成功，回读未完全一致
+ gates:
+@@ -75,174 +86,90 @@
+ 
+ # task-completion｜任务完成
+ 
+-效能 MCP 工具说明见 [references/mcp-workload.md](references/mcp-workload.md)；平台完成顺序见 [references/platform-completion-adapter-contract.md](references/platform-completion-adapter-contract.md)。
++只处理设计任务的完成、当日工时确认，以及明确要求的关联开发任务。平台参数参阅 [references/mcp-workload.md](references/mcp-workload.md)，恢复顺序参阅 [references/platform-completion-adapter-contract.md](references/platform-completion-adapter-contract.md)。
+ 
+-## 1. 职责边界
++## 进入与预检
+ 
+-负责：
++1. 串接调用必须收到当前任务 `delivery_result.status=DELIVERED`，核对任务编号、需求、设计类型和回读证据。独立调用不强求交付报告，但仍须读取真实平台数据核验设计方案。
++2. 读取任务类型及 `design_description`：只接受架构、概要或详细设计；方案非空且与当前任务主题一致。完成前运行 `finish_task.py --dry-run` 核验脚本实际闸门；不修改方案以凑合脚本匹配。不以审批状态或成果哈希作为本节点额外的完成闸门，交付验收归前置节点。
++3. 有可靠的平台严格匹配配置时读取并保留来源，不另编一个不存在的配置查询工具，也不将未查到开关一概当成接口必定拒绝。已知开启且当前完成接口不支持时停止；无法提前确认时，以合法预检与完成接口的真实结果为准，遇到 strict_match 按下方规则结束，不建立子任务绕过限制。
++4. `actual_hours` 必须大于 0 且不超过 24，来自已确认实际工时，不能用 AI 执行时间估算。`work_date` 按已确认的业务时区核对当天；当前 finish_task.py 不接受历史工作日期参数，不能用它登记过去日期。有时区或日期歧义先澄清。
++5. 预先收齐并展示后续任务策略。`follow_up=none` 记录无须建立开发任务的明确理由；`follow_up=development` 必须提供全部必填配置。架构、概要设计不自动推定要建立开发任务。建立后续概要／详细设计任务属于外层 Workflow，本 Skill 不支持。
++6. 在完成父任务前查询既有关联开发任务、核对版本和关联，准备创建或复用计划。不得父任务完成后才发现必填项缺失。
++7. 恢复执行先检查原操作记录并回读平台。父任务已完成时不得重新调用完成接口。完成或工时操作结果未知时先核对，不重试写入。既无记录又发现任务已完成则停止，不能猜测本次工时是否已登记。
+ 
+-1. 核验设计方案已回填，且与当前任务主题一致。
+-2. 读取产品「设计-开发严格匹配模式」。
+-3. **经 `scripts/finish_task.py` 完成设计任务。**
+-4. 回读确认当日工时已入账；完成接口未写入时，才经 `scripts/submit_workload.py` 补记。
+-5. 工时确认后，创建一个或多个关联开发任务。
+-6. 保留已回填的设计方案字段和已有附件。
+-7. 回读验证父任务、工时和开发任务。
++平台提示若仍要求先记工时再完成，或要求本节点重复人工审批，列明它与当前 Skill 的顺序／闸门冲突，不混合执行。check 阶段只回读，不重新完成、补记或建单。
+ 
+-不负责重新设计、人工审核、回填设计方案、生成 Word、擅自上传附件、创建无关任务或执行开发部署。
++## 预览与授权
+ 
+-## 2. 完成闸门
++完成父任务、补工时、建立开发任务分别使用包内脚本。已有授权涵盖明确目标和参数时不重复要求确认；否则先展示具体参数与影响，由外层取得确认。`--yes` 是实际写入，不得用于试探。
+ 
+-按顺序检查：
++保持 cwd 为业务项目根，先确定当前实际加载的 skill_dir 与 project_dir。所有包内脚本用完整路径执行，避免 `.claude` 符号连结让根目录或 MCP 配置选错。CLI 已登入不等于脚本具备 MCP 凭证；缺少配置／凭证时保留原错误，不改认证或输出密钥。
+ 
+-1. 任务类型是「详细设计」「概要设计」「架构设计」之一，类型码分别是 `103`、`102`、`106`。其他类型不改完成状态。
+-2. `design_description` 已有正文，设计方案已经回填。
+-3. 正文与当前任务标题是同一主题。去掉「架构设计 / 概要设计 / 详细设计」等类型词后，标题主体必须出现在设计方案里。
+-
+-三件都成立，才允许 `scripts/finish_task.py` 把任务状态改为完成。类型不符、缺方案或主题对不上，返回 `BLOCKED`，不得调用完成接口。
+-
+-不再用评审 `APPROVED`、成果哈希或人工检查 `PASS` 作为本节点闸门。
+-
+-`finish_task` 对同一任务只调用一次。返回 `reason: strict_match` 时，本节点立刻结束，结果是 `FINISH_REJECTED`。
+-
+-这条结果表示项目或产品开了设计开发严格匹配，接口不接收开发人员和预估工时，也不能改完成状态。禁止换参数再调，禁止补 `suggestion`，禁止为此再建开发任务。同一任务号在这次会话里再被要求完成时，只复述上一次平台原文，不再发起完成调用。用户明确说明开关已关闭，或界面上该任务已经是已完成，才允许重新调用。
+-
+-## 3. 完成接口
+-
+-脚本对应图中字段：
+-
+-| 图中参数 | 脚本 | 说明 |
+-| --- | --- | --- |
+-| `tproduct_id` | 任务上的 `product_no`，或 `--product-no` | 必填 |
+-| `task_nums` | `--task-no` | 必填 |
+-| `real_workload` | `--hours` | 必填，数字，当日工时，大于 0 且不超过 24 |
+-| `description` | `--description` | 可选，随工时写入工时表 |
+-| `suggestion` | 不传 | 设计方案已在任务上，禁止用本字段改写 |
+-
+-本接口在完成之前调用，必填的 `real_workload` 会随完成写入工时表，这一笔就是当日工时。完成后只回读，不要再用 `submit_workload.py` 对同一天另记一笔。完成被拒绝时通常不会入账，这时才补跑工时脚本。
++完成预览命令：
+ 
+ ```bash
+-python3 skills/task-completion/scripts/finish_task.py \
+-  --task-no "T…" \
+-  --hours "4" \
+-  --description "…" \
+-  --dry-run
++python3 "$skill_dir/scripts/finish_task.py" \
++  --project-dir "$project_dir" \
++  --task-no "$task_no" --hours "$actual_hours" \
++  --description "$work_description" --dry-run
+ ```
+ 
+-用户确认后把 `--dry-run` 换成 `--yes`。exit `0` 且 `ok: true` 后，用 `get_task_info` 回读状态。exit `5` 是平台拒绝。
++预览通过并获授权后使用相同参数，将 `--dry-run` 换成 `--yes`。只通过脚本执行，不直接调用 MCP 的完成、工时或创建工具。不传 `suggestion`，保留已回填方案与附件。
+ 
+-## 4. 填报人工工时（submit_workload.py）
++## 固定提交与恢复顺序
+ 
+-**硬规则：** 本脚本只做补记。完成接口已经收下的 `real_workload` 不再提交。禁止 Agent 拼装 MCP 调用 `submit_task_workload`。
++### 1. 完成设计任务
+ 
+-### Step W1：收集字段
++`finish_task.py` 在同一任务上只提交一次，`real_workload` 随完成请求提交。保存 stdout、实际提交参数和平台响应，再回读任务状态。
+ 
+-从对话或 `examples/task-completion-input.example.json` 对齐。缺 `actual_hours` / `work_date` / `task_no` 时询问用户，禁止占位符。
++- 平台拒绝：停止全部后续写入，不补工时、不建立开发任务。
++- `reason: strict_match`：结束为 `FINISH_REJECTED`，本会话该任务不再重试；用户明确确认配置已变更后重新预检。界面已完成仅允许恢复核验，不再调用完成接口。
++- 超时、断线或状态未知：记录不确定状态，仅回读核验；不得再次提交以确认结果。
++- 已有成功记录且平台已完成：复用证据，进入工时确认。
+ 
+-### Step W2：预览（--dry-run）
++### 2. 确认工时
+ 
+-在仓库根（含 `.mcp.json`）运行本 Skill 目录下的脚本（路径以 `.claude/skills/task-completion/` 或 `skills/task-completion/` 为准）：
++`finish_task` 的请求含工时，或回传 `code=200`，只证明提交或业务响应，不单独证明工时记录已入账。必须取得能匹配任务、工作日期、小时数及本次操作的真实工时记录或可靠的入账凭证。
++
++| 工时证据 | 动作 |
++| --- | --- |
++| 明确已入账且与本次一致 | 复用证据，不调用补记 |
++| 明确未入账，且可靠查询已排除处理中或延迟 | 才能预览补记同一笔工时 |
++| 详情无工时行、查询无能力、响应未知或无法排除延迟 | `WORKLOG_UNVERIFIED`，停止补记及后续写入 |
++| 已有工时但不能确认是否包含本次 | 保持未知，停止，不能按差额猜测 |
++
++`get_task_info` 通常没有工时明细。`not_in_task_info` 只能表示查询未提供证据，不能当作零工时、未入账或可安全补记。
++
++只有确认未入账时才执行：
+ 
+ ```bash
+-python3 skills/task-completion/scripts/submit_workload.py \
+-  --task-no "T…" \
+-  --work-date "yyyy-MM-dd" \
+-  --hours "4" \
+-  --progress "100" \
+-  --description "…" \
+-  --dry-run
++python3 "$skill_dir/scripts/submit_workload.py" \
++  --project-dir "$project_dir" \
++  --task-no "$task_no" --work-date "$work_date" \
++  --hours "$actual_hours" --progress 100 \
++  --description "$work_description" --dry-run
+ ```
+ 
+-- exit `0`：原样展示 stdout JSON，向用户确认。
+-- exit `2`：参数错误，展示 stderr。
++核对并获授权后换为 `--yes`。同日累计提示不得自动加 `--allow-same-day-sum`；须展示已有记录与补记依据，并取得明确授权。补记成功后仍核对入账证据。超时先查询，不再次提交。
+ 
+-### Step W3：提交（--yes）
++### 3. 建立或复用关联开发任务
+ 
+-用户确认后，相同参数加 `--yes`（去掉 `--dry-run`）。真正写入发生在这一步，W2 只是预览。
++只在父任务完成与工时确认后执行。`follow_up=none` 记录有理由的 skipped，子任务不属于本次成功条件；`development` 按确认的配置执行。
+ 
+-```bash
+-python3 skills/task-completion/scripts/submit_workload.py \
+-  --task-no "T…" \
+-  --work-date "yyyy-MM-dd" \
+-  --hours "4" \
+-  --progress "100" \
+-  --description "…" \
+-  --yes
+-```
++创建使用 `$skill_dir/scripts/create_task.py` 并传 `--project-dir "$project_dir"`；参数沿用该脚本 `--help`，真实字段来源及约束见 [references/developer-task.md](references/developer-task.md)。先 `--dry-run`，核对后 `--yes`。Agent 不直接调用 `create_task`。
+ 
+-- exit `0` 且 stdout 中 `ok: true`：进入后续回读。`same_day_preflight` 为 `not_in_task_info` 时，任务详情不含工时行，不能据此认定当日无工时。
+-- exit `2`：参数错误，或任务详情里已有同日工时。后者须告知用户平台会累加，用户确认后再加 `--allow-same-day-sum`。
+-- exit `3`：凭证缺失。
+-- exit `4`：MCP 不可用，或 `get_task_info` 失败。
+-- exit `5`：`WORKLOAD_REJECTED`，不得提交父任务完成。
++创建前再次查询既有任务，优先使用平台幂等能力；没有则比较父设计任务、需求、规范化名称和修改版本。有唯一匹配时复用；有歧义则停止。创建结果未知先查证，不重建。创建后回读关联、处理人、预估工时、版本等必填值。不自动启动开发任务，不删除部分成功任务。
+ 
+-`--description` 必填。`--progress` 只接受 `100`。字段映射见 [references/mcp-workload.md](references/mcp-workload.md)。
++## 最终结果
+ 
+-### Step W4：回读
++返回 `completion_result`，包括 `task_no`、`status`、`failure_code`（适用时）、父任务完成状态及证据、工时 `credited/absent/unknown` 及证据、后续策略、已创建或复用的任务编号、保留方案与附件核对结果、待处理事项和恢复位置。
+ 
+-用脚本 stdout 的 `platform` 作为工时写入证据。`get_task_info` 通常不含工时明细；`same_day_preflight: not_in_task_info` 不得当成「工时已核对」。父任务状态仍用 MCP `get_task_info` 回读。
++- `SUCCESS`：父任务完成、工时已确认，所有本次必需开发任务均回读通过，方案与附件保留。
++- `PARTIAL`：已经有成功的外部操作，其余步骤失败或无法确认；`failure_code` 指明原因。
++- `BLOCKED`：前置条件或必填资讯缺失且未发生写入。
++- `FAILED`：平台操作明确失败且未产生已确认的部分成功。
+ 
+-## 5. 开发任务配置
++`FINISH_REJECTED`、`WORKLOG_UNVERIFIED` 为失败码，不是额外的成功状态。只有 `SUCCESS` 才表示本节点完成。外层、逐步骤与内层结果任一有阻塞或失败，都不得被成功摘要掩盖；“确认 BLOCKED 描述属实”不是检查通过。恢复从未完成步骤继续，不重跑已完成父任务，不重记工时，也不重复建立子任务。
+ 
+-每条开发任务用 `scripts/create_task.py` 创建。平台字段对应：
+-
+-| 输入 | 脚本参数 | 平台字段 |
+-| --- | --- | --- |
+-| 任务名称 | `--task-name` | `task_name` |
+-| 产品编号 | `--product-no` | `product_no` |
+-| 项目编号 | `--project-no` | `project_no`，必填；从父任务 `get_task_list` 的 `project_no` 读取 |
+-| 优先级 | `--priority` | `priority_name`，只能是 `紧急/高/中/低` |
+-| 类型 | `--task-type 2` | `task_type`，开发是数字 `2` |
+-| 处理人 | `--assignee` | `assignee_id`（域账号） |
+-| 前置设计任务 | `--pre-task` | `pre_task_number` |
+-| 需求编号 | `--story-num` | `story_num`；来源为需求时必填 |
+-| 预估工时 | `--estimate-hours` | `estimate_workload`（数字，不是设计实际工时） |
+-| 修改版本 | `--version-no` | `version_no` |
+-| 要求完成时间 | `--estimate-finish` | `estimate_finish_time`，`yyyy-MM-dd HH:mm:ss` |
+-| 需要审核 | `--review --reviewer` | `review_mark=1`，`reviewer_id` |
+-
+-先 `--dry-run` 给用户看，确认后再 `--yes`。缺处理人、优先级、产品编号或任务名则 `BLOCKED`，不得猜。
+-
+-严格匹配模式必须从平台读取真实配置。开关开启时至少一条完整开发任务配置；必填缺失则 `BLOCKED`。
+-
+-创建前查询当前设计任务下已有的关联开发任务。优先使用平台幂等键；没有时用 `parent_task_id + requirement_id + normalized_task_name + modify_version`。
+-
+-平台不支持幂等键时：
+-
+-1. 先查询已有子任务。
+-2. 比对需求、名称、版本和父任务关联。
+-3. 已存在且匹配则复用任务 ID，不重复创建。
+-4. 有歧义时 `BLOCKED`，要求人工确认。
+-
+-## 6. 提交顺序
+-
+-固定三步，前一步没确认成功就不做下一步：
+-
+-1. **完成设计任务。** 类型和方案都通过后，只跑一次 `finish_task.py`（§3）。`--hours` 是当日实际工时。返回 `reason: strict_match` 时三步全部停止，按 §2 结束。不补记工时，不创建开发任务。
+-2. **确认工时。** 回读第 1 步带上的 `real_workload` 是否已入账。已入账就到第 3 步，不再调用 `submit_workload.py`。完成成功但回读没有这笔工时时，才按 §4 补记同一笔，禁止另记一笔。
+-3. **创建开发任务。** 工时确认后，按 §5 用 `create_task.py --dry-run` 再 `--yes` 创建或复用。禁止 Agent 直调 `create_task`。创建后回读子任务。
+-
+-## 7. 设计方案和附件
+-
+-设计方案字段已由前置节点回填，本 Skill 只核验。完成任务若须携带设计方案，使用已核验原值。保留已有附件；不生成 Word。
+-
+-## 8. 失败恢复
+-
+-- 设计方案未回填或主题不符：三步都不做。
+-- `reason: strict_match`：立即结束。不重试，不补记工时，不创建开发任务。
+-- 完成已成功但工时未入账，且补记失败：不创建开发任务。
+-- 开发任务创建失败：父任务完成和已入账工时保留，结果为 `PARTIAL`。
+-- 不自动删除已创建的开发任务。
+-
+-## 9. 最终状态
+-
+-- `SUCCESS`：父任务、工时和必需开发任务全部回读验证通过。
+-- `PARTIAL`：部分操作成功，最终状态未完全确认。
+-- `BLOCKED`：前置条件或必填信息缺失。
+-- `FAILED`：平台操作失败或数据不一致。
+-
+-只有 `SUCCESS` 才能认定本节点完成。
+-
+-## 10. 禁止事项
+-
+-不得虚构工时、人员、版本、任务编号或平台状态；不得重复创建开发任务；不得提前完成父任务；不得修改已批准的设计方案；不得仅凭接口返回成功认定完成。
++若调用方提供 runCode/nodeId，原样保留，用它与真实任务编号共同核对本次操作记录。展开节点 ~1／@2 不能直接拿旧节点成功结果抵销当前未完成项。
+--- baseline/checks/task-completion-checker.md
++++ candidate/checks/task-completion-checker.md
+@@ -1,30 +1,14 @@
+-# task-completion-checker｜任务完成检查
++# 任务完成检查
+ 
+-只读检查器。只验证平台最终数据，不执行写入、修复或再次提交。
++只读核验当前父任务、操作记录与平台真实回读，不调用任何写入工具。
+ 
+-## 检查输入
++1. 类型属于设计任务，已回填方案与当前任务主题一致。串接时前置交付为当前任务的 DELIVERED；不重新要求独立调用提供 APPROVED 或成果哈希。
++2. 父任务真实完成；完成接口未重复提交，方案与附件保留。
++3. 工时证据能识别任务、日期、实际小时与本次操作。接受完成随附或合法补记的入账证据，不限定必须来自补记脚本。请求含工时、code=200、not_in_task_info 均不独立证明入账。
++4. 未知工时没有触发补记；严格匹配拒绝或其他完成拒绝后没有继续写入。
++5. follow_up=none 有明确理由；development 的必需任务已建立或复用，关联、人员、预估工时和版本均一致，无重复。无需检查自动启动。
++6. 部分成功恢复没有重完父任务、重记工时或重建子任务。
+ 
+-当前父任务及需求编号、设计审批记录、设计方案回填检查记录、工时登记结果、开发任务创建结果、完成操作记录和平台最新回读数据。
++PASS：本次全部必需证据完整且一致。FAIL：有明确错误或重复操作。BLOCKED：证据不足。列出任务编号、工时证据、适用子任务编号、差异及恢复步骤；没有证据不得 PASS。
+ 
+-## 检查项目
+-
+-1. 设计评审是否通过，审批版本和成果哈希是否一致。
+-2. 设计方案回填检查是否通过。
+-3. 工作日期、实际工时是否正确保存并关联父任务。写入证据是 `submit_workload.py` stdout 且 `ok: true`。`same_day_preflight: not_in_task_info` 只说明任务详情没有工时行，不能当成工时已核对。
+-4. 是否把开发任务预估工时误作设计实际工时。
+-5. 完成进度是否为100%，工作描述是否正确。
+-6. 严格匹配模式是否按平台真实配置执行。
+-7. 必需开发任务是否创建，处理人、预估工时、版本、完成时间、审核配置是否正确。
+-8. 开发任务是否关联当前父任务和需求。
+-9. 是否存在重复创建。
+-10. 父任务是否真实进入完成状态，设计方案字段是否保持已批准内容。
+-
+-## 结论
+-
+-- `PASS`：所有必需项目均有真实回读证据且一致。
+-- `FAIL`：发现错误、遗漏、重复或关联关系异常。
+-- `BLOCKED`：缺少平台回读数据，无法确认。
+-
+-检查报告必须列出父任务状态、工时记录、开发任务ID清单、证据和差异。
+-
+-严禁调用工时登记、开发任务创建、任务完成、字段修改、删除或撤销能力。
++PASS 表示当前任务的必需业务收尾全部完成，不表示“执行方的阻塞描述真实”。父任务仍进行中、工时未知或必需子任务未确认时，只能 BLOCKED/FAIL。先核对 runCode/nodeId 与任务归属；逐层保留执行结果中的 blockers/failure_code，内层成功不能掩盖外层失败。
+--- baseline/examples/task-completion-input.example.json
++++ candidate/examples/task-completion-input.example.json
+@@ -3,28 +3,26 @@
+   "task_id": "示例平台任务ID-替换为平台值",
+   "requirement_id": "示例需求编号",
+   "product_no": "托管估值6.5实际产品编号",
+-  "package_id": "已审核成果包ID",
+   "design_type": "ARCHITECTURE",
+   "design_version": "平台有效设计版本",
+-  "content_hash": "已审核成果真实哈希",
+-  "review_status": "APPROVED",
+   "writeback_status": "SUCCESS",
+   "target_field": "平台实际设计方案字段",
+-  "manual_check_status": "PASS",
+   "work_date": "2026-11-08",
+-  "actual_hours": 0,
++  "actual_hours": 4,
+   "completion_progress": 100,
+   "work_description": "完成已审核设计方案的回填和检查。",
+-  "strict_matching_mode": true,
++  "strict_matching_mode": false,
+   "developer_tasks": [
+     {
+       "task_name": "按已批准设计成果确定开发任务名称",
+       "assignee": "平台有效处理人ID",
+-      "estimated_hours": 0,
++      "estimated_hours": 8,
+       "modify_version": "平台有效版本",
+       "required_completion_time": "平台要求的时间格式",
+       "require_review": false,
+       "reviewer": null
+     }
+-  ]
++  ],
++  "follow_up": "development",
++  "operation_record": null
+ }
+--- baseline/references/developer-task.md
++++ candidate/references/developer-task.md
+@@ -0,0 +1,20 @@
++# 关联开发任务配置
++
++仅在 `follow_up=development` 时读取。参数以包内 `scripts/create_task.py --help` 为准：
++
++| 参数 | 资料来源与约束 |
++| --- | --- |
++| `--task-name` | 用户确认的开发任务名称 |
++| `--product-no` | 父设计任务产品编号 |
++| `--project-no` | 父任务列表回读的项目编号 |
++| `--priority` | 明确的紧急／高／中／低 |
++| `--task-type 2` | 本 Skill 只建立开发任务 |
++| `--assignee` | 平台真实处理人域账号 |
++| `--pre-task` | 当前父设计任务编号 |
++| `--story-num` | 来源需求编号，需求来源时必填 |
++| `--estimate-hours` | 开发预估工时，不得使用设计实际工时代填 |
++| `--version-no` | 已确认的修改版本 |
++| `--estimate-finish` | 已确认的完成日期时间 |
++| `--review --reviewer` | 要求审核时提供实际审核人员 |
++
++缺少必要资料在完成父任务之前阻断。建立或复用后回读，不自动启动任务。
+--- baseline/references/mcp-workload.md
++++ candidate/references/mcp-workload.md
+@@ -4,7 +4,7 @@
+ 
+ ## 一线入口（脚本）
+ 
+-默认只走 `../scripts/submit_workload.py`，不写徒手 MCP。
++补记只走 `../scripts/submit_workload.py`，前提为已取得可靠未入账证据；完成接口随附工时不使用此脚本。执行顺序以 `../SKILL.md` 为准。
+ 
+ ```bash
+ # 预览
+@@ -56,7 +56,7 @@
+ | ---- | ---- |
+ | 第 1 步，完成设计任务 | `finish_task.py`：`real_workload` 为数字，必填 `tproduct_id`、`task_nums`。这一笔随完成写入工时表 |
+ | 第 2 步，工时已随完成入账 | 只回读，不跑 `submit_workload.py` |
+-| 第 2 步，完成成功但回读没有这笔工时 | `submit_workload.py --dry-run`，确认后 `--yes`，补记同一笔，禁止另记 |
++| 第 2 步，完成成功且可靠查询明确确认未入账、排除延迟 | `submit_workload.py --dry-run`，确认后 `--yes`，补记同一笔，禁止另记 |
+ | 完成接口返回 `reason: strict_match` | 同一任务只调用一次。立即结束为 `FINISH_REJECTED`。不换参数重试，不补记工时，不创建开发任务。本会话内不再为该任务号调用 `finish_task` |
+ 
+ ## 凭证
+--- baseline/references/platform-completion-adapter-contract.md
++++ candidate/references/platform-completion-adapter-contract.md
+@@ -1,67 +1,14 @@
+-# 效能平台任务完成适配器契约
++# 任务完成适配契约
+ 
+-本文映射 **dev-hub MCP** 真实工具（目录：https://dev.hundsun.com/chat/catalog ）。逻辑能力不得臆造未列出的工具名。
++执行顺序和恢复条件唯一以 `../SKILL.md` 为准，本文件只列能力要求。
+ 
+-## 必需能力（MCP 映射）
++| 能力 | 现有适配 |
++| --- | --- |
++| 任务查询 | `get_task_info`、`get_task_list`，依真实工具可用性 |
++| 完成设计任务 | `scripts/finish_task.py`；只提交一次；不传 suggestion |
++| 补记工时 | `scripts/submit_workload.py`；只有已证明未入账时适用 |
++| 建立开发任务 | `scripts/create_task.py`；先查重，后预览与提交 |
++| 严格匹配配置查询 | 需真实配置来源；尚未绑定确定工具，不可臆造 |
++| 工时入账查询 | 需能识别任务、日期及本次工时的真实记录；任务详情缺行不能替代 |
+ 
+-| 逻辑能力 | dev-hub 工具 | 备注 |
+-| -------- | ------------ | ---- |
+-| 查询设计任务和状态 | `get_task_info`、`get_task_list` | |
+-| 设计审批与回填证据 | `get_review_list` 等 | 按任务/需求编号查询 |
+-| 创建关联开发任务 | 脚本 `scripts/create_task.py`（内部调 `create_task`） | 开发类型 `task_type=2`；前置任务用 `pre_task_number` |
+-| **登记实际工时** | 脚本 `scripts/submit_workload.py`（内部调 `submit_task_workload`） | Agent 禁止直调该工具 |
+-| 非开发非测试类任务完成 | 脚本 `scripts/finish_task.py`（内部调 `finish_task`） | 仅当设计方案已回填且与任务主题一致；`real_workload` 为数字；不传 `suggestion` |
+-| 开发类任务完成 | `finish_develop_task` | 非本 Skill 默认路径 |
+-| 回读 | `get_task_info` | 工时明细视平台字段而定 |
+-
+-## 原子提交判断
+-
+-若平台正式接口与 UI「确定完成该任务吗？」为单次事务，优先一次提交工时、完成信息及开发任务配置。须联调确认，不能仅凭同一弹窗推断。
+-
+-若为多接口，顺序为：`finish_task.py` 完成设计任务（`real_workload` 随完成入账）→ 回读确认这笔工时，未入账才 `submit_workload.py --yes` 补记同一笔 → `create_task.py` 创建或复用开发任务 → 全量回读。前一步未成功不做下一步。
+-
+-## 逻辑数据示例
+-
+-```json
+-{
+-  "parent_task": {
+-    "task_id": "平台真实任务ID",
+-    "task_no": "平台真实任务编号",
+-    "requirement_id": "真实需求编号"
+-  },
+-  "worklog": {
+-    "work_date": "YYYY-MM-DD",
+-    "actual_hours": 0,
+-    "completion_progress": 100,
+-    "description": "实际工作描述"
+-  },
+-  "mcp_workload_row": {
+-    "work_date": "YYYY-MM-DD",
+-    "task_number": "与 task_no 相同",
+-    "real_workload": "字符串小时数",
+-    "finish_percentage": "100",
+-    "description": "与 work_description 相同"
+-  },
+-  "developer_tasks": [
+-    {
+-      "task_name": "开发任务名称",
+-      "assignee": "平台真实人员ID",
+-      "estimated_hours": 0,
+-      "modify_version": "有效版本",
+-      "required_completion_time": "平台要求格式",
+-      "require_review": false,
+-      "reviewer": null
+-    }
+-  ],
+-  "design_solution": {
+-    "preserve_existing_value": true,
+-    "approved_content_hash": "审核版本哈希"
+-  }
+-}
+-```
+-
+-`mcp_workload_row` 即 `submit_task_workload` 中单条 `workload_list` 元素。
+-
+-## 安全和恢复
+-
+-使用平台授权身份；密钥仅来自环境变量。所有写操作记录操作人、任务、时间、工作流实例和结果。超时先回读再决定是否重试。不得自动删除已创建的开发任务。
++工时查询能力缺失时返回 `WORKLOG_UNVERIFIED`，不能仅凭请求参数或完成接口成功补记或宣称入账。平台不支持严格匹配下接口完成时，保留原文，停止写入。多个接口不视为原子事务。

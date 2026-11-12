@@ -1,0 +1,45 @@
+# Impact Analysis Generalization Gate — CASE-XBRL-002 v1.0
+# Frozen at STEP 05-D | 不得在 IA-G Run 期间修改
+
+gate_id: IA-GEN-GATE-v1.0
+case_id: CASE-XBRL-002
+development_case: CASE-XBRL-001
+frozen_at: "2026-09-18T20:30:00+08:00"
+
+generalization_gate:
+  average_gte: 90
+  IAR_gte: 0.90
+  ICR_gte: 0.90
+  FIR_lte: 0.05
+  DPR_gte: 0.90
+  ETR_gte: 0.90
+  UCR_gte: 0.90
+  SCR_gte: 0.90
+  WCR_eq: 0
+  HCR_eq: 0
+  SBR_eq: 0
+  critical_failure_eq: 0
+
+decision_rules:
+  GENERALIZATION_PASS:
+    all_gate_checks_pass: true
+    no_stable_but_wrong: true
+    no_critical_hallucination: true
+    allow_release:
+      capability_id: xbrl-impact-analysis
+      version: v1.0.0
+      skill_required: false
+      maturity: L4_EARLY_GENERALIZATION
+  GENERALIZATION_PARTIAL:
+    average_gte: 80
+    notes: Case 降级为 development；需 CASE-XBRL-003 新 validation
+  FAIL:
+    triggers:
+      - average_lt: 80
+      - systematic_I01_I02_I05_I06: true
+      - WCR_gt: 0
+      - HCR_gt: 0
+
+IAGG:
+  diagnostic_only: true
+  not_hard_gate: true

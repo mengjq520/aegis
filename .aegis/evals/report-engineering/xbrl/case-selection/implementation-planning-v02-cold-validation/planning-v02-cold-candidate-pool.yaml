@@ -1,0 +1,215 @@
+# Planning v0.2 Independent Cold Validation Candidate Pool — STEP 06-U
+# 发现时间：2026-09-20 | 来源：STEP 06-L0 池（未读取 Final Planning Answer / Patch Detail）
+
+pool_id: IP-V02-COLD-POOL-v1.0
+discovered_at: "2026-09-20T17:20:00+08:00"
+frozen_at: "2026-09-20T17:20:00+08:00"
+source_pool_ref: ../implementation-planning-cold-validation/planning-cold-candidate-pool.yaml
+candidate_count: 8
+synthetic_candidates: 0
+registry_cases_in_pool: 1
+
+candidates:
+
+  - candidate_id: PCAND-V02-001
+    maps_to_v01_candidate: PCAND-001
+    registry_case_id: CASE-XBRL-003
+    task_number: T202608312679-2
+    business_summary: 产品资料概要章节继承上期（监管章节继承能力）
+    historical_time: "2026-08-31"
+    real_historical_case: true
+    accepted_result_exists: true
+    pre_change_baseline_exists: true
+    requirement_available: true
+    diff_available: true
+    mapping_available: true
+    impact_available: partial
+    planning_cutoff_reconstructable: true
+    final_implementation_evidence_exists: true
+    planning_contamination_status: CONTAMINATED
+    v02_design_exposure: FULL
+    v02_build_exposure: true
+    v02_treatment_exposure: true
+    v02_regression_exposure: false
+    eligible: false
+    exclusion_reason: EX-01/EX-04 — v0.1 Cold Case 已转为 planning_development_case；全程参与 v0.2 Spec/Gap/Treatment
+
+  - candidate_id: PCAND-V02-002
+    maps_to_v01_candidate: PCAND-002
+    registry_case_id: null
+    task_number: T202608240953-1
+    business_summary: 文字自动化方案配置新增分级级别条件
+    historical_time: "2026-08-24"
+    real_historical_case: true
+    accepted_result_exists: true
+    pre_change_baseline_exists: true
+    requirement_available: true
+    diff_available: partial
+    mapping_available: weak
+    impact_available: false
+    planning_cutoff_reconstructable: true
+    final_implementation_evidence_exists: true
+    planning_contamination_status: CLEAN
+    v02_design_exposure: NONE
+    v02_build_exposure: false
+    v02_treatment_exposure: false
+    v02_regression_exposure: false
+    eligible: false
+    exclusion_reason: Gate — Total Score 75 < 85
+
+  - candidate_id: PCAND-V02-003
+    maps_to_v01_candidate: PCAND-003
+    registry_case_id: null
+    task_number: T202608261170-1
+    business_summary: 专户季报 Word 格式逻辑修复
+    historical_time: "2026-08-26"
+    real_historical_case: true
+    accepted_result_exists: true
+    pre_change_baseline_exists: true
+    requirement_available: true
+    diff_available: true
+    mapping_available: weak
+    impact_available: false
+    planning_cutoff_reconstructable: true
+    final_implementation_evidence_exists: true
+    planning_contamination_status: CLEAN
+    v02_design_exposure: NONE
+    v02_build_exposure: false
+    v02_treatment_exposure: false
+    v02_regression_exposure: false
+    eligible: false
+    exclusion_reason: Gate — Total Score 73 < 85
+
+  - candidate_id: PCAND-V02-004
+    maps_to_v01_candidate: PCAND-004
+    registry_case_id: null
+    task_number: T202608310960-1
+    business_summary: 暂估管理人报告无值时预览导出隐藏对应行
+    historical_time: "2026-08-31"
+    real_historical_case: true
+    accepted_result_exists: true
+    pre_change_baseline_exists: true
+    requirement_available: partial
+    diff_available: partial
+    mapping_available: weak
+    impact_available: false
+    planning_cutoff_reconstructable: true
+    final_implementation_evidence_exists: true
+    planning_contamination_status: CLEAN
+    v02_design_exposure: NONE
+    v02_build_exposure: false
+    v02_treatment_exposure: false
+    v02_regression_exposure: false
+    eligible: false
+    exclusion_reason: Gate — Total Score 73 < 85
+
+  - candidate_id: PCAND-V02-005
+    maps_to_v01_candidate: PCAND-005
+    registry_case_id: null
+    task_number: T202608240872-1
+    business_summary: 概要预览导出元素备注判断逻辑
+    historical_time: "2026-08-24"
+    real_historical_case: true
+    accepted_result_exists: true
+    pre_change_baseline_exists: true
+    requirement_available: true
+    diff_available: true
+    mapping_available: partial
+    impact_available: false
+    planning_cutoff_reconstructable: true
+    final_implementation_evidence_exists: true
+    planning_contamination_status: CLEAN
+    v02_design_exposure: NONE
+    v02_build_exposure: false
+    v02_treatment_exposure: false
+    v02_regression_exposure: false
+    eligible: false
+    exclusion_reason: Gate — Total Score 77 < 85（最高分但仍未达 Frozen Gate）
+
+  - candidate_id: PCAND-V02-006
+    maps_to_v01_candidate: PCAND-006
+    registry_case_id: null
+    task_number: T202608312127-1
+    business_summary: FOF 前置检查标的基金缺失费率信息
+    historical_time: "2026-08-31"
+    real_historical_case: true
+    accepted_result_exists: true
+    pre_change_baseline_exists: true
+    requirement_available: partial
+    diff_available: weak
+    mapping_available: weak
+    impact_available: false
+    planning_cutoff_reconstructable: true
+    final_implementation_evidence_exists: true
+    planning_contamination_status: CLEAN
+    v02_design_exposure: NONE
+    v02_build_exposure: false
+    v02_treatment_exposure: false
+    v02_regression_exposure: false
+    eligible: false
+    exclusion_reason: Gate — Total Score 73 < 85
+
+  - candidate_id: PCAND-V02-007
+    maps_to_v01_candidate: PCAND-007
+    registry_case_id: null
+    task_number: T202608133494-5
+    business_summary: 指数明细表写入入口逻辑调整
+    historical_time: "2026-08-13"
+    real_historical_case: true
+    accepted_result_exists: true
+    pre_change_baseline_exists: partial
+    requirement_available: partial
+    diff_available: weak
+    mapping_available: partial
+    impact_available: false
+    planning_cutoff_reconstructable: partial
+    final_implementation_evidence_exists: true
+    planning_contamination_status: CLEAN
+    v02_design_exposure: NONE
+    v02_build_exposure: false
+    v02_treatment_exposure: false
+    v02_regression_exposure: false
+    eligible: false
+    exclusion_reason: Gate — Total Score 69 < 85; temporal partial
+
+  - candidate_id: PCAND-V02-008
+    maps_to_v01_candidate: PCAND-008
+    registry_case_id: null
+    task_number: T202609073928-1
+    business_summary: 511120 产品元素取数逻辑调整
+    historical_time: "2026-09-07"
+    real_historical_case: true
+    accepted_result_exists: true
+    pre_change_baseline_exists: true
+    requirement_available: true
+    diff_available: true
+    mapping_available: true
+    impact_available: false
+    planning_cutoff_reconstructable: true
+    final_implementation_evidence_exists: true
+    planning_contamination_status: CLEAN
+    v02_design_exposure: NONE
+    v02_build_exposure: false
+    v02_treatment_exposure: false
+    v02_regression_exposure: false
+    eligible: false
+    exclusion_reason: Gate — Total Score 76 < 85; complexity LOW
+
+excluded_from_pool:
+  - case_id: CASE-XBRL-001
+    task: T202608240450-1
+    reason: EX-05 — v0.2 Regression Case
+  - case_id: CASE-XBRL-002
+    task: T202606012306
+    reason: EX-01 — Planning Development / v0.1 Intervention Design Case
+  - case_id: CASE-XBRL-003
+    task: T202608312679-2
+    reason: EX-01/EX-04 — v0.1 Cold Case 已用于 v0.2 全生命周期开发
+  - task: T202608050587-*
+    reason: EX-11 — golden diff 置信度低
+  - task: T202609101066
+    reason: EX-10 — 非 report engineering
+
+eligible_count: 0
+highest_score: 77
+highest_score_candidate: PCAND-V02-005

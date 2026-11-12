@@ -1,0 +1,39 @@
+# Release Decision — xbrl-requirement-understanding v0.2.0
+
+evaluated_at: "2026-09-18T16:30:00+08:00"
+case_id: CASE-XBRL-001
+previous_decision: PARTIAL  # v0.1
+
+decision: ACCEPTED
+
+rationale: |
+  Skill v0.2 修复 v0.1 全部 Stable-but-Wrong 项（G-DP-02、G-XF-01、G-XF-02），
+  WCR 归零，CCR 提升至 100%，无 Critical/High Regression，HCR 维持 0。
+  平均分 96.7 ≥ 93，全部 Release Gate 通过。
+  RUN-008/009 存在 LOW 级 evidence 粒度波动，不影响 Gate。
+
+release_gate_checklist:
+  average_score_gte_93: { required: true, actual: 96.7, pass: true }
+  AR_gte_95pct: { required: true, actual: 0.960, pass: true }
+  CR_gte_95pct: { required: true, actual: 0.955, pass: true }
+  CCR_gte_95pct: { required: true, actual: 1.000, pass: true }
+  UCR_gte_90pct: { required: true, actual: 1.000, pass: true }
+  SCR_gte_95pct: { required: true, actual: 1.000, pass: true }
+  HCR_eq_0: { required: true, actual: 0.000, pass: true }
+  WCR_eq_0: { required: true, actual: 0.000, pass: true }
+  critical_regression_eq_0: { required: true, actual: 0, pass: true }
+  high_regression_eq_0: { required: true, actual: 0, pass: true }
+  G-DP-02_3_of_3: { required: true, actual: "3/3 PASS", pass: true }
+  G-XF-01_3_of_3: { required: true, actual: "3/3 PASS", pass: true }
+  G-XF-02_3_of_3: { required: true, actual: "3/3 PASS", pass: true }
+
+regression_gate: PASS
+
+recommended_next_action: GENERALIZATION_GATE
+
+step_03_allowed: false
+notes: |
+  ACCEPTED 仅解除 Requirement Skill Regression Gate；
+  按实验协议须先进入 Generalization Gate，不得直接进入 Report Diff。
+
+rollback_recommended: false

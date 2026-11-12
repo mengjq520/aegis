@@ -1,0 +1,39 @@
+# v0.2 Regression Failure Analysis — CASE-XBRL-001 STEP 06-T
+
+analysis_id: IP-V02-REGRESSION-FAILURE-ANALYSIS-v1
+evaluated_at: "2026-09-20T17:15:00+08:00"
+case_id: CASE-XBRL-001
+
+failures: []
+
+taxonomy_summary:
+  P01: 0
+  P02: 0
+  P03: 0
+  P04: 0
+  P05: 0
+  P06: 0
+  P07: 0
+  P08: 0
+  P09: 0
+  P10: 0
+  P11: 0
+  P12: 0
+  P13: 0
+  P14: 0
+  P15: 0
+  P16: 0
+  P17: 0
+  P18: 0
+
+critical_failures: []
+high_failures: []
+medium_failures: []
+low_failures: []
+
+root_cause_tags: []
+
+conclusion: |
+  零 Failure。v0.2 在 CASE-XBRL-001 未引入 P01-P18 任何分类错误。
+  无 Modification Suppression、Unknown Inflation、VERIFY_ONLY Inflation、
+  Ordering Suppression 或 Stage Boundary Violation。

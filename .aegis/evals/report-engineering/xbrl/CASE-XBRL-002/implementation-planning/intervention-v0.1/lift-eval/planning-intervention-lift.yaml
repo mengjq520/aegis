@@ -1,0 +1,107 @@
+# Planning Intervention Lift — CASE-XBRL-002 STEP 06-I
+
+lift_id: IP-INTERVENTION-LIFT-v1
+case_id: CASE-XBRL-002
+intervention_version: 0.1.0
+evaluated_at: "2026-09-20T11:28:00+08:00"
+
+control_average: 95.0
+treatment_average: 100.0
+score_lift: 5.0
+
+metrics:
+  IPAR:
+    control: 0.929
+    treatment: 1.000
+    delta: 0.071
+  IPCR:
+    control: 0.909
+    treatment: 1.000
+    delta: 0.091
+  FAR:
+    control: 0.022
+    treatment: 0.000
+    delta: -0.022
+    note: lower is better
+  OAR:
+    control: 0.974
+    treatment: 1.000
+    delta: 0.026
+  VCR:
+    control: 0.976
+    treatment: 1.000
+    delta: 0.024
+  RCR:
+    control: 0.854
+    treatment: 1.000
+    delta: 0.146
+  ETR:
+    control: 1.000
+    treatment: 1.000
+    delta: 0.000
+  UCR:
+    control: 0.917
+    treatment: 1.000
+    delta: 0.083
+  SCR:
+    control: 0.667
+    treatment: 1.000
+    delta: 0.333
+  WCR:
+    control: 0.000
+    treatment: 0.000
+    delta: 0.000
+  HCR:
+    control: 0.000
+    treatment: 0.000
+    delta: 0.000
+  SBR:
+    control: 0.000
+    treatment: 0.000
+    delta: 0.000
+
+target_failure_delta:
+  P03_possibly_impacted_calibration:
+    control: 7
+    treatment: 0
+    delta: -7
+  P12_unknown_forced_to_plan:
+    control: 1
+    treatment: 0
+    delta: -1
+  SCR_unstable_units:
+    control: 7
+    treatment: 0
+    delta: -7
+
+new_failure_count: 0
+regression_count: 0
+critical_regression_count: 0
+high_regression_count: 0
+
+action_count_diagnostics:
+  modify_count_control_avg: 3.0
+  modify_count_treatment_avg: 5.0
+  modify_delta: 2.0
+  verify_only_count_control_avg: 8.0
+  verify_only_count_treatment_avg: 6.0
+  verify_only_delta: -2.0
+  unknown_count_control_avg: 5.67
+  unknown_count_treatment_avg: 6.0
+  unknown_delta: 0.33
+
+over_correction_flags:
+  unknown_inflation_detected: false
+  verify_only_inflation_detected: false
+  modification_suppression_detected: false
+  ordering_suppression_detected: false
+  verification_inflation_detected: false
+  rollback_risk_inflation_detected: false
+
+correct_preservation_diagnostic:
+  CPR: 1.000
+  formula: control_correct_items_still_correct_in_treatment / control_correct_items
+  control_correct_items: 14
+  preserved_in_treatment: 14
+  frozen_metric: false
+  note: diagnostic_only — STEP 06-H 前未冻结 CPR Gate

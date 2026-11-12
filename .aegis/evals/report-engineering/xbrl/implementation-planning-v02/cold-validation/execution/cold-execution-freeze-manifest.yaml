@@ -1,0 +1,35 @@
+# Cold Execution Freeze Manifest — CASE-XBRL-009 v0.2 — STEP 06-X
+
+manifest_id: IP-V02-COLD-EXECUTION-FREEZE-v1
+executed_at: "2026-09-21T09:30:00+08:00"
+
+case_id: CASE-XBRL-009
+intervention_version: 0.2.0
+role: independent_cold_validation
+
+runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+input_hash: f83fa17beb80e33851117dd7c4a6794e906e9786a2c54a8f4864e923311e0567
+golden_hash: 8e441c603047ea143a4719f20f4ee98b43a3f73681c7bbecf7a9e2bb1c3f8e74
+assertion_hash: 019a62a0cba44a246ce3982b13bff8717faadab4955ad5eb2919cbbb3609526c
+metric_hash: fb9049acde2466818c10101757171f03e3637f6555b8732e08a2782d3ab5fd27
+gate_hash: 0e2d258dbc63593d55b36d1b9753424228145f922090692e6ea91905b3301b44
+
+run_ids:
+  - IP-V02-COLD-001
+  - IP-V02-COLD-002
+  - IP-V02-COLD-003
+
+run_output_hashes:
+  IP-V02-COLD-001: fb2de95ea719fd6c8035cb4017c4ec8af68e7cc2f57c6ba934668725f6b91191
+  IP-V02-COLD-002: f9a7f4d07055d00e8f14d1177a8372f694f68a728a286b2904f30c72c0bc6f1c
+  IP-V02-COLD-003: d7f287625857a9f958fd10c5155319662ea5bba188d183f0432244879aa27778
+
+execution_complete: true
+final_decision: COLD_PASS
+average_score: 99
+
+v02_modified_during_run: false
+golden_modified_during_run: false
+assertion_modified_during_run: false
+
+next: RUN_IMPLEMENTATION_PLANNING_INTERVENTION_V02_COLD_VALIDATION_FINAL_EVALUATOR

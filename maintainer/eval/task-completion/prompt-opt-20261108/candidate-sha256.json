@@ -1,0 +1,11 @@
+{
+  "SKILL.md": "5679c8a9bd2f248b7b3e884723969d67adacbf03242f81b51d60bb19de56a771",
+  "checks/task-completion-checker.md": "c33500d4114014b65eeead582729f7467815952f60e9bc5d9a9267cc42610419",
+  "examples/task-completion-input.example.json": "bf0a5d7dc11fab8f123258ee0c4aefd98ef0487aad0b451ce55e0deafad2ca63",
+  "references/developer-task.md": "d259e313fe70c8f2912527d3155a610a8f3264ce06e25bc37ff24bf55e39b12b",
+  "references/mcp-workload.md": "732f7401b89ca9b9687fcd7d312fc4d2adc6325f865dc69057cbb3c47ad10d2e",
+  "references/platform-completion-adapter-contract.md": "02878b88c3a4e03972be4c8e40ab7fae51d04a9a5342e300a96e5ca275cad061",
+  "scripts/create_task.py": "7bee6a51772cd96ae1ef34d2d8ae83da1ee7ff6131d2742850d4c6e85b117b03",
+  "scripts/finish_task.py": "85b921fb11354568dbb880f530c7dc1b2c52845714be8a023bb7a3425304efe1",
+  "scripts/submit_workload.py": "2f5d653cacdff515723f8e494433bde193908c87c50cc9fe49f36f6e8f554f93"
+}

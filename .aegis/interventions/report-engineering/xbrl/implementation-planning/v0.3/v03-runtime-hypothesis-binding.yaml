@@ -1,0 +1,69 @@
+# v0.3 Runtime Hypothesis Binding — STEP 07-F
+
+binding_id: IP-V03-RUNTIME-HYPOTHESIS-BINDING-v1
+created_at: "2026-09-21T12:00:00+08:00"
+
+bindings:
+
+  - runtime_change_id: RC-V03-004
+    hypothesis_id: H-V03-PRIMARY-01
+    expected_behavior_change: IP-R01 integrates IP-R06; branch consistency uses evidence signals
+    primary_metric: SBR
+    secondary_metrics: [P04, P12, UCR, SCR]
+    expected_failure_change: P04 suppression → 0; P12 excessive certainty → 0
+    non_regression_metrics: [CASE-001 score delta]
+    falsification_condition: SBR > 0 OR P04 > 0 OR P12 > 0 on CASE-003 treatment
+
+  - runtime_change_id: RC-V03-005
+    hypothesis_id: H-V03-PRIMARY-01
+    expected_behavior_change: UNKNOWN stop does not suppress IP-R06-supported MODIFY
+    primary_metric: P04
+    secondary_metrics: [UCR]
+    expected_failure_change: modification suppression eliminated
+    non_regression_metrics: [FAR on CASE-001]
+    falsification_condition: P04 > 0 with three-source modify support
+
+  - runtime_change_id: RC-V03-006
+    hypothesis_id: H-V03-PRIMARY-01
+    expected_behavior_change: Three-source boundary resolution stabilizes possibly_impacted actions
+    primary_metric: SBR
+    secondary_metrics: [P04, P12, SCR]
+    expected_failure_change: stable-wrong eliminated
+    non_regression_metrics: [IPAR on CASE-001]
+    falsification_condition: same input produces wrong action consistently
+
+  - runtime_change_id: RC-V03-007
+    hypothesis_id: H-V03-PRIMARY-01
+    expected_behavior_change: Optional boundary review traceability in self_check
+    primary_metric: ETR
+    secondary_metrics: []
+    expected_failure_change: none required
+    non_regression_metrics: [schema compliance]
+    falsification_condition: boundary_review contains non-upstream refs
+
+  - runtime_change_id: RC-V03-001
+    hypothesis_id: H-V03-PRIMARY-01
+    expected_behavior_change: preserved — no regression on mapper sweep
+    primary_metric: IPAR
+    secondary_metrics: [VCR]
+    non_regression_metrics: [CASE-001 regression]
+    falsification_condition: mapper sweep missing on CASE-001
+
+  - runtime_change_id: RC-V03-002
+    hypothesis_id: H-V03-PRIMARY-01
+    expected_behavior_change: preserved — verification decomposition intact
+    primary_metric: VCR
+    non_regression_metrics: [CASE-001]
+    falsification_condition: grade pairing CU missing where v0.2 produced it
+
+  - runtime_change_id: RC-V03-003
+    hypothesis_id: H-V03-PRIMARY-01
+    expected_behavior_change: preserved — not_impacted NO_CHANGE gate intact
+    primary_metric: FAR
+    non_regression_metrics: [CASE-001]
+    falsification_condition: VERIFY inflation on not_impacted increases vs v0.2 on CASE-001
+
+summary:
+  bindings_count: 7
+  hypothesis_binding_coverage: "100%"
+  changes_without_hypothesis: 0

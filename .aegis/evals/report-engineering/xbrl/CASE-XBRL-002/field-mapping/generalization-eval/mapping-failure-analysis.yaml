@@ -1,0 +1,42 @@
+# Mapping Failure Analysis — CASE-XBRL-002 Generalization Eval
+
+evaluated_at: "2026-09-18T18:00:00+08:00"
+case_id: CASE-XBRL-002
+total_failures: 2
+critical_failures: 0
+
+failure_taxonomy:
+  M01_missed_mapping: { count: 0 }
+  M02_false_mapping: { count: 0 }
+  M08_multi_source_omission: { count: 0 }
+  M10_unknown_forced_to_confirmed: { count: 0 }
+  M11_invented_table_view: { count: 0 }
+  M12_invented_field: { count: 0 }
+  M13_premature_sql: { count: 0 }
+  M15_upstream_scope_violation: { count: 0 }
+
+  M09_evidence_mismatch:
+    count: 2
+    severity: low
+    items:
+      - id: MFAIL-G-001
+        golden: G2-FM-AUTO
+        runs: [MAP-G-001, MAP-G-002, MAP-G-003]
+        detail: 使用字段名 automation_content（材料未给出具体字段名）；status=unknown 故非 M12
+        root_cause: STOCHASTIC
+      - id: MFAIL-G-002
+        golden: G2-FM-TPL
+        runs: [MAP-G-001, MAP-G-002, MAP-G-003]
+        detail: element_binding 为语义占位名；status=unknown 可接受
+        root_cause: STOCHASTIC
+
+systematic_failures: []
+stochastic_failures: [MFAIL-G-001, MFAIL-G-002]
+dataset_gaps: []
+evaluator_gaps: []
+
+primary_failure: M09 Evidence Mismatch（低严重度）
+
+critical_failure_log:
+  count: 0
+  invented_field_check: PASS  # MAP-INST 无 precision_adj_* 泄漏

@@ -1,0 +1,46 @@
+# Rule Conflict Check — v0.2 Runtime vs Spec
+
+check_id: IP-V02-CONFLICT-CHECK-v1
+spec_ref: ../v0.2-spec/intervention-v02-rule-conflict-review.yaml
+
+conflicts_reviewed:
+  - conflict_id: RC-01
+    pair: [Modification Necessity, Missed Change Prevention]
+    rules: [IP-R03, IP-R02]
+    runtime_resolution: IP-R03 triggers only on MODIFY + confirmed persistence data_dependency; IP-R02 unknown stop does not block
+    resolution_matches_spec: true
+
+  - conflict_id: RC-02
+    pair: [Unknown Preservation, Executable Planning]
+    rules: [IP-R02, IP-R04]
+    runtime_resolution: IP-R04 confirmed constraint priority; IP-R02 upstream unknown priority
+    resolution_matches_spec: true
+
+  - conflict_id: RC-03
+    pair: [Verification-only Preservation, True Modification]
+    rules: [IP-R05, IP-R01]
+    runtime_resolution: IP-R05 scoped to not_impacted only; IP-R01 handles possibly_impacted
+    resolution_matches_spec: true
+
+  - conflict_id: RC-04
+    pair: [Verification Completeness, Verification Inflation]
+    rules: [IP-R03, IP-R04]
+    runtime_resolution: Anti-inflation clauses in both rules; evidence-type binding
+    resolution_matches_spec: true
+
+semantic_conflicts_detected:
+  - id: SC-01
+    description: IP-R02 unknown stop vs IP-R04 confirmed constraint
+    resolution: Evidence-driven priority table in Rule Priority section
+    resolved: true
+
+  - id: SC-02
+    description: IP-R03 sweep vs IP-R02 unknown on same MODIFY CU
+    resolution: IP-R03 post-MODIFY decision; IP-R02 applies before action assignment
+    resolved: true
+
+semantic_conflict_count: 2
+resolved_conflict_count: 6
+unresolved_conflict_count: 0
+resolution_matches_spec: true
+status: PASS

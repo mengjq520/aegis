@@ -1,0 +1,43 @@
+# Golden Revision Policy — CASE-XBRL-002 Implementation Planning Generalization v1.0
+# Frozen at STEP 06-D
+
+policy_id: IP-GEN-GOLDEN-REVISION-v1.0
+case_id: CASE-XBRL-002
+golden_version: v1.0
+frozen_at: "2026-09-18T23:45:00+08:00"
+stage: STEP-06-D-implementation-planning-generalization-prep
+
+rule: |
+  IP-G-001/002/003 开始后，不得为了迎合 Runner 输出修改 Golden。
+  只允许客观错误触发版本化修订。
+
+allowed_revision_triggers:
+  - id: OBJECTIVE_GOLDEN_ERROR
+    description: Golden 与 accepted upstream（requirement/diff/mapping/impact）客观矛盾
+    requires: upstream_evidence_citation
+  - id: TEMPORAL_VISIBILITY_ERROR
+    description: planner_visible 标记与 Planning Cutoff 可见性不一致
+    requires: cutoff_evidence_review
+  - id: EVIDENCE_ERROR
+    description: evidence_refs 指向不存在或错误 anchor
+    requires: artifact_verification
+
+forbidden_revision_triggers:
+  - runner_score_low
+  - single_run_disagreement
+  - post_hoc_metric_pressure
+  - accommodating_false_action
+  - eliminating_unknown_to_match_patch
+
+revision_process:
+  - increment golden_version (v1.0 → v1.1)
+  - document trigger + evidence in revision_log
+  - recompute golden_hash + freeze-manifest
+  - invalidate_in_progress_runs: true
+  - require_fresh_ip_g_runs: true
+
+mid_run_modification: FORBIDDEN
+
+evaluator_alignment: |
+  Evaluator 必须使用 freeze-manifest 记录的 golden_hash；
+  Run 期间 golden 变更 → EXPERIMENT_INVALID。

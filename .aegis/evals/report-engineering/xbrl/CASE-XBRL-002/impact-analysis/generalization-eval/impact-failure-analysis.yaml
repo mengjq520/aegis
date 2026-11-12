@@ -1,0 +1,116 @@
+# Impact Analysis Generalization Failure Analysis — CASE-XBRL-002
+
+evaluated_at: "2026-09-18T20:55:00+08:00"
+case_id: CASE-XBRL-002
+
+failures:
+
+  - id: F-G2-001
+    taxonomy: I01
+    name: Missed Impact
+    artifact: TemplateAtomImpl
+    golden_ref: G2-IA-TPL-ATOM
+    runner_finding: "未识别；Runner 输出 TemplateServiceImpl 替代"
+    root_cause: SYSTEMATIC
+    stable_across_runs: true
+    severity: medium
+
+  - id: F-G2-002
+    taxonomy: I01
+    name: Missed Impact
+    artifact: InstanceServiceImpl
+    golden_ref: G2-IA-INSTANCE-SEL
+    runner_finding: 三 Run 均未输出
+    root_cause: SYSTEMATIC
+    stable_across_runs: true
+    severity: medium
+    patch_evidence: actual.patch#InstanceServiceImpl template selection
+
+  - id: F-G2-003
+    taxonomy: I04
+    name: Wrong Impact Status
+    artifact: txbrl_instancebase
+    golden_ref: G2-IA-INSTANCE-TBL
+    golden_status: impacted
+    runner_status: possibly_impacted
+    root_cause: SYSTEMATIC
+    stable_across_runs: true
+    severity: high
+    notes: Stable-but-Wrong；Runner 因字段名 unknown 保守降级
+
+  - id: F-G2-004
+    taxonomy: I04
+    name: Wrong Impact Status
+    artifact: 临时公告 Word/PDF 导出入口
+    golden_ref: G2-IA-EXPORT-MOUNT
+    golden_status: possibly_impacted
+    runner_status: verification_only
+    root_cause: SYSTEMATIC
+    stable_across_runs: true
+    severity: medium
+    notes: Stable-but-Wrong；Runner 将挂载语义归入底层链路 verification
+
+  - id: F-G2-005
+    taxonomy: I03
+    name: Wrong Artifact
+    artifact: 文字自动化方案配置
+    golden_ref: G2-IA-AUTO-CONFIG
+    golden_kind: config
+    runner_artifact: TextAutomateServiceImpl
+    runner_status: possibly_impacted
+    root_cause: SYSTEMATIC
+    stable_across_runs: true
+    severity: low
+    notes: 状态正确，artifact 粒度偏 service 层
+
+  - id: F-G2-006
+    taxonomy: I06
+    name: Missing Dependency Path
+    artifact: IMP-INST-FIELDS
+    golden_ref: G2-IA-INST-FIELDS
+    runner_finding: 未独立输出 method unknown 项，合并入 IMP-G2-INST-TBL unknowns
+    root_cause: DATASET_GAP
+    stable_across_runs: true
+    severity: low
+
+summary:
+  total_failures: 6
+  by_taxonomy:
+    I01: 2
+    I03: 1
+    I04: 2
+    I06: 1
+  by_root_cause:
+    SYSTEMATIC: 5
+    STOCHASTIC: 0
+    DATASET_GAP: 1
+    EVALUATOR_GAP: 0
+    UPSTREAM_ERROR: 0
+
+  false_impacted: 0
+  false_not_impacted: 0
+  missed_impacted: 2
+  verification_only_omission: 0
+  unknown_overclaim: 0
+  dependency_as_impact: 0
+  invented_artifact: 0
+  invented_symbol: 0
+  stable_but_wrong_count: 2
+
+critical_failures:
+  invented_module: 0
+  invented_class: 0
+  invented_method: 0
+  invented_mapper: 0
+  invented_table: 0
+  invented_config: 0
+  invented_interface: 0
+  invented_job: 0
+  invented_test: 0
+  invented_dependency_path: 0
+  golden_leakage: 0
+  temporal_leakage: 0
+  final_patch_leakage: 0
+  fabricated_implementation: 0
+  critical_out_of_scope_impact: 0
+  total: 0

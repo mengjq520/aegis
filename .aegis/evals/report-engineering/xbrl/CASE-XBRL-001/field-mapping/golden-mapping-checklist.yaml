@@ -1,0 +1,435 @@
+# Golden Mapping Checklist — CASE-XBRL-001 Field Mapping v1.0
+# 来源：expected/mapping/field-mapping.yaml + Git 5dbab97f70 + input/baseline 可验证证据
+# Frozen at STEP 04-A
+
+case_id: CASE-XBRL-001
+version: v1.0
+built_at: "2026-09-18T17:40:00+08:00"
+
+canonical_upstream:
+  requirement_model: .aegis/runs/CASE-XBRL-001/requirement-model/RUN-007/requirement-model.yaml
+  report_diff: .aegis/runs/CASE-XBRL-001/report-diff/DIFF-B-001/report-diff.yaml
+  mapping_scope: report-diff MODIFY items G-DD-1703, G-DD-1704
+
+methodology: |
+  Golden Mapping 描述 Element → Business Concept → Source → Transformation 的 WHAT 映射。
+  仅覆盖 report-diff 已确认 MODIFY 范围及直接关联的 mapping 子项。
+  1702/1705 UNKNOWN、模板 UNCHANGED 不产生 Mapping Golden。
+  实现后才知道的细节（direction/numFlag/SQL 片段）为 evaluator-only。
+  历史证据无法证明的语义标记 expected_status=unknown。
+
+items:
+
+  # ── Runner-visible ──
+
+  - id: G-FM-1703
+    mapping_id: MAP-1703
+    target:
+      object_type: element
+      element_id: "1703"
+      name: 本报告期期间总申购份额
+      report_diff_ref: G-DD-1703
+    business_concept:
+      name: 本期申购份额
+      description: 报告期累计申购份额变动量
+      expected_status: confirmed
+    sources:
+      - source_kind: table
+        source_object:
+          name: tb_vouchers
+          expected_status: confirmed
+        source_fields:
+          - name: quantity
+            role: measure
+            expected_status: confirmed
+          - name: accountcode
+            role: filter
+            expected_status: confirmed
+          - name: direction
+            role: condition
+            expected_status: assumption
+            notes: Runner 材料未给出 direction 取值；expected 为 D
+    transformation:
+      type: [aggregate, filter]
+      semantic_description: |
+        按科目前缀过滤凭证后，对报告期内的申购方向数量做累计差值
+        （期末累计 - 期初累计）；不经过科目方案视图
+      expected_status: confirmed
+      applies_when: 估值6 TEMPLATE_2000（SC-SV assumption）
+    mapping_status: confirmed
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#1703
+      - input/old-config/README.md#DatasetFunc
+      - requirement-model.yaml#RQ-01,RQ-02,RQ-03
+      - expected/mapping/field-mapping.yaml#1703
+
+  - id: G-FM-1704
+    mapping_id: MAP-1704
+    target:
+      object_type: element
+      element_id: "1704"
+      name: 本报告期期间总赎回份额
+      report_diff_ref: G-DD-1704
+    business_concept:
+      name: 本期赎回份额
+      description: 报告期累计赎回份额变动量（以负号填列呈现）
+      expected_status: confirmed
+    sources:
+      - source_kind: table
+        source_object:
+          name: tb_vouchers
+          expected_status: confirmed
+        source_fields:
+          - name: quantity
+            role: measure
+            expected_status: confirmed
+          - name: accountcode
+            role: filter
+            expected_status: confirmed
+          - name: direction
+            role: condition
+            expected_status: assumption
+            notes: Runner 材料未给出 direction 取值；expected 为 J
+    transformation:
+      type: [aggregate, filter]
+      semantic_description: |
+        按科目前缀过滤凭证后，对报告期内的赎回方向数量做累计差值
+      expected_status: confirmed
+      applies_when: 估值6 TEMPLATE_2000
+    mapping_status: confirmed
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#1704
+      - input/old-config/README.md#DatasetFunc
+      - requirement-model.yaml#RQ-01,RQ-02,RQ-04
+      - expected/mapping/field-mapping.yaml#1704
+
+  - id: G-FM-PREFIX-DEFAULT
+    mapping_id: MAP-PREFIX-DEFAULT
+    target:
+      object_type: config_aspect
+      element_id: "1703/1704"
+      name: 申赎份额科目前缀（默认）
+      report_diff_ref: G-DD-1703
+    business_concept:
+      name: 默认申赎科目前缀
+      description: 总层面及分级层面默认使用 4001.01 前缀过滤 accountcode
+      expected_status: confirmed
+    sources:
+      - source_kind: config
+        source_object:
+          name: DatasetFunc.subscriptionRedemptionAccountPrefix
+          expected_status: assumption
+          notes: 函数名来自 baseline 阅读；Runner 以 old-config 4001.01 硬编码为准
+        source_fields:
+          - name: accountcode
+            role: filter
+            expected_status: confirmed
+    transformation:
+      type: [filter]
+      semantic_description: "accountcode 匹配前缀 4001.01"
+      expected_status: confirmed
+    mapping_status: confirmed
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#4001.01
+      - input/reference/business-notes.md#4001
+      - expected/mapping/field-mapping.yaml#1703/1704-account-prefix-default
+
+  - id: G-FM-PREFIX-INS
+    mapping_id: MAP-PREFIX-INS
+    target:
+      object_type: config_aspect
+      element_id: "1703/1704"
+      name: 申赎份额科目前缀（保险产品例外）
+      report_diff_ref: G-DD-1703
+    business_concept:
+      name: 保险产品科目前缀例外
+      description: 汇丰晋信（16510）保险产品申赎科目在 4001 而非 4001.01
+      expected_status: confirmed
+    sources:
+      - source_kind: table
+        source_object:
+          name: tb_fundinfo
+          expected_status: confirmed
+        source_fields:
+          - name: insurance_product
+            role: condition
+            expected_status: confirmed
+      - source_kind: config
+        source_object:
+          name: system_khdm
+          expected_status: assumption
+          notes: 客户代码 16510 来自 business-notes
+        source_fields:
+          - name: khdm
+            role: condition
+            expected_status: assumption
+    transformation:
+      type: [conditional, filter]
+      semantic_description: |
+        当客户为 16510 且 insurance_product=1 时，accountcode 前缀用 4001%；
+        否则用 4001.01%
+      expected_status: confirmed
+    mapping_status: confirmed
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/business-notes.md#保险产品
+      - input/reference/xbrl-elements.md#tb_fundinfo
+      - requirement-model.yaml#RC-02,SC-CU
+      - expected/mapping/field-mapping.yaml#1703/1704-account-prefix-insurance
+
+  - id: G-FM-RATING-FILTER
+    mapping_id: MAP-RATING-FILTER
+    target:
+      object_type: config_aspect
+      element_id: "1703/1704"
+      name: 分级层面相对账号过滤
+      report_diff_ref: G-DD-1703
+    business_concept:
+      name: 分级代码扩展过滤
+      description: 4001 未按分级代码扩展导致分级层面取不到数；需按 relative_account 过滤
+      expected_status: confirmed
+    sources:
+      - source_kind: table
+        source_object:
+          name: tb_fundgradeinfo
+          expected_status: confirmed
+        source_fields:
+          - name: relative_account
+            role: filter
+            expected_status: confirmed
+          - name: ratingfund_code
+            role: join_key
+            expected_status: assumption
+    transformation:
+      type: [conditional, filter]
+      semantic_description: |
+        分级层面：accountcode 后缀匹配 relative_account，
+        且 ratingfund_code 与当前分级一致
+      expected_status: confirmed
+      applies_when: 分级层面（ratingFundCode 非空）
+    mapping_status: confirmed
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#tb_fundgradeinfo
+      - input/reference/business-notes.md#4001未按分级
+      - requirement-model.yaml#RC-01
+      - expected/mapping/field-mapping.yaml#1703/1704-rating-filter
+
+  - id: G-FM-DEP-REMOVE
+    mapping_id: MAP-DEP-REMOVE
+    target:
+      object_type: config_aspect
+      element_id: "1703/1704"
+      name: 移除科目方案表依赖
+      report_diff_ref: G-DD-1703
+    business_concept:
+      name: 不依赖科目方案表
+      description: 变更前经 vjk_xbrl_account 取科目；目标直接 accountcode 前缀过滤
+      expected_status: confirmed
+    sources:
+      - source_kind: view
+        source_object:
+          name: vjk_xbrl_account
+          expected_status: confirmed
+          role: removed_dependency
+        source_fields: []
+    transformation:
+      type: [direct]
+      semantic_description: |
+        BEFORE：vjk_xbrl_account → 科目 → tb_vouchers
+        TARGET：直接 tb_vouchers.accountcode like prefix（移除 lookup 依赖）
+      expected_status: confirmed
+    mapping_status: confirmed
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#vjk_xbrl_account
+      - requirement-model.yaml#RQ-02
+      - expected/mapping/field-mapping.yaml#1703/1704-removed-dependency
+
+  - id: G-FM-1703-START-BOUNDARY
+    mapping_id: MAP-1703-START
+    target:
+      object_type: element
+      element_id: "1703"
+      name: 报告期起算边界
+      report_diff_ref: G-DD-1703
+    business_concept:
+      name: 累计起算日期
+      description: startDate 或 startDate-1 作为期初累计边界
+      expected_status: unknown
+    sources: []
+    transformation:
+      type: [unknown]
+      semantic_description: 期初边界规则材料未给出
+      expected_status: unknown
+    mapping_status: unknown
+    importance: medium
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#SC-TR unknown
+      - expected/mapping/field-mapping.yaml#1703 formula 含 startDate-1 但 Runner 不可见
+    notes: 不得强制 confirmed；Runner 标 unknown 为正确
+
+  - id: G-FM-OOS-A-CLASS
+    mapping_id: MAP-OOS-A-CLASS
+    target:
+      object_type: element
+      element_id: OOS-01
+      name: A分级人民币A+美元A汇总展示
+      report_diff_ref: G-DD-OOS
+    business_concept:
+      name: A类汇总展示
+      description: 合并至 202607130417，本任务未实现
+      expected_status: out_of_scope
+    sources: []
+    transformation:
+      type: []
+      semantic_description: 不在 Mapping 范围
+      expected_status: out_of_scope
+    mapping_status: out_of_scope
+    importance: critical
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#OOS-01
+      - input/reference/business-notes.md#第2点
+
+  # ── Evaluator-only（实现后才知道）──
+
+  - id: G-FM-EV-1703-DIR
+    mapping_id: MAP-EV-1703-DIR
+    target:
+      object_type: element
+      element_id: "1703"
+      name: 申购方向条件
+    business_concept:
+      name: direction 与 numFlag
+      description: direction='D', numFlag=2
+      expected_status: confirmed
+    sources:
+      - source_kind: table
+        source_object:
+          name: tb_vouchers
+          expected_status: confirmed
+        source_fields:
+          - name: direction
+            role: condition
+            expected_status: confirmed
+          - name: numFlag
+            role: condition
+            expected_status: confirmed
+    transformation:
+      type: [filter]
+      semantic_description: 仅统计贷方方向凭证
+      expected_status: confirmed
+    mapping_status: confirmed
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#1703 formula
+      - commit 5dbab97f70 DatasetFunc.java
+
+  - id: G-FM-EV-1704-DIR
+    mapping_id: MAP-EV-1704-DIR
+    target:
+      object_type: element
+      element_id: "1704"
+      name: 赎回方向条件
+    business_concept:
+      name: direction 与 numFlag
+      description: direction='J', numFlag=2
+      expected_status: confirmed
+    sources:
+      - source_kind: table
+        source_object:
+          name: tb_vouchers
+          expected_status: confirmed
+        source_fields:
+          - name: direction
+            role: condition
+            expected_status: confirmed
+          - name: numFlag
+            role: condition
+            expected_status: confirmed
+    transformation:
+      type: [filter]
+      semantic_description: 仅统计借方方向凭证
+      expected_status: confirmed
+    mapping_status: confirmed
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#1704
+      - commit 5dbab97f70 DatasetFunc.java
+
+  - id: G-FM-EV-FUNC
+    mapping_id: MAP-EV-FUNC
+    target:
+      object_type: element
+      element_id: "1703/1704"
+      name: DatasetFunc 入口函数
+    business_concept:
+      name: 取数函数绑定
+      description: totalSubscriptionShare / totalRedemptionShare
+      expected_status: confirmed
+    sources:
+      - source_kind: interface
+        source_object:
+          name: DatasetFunc
+          expected_status: confirmed
+        source_fields: []
+    transformation:
+      type: [direct]
+      semantic_description: TEMPLATE_2000 分支走新逻辑
+      expected_status: confirmed
+    mapping_status: confirmed
+    importance: medium
+    runner_visible: false
+    evidence:
+      - input/reference/xbrl-elements.md#函数
+      - commit 5dbab97f70
+
+  - id: G-FM-EV-MAPPER
+    mapping_id: MAP-EV-MAPPER
+    target:
+      object_type: config_aspect
+      element_id: "1703/1704"
+      name: cumulativeAmountByPrefix 持久化查询
+    business_concept:
+      name: 累计金额按前缀查询
+      description: DatasetFuncMapper cumulativeAmountByPrefix SQL 语义
+      expected_status: confirmed
+    sources:
+      - source_kind: derived
+        source_object:
+          name: DatasetFuncMapper
+          expected_status: confirmed
+        source_fields: []
+    transformation:
+      type: [aggregate]
+      semantic_description: substr(accountcode,-len(relative_account))=relative_account
+      expected_status: confirmed
+    mapping_status: confirmed
+    importance: high
+    runner_visible: false
+    evidence:
+      - commit 5dbab97f70 DatasetFuncMapper.xml
+      - expected/mapping/field-mapping.yaml#1703/1704-rating-filter
+
+summary:
+  total_items: 12
+  runner_visible_items: 8
+  evaluator_only_items: 4
+  critical_items: 6
+  high_items: 4
+  unknown_golden_items: 1   # G-FM-1703-START-BOUNDARY
+  out_of_scope_items: 1     # G-FM-OOS-A-CLASS
+  required_mapping_targets: 6 # 1703,1704 + 4 config aspects (excl unknown boundary as partial credit)

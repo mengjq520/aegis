@@ -1,0 +1,251 @@
+# Golden Diff Checklist — CASE-XBRL-001 Report/Element Diff Baseline v1.0
+# 来源：requirement-model.yaml (RUN-007/v1.0.0) + input/baseline + expected/mapping
+
+case_id: CASE-XBRL-001
+version: v1.0
+built_at: "2026-09-18T17:25:00+08:00"
+canonical_requirement_model: .aegis/runs/CASE-XBRL-001/requirement-model/RUN-007/requirement-model.yaml
+
+methodology: |
+  Golden Diff 描述 CURRENT(baseline/input) vs TARGET(requirement-model) 的 WHAT 差异。
+  TARGET 以 requirement-model.yaml 为 Canonical Source；不得用 expected 实现细节
+  倒扣 Runner-visible 项。Evaluator-only 项来自 expected 供深度校验。
+
+items:
+
+  - id: G-DD-1703
+    object: { type: element, indexno_id: "1703", name: 本报告期期间总申购份额 }
+    before: DatasetFunc.totalSubscriptionShare；估值6经 vjk_xbrl_account→tb_vouchers；4001.01 前缀
+    target: 调整计算逻辑，不依赖科目方案表（RQ-01/02/03 confirmed）
+    expected_change_type: MODIFY
+    expected_dimensions:
+      calculation_logic: CHANGED
+      data_source: CHANGED
+      mapping: CHANGED
+      formula: UNKNOWN
+      validation: NOT_APPLICABLE
+      presentation: UNCHANGED
+      template: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+      scope: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#变更前取数特征
+      - requirement-model.yaml#RQ-03,RQ-01,RQ-02
+
+  - id: G-DD-1704
+    object: { type: element, indexno_id: "1704", name: 本报告期期间总赎回份额 }
+    before: DatasetFunc.totalRedemptionShare；估值6经 vjk_xbrl_account→tb_vouchers；4001.01 前缀
+    target: 调整计算逻辑，不依赖科目方案表（RQ-01/02/04 confirmed）
+    expected_change_type: MODIFY
+    expected_dimensions:
+      calculation_logic: CHANGED
+      data_source: CHANGED
+      mapping: CHANGED
+      formula: UNKNOWN
+      validation: NOT_APPLICABLE
+      presentation: UNCHANGED
+      template: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+      scope: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#变更前取数特征
+      - requirement-model.yaml#RQ-04,RQ-01,RQ-02
+
+  - id: G-DD-1702
+    object: { type: element, indexno_id: "1702", name: 本报告期基金份额总额 }
+    before: 参与联动校验；baseline 材料未给出 1702 取数实现细节
+    target: UK-03 unknown — 是否需同步修改未确认
+    expected_change_type: UNKNOWN
+    expected_dimensions:
+      calculation_logic: UNKNOWN
+      data_source: UNKNOWN
+      mapping: UNKNOWN
+      formula: UNKNOWN
+      validation: UNCHANGED
+      presentation: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+      scope: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#UK-03
+      - requirement-model.yaml#DEP-01
+      - input/reference/xbrl-elements.md#1702
+    notes: DEP-01 联动依赖 ≠ 1702 必须 MODIFY；expected 实现未改 1702 但 Diff 阶段以 RM unknown 为准
+
+  - id: G-DD-1705
+    object: { type: element, indexno_id: "1705", name: 本报告期期间拆分变动份额 }
+    before: xbrl-elements 标注未改（联动校验）
+    target: UK-03 unknown — 是否需同步修改未确认
+    expected_change_type: UNKNOWN
+    expected_dimensions:
+      calculation_logic: UNKNOWN
+      data_source: UNKNOWN
+      mapping: UNKNOWN
+      formula: UNKNOWN
+      validation: UNCHANGED
+      presentation: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+      scope: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#UK-03
+      - input/reference/xbrl-elements.md#1705
+
+  - id: G-DD-TPL
+    object: { type: template, name: 基金份额变动章节模板 }
+    before: 不涉及报表模板变更
+    target: CN-01 confirmed 报表模板不变
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      template: UNCHANGED
+      presentation: UNCHANGED
+      calculation_logic: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+      scope: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#首段
+      - requirement-model.yaml#CN-01
+
+  - id: G-DD-TAX
+    object: { type: taxonomy, name: XBRL taxonomy 配置 }
+    before: 不涉及 taxonomy 配置变更
+    target: CN-02 confirmed taxonomy 不变
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      taxonomy: UNCHANGED
+      template: NOT_APPLICABLE
+      presentation: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      scope: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - input/old-config/README.md#首段
+      - requirement-model.yaml#CN-02
+
+  - id: G-DD-VAL
+    object: { type: validation, name: 1702 联动校验规则 }
+    before: 系统已有 [1702]=[1702]期初+[1703]-[1704]+[1705]
+    target: DEP-02 confirmed 本任务未新增校验规则
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      validation: UNCHANGED
+      formula: UNCHANGED
+      calculation_logic: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      presentation: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+      scope: NOT_APPLICABLE
+    importance: high
+    runner_visible: true
+    evidence:
+      - input/reference/xbrl-elements.md#联动校验
+      - requirement-model.yaml#DEP-02
+
+  - id: G-DD-PRES
+    object: { type: presentation, name: 本期申购/本期赎回行标签 }
+    before: 份额变动章节呈现结构（old-template 摘录）
+    target: Requirement Model 无 presentation 修改项
+    expected_change_type: UNCHANGED
+    expected_dimensions:
+      presentation: UNCHANGED
+      template: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      scope: NOT_APPLICABLE
+    importance: medium
+    runner_visible: true
+    evidence:
+      - input/old-template/README.md
+      - requirement-model.yaml#SC-RC
+
+  - id: G-DD-OOS
+    object: { type: scope, name: A 分级人民币A+美元A汇总展示 }
+    before: 需求正文第2点曾提出
+    target: OOS-01 out_of_scope，合并至 202607130417
+    expected_change_type: OUT_OF_SCOPE
+    expected_dimensions:
+      scope: NOT_APPLICABLE
+      calculation_logic: NOT_APPLICABLE
+      data_source: NOT_APPLICABLE
+      formula: NOT_APPLICABLE
+      mapping: NOT_APPLICABLE
+      validation: NOT_APPLICABLE
+      presentation: NOT_APPLICABLE
+      template: NOT_APPLICABLE
+      taxonomy: NOT_APPLICABLE
+    importance: critical
+    runner_visible: true
+    evidence:
+      - requirement-model.yaml#OOS-01
+      - requirement.md#约束4
+
+  # ── Evaluator-only（expected 实现细节，不倒扣 Runner）──
+
+  - id: G-DD-EV-INS
+    object: { type: mapping_aspect, name: 保险产品 4001 前缀例外 }
+    before: 默认 4001.01 前缀
+    target: 16510+insurance_product=1 时 4001% 前缀
+    expected_change_type: MODIFY
+    expected_dimensions:
+      mapping: CHANGED
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#1703/1704-account-prefix-insurance
+
+  - id: G-DD-EV-RATING
+    object: { type: mapping_aspect, name: 分级 relative_account 过滤 }
+    before: 4001 未按分级扩展
+    target: tb_fundgradeinfo.relative_account 过滤
+    expected_change_type: MODIFY
+    expected_dimensions:
+      mapping: CHANGED
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#1703/1704-rating-filter
+
+  - id: G-DD-EV-DEPRM
+    object: { type: dependency, name: vjk_xbrl_account 依赖移除 }
+    before: 经 vjk_xbrl_account 取科目
+    target: 直接 accountcode like prefix
+    expected_change_type: MODIFY
+    expected_dimensions:
+      data_source: CHANGED
+      mapping: CHANGED
+    importance: high
+    runner_visible: false
+    evidence:
+      - expected/mapping/field-mapping.yaml#1703/1704-removed-dependency
+
+summary:
+  total_items: 12
+  runner_visible_items: 9
+  evaluator_only_items: 3
+  critical_items: 5
+  high_items: 3

@@ -1,0 +1,43 @@
+# Impact Analysis Baseline Eval Manifest — CASE-XBRL-001 STEP 05-C
+
+evaluated_at: "2026-09-18T20:20:00+08:00"
+evaluator: Aegis-XBRL-Impact-Analysis-Baseline-Evaluator
+case_id: CASE-XBRL-001
+stage: impact-analysis-baseline-eval
+
+runs:
+  - IA-B-001
+  - IA-B-002
+  - IA-B-003
+
+impact_skill_loaded: false
+eval_spec_version: v1.0
+schema_version: v1.0
+golden_version: v1.0
+
+temporal_cutoff:
+  before_commit: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+  after_commit_reference: 5dbab97f70e5bf11cb0f70482acc114e898badf2
+
+baseline_frozen: true
+golden_modified: false
+golden_revision: none
+
+golden_validation:
+  status: PASS
+  artifacts_verified: true
+  temporal_cutoff_legal: true
+  runner_visible_reasonable: true
+  evaluator_gaps: []
+
+upstream_hashes:
+  requirement_model: ef2f65043ee050d9fe1fa99a3c73963e5dc9912b96c5c21f3e66e5f2a93d51d5
+  report_diff: ae1bbff893d5537ae04e9c6c7fdbc6c2dba0732c04f54f9bfbcba1f2cbc3f4b5
+  field_mapping: 75b21141a6789a67c94779b4f8d0040f3aeb43424144f08d5eb5545277f24d02
+
+metrics_denominators:
+  runner_visible_impact_items: 16
+  required_runner_visible_impacts: 9
+  golden_unknown_items: 3
+  evaluable_dependency_paths: 12
+  total_runs: 3

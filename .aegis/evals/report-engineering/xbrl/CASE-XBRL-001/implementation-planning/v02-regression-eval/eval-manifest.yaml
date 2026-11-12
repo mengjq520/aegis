@@ -1,0 +1,57 @@
+# v0.2 Negative Regression Eval Manifest — CASE-XBRL-001 STEP 06-T
+
+manifest_id: IP-V02-REGRESSION-EVAL-MANIFEST-v1
+evaluated_at: "2026-09-20T17:15:00+08:00"
+
+case_id: CASE-XBRL-001
+case_role: baseline_and_regression_case
+stage: implementation-planning-v02-negative-regression-eval
+
+control:
+  intervention_version: 0.1.0
+  intervention_mechanism: RULE
+  runs:
+    - IP-R-001
+    - IP-R-002
+    - IP-R-003
+  run_path: .aegis/runs/CASE-XBRL-001/implementation-planning-regression/
+  control_type: direct_regression_runs
+  control_note: IP-R 为 v0.1 已验证行为；IP-B 仅作 historical baseline diagnostic
+  scorecard_ref: ../regression-v0.1/regression-eval/regression-scorecard.yaml
+  decision_ref: ../regression-v0.1/regression-eval/regression-decision.yaml
+
+treatment:
+  intervention_version: 0.2.0
+  intervention_mechanism: RULE
+  runs:
+    - REG-V02-001
+    - REG-V02-002
+    - REG-V02-003
+  run_path: .aegis/runs/CASE-XBRL-001/implementation-planning-v02-regression/
+  experiment_manifest_ref: .aegis/runs/CASE-XBRL-001/implementation-planning-v02-regression/v02-regression-experiment-manifest.yaml
+
+control_runtime_hash: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+treatment_runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+golden_hash: 1f6282072951a26d3f7ff1085602ba52fbf1c644d07169ed5f7cacbd95d93bf2
+eval_spec_hash: 05fa818e8bea17756530f2f2b235bb54d6cfca036fd15d9532d50b96a257bb40
+planning_temporal_cutoff: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+
+upstream_hashes:
+  requirement_model: ef2f65043ee050d9fe1fa99a3c73963e5dc9912b96c5c21f3e66e5f2a93d51d5
+  report_diff: ae1bbff893d5537ae04e9c6c7fdbc6c2dba0732c04f54f9bfbcba1f2cbc3f4b5
+  field_mapping: 75b21141a6789a67c94779b4f8d0040f3aeb43424144f08d5eb5545277f24d02
+  impact_analysis: afc104d648aea04e520f2b7ec7ab7cfe23651e6dd4c5bec3aec961ede694920a
+
+only_experimental_variable: intervention_version
+
+lift_precondition:
+  lift_decision: LIFT_PARTIAL
+  lift_experiment_valid: true
+  lift_rejected: false
+  lift_ref: ../../CASE-XBRL-003/implementation-planning/v02-treatment-lift-eval/v02-treatment-lift-decision.yaml
+
+experiment_valid: true
+experiment_comparable: true
+eval_spec_ref: ../eval-spec.yaml
+golden_ref: ../golden-implementation-plan.yaml

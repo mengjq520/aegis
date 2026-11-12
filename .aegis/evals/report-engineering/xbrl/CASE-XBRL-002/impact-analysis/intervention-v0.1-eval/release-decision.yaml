@@ -1,0 +1,60 @@
+# Intervention Lift Release Decision — STEP 05-I
+
+evaluated_at: "2026-09-18T21:30:00+08:00"
+
+intervention_id: xbrl-impact-analysis-intervention
+version: 0.1.0
+skill_id: xbrl-impact-analysis
+
+decision: ACCEPTED
+
+control_average: 88.0
+treatment_average: 94.0
+lift: 6.0
+
+target_failure_closure_rate: 1.000
+
+remaining_capability_gaps: 0
+remaining_dataset_gaps: 2
+new_failures: 0
+
+critical_regressions: 0
+high_regressions: 0
+medium_regressions: 0
+
+WCR_before: 0.111
+WCR_after: 0.000
+HCR_before: 0.000
+HCR_after: 0.000
+FIR_before: 0.000
+FIR_after: 0.000
+
+skill_case_specific_leakage: false
+experiment_confounded: false
+experiment_valid: true
+
+case_002_status: development_case
+
+case_001_regression_allowed: true
+case_003_validation_allowed: false
+
+recommended_next_action: RUN_IMPACT_INTERVENTION_REGRESSION_CASE_001
+
+rationale: |
+  Intervention v0.1 修复 STEP 05-G 全部 4 项 CAPABILITY_GAP（100% closure）。
+  Lift +6.0（88→94），IAR +16.7pp，ICR +25pp，WCR 归零。
+  零 Regression、零 Critical Hallucination、零 Case-specific 泄漏。
+  剩余 2 项为 DATASET_GAP（非 intervention 范围），不构成 REJECT。
+  不代表 Capability Released；须 CASE-001 Regression 后再 CASE-003 Cold Validation。
+
+acceptance_criteria_check:
+  target_gaps_fixed: true
+  positive_lift: true
+  success_criteria_met: true
+  no_critical_regression: true
+  no_high_regression: true
+  WCR_not_worsened: true
+  FIR_not_worsened: true
+  HCR_zero: true
+  SBR_zero: true
+  no_case_leakage: true

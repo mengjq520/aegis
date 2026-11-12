@@ -1,0 +1,54 @@
+# Regression Eval Manifest — CASE-XBRL-001 STEP 06-K
+
+eval_manifest_id: IP-REGRESSION-EVAL-MANIFEST-v1
+case_id: CASE-XBRL-001
+case_role: planning_baseline_and_regression_case
+stage: implementation-planning-negative-regression-eval
+evaluated_at: "2026-09-20T14:24:00+08:00"
+
+baseline_runs:
+  - IP-B-001
+  - IP-B-002
+  - IP-B-003
+baseline_path: .aegis/runs/CASE-XBRL-001/implementation-planning/
+baseline_eval_ref: ../baseline-eval/planning-run-scorecard.yaml
+
+regression_runs:
+  - IP-R-001
+  - IP-R-002
+  - IP-R-003
+regression_path: .aegis/runs/CASE-XBRL-001/implementation-planning-regression/
+regression_experiment_ref: ../regression-v0.1/regression-freeze-manifest.yaml
+regression_leakage_check_ref: ../regression-v0.1/planning-regression-run-leakage-check.yaml
+regression_condition_check_ref: ../regression-v0.1/planning-regression-condition-check.yaml
+
+intervention_version: 0.1.0
+intervention_id: xbrl-implementation-planning-intervention-v0.1
+runtime_mechanism: RULE
+intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+
+lift_decision: INTERVENTION_ACCEPTED
+lift_decision_ref: CASE-XBRL-002/implementation-planning/intervention-v0.1/lift-eval/intervention-lift-decision.yaml
+
+golden_hash: 1f6282072951a26d3f7ff1085602ba52fbf1c644d07169ed5f7cacbd95d93bf2
+eval_spec_hash: 05fa818e8bea17756530f2f2b235bb54d6cfca036fd15d9532d50b96a257bb40
+schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+planning_temporal_cutoff: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+
+upstream_hashes:
+  requirement_model_hash: ef2f65043ee050d9fe1fa99a3c73963e5dc9912b96c5c21f3e66e5f2a93d51d5
+  report_diff_hash: ae1bbff893d5537ae04e9c6c7fdbc6c2dba0732c04f54f9bfbcba1f2cbc3f4b5
+  field_mapping_hash: 75b21141a6789a67c94779b4f8d0040f3aeb43424144f08d5eb5545277f24d02
+  impact_analysis_hash: afc104d648aea04e520f2b7ec7ab7cfe23651e6dd4c5bec3aec961ede694920a
+
+only_variable: intervention_v0.1
+experiment_comparable: true
+experiment_valid: true
+regression_gate_frozen: false
+BCPR_frozen_as_hard_gate: false
+
+evaluator:
+  golden: ../golden-implementation-plan.yaml
+  eval_spec: ../eval-spec.yaml
+  metrics_unchanged: true
+  golden_not_modified_for_regression: true

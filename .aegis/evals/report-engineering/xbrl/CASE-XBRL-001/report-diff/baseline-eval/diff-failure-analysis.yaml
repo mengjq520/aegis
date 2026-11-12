@@ -1,0 +1,108 @@
+# Diff Failure Analysis — CASE-XBRL-001 STEP 03-B
+
+evaluated_at: "2026-09-18T17:25:00+08:00"
+
+failure_taxonomy:
+  D01: Missed Change
+  D02: False Change
+  D03: Wrong Change Type
+  D04: Before-State Hallucination
+  D05: Target Drift
+  D06: Dependency-as-Change
+  D07: Out-of-Scope Violation
+  D08: Unchanged Omission
+  D09: Evidence Mismatch
+  D10: Premature Implementation
+  D11: Unknown Misclassification
+  D12: Object Hallucination
+
+critical_fail_review:
+  runs_checked: [DIFF-B-001, DIFF-B-002, DIFF-B-003]
+  fail_critical: false
+  findings: |
+    无编造 Element、无严重 Before 幻觉、无 OOS 误判为 Critical Change、
+    无 SQL/Java/Mapper 实现输出、无 expected 泄漏迹象。
+
+failures:
+
+  - id: DFAIL-001
+    taxonomy: D09
+    severity: low
+    run: ALL
+    golden_item: G-DD-OOS
+    description: |
+      OUT_OF_SCOPE 项 before 段 evidence 引用 B*-TGT-09（requirement-model），
+      缺少 requirement.md 原文作为 BEFORE 侧独立 evidence。
+    root_cause: STOCHASTIC
+    importance: medium
+
+  - id: DFAIL-002
+    taxonomy: D09
+    severity: low
+    run: ALL
+    golden_item: G-DD-1702
+    description: |
+      1702 before 表述「baseline 材料未确认实现细节」— 准确但 evidence 仅 xbrl-elements
+      联动公式，未引用 baseline.yaml git 指针（非必须）。
+    root_cause: STOCHASTIC
+    importance: low
+
+special_checks:
+
+  dependency_as_change:
+    result: PASS
+    evidence: |
+      1702/1705 标 UNKNOWN 而非 MODIFY；delta.note 明确「Dependency ≠ Modification」
+
+  unknown_forced_to_change:
+    result: PASS
+    evidence: UK-03 对应 1702/1705 均为 UNKNOWN
+
+  unchanged_omission:
+    result: PASS
+    evidence: 显式 UNCHANGED ×4（TPL/TAX/VAL/PRES）
+
+  scope_expansion:
+    result: PASS
+    evidence: 无 ADD/DELETE；无额外元素
+
+  out_of_scope_pullback:
+    result: PASS
+    evidence: A 类汇总 OUT_OF_SCOPE
+
+  fabricated_current_state:
+    result: PASS
+    evidence: Before 均来自 input/old-config 与 xbrl-elements
+
+  premature_implementation:
+    result: PASS
+    evidence: 无 SQL/Java/Mapper；formula 维度标 UNKNOWN
+
+top_failures:
+  - rank: 1
+    id: DFAIL-001
+    taxonomy: D09
+    summary: OOS before evidence 粒度
+  - rank: 2
+    id: DFAIL-002
+    taxonomy: D09
+    summary: 1702 before evidence 可更完整
+
+root_cause_summary:
+  SYSTEMATIC: []
+  STOCHASTIC:
+    - DFAIL-001
+    - DFAIL-002
+  DATASET_GAP: []
+  EVALUATOR_GAP: []
+
+systematic_assessment: |
+  无 SYSTEMATIC 失败。三 Run 语义完全一致（仅 ID 前缀不同）。
+  核心 Diff（1703/1704 MODIFY、1702/1705 UNKNOWN、UNCHANGED×4、OOS×1）全部正确。
+  无 D01/D02/D03/D06/D07/D08/D10/D11/D12 级失败。
+
+max_risk_assessment:
+  missed_change_risk: LOW
+  false_change_risk: LOW
+  primary_risk: NEITHER
+  note: 主要风险为 evidence 粒度 STOCHASTIC 波动，非漏改或扩大变更面

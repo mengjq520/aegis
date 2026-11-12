@@ -1,0 +1,46 @@
+# Intervention Manifest — Implementation Planning v0.1 (frozen)
+
+manifest_id: IP-INTERVENTION-MANIFEST-v0.1
+intervention_id: xbrl-implementation-planning-intervention-v0.1
+version: 0.1.0
+frozen_at: "2026-09-20T10:45:00+08:00"
+status: EXPERIMENTAL
+
+source_gap_analysis:
+  stage: STEP-06G
+  decision: CAPABILITY_FIX_REQUIRED
+  path: .aegis/evals/report-engineering/xbrl/CASE-XBRL-002/implementation-planning/generalization-gap-analysis/planning-gap-decision.yaml
+
+runtime_mechanism: RULE
+runtime_asset_path: .claude/rules/xbrl-implementation-planning-v01.md
+runtime_asset_hash: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+
+rule_hashes:
+  IP-R01: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+  IP-R02: a7ab981f7a22183be5d52bae6831ad62a5c02d2a4e1a021d013b316e5c499b48
+
+intervention_spec_hash: 3cbb8cb89d087e1d26ef2c4f670feb4d10711c454a9a442525bdba48722f6717
+traceability_hash: ef17f62b6fdc73267e3beac5efc037764365b7adc5eb47a270853e48adbd0c40
+
+intervention_hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+
+created_from_case: CASE-XBRL-002
+case_specific: false
+
+schema_modified: false
+eval_modified: false
+golden_modified: false
+gate_modified: false
+
+upstream_hashes:
+  requirement_model_hash: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+  report_diff_hash: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+  field_mapping_hash: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+  impact_analysis_hash: 9cf5211fe084bc7d1d8095c24bbce4c5a9f59d97e1e71c5246eaf7a7c64eb967
+  schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+  runner_prompt_hash: d0690f38fe58c3ae543c6d62a0d266b1760a4ac1b2a655d6d5a4ea3b7bf9784c
+  planning_temporal_cutoff: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+
+capability_implementation_candidate: model_plus_contract_plus_rule
+planning_skill_required: false
+intervention_acceptance: deferred

@@ -1,0 +1,92 @@
+# v0.2 Traceability — every change has source
+
+traceability_id: IP-V02-TRACEABILITY-v1
+
+changes:
+
+  - change_id: CH-V2-01
+    operation: REFINE
+    rule_id: IP-R01
+    source_gap_ids: [GAP-V2-03]
+    source_failure_ids: [CI-01, CI-02, CI-03]
+    source_run_ids: [IP-CV-001, IP-CV-002, IP-CV-003]
+    source_semantic_items: [G-IP-B3-INHERIT-SVC-IF, G-IP-B3-INSTANCE-DTO, G-IP-B3-DIRECTORY-DTO]
+    root_cause: CAPABILITY_GAP — branch boundary insufficient
+    proposed_behavior: branch consistency + interface MODIFY calibration
+    expected_metric_effect: SCR +15~20%
+    regression_risks: [RR-V2-03]
+    evidence_refs:
+      - cold-validation-eval/cold-validation-consistency-matrix.md
+
+  - change_id: CH-V2-02
+    operation: REFINE
+    rule_id: IP-R02
+    source_gap_ids: [GAP-V2-05]
+    source_failure_ids: [P12-INSTANCEBASE-TABLE]
+    source_run_ids: [IP-CV-003]
+    source_semantic_items: [G-IP-B3-TBL-INSTANCEBASE]
+    root_cause: CAPABILITY_GAP — unknown over-application
+    proposed_behavior: evidence boundary before UNKNOWN
+    expected_metric_effect: UCR -10~20%
+    regression_risks: [RR-V2-04]
+    evidence_refs:
+      - cold-validation-gap-analysis/planning-gap-failure-inventory.yaml
+
+  - change_id: CH-V2-03
+    operation: ADD
+    rule_id: IP-R03
+    source_gap_ids: [GAP-V2-01]
+    source_failure_ids: [P01-MAPPER-LAYER, SF-01]
+    source_run_ids: [IP-CV-001, IP-CV-002, IP-CV-003]
+    source_semantic_items: [G-IP-B3-MAPPER-LAYER]
+    root_cause: CAPABILITY_GAP — missing persistence sweep rule
+    proposed_behavior: companion VERIFY_ONLY sweep on MODIFY + data_dependency
+    expected_metric_effect: IPAR +5~10%; P01 mapper → 0
+    regression_risks: [RR-V2-01]
+    evidence_refs:
+      - cold-validation-eval/cold-validation-failure-analysis.yaml#SF-01
+
+  - change_id: CH-V2-04
+    operation: ADD
+    rule_id: IP-R04
+    source_gap_ids: [GAP-V2-02]
+    source_failure_ids: [P01-GRADE-PAIRING, SF-02]
+    source_run_ids: [IP-CV-001, IP-CV-002, IP-CV-003]
+    source_semantic_items: [G-IP-B3-GRADE-PAIRING]
+    root_cause: CAPABILITY_GAP — missing requirement decomposition
+    proposed_behavior: independent validation_rule VERIFY_ONLY CU
+    expected_metric_effect: IPAR +5~10%; P01 grade → 0
+    regression_risks: [RR-V2-02]
+    evidence_refs:
+      - requirement-model.yaml#RQ-04
+
+  - change_id: CH-V2-05
+    operation: ADD
+    rule_id: IP-R05
+    source_gap_ids: [GAP-V2-04, GAP-V2-03]
+    source_failure_ids: [P03-OTHER-INHERIT]
+    source_run_ids: [IP-CV-002]
+    source_semantic_items: [G-IP-B3-OTHER-INHERIT]
+    root_cause: CAPABILITY_GAP — not_impacted gate missing
+    proposed_behavior: not_impacted → NO_CHANGE default
+    expected_metric_effect: FAR -5~10%
+    regression_risks: [RR-V2-05]
+    evidence_refs:
+      - impact-analysis.yaml#IMP-B3-011
+
+gap_coverage:
+  GAP-V2-01: ADDRESSED_BY_V02
+  GAP-V2-02: ADDRESSED_BY_V02
+  GAP-V2-03: ADDRESSED_BY_V02
+  GAP-V2-04: ADDRESSED_BY_V02
+  GAP-V2-05: ADDRESSED_BY_V02
+
+quality_gate:
+  traceability_100_percent: true
+  case_specific_rule_count: 0
+  unsupported_rule_count: 0
+  every_add_refine_has_source_gap: true
+  every_rule_has_regression_risk: true
+  every_rule_has_testable_hypothesis: true
+  no_historical_gate_rewrite: true
+  no_schema_drift: true

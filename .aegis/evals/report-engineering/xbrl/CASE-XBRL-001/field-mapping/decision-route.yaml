@@ -1,0 +1,50 @@
+# Field Mapping Capability Decision Route — STEP 04-D
+
+routed_at: "2026-09-18T17:50:00+08:00"
+router: Aegis-XBRL-Field-Mapping-Capability-Decision-Router
+stage: STEP-04-D
+
+source_decision:
+  file: field-mapping/baseline-eval/skill-necessity-decision.yaml
+  case_id: CASE-XBRL-001
+  decision: NO_SKILL_NEEDED
+  field_mapping_skill_needed: NO_SKILL_NEEDED
+  skill_required: false
+  average_score: 98.0
+  evaluated_at: "2026-09-18T17:47:00+08:00"
+
+routing_rule: |
+  唯一决策源为 skill-necessity-decision.yaml 中的 decision 字段。
+  不得重新修改 Baseline 评分或 Gate。
+
+route:
+  action: GENERALIZATION_PREP
+  create_skill: false
+  next: CASE-XBRL-002_MAPPING_GENERALIZATION
+
+blocked_actions:
+  - create_field_mapping_skill
+  - modify_baseline_runs
+  - modify_golden
+  - modify_evaluator
+  - modify_requirement_skill
+  - modify_report_diff_capability
+  - impact_analysis
+  - business_code_change
+
+capability_status:
+  field_mapping:
+    version: v1.0
+    skill_required: false
+    implementation_mode: model_plus_contract
+    baseline_decision: NO_SKILL_NEEDED
+    generalization_gate: pending
+
+outputs:
+  - field-mapping/decision-route.yaml
+  - CASE-XBRL-002/field-mapping/generalization/experiment-manifest.yaml
+
+notes: |
+  Baseline 满足全部 NO_SKILL_NEEDED Gate（Avg 98.0, FMAR/FMCR/UCR/SCR 100%, HCR/SBR/WCR 0）。
+  进入 CASE-XBRL-002 Field Mapping Generalization Preparation；
+  不执行 Generalization Evaluator。

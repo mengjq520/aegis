@@ -1,0 +1,137 @@
+# Planning Capability Gap Clusters — CASE-XBRL-002 STEP 06-G
+
+clusters_id: IP-GAP-CLUSTERS-v1
+case_id: CASE-XBRL-002
+analyzed_at: "2026-09-20T09:37:00+08:00"
+
+clusters:
+
+  - cluster_id: GC-01
+    name: Action Calibration — Possibly-Impacted MODIFY vs VERIFY
+    failure_ids:
+      - P03-INV-CATALOG-SVC
+      - P03-INV-TPL-ATOM
+      - P03-INV-INST-SVC
+      - P03-INV-INST-SEL
+      - GATE-SCR-BELOW-THRESHOLD
+    taxonomy_ids: [P03]
+    affected_runs: [IP-G-001, IP-G-002, IP-G-003]
+    affected_golden_items:
+      - G2-IP-CATALOG-SVC
+      - G2-IP-TPL-ATOM
+      - G2-IP-INST-SVC
+      - G2-IP-INST-SEL
+    coverage_dimension: action / possibly_impacted
+    root_cause_class: CAPABILITY_GAP
+    severity: high
+    confidence: medium
+    stable_across_runs: false
+    stable_but_wrong: false
+    generic_issue: true
+    capability_gap: true
+    intervention_candidate: true
+    description: |
+      Contract 已有 Possibly-Impacted Gate，但三 Run 对同一 possibly_impacted 服务层
+      在 MODIFY assumption 与 VERIFY_ONLY 之间随机摇摆。
+      IP-G-002 全对证明能力可达；IP-G-001 偏保守 VERIFY 亦 Contract 合法。
+      问题不是 Stable-but-Wrong，而是决策规则应用不一致 → SCR 未达 Gate。
+    six_question_verdict:
+      Q1_input_sufficient: true
+      Q2_upstream_correct: true
+      Q3_golden_correct: true_with_ambiguity
+      Q4_evaluator_correct: true
+      Q5_cross_run_repeat: false
+      Q6_model_vs_other: model_method_inconsistency
+    evidence_refs:
+      - implementation-planning-runner-prompt.md#Possibly-Impacted Gate
+      - planning-generalization-consistency-matrix.md
+      - IP-G-002 score 100
+
+  - cluster_id: GC-04
+    name: Unknown Preservation — Unknown Stop Rule Violations
+    failure_ids:
+      - P12-INV-AUTO-CONFIG
+      - P03-INV-WORD-TPL
+    taxonomy_ids: [P12, P03]
+    affected_runs: [IP-G-003]
+    affected_golden_items:
+      - G2-IP-AUTO-CONFIG
+      - G2-IP-WORD-TPL-DEPLOY
+    coverage_dimension: action / unknown
+    root_cause_class: CAPABILITY_GAP
+    severity: medium
+    confidence: medium
+    stable_across_runs: false
+    generic_issue: true
+    capability_gap: true
+    intervention_candidate: true
+    description: |
+      IP-G-003 单 Run：AUTO-CONFIG unknown→VERIFY_ONLY (P12)；
+      WORD-TPL unknown→ADD assumption (P03 partial)。
+      2/3 Run 正确 UNKNOWN；非 Stable-but-Wrong。
+    six_question_verdict:
+      Q1_input_sufficient: true
+      Q2_upstream_correct: true
+      Q3_golden_correct: true
+      Q4_evaluator_correct: true
+      Q5_cross_run_repeat: false
+      Q6_model_vs_other: model_method_single_run_slip
+    evidence_refs:
+      - runner-prompt Unknown Stop Rule
+      - planning-gap-failure-inventory.yaml#P12-INV-AUTO-CONFIG
+
+  - cluster_id: GC-DATASET-01
+    name: Dataset Boundary — Instance Field Semantics Unknown
+    failure_ids:
+      - P03-INV-INST-TBL
+    taxonomy_ids: [P03]
+    affected_runs: [IP-G-003]
+    affected_golden_items: [G2-IP-INST-TBL]
+    coverage_dimension: unknown / data_semantics
+    root_cause_class: DATASET_GAP
+    severity: low
+    confidence: high
+    stable_across_runs: false
+    generic_issue: true
+    capability_gap: false
+    intervention_candidate: false
+    description: |
+      E-UK-03 字段名/DDL unknown；Golden MODIFY assumption 与 Runner UNKNOWN 均合理。
+      补材料或接受 UNKNOWN；Skill 不能解决。
+    evidence_refs:
+      - requirement-model.yaml#E-UK-03
+
+  - cluster_id: GC-COV-01
+    name: Coverage Only — Unvalidated Planning Dimensions
+    failure_ids: []
+    taxonomy_ids: []
+    affected_runs: []
+    affected_golden_items: []
+    coverage_dimension: MIGRATE / DELETE / deployment_rollback / performance_risk
+    root_cause_class: COVERAGE_GAP
+    severity: low
+    confidence: high
+    stable_across_runs: n/a
+    generic_issue: true
+    capability_gap: false
+    intervention_candidate: false
+    description: |
+      CASE-001/002 均未出现 MIGRATE/DELETE；not_yet_validated ≠ failed。
+      不构成 GENERALIZATION_PARTIAL 主因。
+
+not_created_clusters:
+  - GC-02 Modification Necessity — P04=0，无证据
+  - GC-03 Verification-only Preservation — P05=0，三 Run 完美
+  - GC-05 Ordering Semantics — OAR 97.4%，无 P06/P07/P08
+  - GC-06 Parallelization — 三 Run 一致
+  - GC-07 Verification Completeness — VCR 97.6%
+  - GC-08 Rollback Risk — RCR PASS，边际非主因
+  - GC-09 Artifact Grounding — P13=0
+  - GC-10 Plan Executability — P18=0
+  - GC-11 Evidence Traceability — ETR 100%
+
+summary:
+  capability_gap_clusters: 2
+  intervention_candidate_clusters: 2
+  high_confidence_capability_gap_clusters: 0
+  medium_confidence_capability_gap_clusters: 2

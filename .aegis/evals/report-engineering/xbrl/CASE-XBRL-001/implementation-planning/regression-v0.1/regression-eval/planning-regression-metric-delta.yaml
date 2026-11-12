@@ -1,0 +1,87 @@
+# Planning Regression Metric Delta — CASE-XBRL-001 STEP 06-K
+
+evaluated_at: "2026-09-20T14:11:00+08:00"
+case_id: CASE-XBRL-001
+intervention_version: 0.1.0
+
+baseline_ref: baseline-scorecard-ref.yaml
+regression_ref: regression-scorecard.yaml
+
+baseline_average: 99.0
+regression_average: 99.0
+
+delta:
+  average: 0.0
+  IPAR: 0.000
+  IPCR: 0.000
+  FAR: 0.000
+  OAR: 0.000
+  VCR: 0.000
+  RCR: 0.000
+  ETR: 0.000
+  UCR: 0.000
+  SCR: 0.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+
+baseline_rates:
+  IPAR: 1.000
+  IPCR: 1.000
+  FAR: 0.000
+  OAR: 1.000
+  VCR: 1.000
+  RCR: 1.000
+  ETR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+
+regression_rates:
+  IPAR: 1.000
+  IPCR: 1.000
+  FAR: 0.000
+  OAR: 1.000
+  VCR: 1.000
+  RCR: 1.000
+  ETR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+
+taxonomy_delta:
+  P01: 0
+  P02: 0
+  P03: 0
+  P04: 0
+  P05: 0
+  P06: 0
+  P07: 0
+  P08: 0
+  P09: 0
+  P10: 0
+  P11: 0
+  P12: 0
+  P13: 0
+  P14: 0
+  P15: 0
+  P16: 0
+  P17: 0
+  P18: 0
+
+specialized_deltas:
+  modification_suppression_count: 0
+  unknown_inflation: 0
+  verify_only_inflation: 0
+  ordering_suppression_count: 0
+  verification_inflation_count: 0
+  rollback_risk_inflation_count: 0
+  new_stable_but_wrong: 0
+
+interpretation: |
+  全部 Metric Delta = 0。分数不变不自动 Pass/Fail；
+  语义矩阵确认零 Regression，BCPR=100%。

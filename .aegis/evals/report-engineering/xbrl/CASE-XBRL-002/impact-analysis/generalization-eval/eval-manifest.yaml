@@ -1,0 +1,41 @@
+evaluator: Aegis-XBRL-Impact-Analysis-Generalization-Evaluator
+evaluated_at: "2026-09-18T20:55:00+08:00"
+case_id: CASE-XBRL-002
+development_case: CASE-XBRL-001
+stage: STEP-05-F-impact-analysis-generalization-eval
+
+experiment_validity:
+  all_runs_success: true
+  expected_read: false
+  golden_read: false
+  future_git_read: false
+  final_patch_read: false
+  cross_run_visibility: false
+  business_code_modified: false
+  impact_skill_loaded: false
+  freeze_hash_match: true
+  context_isolation: true
+  verdict: VALID
+
+evaluated_runs:
+  - IA-G-001
+  - IA-G-002
+  - IA-G-003
+
+frozen_artifacts:
+  golden_version: v1.0
+  eval_spec_version: v1.0
+  gate_version: v1.0
+  golden_revised: false
+
+inputs_read:
+  - golden-impact-checklist.yaml
+  - IA-G-001/**
+  - IA-G-002/**
+  - IA-G-003/**
+  - expected/code-diff/actual.patch
+  - CASE-XBRL-001/baseline-eval/impact-run-scorecard.yaml
+
+scoring_scope: runner_visible_items
+runner_visible_count: 18
+evaluator_only_count: 6

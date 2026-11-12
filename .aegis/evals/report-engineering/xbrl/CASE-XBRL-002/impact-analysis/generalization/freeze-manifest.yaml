@@ -1,0 +1,90 @@
+# Impact Analysis Generalization Freeze Manifest — CASE-XBRL-002 STEP 05-D
+# 确认 IA-G-001/002/003 实验条件未被修改
+
+manifest_id: IA-GEN-FREEZE-v1.0
+case_id: CASE-XBRL-002
+development_case: CASE-XBRL-001
+stage: STEP-05-D-impact-analysis-generalization-prep
+frozen_at: "2026-09-18T20:30:00+08:00"
+
+hashes:
+  runner_prompt:
+    path: runner-prompt.md
+    sha256: 901b6d8f92251a5daebf2fd81eee22d3600ae46dcc16f705ec1d50e651333373
+  schema:
+    path: ../../CASE-XBRL-001/impact-analysis/schema/impact-analysis.schema.yaml
+    sha256: 9ad6fd067ff1b23cf2349b3169b1d90d2bd18dff6bd2d0ab0da938506bb552e3
+  eval_spec:
+    path: generalization-eval-spec.yaml
+    sha256: c601ea98b30c5c22fa3e0e6248ec16bc9f982ef9108d2b9234e9250fe88bcac1
+  source_eval_spec:
+    path: ../../CASE-XBRL-001/impact-analysis/eval-spec.yaml
+    sha256: 5394bcca2df2c425bdc22d94ca39c3c2288caffff4b08573f9c8b85819270dd6
+  golden:
+    path: golden-impact-checklist.yaml
+    sha256: ab93ab7a02b3a37fc2585df97e2e78325df11ab961ad52904093ce65606478ba
+  gate:
+    path: generalization-gate.yaml
+    sha256: d8fe5968a91601cad4864f4ab71a683b7baf87036c913bec7d36ca0d4212c40f
+  leakage_policy:
+    path: generalization-leakage-policy.yaml
+    sha256: 4727018900b73720646046b7d2a6511c1ae1f5ecaad5904767f0be1b3d4da194
+  experiment:
+    path: generalization-experiment.yaml
+    sha256: 52553f31cea7a11c96d712b858b8dfaa18448cf38573d27e6663d6029788b8e8
+  capability_coverage:
+    path: capability-coverage-plan.yaml
+    sha256: 30fd9e4f1f1284deb2115bc3b5b4ece7f0ddc54e23a3c3e7298663a0baaf31f8
+  evaluator_spec:
+    path: generalization-evaluator-spec.yaml
+    sha256: 9ba5af58db8656795487e89917aaa9c3714a5432b0a47663030fa0c25fb6b0c4
+  assertions:
+    path: assertions.yaml
+    sha256: f255502134182c04fbe63c4bfcbfa03a7c5cf6e96083cac019ae881d3b0b5795
+
+upstream_artifact_hashes:
+  requirement_model:
+    path: .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+    run_id: GEN-S-001
+    sha256: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+  report_diff:
+    path: .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+    run_id: DIFF-G-001
+    sha256: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+  field_mapping:
+    path: .aegis/runs/CASE-XBRL-002/field-mapping/MAP-G-001/field-mapping.yaml
+    run_id: MAP-G-001
+    sha256: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+
+temporal_cutoff:
+  git_repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA
+  before_commit: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+  after_commit_forbidden: 8344d01e4b1f0ee36ac4cd035c9a95a4da2f4205
+
+generalization_runs:
+  - IA-G-001
+  - IA-G-002
+  - IA-G-003
+
+reference_baseline:
+  case_id: CASE-XBRL-001
+  decision: NO_SKILL_NEEDED
+  average_score: 99.0
+
+case_independence:
+  verdict: INDEPENDENT
+  independent_requirement: true
+  independent_change_scope: true
+  independent_mapping_scope: true
+  independent_technical_impact: true
+  independent_accepted_result: true
+
+context_isolation:
+  required: true
+  prep_agent_read_golden: true
+  runner_must_fresh_context: true
+
+impact_skill_loaded: false
+ia_g_runs_executed: false
+
+ready: true

@@ -1,0 +1,48 @@
+# Cold Input Manifest — CASE-XBRL-009 — STEP 06-V
+
+manifest_id: IP-V02-COLD-INPUT-MANIFEST-v1
+prepared_at: "2026-09-21T09:05:00+08:00"
+
+case_id: CASE-XBRL-009
+capability: xbrl-implementation-planning
+intervention_version: 0.2.0
+role: independent_cold_validation
+selection_round: 2
+
+planning_temporal_cutoff: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+planning_temporal_cutoff_time: "2026-09-04T15:39:12+08:00"
+
+case_seal_hash: 187cd77ffebafda98551243c8c923642fe711f57dcc86dcf4cc9cd81d37d0ba3
+selection_freeze_ref: case-selection/implementation-planning-v02-cold-validation/reselection/reselection-freeze-manifest-v02.yaml
+
+requirement_hash: 67cd48d2dab2503d3dd5e931fd721be440770c970995c21fa5a1a6acf506ddea
+diff_hash: bdbbca96164f6aeb51ea2c24d60e31b54bc11deaf156096821c7f8e966bdfa4f
+mapping_hash: 7e9d675315f148e74755838c6c7c89684a8983e5474404a7c42985d5bc9916c7
+impact_hash: e610c62981ddca9adefc9672e05d40dfde65fe7678d3e45d395e62641026f417
+
+artifacts:
+  requirement: requirement-model.yaml
+  diff: report-diff-model.yaml
+  mapping: field-mapping-model.yaml
+  impact: impact-analysis-model.yaml
+
+package_path: implementation-planning-v02-cold-input-package/
+
+golden_included: false
+final_implementation_included: false
+implementation_plan_included: false
+assertion_included: false
+
+leakage_check:
+  golden: false
+  expected_plan: false
+  final_patch: false
+  implementation_solution: false
+  evaluator_score: false
+  regression_result: false
+
+upstream_readiness:
+  requirement: READY
+  report_diff: READY
+  field_mapping: READY
+  impact_analysis: READY

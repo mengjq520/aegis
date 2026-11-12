@@ -18,4 +18,4 @@
 | `/dev-hub`                | 本 Skill按用户意图路由；只有编号时走 `mode=detail`     |
 | `/design-task`            | 本 Skill `mode=workitem` 模式 A；Workflow 插入其他能力 |
 | `/do-task`                | 本 Skill `mode=workitem` 至 G2；其后由 `do-task.yml`   |
-| 回填 / `update_task_info` | 本 Skill `mode=backfill`，写入前确认                   |
+| 回填 / `update_task_info` | 本 Skill `mode=backfill`，整理字段后直接写入并报告     |

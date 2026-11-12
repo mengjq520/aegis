@@ -1,0 +1,88 @@
+# Planning-specific Contamination Review — CASE-XBRL-002 STEP 06-D
+# 判断 CASE-XBRL-002 是否可用于 Implementation Planning Generalization
+
+review_id: IP-GEN-CONTAMINATION-REVIEW-v1.0
+case_id: CASE-XBRL-002
+reviewed_at: "2026-09-18T23:45:00+08:00"
+stage: STEP-06-D-implementation-planning-generalization-prep
+reviewer_context: evaluator_experiment_design
+
+checks:
+
+  case002_final_implementation_used_in_step06_contract:
+    checked: true
+    contaminated: false
+    evidence: |
+      STEP 06-A Contract/Schema/Runner Prompt 全部基于 CASE-XBRL-001 构建。
+      grep CASE-XBRL-001/implementation-planning 未发现 CASE-XBRL-002 业务引用。
+    audit_refs:
+      - CASE-XBRL-001/implementation-planning/schema/implementation-plan.schema.yaml
+      - CASE-XBRL-001/implementation-planning/implementation-planning-runner-prompt.md
+
+  case002_patch_used_in_step06_schema_design:
+    checked: true
+    contaminated: false
+    evidence: |
+      implementation-plan.schema.yaml 为通用 Change Unit / Ordering / Verification 结构，
+      未嵌入 CASE-002 FC900010/100402/21070 等实现标识。
+
+  case002_change_plan_used_in_runner_prompt:
+    checked: true
+    contaminated: false
+    evidence: |
+      implementation-planning-runner-prompt.md 仅含 CASE-001 路径与 fc36db9 cutoff；
+      无 CASE-002 ordering/action 提示。
+
+  case002_specific_artifacts_hardcoded:
+    checked: true
+    contaminated: false
+    evidence: |
+      STEP 06-A 冻结资产中无 CatalogInfoServiceImpl/TemplateAtomImpl/FC900010 等 CASE-002 专有 artifact。
+
+  case002_specific_ordering_hardcoded:
+    checked: true
+    contaminated: false
+    evidence: |
+      Contract 仅定义 Phase enum 与 ordering 字段结构，未冻结 ADD 型 config-before-code 顺序。
+
+  case002_specific_verification_hardcoded:
+    checked: true
+    contaminated: false
+    evidence: |
+      Verification contract 为通用类型枚举，无临时公告导出回归专项绑定。
+
+  case002_used_for_planning_skill_authoring:
+    checked: true
+    contaminated: false
+    evidence: |
+      xbrl-implementation-planning Skill 不存在；implementation_planning_skill_loaded=false。
+
+  case002_used_to_adjust_planning_gate:
+    checked: true
+    contaminated: false
+    evidence: |
+      CASE-001 skill-necessity-gate.yaml 在 STEP 06-A 冻结，未因 CASE-002 调整。
+
+  case002_used_to_adjust_planning_metrics:
+    checked: true
+    contaminated: false
+    evidence: |
+      eval-spec.yaml metrics/weights 在 STEP 06-A 冻结，CASE-002 未参与公式修订。
+
+non_contaminating_historical_contact:
+  - stage: STEP-05-D
+    activity: Impact Analysis Generalization Prep
+    note: Impact Golden/Experiment 设计，非 Planning Capability 设计
+  - stage: STEP-05-E
+    activity: Impact Intervention v0.1 (IA-I-001)
+    note: Impact Skill 开发；产出 accepted impact-analysis.yaml，Planning Runner 只消费不重做
+  - role: development_case
+    note: Impact 阶段 development_case 身份不自动等于 Planning contamination
+
+verdict:
+  planning_generalization_eligible: true
+  planning_specific_contamination: false
+  status: ELIGIBLE
+
+next_if_contaminated: SELECT_NEW_IMPLEMENTATION_PLANNING_GENERALIZATION_CASE
+next_if_eligible: CONTINUE_GENERALIZATION_PREP

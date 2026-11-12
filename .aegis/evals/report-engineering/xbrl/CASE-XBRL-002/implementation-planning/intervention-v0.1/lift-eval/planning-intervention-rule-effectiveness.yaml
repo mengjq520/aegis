@@ -1,0 +1,59 @@
+# Planning Intervention Rule Effectiveness — CASE-XBRL-002 STEP 06-I
+
+effectiveness_id: IP-RULE-EFFECTIVENESS-v1
+intervention_version: 0.1.0
+evaluated_at: "2026-09-20T11:28:00+08:00"
+
+rules:
+
+  - rule_id: IP-R01
+    name: Possibly-Impacted Decision Tree
+    target_gap: GC-01
+    target_failures:
+      - P03-INV-CATALOG-SVC
+      - P03-INV-TPL-ATOM
+      - P03-INV-INST-SVC
+      - P03-INV-INST-SEL
+      - GATE-SCR-BELOW-THRESHOLD
+    control_error_count: 7
+    treatment_error_count: 0
+    improvement_count: 5
+    regression_count: 0
+    unchanged_wrong_count: 0
+    target_metric_delta:
+      SCR: +0.333
+      IPAR: +0.071
+      IPCR: +0.091
+    non_target_metric_delta:
+      FAR: -0.022
+      OAR: +0.026
+    effective: true
+    over_correcting: false
+    recommendation: KEEP
+
+  - rule_id: IP-R02
+    name: Unknown-to-Action Gate
+    target_gap: GC-04
+    target_failures:
+      - P12-INV-AUTO-CONFIG
+      - P03-INV-WORD-TPL
+    control_error_count: 2
+    treatment_error_count: 0
+    improvement_count: 2
+    regression_count: 0
+    unchanged_wrong_count: 0
+    target_metric_delta:
+      UCR: +0.083
+      FAR: -0.022
+      SCR: +0.333
+    non_target_metric_delta:
+      IPCR: +0.091
+    effective: true
+    over_correcting: false
+    recommendation: KEEP
+
+summary:
+  effective_rules: 2
+  ineffective_rules: 0
+  over_correcting_rules: 0
+  rules_recommended_keep: 2

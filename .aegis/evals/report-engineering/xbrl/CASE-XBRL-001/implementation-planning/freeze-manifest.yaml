@@ -1,0 +1,82 @@
+manifest_id: IP-FREEZE-CASE-XBRL-001-v1
+case_id: CASE-XBRL-001
+frozen_at: "2026-09-18T23:30:00+08:00"
+stage: STEP-06-A
+ready: true
+
+upstream_hashes:
+  requirement_model_hash: ef2f65043ee050d9fe1fa99a3c73963e5dc9912b96c5c21f3e66e5f2a93d51d5
+  report_diff_hash: ae1bbff893d5537ae04e9c6c7fdbc6c2dba0732c04f54f9bfbcba1f2cbc3f4b5
+  field_mapping_hash: 75b21141a6789a67c94779b4f8d0040f3aeb43424144f08d5eb5545277f24d02
+  impact_analysis_hash: TBD_AT_IP_BASELINE
+  impact_analysis_accepted_run: IA-B-001
+  impact_analysis_baseline_score: 99
+  impact_analysis_baseline_decision: NO_SKILL_NEEDED
+  impact_golden_ref_hash: 4665fed8b90056a946120279b9094b5a343bd54a5e96e78724fe9c5b14d1c129
+  impact_golden_ref_note: |
+    impact_analysis_hash 将在 IP-B Baseline 时从 IA-B-001 产出 artifact 计算；
+    impact_golden_ref_hash 为 golden-impact-checklist.yaml 内容 hash（evaluator 追溯用）
+
+impact_capability:
+  id: xbrl-impact-analysis
+  version: 0.1.0
+  status: pilot_validated_candidate
+  skill_required: true
+  maturity: L4_EARLY_GENERALIZATION
+
+experiment_assets:
+  schema_hash: 51056c8c8295d14b4636d6ab3be2b2c76b5692a6d87d0b76292f5e4d08db20d4
+  eval_spec_hash: 05fa818e8bea17756530f2f2b235bb54d6cfca036fd15d9532d50b96a257bb40
+  golden_hash: 1f6282072951a26d3f7ff1085602ba52fbf1c644d07169ed5f7cacbd95d93bf2
+  assertions_hash: 09770e8363f2e15203fccce5f445d6ef6560a752be14c4cc22bc4c16ba245945
+  gate_hash: 181578f9caac6a8f55d8cf2a9a214dea170f6c9b66fd766c73ea890f358ae89a
+  leakage_policy_hash: 5669956043c935d8ae0a383d6f363c3b6c662434c27f6757db0be89b6577ef43
+  planning_temporal_cutoff_hash: 123a1df65c2f1c4264e9a3440723c3bf77decfe110eb6fa1de04ffb1975622e3
+  runner_prompt_hash: cf25925bae4ba80908947d7d390bfe9cfe33926e9e89ef7d4da0aa054a1cf459
+  experiment_spec_hash: 124549e70b9d0b97315a580cda6f350b83abff8525993c7c9e896a21e4db6328
+  readme_hash: 7a4bfe44da8f4efdf0a3a40aa22e646098d81f3458f492da6da421ba0673b371
+
+planning_temporal_cutoff:
+  before_commit: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+  after_commit_forbidden: 5dbab97f70e5bf11cb0f70482acc114e898badf2
+
+runs:
+  planned:
+    - IP-B-001
+    - IP-B-002
+    - IP-B-003
+  executed: []
+
+context_isolation:
+  prep_context_stops_here: true
+  fresh_runner_required: true
+  fresh_evaluator_required: true
+  cross_run_visibility: none
+  implementation_planning_skill_loaded: false
+
+integrity_checks:
+  step_05_closed: true
+  impact_capability_status_recorded: true
+  golden_planner_visible_reviewed: true
+  ip_b_executed: false
+  planning_skill_created: false
+  business_code_modified: false
+
+precondition_checklist:
+  step_05_closed: true
+  impact_not_modification_frozen: true
+  change_action_enum_frozen: true
+  change_unit_schema_frozen: true
+  ordering_contract_frozen: true
+  verification_contract_frozen: true
+  rollback_risk_contract_frozen: true
+  unknown_rules_frozen: true
+  failure_taxonomy_frozen: true
+  metric_formulas_frozen: true
+  zero_denominator_policy_frozen: true
+  scoring_weight_frozen: true
+  skill_necessity_gate_frozen: true
+  planning_temporal_cutoff_frozen: true
+  golden_built: true
+  leakage_policy_frozen: true
+  runner_prompt_frozen: true

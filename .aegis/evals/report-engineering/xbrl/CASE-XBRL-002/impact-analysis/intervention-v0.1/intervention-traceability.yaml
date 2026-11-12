@@ -1,0 +1,58 @@
+# Intervention Traceability — xbrl-impact-analysis v0.1
+
+intervention_version: 0.1.0
+source_gap_analysis: STEP-05-G
+source_spec: ../intervention/intervention-spec.yaml
+
+interventions:
+
+  - intervention_id: INT-001
+    skill_section: SKILL.md#atom-layer-exploration
+    source_gap_ids: [GAP-CAP-001]
+    source_failure_ids: [F-G2-001]
+    runtime_rule: Service+Atom coexist → separate impact items; no Service substitute for Atom
+    target_behavior: Template ADD cases output Atom layer when exists in pre-change codebase
+    target_metrics: [ICR, IAR]
+    regression_risk: MODIFY cases may over-output Atom — CASE-001 regression required
+    prohibited_case_specific_content:
+      checked: true
+
+  - intervention_id: INT-002
+    skill_section: SKILL.md#instance-creation-chain
+    source_gap_ids: [GAP-CAP-002]
+    source_failure_ids: [F-G2-002]
+    runtime_rule: instance_field ADD + mapping→instance table → trace base service + template selection service
+    target_behavior: Full instance creation chain in output
+    target_metrics: [ICR, impact_coverage]
+    regression_risk: low
+    prohibited_case_specific_content:
+      checked: true
+
+  - intervention_id: INT-003
+    skill_section: SKILL.md#table-level-impact-semantic
+    source_gap_ids: [GAP-CAP-003, GAP-EVAL-001]
+    source_failure_ids: [F-G2-003]
+    runtime_rule: mapping confirmed table + ADD diff → table status impacted; field/method unknown
+    target_behavior: Eliminate table-level downgrade to possibly_impacted when fields unknown
+    target_metrics: [WCR, IAR, impact_classification]
+    regression_risk: evaluator boundary alignment
+    prohibited_case_specific_content:
+      checked: true
+
+  - intervention_id: INT-004
+    skill_section: SKILL.md#mount-vs-chain-boundary
+    source_gap_ids: [GAP-CAP-004]
+    source_failure_ids: [F-G2-004]
+    runtime_rule: ADD export + chain UNCHANGED → mount possibly_impacted + chain verification_only as separate items
+    target_behavior: Export mount Stable-but-Wrong eliminated
+    target_metrics: [WCR, I04]
+    regression_risk: low
+    prohibited_case_specific_content:
+      checked: true
+
+general_gates:
+  - Change Propagation Gate
+  - Modification Evidence Gate
+  - Verification Sweep
+  - Not-Impacted Guardrail
+  - Unknown Stop Rule

@@ -1,0 +1,42 @@
+flowchart TB
+  subgraph IN["入口"]
+    WEB["BC-WEB 门户"]
+    JOB["AutoReportConsumeJob"]
+    ETL["EtlJobApi.manualExe"]
+  end
+
+  subgraph CORE["BC-XBRL 中枢"]
+    GEN["saveInstancebase / generateInstance"]
+    CALC["CalculateApi → CalcApi"]
+    DETAIL["txbrl_instance_detail"]
+    PACK["SubmittedServiceImpl 打包"]
+  end
+
+  subgraph SIDE["协作域"]
+    FIN["BC-FINIDX TSI_* / MVEL"]
+    VAL["BC-VALIDATE Checker → TSC_*"]
+    REP["BC-REPORT 直读 TXBRL_* 导出"]
+    SIGN["BC-SIGN SignApi"]
+    SUB["BC-SUBMIT SOAP"]
+    MID["BC-MID 参数/产品/抽数"]
+  end
+
+  REG["监管/证联网"]
+
+  WEB --> GEN
+  WEB --> CALC
+  JOB --> GEN
+  JOB --> CALC
+  JOB --> VAL
+  JOB --> PACK
+  ETL --> MID
+  MID --> GEN
+  GEN --> DETAIL
+  CALC --> FIN
+  FIN --> DETAIL
+  DETAIL --> VAL
+  DETAIL --> REP
+  DETAIL --> PACK
+  PACK --> SIGN
+  PACK --> SUB
+  SUB --> REG

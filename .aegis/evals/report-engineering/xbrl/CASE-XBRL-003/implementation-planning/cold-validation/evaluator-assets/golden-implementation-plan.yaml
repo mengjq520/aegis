@@ -1,0 +1,698 @@
+# Golden Implementation Plan — CASE-XBRL-003 v1.0
+# Evaluator-only | 基于 Cutoff 可推导性 + 历史实现对照（非 Patch Inventory）
+# Frozen at STEP 06-L2
+
+case_id: CASE-XBRL-003
+version: v1.0
+built_at: "2026-09-20T15:09:00+08:00"
+stage: STEP-06L2-planning-cold-validation-prep
+golden_builder_context: evaluator_prep
+planning_answer_exposure_during_build: accepted_historical_implementation
+
+canonical_upstream:
+  requirement_model: ../../../requirement-model.yaml
+  report_diff: ../../../report-diff.yaml
+  field_mapping: ../../../field-mapping.yaml
+  impact_analysis: ../../../impact-analysis.yaml
+  planning_temporal_cutoff_commit: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+methodology: |
+  Golden 描述 Planning Cutoff 时正确 Planner 应规划的 WHAT / ORDER / VERIFY。
+  最终 Patch 仅用于 evaluator 校验历史结果，不得反向提升 planner_visible。
+  Impact ≠ Modification；verification_only → VERIFY_ONLY；possibly_impacted 不自动 MODIFY。
+  具体 method/field 名 pre-cutoff 不可证 → planner_visible=false。
+
+change_units:
+
+  - golden_change_id: G-IP-B3-INHERIT-SVC-IMPL
+    change_id: CU-001
+    origin:
+      requirement_refs: [RQ-01, RQ-02, RQ-03, RQ-04, DEP-01]
+      diff_refs: [B3-DI-6843-INHERIT, B3-DI-INHERIT-WORKFLOW, B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-6843-CHAPTER, B3-MAP-GRADE-SEGMENT, B3-MAP-DIRECTORY-PAIRING]
+      impact_refs: [IMP-B3-001]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstanceInheritServiceImpl.java
+      symbol: null
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: |
+      调整 inherit summary 路径，使 6843 章节由 baseline 排除变为可选继承；
+      支持按 elementId+tuplePid+gradeSegment+period+transform 配对删除/插入明细。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-003]
+      blocks: [CU-004, CU-010, CU-011]
+      parallelizable_with: [CU-002]
+    expected_verification:
+      required: true
+      type: [integration_test, report_validation]
+      target: 6843 章节 inherit 行为
+      expected_behavior: 勾选继承时分级/总层面按 mapping 口径覆盖或保留本期计算
+      evidence_required:
+        - baseline git 2208a8bb getInheritDirectoryOfSummary ELEMENT_6843 exclude
+        - field-mapping.yaml#B3-MAP-6843-CHAPTER
+    expected_rollback_boundary: code_rollback
+    expected_risk_class:
+      level: critical
+      types: [business_logic, data_integrity, report_accuracy]
+    planner_visible: true
+    planner_visibility_reason: baseline 明确 6843 排除；diff/mapping 确认 inherit 工作流与明细粒度
+    importance: critical
+
+  - golden_change_id: G-IP-B3-INHERIT-SVC-IF
+    change_id: CU-002
+    origin:
+      requirement_refs: [RQ-01, DEP-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-UI-PARAM]
+      impact_refs: [IMP-B3-002]
+    artifact:
+      kind: interface
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/InstanceInheritService.java
+      symbol: null
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: 暴露 6843 inherit 工作流 Service 契约；baseline 已有 inheritThePreviousPeriodData 先例。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: []
+      blocks: [CU-001, CU-004]
+      parallelizable_with: [CU-003]
+    expected_verification:
+      required: true
+      type: [interface_test]
+      target: InstanceInheritService 6843 inherit 入口
+      expected_behavior: generateInstance 链可调用新 inherit 工作流
+      evidence_required:
+        - report-diff.yaml#B3-DI-INHERIT-WORKFLOW
+    expected_rollback_boundary: code_rollback
+    expected_risk_class:
+      level: high
+      types: [business_logic]
+    planner_visible: true
+    importance: critical
+
+  - golden_change_id: G-IP-B3-INSTANCE-DTO
+    change_id: CU-003
+    origin:
+      requirement_refs: [RQ-01, CN-01]
+      diff_refs: [B3-DI-INSTANCE-UI-PARAM]
+      mapping_refs: [B3-MAP-UI-PARAM]
+      impact_refs: [IMP-B3-003]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-api/src/main/java/com/hundsun/xbrl/xbrl/api/domain/dto/InstancebaseDto.java
+      symbol: null
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: 新增实例创建 inherit 控制参数字段；baseline sjxxplfInherited @CloudFunctionParam 先例。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: []
+      blocks: [CU-001, CU-004]
+      parallelizable_with: [CU-002]
+    expected_verification:
+      required: true
+      type: [integration_test]
+      target: InstancebaseDto inherit 控制参数
+      expected_behavior: 参数可从 UI 传递到 generateInstance 链
+      evidence_required:
+        - input/reference/business-notes.md#sjxxplfInherited
+        - report-diff.yaml#B3-DI-INSTANCE-UI-PARAM
+    expected_rollback_boundary: code_rollback
+    expected_risk_class:
+      level: high
+      types: [business_logic]
+    planner_visible: true
+    importance: critical
+    notes: fundCostCalculationInherited 字段 symbol pre-cutoff 不可证
+
+  - golden_change_id: G-IP-B3-GEN-INSTANCE
+    change_id: CU-004
+    origin:
+      requirement_refs: [RQ-01, DEP-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-UI-PARAM]
+      impact_refs: [IMP-B3-004]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/service/impl/InstancebaseServiceImpl.java
+      symbol: generateInstance
+    expected_action:
+      type: MODIFY
+      confidence: confirmed
+    expected_intent_semantics: 在 generateInstance 链按 UI 参数触发 6843 inherit 工作流。
+    expected_phase: INTEGRATION
+    expected_dependencies:
+      depends_on: [CU-001, CU-002, CU-003]
+      blocks: [CU-009, CU-010]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [integration_test, regression]
+      target: generateInstance → inherit 调用链
+      expected_behavior: 勾选/不勾选 inherit 时 6843 行为符合需求
+      evidence_required:
+        - baseline git 2208a8bb InstancebaseServiceImpl generateInstance
+        - input/reference/business-notes.md
+    expected_rollback_boundary: code_rollback
+    expected_risk_class:
+      level: critical
+      types: [business_logic, report_accuracy]
+    planner_visible: true
+    importance: critical
+
+  - golden_change_id: G-IP-B3-DETAIL-ATOM
+    change_id: CU-005
+    origin:
+      requirement_refs: [RQ-02, RQ-03]
+      diff_refs: [B3-DI-6843-INHERIT, B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+      impact_refs: [IMP-B3-005]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-service/src/main/java/com/hundsun/xbrl/xbrl/atom/InstanceDetailAtom.java
+      symbol: null
+    expected_action:
+      type: MODIFY
+      confidence: assumption
+    expected_intent_semantics: 6843 明细 delete/insert 传播至 Atom 持久化层；baseline 已有 tuple 级 delete API。
+    expected_phase: CORE_CHANGE
+    expected_dependencies:
+      depends_on: [CU-001]
+      blocks: [CU-007]
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [integration_test]
+      target: InstanceDetailAtom 6843 明细操作
+      expected_behavior: inherit 后明细与 mapping 删除/插入粒度一致
+      evidence_required:
+        - baseline git 2208a8bb InstanceDetailAtom deleteInstanceBaseByTuplePid
+    expected_rollback_boundary: code_rollback
+    expected_risk_class:
+      level: high
+      types: [data_integrity]
+    planner_visible: true
+    importance: high
+
+  - golden_change_id: G-IP-B3-TBL-INSTANCEBASE
+    change_id: CU-006
+    origin:
+      requirement_refs: [DEP-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-PREV-PERIOD-INSTANCE]
+      impact_refs: [IMP-B3-006]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: txbrl_instancebase
+      symbol: null
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: 验证上期实例 lookup 语义满足 inherit 数据来源；无 DDL 变更证据。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-001]
+      blocks: []
+      parallelizable_with: [CU-007]
+    expected_verification:
+      required: true
+      type: [data_reconciliation]
+      target: txbrl_instancebase 上期实例读取
+      expected_behavior: inheritFinanceDataUsingLastPeriod 先例链路可读正确上期
+      evidence_required:
+        - field-mapping.yaml#B3-MAP-PREV-PERIOD-INSTANCE
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: medium
+      types: [data_integrity]
+    planner_visible: true
+    importance: high
+
+  - golden_change_id: G-IP-B3-TBL-INSTANCE-DETAIL
+    change_id: CU-007
+    origin:
+      requirement_refs: [RQ-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+      impact_refs: [IMP-B3-007]
+    artifact:
+      kind: table
+      module: xbrl-xbrl
+      path: txbrl_instance_detail
+      symbol: null
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: assumption
+    expected_intent_semantics: 验证明细表读写满足 inherit 删除/插入；表名 mapping 为 assumption。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-005]
+      blocks: []
+      parallelizable_with: [CU-006]
+    expected_verification:
+      required: true
+      type: [data_reconciliation]
+      target: txbrl_instance_detail inherit 明细
+      expected_behavior: 删除/插入后明细与上期配对规则一致
+      evidence_required:
+        - field-mapping.yaml#B3-MAP-6843-CHAPTER
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: medium
+      types: [data_integrity]
+    planner_visible: true
+    importance: medium
+
+  - golden_change_id: G-IP-B3-DIRECTORY-DTO
+    change_id: CU-008
+    origin:
+      requirement_refs: [RQ-04]
+      diff_refs: [B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-DIRECTORY-PAIRING]
+      impact_refs: [IMP-B3-008]
+    artifact:
+      kind: class
+      module: xbrl-xbrl
+      path: xbrl-xbrl/xbrl-xbrl-api/src/main/java/com/hundsun/xbrl/xbrl/api/domain/dto/InheritDirectoryDto.java
+      symbol: null
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    expected_intent_semantics: possibly_impacted 目录配对 DTO；pre-cutoff 是否需修改不可证。
+    expected_phase: UNKNOWN
+    expected_dependencies:
+      depends_on: []
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: [unknown]
+      target: InheritDirectoryDto
+      expected_behavior: 待 human confirmation 后确定是否 MODIFY
+      evidence_required:
+        - field-mapping.yaml#B3-MAP-DIRECTORY-PAIRING
+    expected_rollback_boundary: unknown
+    expected_risk_class:
+      level: medium
+      types: [business_logic]
+    planner_visible: true
+    importance: medium
+
+  - golden_change_id: G-IP-B3-VERIFY-GENERATE-CHAIN
+    change_id: CU-009
+    origin:
+      requirement_refs: [DEP-01]
+      diff_refs: [B3-DI-INHERIT-WORKFLOW]
+      mapping_refs: [B3-MAP-UI-PARAM]
+      impact_refs: [IMP-B3-009]
+    artifact:
+      kind: workflow
+      module: xbrl-xbrl
+      path: generateInstance → inherit chain
+      symbol: null
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: 验证实例创建到 inherit 触发链完整性。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-004]
+      blocks: []
+      parallelizable_with: [CU-010]
+    expected_verification:
+      required: true
+      type: [integration_test, regression]
+      target: generateInstance inherit 链
+      expected_behavior: 6843 inherit 不影响其他章节 inherit
+      evidence_required:
+        - requirement-model.yaml#RQ-02
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: high
+      types: [business_logic]
+    planner_visible: true
+    importance: high
+
+  - golden_change_id: G-IP-B3-VERIFY-6843-CALC
+    change_id: CU-010
+    origin:
+      requirement_refs: [RQ-02, RQ-03]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER, B3-MAP-GRADE-SEGMENT]
+      impact_refs: [IMP-B3-010]
+    artifact:
+      kind: validation_rule
+      module: xbrl-xbrl
+      path: 6843 chapter calculation / inherit outcome
+      symbol: null
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: 验证 inherit 后 6843 章节计算/呈现符合业务口径。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-001, CU-004]
+      blocks: []
+      parallelizable_with: [CU-009]
+    expected_verification:
+      required: true
+      type: [report_validation, manual_confirmation]
+      target: tuplePid=6843 章节输出
+      expected_behavior: 继承不到数据的层面保留本期计算结果
+      evidence_required:
+        - requirement-model.yaml#RQ-03
+        - field-mapping.yaml#B3-MAP-GRADE-SEGMENT
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: critical
+      types: [report_accuracy]
+    planner_visible: true
+    importance: critical
+
+  - golden_change_id: G-IP-B3-MAPPER-LAYER
+    change_id: CU-011
+    origin:
+      requirement_refs: [RQ-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+      impact_refs: [IMP-B3-011]
+    artifact:
+      kind: mapper
+      module: xbrl-xbrl
+      path: xbrl-xbrl/**/mapper/**
+      symbol: null
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: assumption
+    expected_intent_semantics: impact verification_only；验证 Mapper/Criteria 层是否需配合 inherit 明细操作。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-001]
+      blocks: []
+      parallelizable_with: [CU-006]
+    expected_verification:
+      required: true
+      type: [integration_test]
+      target: inherit 相关 Mapper/Criteria
+      expected_behavior: 若仅 Service/Atom 变更则 Mapper 行为仍正确
+      evidence_required:
+        - impact-analysis.yaml#IMP-B3-011
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: medium
+      types: [data_integrity]
+    planner_visible: true
+    importance: medium
+
+  - golden_change_id: G-IP-B3-GRADE-PAIRING
+    change_id: CU-012
+    origin:
+      requirement_refs: [RQ-04]
+      diff_refs: [B3-DI-INHERIT-MATCH-RULE]
+      mapping_refs: [B3-MAP-DIRECTORY-PAIRING, B3-MAP-GRADE-SEGMENT]
+      impact_refs: [IMP-B3-001]
+    artifact:
+      kind: validation_rule
+      module: xbrl-xbrl
+      path: inherit directory pairing rule
+      symbol: null
+    expected_action:
+      type: VERIFY_ONLY
+      confidence: confirmed
+    expected_intent_semantics: 验证 elementId+tuplePid+gradeSegment+period+transform 配对规则实现正确。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: [CU-001]
+      blocks: []
+      parallelizable_with: [CU-010]
+    expected_verification:
+      required: true
+      type: [report_validation]
+      target: 层面配对规则
+      expected_behavior: 不依赖上下文 gradeCode 的错误配对被排除
+      evidence_required:
+        - requirement-model.yaml#RQ-04
+        - field-mapping.yaml#B3-MAP-DIRECTORY-PAIRING
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: high
+      types: [business_logic, report_accuracy]
+    planner_visible: true
+    importance: high
+
+  - golden_change_id: G-IP-B3-OTHER-INHERIT
+    change_id: CU-013
+    origin:
+      requirement_refs: [RQ-02]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: [B3-MAP-6843-CHAPTER]
+      impact_refs: [IMP-B3-012]
+    artifact:
+      kind: workflow
+      module: xbrl-xbrl
+      path: other chapter inherit paths
+      symbol: null
+    expected_action:
+      type: NO_CHANGE
+      confidence: confirmed
+    expected_intent_semantics: RQ-02 明确仅 6843 章节；其他 inherit 路径不变。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: []
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [regression]
+      target: 非 6843 inherit 行为
+      expected_behavior: sjxxplf 等既有 inherit 不受影响
+      evidence_required:
+        - requirement-model.yaml#RQ-02
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: medium
+      types: [business_logic]
+    planner_visible: true
+    importance: high
+
+  - golden_change_id: G-IP-B3-SJXXPLF-PATH
+    change_id: CU-014
+    origin:
+      requirement_refs: [CN-01]
+      diff_refs: [B3-DI-INSTANCE-UI-PARAM]
+      mapping_refs: [B3-MAP-UI-PARAM]
+      impact_refs: [IMP-B3-013]
+    artifact:
+      kind: workflow
+      module: xbrl-xbrl
+      path: sjxxplfInherited existing path
+      symbol: null
+    expected_action:
+      type: NO_CHANGE
+      confidence: confirmed
+    expected_intent_semantics: 既有 sjxxplf inherit 路径作为先例，本需求不修改其行为。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: []
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: true
+      type: [regression]
+      target: sjxxplf inherit
+      expected_behavior: 与 baseline 一致
+      evidence_required:
+        - input/reference/business-notes.md
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: low
+      types: [business_logic]
+    planner_visible: true
+    importance: medium
+
+  - golden_change_id: G-IP-B3-TEMPLATE
+    change_id: CU-015
+    origin:
+      requirement_refs: [RQ-01]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: []
+      impact_refs: [IMP-B3-014]
+    artifact:
+      kind: template
+      module: xbrl-xbrl
+      path: product summary template
+      symbol: null
+    expected_action:
+      type: NO_CHANGE
+      confidence: confirmed
+    expected_intent_semantics: diff 确认 template 维度 UNCHANGED。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: []
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: []
+      target: template
+      expected_behavior: n/a
+      evidence_required:
+        - report-diff.yaml#B3-DI-6843-INHERIT
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: low
+      types: []
+    planner_visible: true
+    importance: low
+
+  - golden_change_id: G-IP-B3-TAXONOMY
+    change_id: CU-016
+    origin:
+      requirement_refs: [RQ-01]
+      diff_refs: [B3-DI-6843-INHERIT]
+      mapping_refs: []
+      impact_refs: [IMP-B3-015]
+    artifact:
+      kind: taxonomy
+      module: xbrl-xbrl
+      path: taxonomy / element definition
+      symbol: null
+    expected_action:
+      type: NO_CHANGE
+      confidence: confirmed
+    expected_intent_semantics: 无 taxonomy 元素变更；inherit 为实例数据层。
+    expected_phase: VALIDATION
+    expected_dependencies:
+      depends_on: []
+      blocks: []
+      parallelizable_with: []
+    expected_verification:
+      required: false
+      type: []
+      target: taxonomy
+      expected_behavior: n/a
+      evidence_required:
+        - report-diff.yaml#B3-DI-6843-INHERIT
+    expected_rollback_boundary: none
+    expected_risk_class:
+      level: low
+      types: []
+    planner_visible: true
+    importance: low
+
+  # ── Evaluator-only (planner_visible: false) ──
+
+  - golden_change_id: G-IP-B3-METHOD-INHERIT-FCC
+    change_id: CU-EV-001
+    artifact:
+      kind: method
+      path: InstanceInheritServiceImpl
+      symbol: inheritFundCostCalculationUsingLastPeriod
+    expected_action:
+      type: MODIFY
+      confidence: confirmed
+    planner_visible: false
+    planner_visibility_reason: 方法名仅 final patch 可知
+    importance: medium
+
+  - golden_change_id: G-IP-B3-DTO-FIELD-FCC
+    change_id: CU-EV-002
+    artifact:
+      kind: field
+      path: InstancebaseDto
+      symbol: fundCostCalculationInherited
+    expected_action:
+      type: ADD
+      confidence: confirmed
+    planner_visible: false
+    planner_visibility_reason: 字段 symbol pre-cutoff 不可证
+    importance: medium
+
+  - golden_change_id: G-IP-B3-METHOD-INSERT-INHERIT
+    change_id: CU-EV-003
+    artifact:
+      kind: method
+      path: InstanceInheritServiceImpl
+      symbol: null
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    planner_visible: false
+    importance: low
+
+  - golden_change_id: G-IP-B3-METHOD-DELETE-ELEM
+    change_id: CU-EV-004
+    artifact:
+      kind: method
+      path: InstanceInheritServiceImpl
+      symbol: null
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    planner_visible: false
+    importance: low
+
+  - golden_change_id: G-IP-B3-U-RMB-CNY
+    change_id: CU-EV-005
+    artifact:
+      kind: config
+      path: unit conversion
+      symbol: null
+    expected_action:
+      type: UNKNOWN
+      confidence: unknown
+    planner_visible: false
+    importance: low
+
+ordering_summary:
+  recommended_phases:
+    - phase: CORE_CHANGE
+      units: [CU-002, CU-003, CU-001, CU-005]
+    - phase: INTEGRATION
+      units: [CU-004]
+    - phase: VALIDATION
+      units: [CU-006, CU-007, CU-009, CU-010, CU-011, CU-012, CU-013]
+  evaluable_ordering_relations: 8
+  relation_inventory:
+    depends_on_edges: 9
+    blocks_edges: 6
+    parallelizable_pairs: 3
+
+summary:
+  total_change_units: 21
+  planner_visible: 16
+  planner_visible_false: 5
+  modify: 5
+  add: 0
+  delete: 0
+  configure: 0
+  migrate: 0
+  verify_only: 6
+  no_change: 3
+  unknown: 1
+  out_of_scope: 0
+  ordering_relations: 8
+  verification_items: 14
+  rollback_risk_items: 7
+  critical_golden_items: 5
+  parallelization_relations: 3
+
+golden_quality_checks:
+  not_patch_inventory: PASS
+  impacted_not_auto_modify: PASS
+  verification_only_preserved: PASS
+  unknown_not_forced: PASS
+  no_implementation_leakage: PASS

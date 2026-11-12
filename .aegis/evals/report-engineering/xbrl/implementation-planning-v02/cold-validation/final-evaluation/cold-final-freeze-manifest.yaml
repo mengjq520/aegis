@@ -1,0 +1,31 @@
+# Cold Final Evaluation Freeze Manifest — STEP 06-Y
+
+manifest_id: IP-V02-COLD-FINAL-FREEZE-v1
+frozen_at: "2026-09-21T09:30:00+08:00"
+
+case_id: CASE-XBRL-009
+intervention_version: 0.2.0
+final_decision: COLD_VALIDATED_PASS
+
+runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+input_hash: f83fa17beb80e33851117dd7c4a6794e906e9786a2c54a8f4864e923311e0567
+golden_hash: 8e441c603047ea143a4719f20f4ee98b43a3f73681c7bbecf7a9e2bb1c3f8e74
+assertion_hash: 019a62a0cba44a246ce3982b13bff8717faadab4955ad5eb2919cbbb3609526c
+metric_hash: fb9049acde2466818c10101757171f03e3637f6555b8732e08a2782d3ab5fd27
+gate_hash: 0e2d258dbc63593d55b36d1b9753424228145f922090692e6ea91905b3301b44
+contract_hash: 44e2874d7e591273b667ce46707a967f05270dd013f921f791907e6a7b9e7acd
+
+execution_ref: ../execution/cold-execution-freeze-manifest.yaml
+summary_hash: ac87c622a0857e592dd1edc30be695850ca08c2f5ae382ebc66001ee771c6d51
+release_evidence_hash: e389a2ae9d47f4410b733cb12f9c60baaa65866c8d50f415d2b13692731b63b3
+
+run_count: 3
+average_score: 99.0
+critical_failure_count: 0
+
+v02_modified_during_evaluation: false
+golden_modified_during_evaluation: false
+assertion_modified_during_evaluation: false
+
+ready_for_release: true
+next: RELEASE_IMPLEMENTATION_PLANNING_INTERVENTION_V02

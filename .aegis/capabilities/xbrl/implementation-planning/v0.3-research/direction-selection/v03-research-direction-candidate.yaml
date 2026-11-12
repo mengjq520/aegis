@@ -1,0 +1,160 @@
+# v0.3 Research Direction Candidates — STEP 07-D
+# Derived from VALIDATED_GAP only; no solution design
+
+candidates_id: IP-V03-RESEARCH-DIRECTION-CANDIDATES-v1
+created_at: "2026-09-21T11:52:00+08:00"
+source: ../gap-evaluation/v03-gap-evaluation-matrix.yaml
+
+directions:
+
+  - direction_id: RD-V03-001
+    name: Possibly Impacted Action Boundary Stabilization
+    source_gap: [GAP-V03-D01, GAP-V03-D02]
+    gap_type: G05
+    research_question: RQ-V03-001
+    problem_statement: >
+      复杂 inherit 变更场景下，possibly_impacted artifact 的 action 判定出现双极不稳定：
+      modification suppression（稳定 UNKNOWN 漏改）与 excessive certainty（错误 MODIFY）。
+    expected_capability_value: >
+      提升核心 planning 判定准确性；消除 stable-wrong；降低漏改与错改交付风险
+    business_value: HIGH
+    validation_feasibility: HIGH
+    risk: LOW
+    dependency: none
+    task_families: [TF-03]
+    aegis_strategic_fit:
+      personal_experience_assetization: MEDIUM
+      team_capability_replication: HIGH
+      managed_domain_reuse: HIGH
+      multi_system_extension: MEDIUM
+      ai_rd_governance: HIGH
+
+  - direction_id: RD-V03-002
+    name: Multi-Layer Dependency Propagation Stability
+    source_gap: [GAP-V03-D06]
+    gap_type: G02
+    research_question: RQ-V03-002
+    problem_statement: >
+      Service→Mapper→Table→DTO→Workflow 跨层 data_dependency 链的 action 传播与 ordering 不稳定。
+    expected_capability_value: >
+      系统性 dependency 推理替代逐条 Rule 补丁；提升 inherit 类多模块规划一致性
+    business_value: HIGH
+    validation_feasibility: MEDIUM
+    risk: MEDIUM
+    dependency: RD-V03-001
+    task_families: [TF-03]
+    aegis_strategic_fit:
+      personal_experience_assetization: HIGH
+      team_capability_replication: HIGH
+      managed_domain_reuse: HIGH
+      multi_system_extension: MEDIUM
+      ai_rd_governance: HIGH
+
+  - direction_id: RD-V03-003
+    name: ADD Task Morphology Planning Generalization
+    source_gap: [GAP-V03-D04]
+    gap_type: G03
+    research_question: RQ-V03-003
+    problem_statement: >
+      ADD/CONFIGURE 型 XBRL 任务（新报告/模板/元素）action 决策跨 Run 不稳定，SCR 未达标。
+    expected_capability_value: >
+      扩展 Capability 至 TF-02 真实 ADD 客户需求形态；提升跨 task morphology 泛化
+    business_value: HIGH
+    validation_feasibility: HIGH
+    risk: LOW
+    dependency: none
+    task_families: [TF-02]
+    aegis_strategic_fit:
+      personal_experience_assetization: MEDIUM
+      team_capability_replication: HIGH
+      managed_domain_reuse: MEDIUM
+      multi_system_extension: HIGH
+      ai_rd_governance: MEDIUM
+
+  - direction_id: RD-V03-004
+    name: Large Change Decomposition Repeatability
+    source_gap: [GAP-V03-D07]
+    gap_type: G07
+    research_question: RQ-V03-005
+    problem_statement: >
+      5+ artifact 大型变更 decomposition 与 ordering 跨 Run 漂移，SCR 81.25% 未达标。
+    expected_capability_value: >
+      大型 inherit 需求规划可重复、可预测
+    business_value: MEDIUM
+    validation_feasibility: HIGH
+    risk: MEDIUM
+    dependency: RD-V03-002
+    task_families: [TF-03]
+    aegis_strategic_fit:
+      personal_experience_assetization: MEDIUM
+      team_capability_replication: HIGH
+      managed_domain_reuse: MEDIUM
+      multi_system_extension: LOW
+      ai_rd_governance: MEDIUM
+
+  - direction_id: RD-V03-005
+    name: Not-Impacted Action Gate Consistency
+    source_gap: [GAP-V03-D03]
+    gap_type: G06
+    research_question: RQ-V03-006
+    problem_statement: >
+      not_impacted workflow artifact 偶发 VERIFY_ONLY inflation，v0.2 IP-R05 仅 partial close。
+    expected_capability_value: >
+      not_impacted→NO_CHANGE 稳定门控；减少虚假验证 CU
+    business_value: MEDIUM
+    validation_feasibility: HIGH
+    risk: LOW
+    dependency: none
+    task_families: [TF-03]
+    aegis_strategic_fit:
+      personal_experience_assetization: LOW
+      team_capability_replication: MEDIUM
+      managed_domain_reuse: MEDIUM
+      multi_system_extension: LOW
+      ai_rd_governance: MEDIUM
+
+  - direction_id: RD-V03-006
+    name: Multi-Task-Family Validation Coverage
+    source_gap: [GAP-V03-D05]
+    gap_type: G03
+    research_question: RQ-V03-004
+    problem_statement: >
+      Release validation 仅覆盖单一 bug-fix cold 形态，inherit/ADD 无 independent cold pass。
+    expected_capability_value: >
+      定义 v0.3 generalization-ready 验证策略
+    business_value: MEDIUM
+    validation_feasibility: HIGH
+    risk: LOW
+    dependency: RD-V03-003
+    task_families: [TF-01, TF-02, TF-03]
+    aegis_strategic_fit:
+      personal_experience_assetization: LOW
+      team_capability_replication: HIGH
+      managed_domain_reuse: LOW
+      multi_system_extension: MEDIUM
+      ai_rd_governance: HIGH
+
+  - direction_id: RD-V03-007
+    name: Planning Evaluation Metric Calibration
+    source_gap: [GAP-V03-D09]
+    gap_type: G10
+    research_question: RQ-V03-008
+    problem_statement: >
+      SCR/UCR/SBR 无法可靠区分 stochastic drift 与 stable-wrong over-correction。
+    expected_capability_value: >
+      v0.3 实验判定更准确，避免 false lift acceptance
+    business_value: MEDIUM
+    validation_feasibility: HIGH
+    risk: LOW
+    dependency: RD-V03-001
+    task_families: [all]
+    aegis_strategic_fit:
+      personal_experience_assetization: LOW
+      team_capability_replication: HIGH
+      managed_domain_reuse: HIGH
+      multi_system_extension: HIGH
+      ai_rd_governance: HIGH
+
+summary:
+  candidate_direction_count: 7
+  all_sourced_from_validated_gap: true

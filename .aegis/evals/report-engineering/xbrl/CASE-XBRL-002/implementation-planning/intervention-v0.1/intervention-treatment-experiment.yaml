@@ -1,0 +1,53 @@
+# Intervention Treatment Experiment — CASE-XBRL-002 STEP 06-H
+
+experiment_id: IMPLEMENTATION-PLAN-INTERVENTION-CASE-XBRL-002-v01
+case_id: CASE-XBRL-002
+case_role: planning_development_case
+stage: implementation-planning-intervention-treatment
+created_at: "2026-09-20T10:45:00+08:00"
+
+control_runs:
+  - IP-G-001
+  - IP-G-002
+  - IP-G-003
+control_path: .aegis/runs/CASE-XBRL-002/implementation-planning-generalization/
+control_intervention_loaded: false
+control_modified: false
+
+treatment_runs:
+  - IP-I-001
+  - IP-I-002
+  - IP-I-003
+treatment_path: .aegis/runs/CASE-XBRL-002/implementation-planning-intervention/
+
+intervention:
+  id: xbrl-implementation-planning-intervention-v0.1
+  version: 0.1.0
+  mechanism: RULE
+  hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+  runtime_asset: .claude/rules/xbrl-implementation-planning-v01.md
+
+schema_changed: false
+eval_changed: false
+golden_changed: false
+gate_changed: false
+runner_prompt_core_changed: false
+
+only_experimental_variable: intervention_v0.1
+
+upstream_hashes:
+  requirement_model_hash: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+  report_diff_hash: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+  field_mapping_hash: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+  impact_analysis_hash: 9cf5211fe084bc7d1d8095c24bbce4c5a9f59d97e1e71c5246eaf7a7c64eb967
+
+planning_temporal_cutoff: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+model_policy: model_plus_contract_plus_rule
+
+scoring_deferred: true
+lift_evaluator: STEP-06-I
+
+role_change:
+  from: planning_generalization_case
+  to: planning_development_case
+  reason: used_for_implementation_planning_intervention_design

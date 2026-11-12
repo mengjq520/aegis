@@ -1,0 +1,5 @@
+run_id: DIFF-U2-001
+uncertainties: []
+notes: |
+  全部 diff item 均有 requirement 或 baseline 证据支撑；
+  未将 dependency 误判为 MODIFY。

@@ -1,0 +1,30 @@
+# Evaluation Reference — v0.2.0 Release
+# Hashes and pointers only; no Golden or case-specific answers
+
+evaluation_ref_id: IP-V02-EVAL-REF-v1
+version: 0.2.0
+frozen_at: "2026-09-21T09:40:00+08:00"
+
+validation_type: independent_cold_validation
+decision: PASS
+
+hash_registry:
+  runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+  contract_hash: 44e2874d7e591273b667ce46707a967f05270dd013f921f791907e6a7b9e7acd
+  schema_hash: 77c1174cae875f2b67ff752e9f3f4dc1c87496f5cc942860b8c6b9b01ad6062a
+  evaluation_contract_hash: 44e2874d7e591273b667ce46707a967f05270dd013f921f791907e6a7b9e7acd
+  golden_hash: 8e441c603047ea143a4719f20f4ee98b43a3f73681c7bbecf7a9e2bb1c3f8e74
+  assertion_hash: 019a62a0cba44a246ce3982b13bff8717faadab4955ad5eb2919cbbb3609526c
+  metric_hash: fb9049acde2466818c10101757171f03e3637f6555b8732e08a2782d3ab5fd27
+  case_seal_hash: 187cd77ffebafda98551243c8c923642fe711f57dcc86dcf4cc9cd81d37d0ba3
+
+evidence_locations:
+  release_evidence: .aegis/evals/report-engineering/xbrl/implementation-planning-v02/cold-validation/final-evaluation/implementation-planning-v02-release-evidence.yaml
+  cold_execution: .aegis/evals/report-engineering/xbrl/implementation-planning-v02/cold-validation/execution/
+  final_evaluation: .aegis/evals/report-engineering/xbrl/implementation-planning-v02/cold-validation/final-evaluation/
+  evaluator_side: .aegis/evals/report-engineering/xbrl/implementation-planning-v02/cold-validation/selected-case/evaluator-side/
+
+leakage_policy:
+  golden_in_skill: forbidden
+  golden_in_capability_card: forbidden
+  case_answers_in_regression_suite: forbidden

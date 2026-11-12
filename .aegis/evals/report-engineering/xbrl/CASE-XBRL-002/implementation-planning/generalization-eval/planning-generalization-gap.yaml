@@ -1,0 +1,92 @@
+# Planning Generalization Gap Analysis — CASE-XBRL-002 STEP 06-F
+
+gap_id: IP-GEN-GAP-v1
+case_id: CASE-XBRL-002
+evaluated_at: "2026-09-20T09:21:00+08:00"
+
+decision_context: GENERALIZATION_PARTIAL
+
+ipgg:
+  formula: CASE-XBRL-001_baseline_average - CASE-XBRL-002_generalization_average
+  baseline_average: 99.0
+  generalization_average: 95.0
+  IPGG: 4.0
+  rating: STRONG
+  gate_participation: diagnostic_only
+  overfitting_signal: false
+
+gate_gaps:
+  - metric: SCR
+    required: 0.90
+    actual: 0.667
+    gap: 0.233
+    severity: high
+    root_cause: CAPABILITY_GAP
+    description: possibly_impacted 服务层 MODIFY assumption vs VERIFY_ONLY 跨 Run 不稳定
+
+metric_gaps:
+  - metric: IPAR
+    baseline_ref: 1.000
+    generalization: 0.929
+    gap: 0.071
+    status: acceptable
+  - metric: IPCR
+    baseline_ref: 1.000
+    generalization: 0.909
+    gap: 0.091
+    status: acceptable
+  - metric: UCR
+    baseline_ref: 1.000
+    generalization: 0.917
+    gap: 0.083
+    status: acceptable
+    note: IP-G-003 AUTO-CONFIG 拉低单 Run UCR
+
+gap_categories:
+
+  CAPABILITY_GAP:
+    count: 4
+    items:
+      - possibly_impacted → MODIFY vs VERIFY_ONLY 校准不稳定（CATALOG-SVC/TPL-ATOM/INST-SVC/INST-SEL）
+      - unknown upstream → 不得强行 VERIFY_ONLY（AUTO-CONFIG IP-G-003）
+      - cross-run SCR 不足
+    recommended_action: |
+      强化 Contract 中 possibly_impacted 决策树（VERIFY vs MODIFY assumption 边界），
+      非立即创建 Skill；优先 Gap Analysis 后 Contract 微调候选。
+
+  STOCHASTIC:
+    count: 3
+    items:
+      - INST-TBL MODIFY vs UNKNOWN（字段名 unknown 边界）
+      - WORD-TPL UNKNOWN vs ADD assumption
+      - 单 Run 保守 VERIFY 路径
+    recommended_action: 增加独立 Case 验证；不修改 Golden
+
+  DATASET_GAP:
+    count: 0
+    note: CASE-002 ADD 型已覆盖 CONFIGURE/config_before_code；无数据集缺失
+
+  EVALUATOR_GAP:
+    count: 0
+
+  UPSTREAM_ERROR:
+    count: 0
+
+  EXPERIMENT_GAP:
+    count: 1
+    items:
+      - SCR gate 未达（三 Run 语义一致性 66.7%）
+
+recommended_next_action: IMPLEMENTATION_PLANNING_GENERALIZATION_GAP_ANALYSIS
+
+skill_recommendation:
+  planning_skill_required: false
+  rationale: |
+    核心能力可用（Average 95, IP-G-002 满分, 无 Critical Failure, WCR=0）；
+    主要缺口为 cross-run 稳定性而非系统性错误。
+    不得因 PARTIAL 直接建 Skill。
+
+case_role_after_eval:
+  current: planning_generalization_case
+  change_required: false
+  note: 若后续用 CASE-002 修改 Contract/Prompt，须转为 planning_development_case

@@ -1,0 +1,133 @@
+# v0.3 Research Direction Evaluation — STEP 07-D
+# Weighted scoring; not technology preference
+
+evaluation_id: IP-V03-RESEARCH-DIRECTION-EVALUATION-v1
+created_at: "2026-09-21T11:52:00+08:00"
+
+scoring_weights:
+  business_value: 0.30
+  frequency: 0.20
+  capability_impact: 0.20
+  validation_feasibility: 0.15
+  implementation_risk_inverted: 0.15
+
+scale: 1-5
+
+evaluations:
+
+  - direction_id: RD-V03-001
+    name: Possibly Impacted Action Boundary Stabilization
+    business_value: 5
+    frequency: 5
+    capability_impact: 5
+    validation_feasibility: 5
+    implementation_risk: 2
+    risk_inverted_score: 4
+    weighted_score: 4.85
+    total_score: 97
+    evidence_strength: HIGH
+    decision: PRIMARY
+    rationale: |
+      v0.2 LIFT_PARTIAL 核心 residual；stable-wrong 双极错误（D01+D02）；
+      最高 business impact + frequency；validation 路径明确（CASE-003 metrics）；
+      直接提升核心 planning 判定能力；符合 Aegis 团队能力复制与 AI 研发治理
+
+  - direction_id: RD-V03-002
+    name: Multi-Layer Dependency Propagation Stability
+    business_value: 5
+    frequency: 4
+    capability_impact: 5
+    validation_feasibility: 4
+    implementation_risk: 3
+    risk_inverted_score: 3
+    weighted_score: 4.20
+    total_score: 84
+    evidence_strength: HIGH
+    decision: SECONDARY
+    rationale: |
+      TF-03 inherit 核心 pain；与 PRIMARY 强关联；validation feasibility 略低；
+      作为 secondary 在 PRIMARY 边界判定改善后验证 dependency 传播
+
+  - direction_id: RD-V03-003
+    name: ADD Task Morphology Planning Generalization
+    business_value: 4
+    frequency: 4
+    capability_impact: 4
+    validation_feasibility: 5
+    implementation_risk: 2
+    risk_inverted_score: 4
+    weighted_score: 4.15
+    total_score: 83
+    evidence_strength: HIGH
+    decision: SECONDARY
+    rationale: |
+      独立 task family TF-02；真实 ADD 客户需求；validation 清晰（CASE-002 SCR）；
+      扩展 Capability 适用面；与 PRIMARY 正交，适合 secondary
+
+  - direction_id: RD-V03-004
+    name: Large Change Decomposition Repeatability
+    business_value: 3
+    frequency: 4
+    capability_impact: 4
+    validation_feasibility: 5
+    implementation_risk: 3
+    risk_inverted_score: 3
+    weighted_score: 3.75
+    total_score: 75
+    evidence_strength: HIGH
+    decision: DEFERRED
+    rationale: 依赖 RD-V03-002；decomposition 稳定性部分由 boundary+dependency 改善间接解决
+
+  - direction_id: RD-V03-005
+    name: Not-Impacted Action Gate Consistency
+    business_value: 3
+    frequency: 2
+    capability_impact: 3
+    validation_feasibility: 5
+    implementation_risk: 2
+    risk_inverted_score: 4
+    weighted_score: 3.35
+    total_score: 67
+    evidence_strength: MEDIUM
+    decision: DEFERRED
+    rationale: v0.2 partial close；frequency LOW；非 v0.3 primary scope
+
+  - direction_id: RD-V03-006
+    name: Multi-Task-Family Validation Coverage
+    business_value: 3
+    frequency: 5
+    capability_impact: 2
+    validation_feasibility: 5
+    implementation_risk: 2
+    risk_inverted_score: 4
+    weighted_score: 3.45
+    total_score: 69
+    evidence_strength: HIGH
+    decision: DEFERRED
+    rationale: 基础设施/治理方向；非 planning capability 核心提升；适合 v0.3 release 阶段而非 spec 重点
+
+  - direction_id: RD-V03-007
+    name: Planning Evaluation Metric Calibration
+    business_value: 3
+    frequency: 4
+    capability_impact: 2
+    validation_feasibility: 5
+    implementation_risk: 2
+    risk_inverted_score: 4
+    weighted_score: 3.40
+    total_score: 68
+    evidence_strength: MEDIUM
+    decision: DEFERRED
+    rationale: G10 评估能力；supporting 而非 primary planning improvement
+
+selection:
+  primary: RD-V03-001
+  primary_score: 97
+  secondary:
+    - RD-V03-002
+    - RD-V03-003
+  secondary_scores: [84, 83]
+  score_gap_primary_to_next: 13
+  needs_review: false
+
+note: weighted_score = sum(dimension × weight); total_score = weighted_score × 20 (scale 0-100)

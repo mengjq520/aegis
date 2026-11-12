@@ -1,0 +1,295 @@
+# Planning v0.2 Cold Reselection — Formal Eligibility Matrix — STEP 06-U2
+
+matrix_id: IP-V02-COLD-RESELECTION-ELIGIBILITY-v1
+evaluated_at: "2026-09-21T08:58:00+08:00"
+selection_round: 2
+selection_policy_hash: 815f306b96b0fb2c9fac49e0f1d85f2e438855fd3ddcd99dd7e4d1ba4da0356d
+expanded_pool_hash: fd79cdde685404d549449b43e2f1ea0a8dbdc0da1acdb1425a506f411d91209c
+
+candidates:
+
+  - candidate_key: PCAND-V02-002
+    case_id: null
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    v02_design_exposure: false
+    v02_build_exposure: false
+    v02_treatment_exposure: false
+    v02_regression_exposure: false
+    formal_eligibility: INELIGIBLE
+    reason: score_below_gate_85_prior_score_75
+
+  - candidate_key: PCAND-V02-003
+    case_id: null
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: INELIGIBLE
+    reason: score_below_gate_85_prior_score_73
+
+  - candidate_key: PCAND-V02-004
+    case_id: null
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: INELIGIBLE
+    reason: score_below_gate_85_prior_score_73
+
+  - candidate_key: PCAND-V02-005
+    case_id: null
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: INELIGIBLE
+    reason: score_below_gate_85_prior_score_77
+
+  - candidate_key: PCAND-V02-006
+    case_id: null
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: INELIGIBLE
+    reason: score_below_gate_85_prior_score_73
+
+  - candidate_key: PCAND-V02-007
+    case_id: null
+    pool_status: PARTIAL_REVIEW_REQUIRED
+    real_historical_case: true
+    accepted_result: true
+    baseline: partial
+    temporal_reconstructability: PARTIAL
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: INELIGIBLE
+    reason: temporal_cutoff_not_CLEAR_baseline_partial
+
+  - candidate_key: PCAND-V02-008
+    case_id: null
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: INELIGIBLE
+    reason: score_below_gate_85_prior_score_76
+
+  - candidate_key: CASE-XBRL-004
+    case_id: CASE-XBRL-004
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    v02_design_exposure: false
+    formal_eligibility: ELIGIBLE
+    reason: all_gates_pass_score_92
+
+  - candidate_key: CASE-XBRL-005
+    case_id: CASE-XBRL-005
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: ELIGIBLE
+    reason: all_gates_pass_score_88
+
+  - candidate_key: CASE-XBRL-006
+    case_id: CASE-XBRL-006
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: ELIGIBLE
+    reason: all_gates_pass_score_92
+
+  - candidate_key: CASE-XBRL-007
+    case_id: CASE-XBRL-007
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: ELIGIBLE
+    reason: all_gates_pass_score_92
+
+  - candidate_key: CASE-XBRL-008
+    case_id: CASE-XBRL-008
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: ELIGIBLE
+    reason: all_gates_pass_score_89
+
+  - candidate_key: CASE-XBRL-009
+    case_id: CASE-XBRL-009
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: ELIGIBLE
+    reason: all_gates_pass_score_94
+
+  - candidate_key: CASE-XBRL-010
+    case_id: CASE-XBRL-010
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: ELIGIBLE
+    reason: all_gates_pass_score_91
+
+  - candidate_key: CASE-XBRL-011
+    case_id: CASE-XBRL-011
+    pool_status: PRE_ELIGIBLE
+    real_historical_case: true
+    accepted_result: true
+    baseline: true
+    temporal_reconstructability: CLEAR
+    implementation_evidence: true
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: ELIGIBLE
+    reason: all_gates_pass_score_93
+
+  - candidate_key: T202608050738-1
+    case_id: null
+    pool_status: PARTIAL_REVIEW_REQUIRED
+    real_historical_case: true
+    accepted_result: unknown
+    baseline: unknown
+    temporal_reconstructability: unknown
+    implementation_evidence: unknown
+    planning_contamination: CLEAN
+    planning_answer_exposure: NONE
+    development_exposure: NO_MATCH
+    duplicate_family: false
+    formal_eligibility: INELIGIBLE
+    reason: multi_topic_task_scope
+
+  - candidate_key: T202609142665
+    case_id: null
+    pool_status: PARTIAL_REVIEW_REQUIRED
+    real_historical_case: true
+    planning_contamination: CLEAN
+    development_exposure: NO_MATCH
+    duplicate_family: true
+    formal_eligibility: INELIGIBLE
+    reason: duplicate_family_penetration_investment
+
+  - candidate_key: T202608312803-2
+    case_id: null
+    pool_status: INELIGIBLE
+    formal_eligibility: INELIGIBLE
+    reason: weak_report_planning_evaluability_u1_frozen
+
+  - candidate_key: T202608050587-*
+    case_id: null
+    pool_status: INELIGIBLE
+    formal_eligibility: INELIGIBLE
+    reason: golden_diff_confidence_low_u1_frozen
+
+  - candidate_key: T202609101066
+    case_id: null
+    pool_status: INELIGIBLE
+    formal_eligibility: INELIGIBLE
+    reason: NOT_XBRL_REPORT_ENGINEERING_u1_frozen
+
+summary:
+  expanded_candidate_count: 15
+  pre_eligible_count: 13
+  partial_review_required_count: 3
+  ineligible_u1_frozen_count: 3
+  duplicate_count: 1
+  formal_eligible_count: 8
+  formal_ineligible_count: 12
+  review_unresolved_count: 0
+  planning_clean_count: 14
+  planning_contaminated_count: 1
+  planning_partial_count: 0

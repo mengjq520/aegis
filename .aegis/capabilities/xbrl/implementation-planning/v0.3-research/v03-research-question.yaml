@@ -1,0 +1,71 @@
+# v0.3 Research Questions — STEP 07-B Gap Discovery
+# Questions only; no Agent/Rule design
+
+research_id: IP-V03-RESEARCH-QUESTIONS-v1
+created_at: "2026-09-21T11:40:00+08:00"
+phase: GAP_DISCOVERY
+
+questions:
+
+  - rq_id: RQ-V03-001
+    question: 如何在 possibly_impacted 场景下稳定区分 MODIFY、UNKNOWN、VERIFY_ONLY，避免 modification suppression 与 excessive certainty 双极错误？
+    evidence: [GAP-V03-D01, GAP-V03-D02, FP-01, FP-02]
+    motivation: TF-03 inherit 任务 v0.2 LIFT_PARTIAL 核心 residual；stable-wrong 比 stochastic 更危险
+    expected_capability_impact: 消除 inherit workflow 漏改/错改，提升 UCR 与 SBR→0
+
+  - rq_id: RQ-V03-002
+    question: 复杂跨层 data_dependency 链如何影响 action 传播与 ordering 稳定性？
+    evidence: [GAP-V03-D06, GAP-V03-D07, FP-04]
+    motivation: v0.2 单点 Rule（Mapper sweep）无法覆盖 Service→Mapper→Table→DTO→Workflow 全链
+    expected_capability_impact: TF-03 SCR≥90%；减少逐条 Rule 堆叠
+
+  - rq_id: RQ-V03-003
+    question: ADD/CONFIGURE 型 XBRL 任务是否需要与 MODIFY/inherit 型分离的 planning 决策路径？
+    evidence: [GAP-V03-D04, FP-06, TF-02]
+    motivation: 国泰君安份额净值精度公告类 ADD 任务 SCR 66.7%，与 TF-01 cold pass 形态不同
+    expected_capability_impact: TF-02 generalization SCR≥90%
+
+  - rq_id: RQ-V03-004
+    question: Released capability 应对哪些 task family 具备 independent cold validation 才算 generalization-ready？
+    evidence: [GAP-V03-D05, coverage_matrix]
+    motivation: 单一 bug-fix cold case 无法代表 inherit/ADD 形态
+    expected_capability_impact: 定义 v0.3 release 成熟度标准
+
+  - rq_id: RQ-V03-005
+    question: 大型多 artifact 变更的 decomposition 与 ordering 稳定化需要什么输入条件或约束？
+    evidence: [GAP-V03-D07, CI-01/02/03]
+    motivation: T202608312679-2 类 inherit 需求 5+ artifact 同时变更 action 漂移
+    expected_capability_impact: 大型需求规划可重复、可预测
+
+  - rq_id: RQ-V03-006
+    question: not_impacted artifact 的 NO_CHANGE 门控如何在 stochastic 条件下达到 3/3 稳定？
+    evidence: [GAP-V03-D03, FP-03]
+    motivation: v0.2 IP-R05 partial close；VERIFY inflation 混淆优先级
+    expected_capability_impact: FAR 改善；减少虚假验证 CU
+
+  - rq_id: RQ-V03-007
+    question: requirement-confirmed 验证分解规则能否跨 task family 泛化，还是 CASE-003 特化？
+    evidence: [GAP-V03-D08, GAP-V2-02]
+    motivation: v0.2 closed on single development case；泛化未证
+    expected_capability_impact: 验证规划一致性跨 inherit 类需求
+
+  - rq_id: RQ-V03-008
+    question: SCR/UCR/SBR 指标组合能否可靠检测 stable-wrong，还是需要新评估维度？
+    evidence: [GAP-V03-D09, FP-07]
+    motivation: v0.2 lift SCR↑ 但 UCR↓ SBR↑ — metric 可能 masking
+    expected_capability_impact: v0.3 实验判定更准确，避免 false acceptance
+
+  - rq_id: RQ-V03-009
+    question: 上游四 stage 粒度/语义不一致时，Planning 是否应检测并阻断而非 silent propagation？
+    evidence: [GAP-V03-D10, CASE-001 production issue]
+    motivation: 汇丰晋信生产问题需多 stage 人工协调；pipeline 无回写机制
+    expected_capability_impact: 减少 upstream error 传播到 implementation plan
+
+  - rq_id: RQ-V03-010
+    question: 相似 XBRL task family 的 planning pattern 是否值得沉淀为 Knowledge 层辅助？
+    evidence: [GAP-V03-D11]
+    motivation: RULE-only 全量推理；recurring gap clusters 跨 case 出现
+    expected_capability_impact: 降低 token 与重复推理错误（间接，confidence low）
+
+summary:
+  total_questions: 10

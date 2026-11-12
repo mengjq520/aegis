@@ -1,0 +1,35 @@
+{
+  "old": {
+    "dev-design": {
+      ".DS_Store": "f765bf462e4be5a19738875c1377d99719b99b7b8838989414c504e03905f193",
+      "SKILL.md": "4bd607a6688903c58e7adf575b3240a287e86b0b1f7c04776567bdb1c6a33e2a",
+      "references/architecture.md": "c27ef6760ef01bab996495d0fa31f2067529a162fdb3e136ba0175ba587633e3",
+      "references/overview.md": "e6347b3b0ffc2fd483d669bb41e03623324aeecd76cabc6edc5d82b4af0dbdcf",
+      "references/delivery.md": "75b44bf7d999ee6c07c8af2711693d82662df6fdaa8c137c8f33568f715389ec",
+      "references/detailed.md": "d55e961e156697715b46edf298bc6c3d4a15ffc15cd9bf866cfeb918852df8f9",
+      "template/design.md": "3a41bc7b0bec33dcaca54633b46630270a0e44705611037627965fdac3de5561",
+      "scripts/design_output_path.py": "c19e20b7d2bccca88408264c65b7fdbc0cd4d7d70ae090090927de1cfc8e5fc4"
+    },
+    "design-delivery": {
+      "SKILL.md": "b6cc4682eadfe99f4fd34ed8e2e08ea96964fc569578571dd3f729b1604a898a"
+    }
+  },
+  "new": {
+    "dev-design": {
+      ".DS_Store": "f765bf462e4be5a19738875c1377d99719b99b7b8838989414c504e03905f193",
+      "SKILL.md": "b5f405feaa9ee591013bbfc875d61df73de2230f1a67ea9ff6a81b64e265cb76",
+      "references/architecture.md": "c27ef6760ef01bab996495d0fa31f2067529a162fdb3e136ba0175ba587633e3",
+      "references/overview.md": "e6347b3b0ffc2fd483d669bb41e03623324aeecd76cabc6edc5d82b4af0dbdcf",
+      "references/word.md": "b7791157417439a4fe0bff1aac05643389450b462bf2935885751d904bc0114a",
+      "references/delivery.md": "75b44bf7d999ee6c07c8af2711693d82662df6fdaa8c137c8f33568f715389ec",
+      "references/detailed.md": "d55e961e156697715b46edf298bc6c3d4a15ffc15cd9bf866cfeb918852df8f9",
+      "references/handoff.md": "7659cb88ef2269d41fcefe0039f7a1c07dd3fee533a3689f1d13b861882b61fb",
+      "template/design.md": "3a41bc7b0bec33dcaca54633b46630270a0e44705611037627965fdac3de5561",
+      "scripts/design_output_path.py": "c19e20b7d2bccca88408264c65b7fdbc0cd4d7d70ae090090927de1cfc8e5fc4"
+    },
+    "design-delivery": {
+      "SKILL.md": "7b449b23d93625c356bae7d7fb003870a6362ae41af7f80b1c5099c9304c3137",
+      "references/platform-summary.md": "cf1cab1106b5dc4e22e53cbc08c6673ea164ee61a5221764e069e4d08534ba19"
+    }
+  }
+}

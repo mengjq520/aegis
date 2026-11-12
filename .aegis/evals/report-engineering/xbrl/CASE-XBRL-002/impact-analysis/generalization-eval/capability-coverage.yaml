@@ -1,0 +1,157 @@
+# Impact Analysis Capability Coverage — Post Generalization Eval
+
+evaluated_at: "2026-09-18T20:55:00+08:00"
+cases: [CASE-XBRL-001, CASE-XBRL-002]
+
+artifact_kind_coverage:
+
+  module:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 2
+    runner_visible_count: 1
+
+  package:
+    covered: false
+    covered_by_cases: []
+    golden_item_count: 0
+    runner_visible_count: 0
+
+  class:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 8
+    runner_visible_count: 7
+
+  method:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 3
+    runner_visible_count: 2
+
+  mapper:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 2
+    runner_visible_count: 1
+
+  sql_mapping:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 3
+    runner_visible_count: 1
+
+  table:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 8
+    runner_visible_count: 7
+
+  view:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001]
+    golden_item_count: 1
+    runner_visible_count: 1
+
+  procedure:
+    covered: false
+    covered_by_cases: []
+    golden_item_count: 0
+    runner_visible_count: 0
+
+  config:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 5
+    runner_visible_count: 4
+
+  report_rule:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 3
+    runner_visible_count: 2
+
+  validation_rule:
+    covered: true
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_item_count: 2
+    runner_visible_count: 2
+
+  interface:
+    covered: true
+    covered_by_cases: [CASE-XBRL-002]
+    golden_item_count: 1
+    runner_visible_count: 1
+
+  workflow:
+    covered: true
+    covered_by_cases: [CASE-XBRL-002]
+    golden_item_count: 1
+    runner_visible_count: 1
+
+  job:
+    covered: false
+    covered_by_cases: []
+    golden_item_count: 0
+    runner_visible_count: 0
+
+  test:
+    covered: false
+    covered_by_cases: []
+    golden_item_count: 0
+    runner_visible_count: 0
+
+  deployment:
+    covered: true
+    covered_by_cases: [CASE-XBRL-002]
+    golden_item_count: 2
+    runner_visible_count: 1
+
+  runtime_config:
+    covered: false
+    covered_by_cases: []
+    golden_item_count: 0
+    runner_visible_count: 0
+
+relation_type_coverage:
+  direct: { covered: true, cases: [CASE-XBRL-001, CASE-XBRL-002] }
+  indirect: { covered: true, cases: [CASE-XBRL-001, CASE-XBRL-002] }
+  data_dependency: { covered: true, cases: [CASE-XBRL-001, CASE-XBRL-002] }
+  control_dependency: { covered: true, cases: [CASE-XBRL-002] }
+  configuration_dependency: { covered: true, cases: [CASE-XBRL-001, CASE-XBRL-002] }
+  interface_dependency: { covered: true, cases: [CASE-XBRL-002] }
+  validation_dependency: { covered: true, cases: [CASE-XBRL-001, CASE-XBRL-002] }
+  test_dependency: { covered: false, cases: [] }
+  runtime_dependency: { covered: false, cases: [] }
+  unknown: { covered: true, cases: [CASE-XBRL-001, CASE-XBRL-002] }
+
+impact_status_coverage:
+  impacted: { CASE-XBRL-001: true, CASE-XBRL-002: true }
+  possibly_impacted: { CASE-XBRL-001: true, CASE-XBRL-002: true }
+  verification_only: { CASE-XBRL-001: true, CASE-XBRL-002: true }
+  not_impacted: { CASE-XBRL-001: true, CASE-XBRL-002: true }
+  unknown: { CASE-XBRL-001: true, CASE-XBRL-002: true }
+  out_of_scope: { CASE-XBRL-001: true, CASE-XBRL-002: false }
+
+risk_pattern_coverage:
+  dependency_as_impact: { CASE-001: tested, CASE-002: pass }
+  false_impact: { CASE-001: tested, CASE-002: pass }
+  missed_impact: { CASE-001: tested, CASE-002: fail }
+  verification_only: { CASE-001: tested, CASE-002: partial }
+  unknown_calibration: { CASE-001: tested, CASE-002: pass }
+  multi_hop_dependency: { CASE-001: partial, CASE-002: partial }
+  config_impact: { CASE-001: partial, CASE-002: partial }
+  interface_impact: { CASE-002: partial }
+  validation_impact: { CASE-001: tested, CASE-002: pass }
+  test_impact: { covered: false }
+
+uncovered_capability_space:
+  - package 级 artifact
+  - procedure / job / test
+  - runtime_config
+  - test_dependency / runtime_dependency relation
+  - out_of_scope（CASE-002）
+
+maturity_note: |
+  2 Case 覆盖 MODIFY + ADD，但泛化评测暴露 Atom/Instance 选择层 Coverage Gap。
+  未达 L4_EARLY_GENERALIZATION release 门槛。

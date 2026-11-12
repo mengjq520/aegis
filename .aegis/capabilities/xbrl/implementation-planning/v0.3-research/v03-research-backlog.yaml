@@ -1,0 +1,92 @@
+# v0.3 Research Backlog — STEP 07-B
+# Research items only; no intervention design
+
+backlog_id: IP-V03-RESEARCH-BACKLOG-v1
+created_at: "2026-09-21T11:40:00+08:00"
+phase: GAP_DISCOVERY
+
+items:
+
+  - item_id: RB-V03-001
+    gap_id: GAP-V03-D01
+    research_question: RQ-V03-001
+    priority: 1
+    validation_method: replay CASE-XBRL-003 treatment runs; measure P04/SBR/UCR
+    dependency: none
+
+  - item_id: RB-V03-002
+    gap_id: GAP-V03-D02
+    research_question: RQ-V03-001
+    priority: 2
+    validation_method: DirectoryDto action consistency matrix across runs
+    dependency: RB-V03-001
+
+  - item_id: RB-V03-003
+    gap_id: GAP-V03-D06
+    research_question: RQ-V03-002
+    priority: 3
+    validation_method: dependency chain trace on TF-03 impact models
+    dependency: RB-V03-001
+
+  - item_id: RB-V03-004
+    gap_id: GAP-V03-D04
+    research_question: RQ-V03-003
+    priority: 4
+    validation_method: CASE-XBRL-002 generalization re-analysis by task_profile ADD
+    dependency: none
+
+  - item_id: RB-V03-005
+    gap_id: GAP-V03-D07
+    research_question: RQ-V03-005
+    priority: 5
+    validation_method: cross-run consistency (SCR) on TF-03 multi-artifact plans
+    dependency: RB-V03-003
+
+  - item_id: RB-V03-006
+    gap_id: GAP-V03-D03
+    research_question: RQ-V03-006
+    priority: 6
+    validation_method: not_impacted action stability matrix
+    dependency: none
+
+  - item_id: RB-V03-007
+    gap_id: GAP-V03-D05
+    research_question: RQ-V03-004
+    priority: 7
+    validation_method: task family coverage audit vs cold/regression/generalization corpus
+    dependency: none
+
+  - item_id: RB-V03-008
+    gap_id: GAP-V03-D09
+    research_question: RQ-V03-008
+    priority: 8
+    validation_method: metric replay v0.1/v0.2 on CASE-003; propose SWR sensitivity analysis
+    dependency: RB-V03-001
+
+  - item_id: RB-V03-009
+    gap_id: GAP-V03-D08
+    research_question: RQ-V03-007
+    priority: 9
+    validation_method: search second case with requirement-confirmed validation pattern
+    dependency: RB-V03-004
+
+  - item_id: RB-V03-010
+    gap_id: GAP-V03-D10
+    research_question: RQ-V03-009
+    priority: 10
+    validation_method: upstream granularity divergence catalog from eval corpus
+    dependency: none
+
+  - item_id: RB-V03-011
+    gap_id: GAP-V03-D11
+    research_question: RQ-V03-010
+    priority: 11
+    validation_method: task family pattern frequency analysis (deferred)
+    dependency: RB-V03-004, RB-V03-005
+
+next_phase: RUN_IMPLEMENTATION_PLANNING_INTERVENTION_V03_GAP_EVALUATION
+
+summary:
+  total_items: 11
+  wave_1_items: [RB-V03-001, RB-V03-002, RB-V03-003]
+  wave_2_items: [RB-V03-004, RB-V03-005, RB-V03-006, RB-V03-007, RB-V03-008]

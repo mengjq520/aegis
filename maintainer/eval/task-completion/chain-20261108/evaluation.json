@@ -1,0 +1,8 @@
+{
+  "target": "task-completion",
+  "decision": "PendingEvaluation",
+  "change_class": "behavior",
+  "publication_authorized": false,
+  "business_benefit_claimed": false,
+  "reason": "目标未出现在 pick-target 的合格计数中，缺少目标真实任务配对评测；仅准备候选，不修改正常加载路径。"
+}

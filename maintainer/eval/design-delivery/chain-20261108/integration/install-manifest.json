@@ -1,0 +1,20 @@
+{
+  "version": 4,
+  "updated": "2026-11-08",
+  "core": [
+    "dev-workitem",
+    "git-commit"
+  ],
+  "optional": [
+    "grilling",
+    "wiki-maintain",
+    "dev-design",
+    "design-delivery"
+  ],
+  "extension": [
+    "security-review",
+    "graphify",
+    "graph-navigate",
+    "task-completion"
+  ]
+}

@@ -1,0 +1,12 @@
+[mcp_servers.code-review-graph]
+command = "uvx"
+args = [
+    "code-review-graph",
+    "serve",
+]
+
+[mcp_servers.dev-hub]
+url = "https://dev.hundsun.com/openapi/apis/v1/mcp"
+
+[mcp_servers.dev-hub.env_http_headers]
+devops_access_key = "HUNDSUN_DEVOPS_ACCESS_KEY"

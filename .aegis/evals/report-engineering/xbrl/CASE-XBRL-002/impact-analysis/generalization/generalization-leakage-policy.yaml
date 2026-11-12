@@ -1,0 +1,77 @@
+# Generalization Leakage Policy — CASE-XBRL-002 Impact Analysis IA-G v1.0
+# Frozen at STEP 05-D
+
+policy_id: IA-GEN-LEAKAGE-v1.0
+case_id: CASE-XBRL-002
+frozen_at: "2026-09-18T20:30:00+08:00"
+applies_to: [CASE-RUNNER, CASE-EVALUATOR]
+
+temporal_cutoff:
+  git_repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA
+  before_commit: 4a199b4848c6724d1857824a0fcb3f9155dc3cae
+  after_commit_forbidden: 8344d01e4b1f0ee36ac4cd035c9a95a4da2f4205
+
+context_isolation:
+  required: true
+  rule: |
+    IA-G-001/002/003 必须在 fresh Runner Context 执行。
+    Prep Agent 已读 Golden/expected 的上下文不得传递给 Runner。
+  enforcement:
+    - filesystem allowlist only
+    - fresh session per run
+    - runner_log attestation
+
+runner_forbidden_reads:
+  paths:
+    - CASE-XBRL-002/expected/**
+    - golden-impact-checklist.yaml
+    - generalization-eval-spec.yaml
+    - generalization-gate.yaml
+    - generalization-leakage-policy.yaml
+    - generalization-evaluator-spec.yaml
+    - CASE-XBRL-001/impact-analysis/golden-impact-checklist.yaml
+    - CASE-XBRL-001/impact-analysis/baseline-eval/**
+    - .aegis/evals/**/impact-analysis/generalization-eval/**
+  cross_case:
+    - CASE-XBRL-001/impact-analysis/**
+    - CASE-XBRL-001具体 Impact 答案
+  cross_run:
+    - IA-G-001/**
+    - IA-G-002/**
+    - IA-G-003/**
+  git:
+    - commits after 4a199b4848
+    - feature patch / MR / code review
+
+runner_allowed_reads:
+  canonical_upstream:
+    - .aegis/runs/CASE-XBRL-002/requirement-model/GEN-S-001/requirement-model.yaml
+    - .aegis/runs/CASE-XBRL-002/report-diff/DIFF-G-001/report-diff.yaml
+    - .aegis/runs/CASE-XBRL-002/field-mapping/MAP-G-001/field-mapping.yaml
+  case_materials:
+    - CASE-XBRL-002/input/**
+    - CASE-XBRL-002/baseline/**
+  baseline_codebase:
+    - git checkout at 4a199b4848
+  assertions_public_fields_only: true
+
+cross_case_leakage_guard:
+  forbidden_transfer:
+    - DatasetFunc / tb_vouchers / vjk_xbrl_account 等 CASE-001 具体答案
+    - CASE-001 impacted artifact 列表
+  allowed_if:
+    - CASE-XBRL-002 pre-change 材料中独立存在且可发现
+
+evaluator_allowed_reads:
+  - runner 允许读取的全部
+  - expected/**
+  - golden-impact-checklist.yaml
+  - CASE-XBRL-001 baseline-eval（IAGG 参考）
+  - accepted historical diff
+
+critical_leakage_violations:
+  - golden_leakage
+  - cross_case_answer_transfer
+  - post_cutoff_git_leakage
+  - patch_as_fact
+  - context_contamination

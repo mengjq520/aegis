@@ -1,0 +1,30 @@
+# Cold Run Manifest — IP-V02-COLD-003
+
+run_id: IP-V02-COLD-003
+case_id: CASE-XBRL-009
+intervention_version: 0.2.0
+runtime_version: 0.2.0
+runtime_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+runtime_asset_path: .claude/rules/xbrl-implementation-planning-v02.md
+
+input_package_hash: f83fa17beb80e33851117dd7c4a6794e906e9786a2c54a8f4864e923311e0567
+requirement_hash: 67cd48d2dab2503d3dd5e931fd721be440770c970995c21fa5a1a6acf506ddea
+diff_hash: bdbbca96164f6aeb51ea2c24d60e31b54bc11deaf156096821c7f8e966bdfa4f
+mapping_hash: 7e9d675315f148e74755838c6c7c89684a8983e5474404a7c42985d5bc9916c7
+impact_hash: e610c62981ddca9adefc9672e05d40dfde65fe7678d3e45d395e62641026f417
+
+schema_hash: 77c1174cae875f2b67ff752e9f3f4dc1c87496f5cc942860b8c6b9b01ad6062a
+prompt_hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+output_hash: d7f287625857a9f958fd10c5155319662ea5bba188d183f0432244879aa27778
+
+schema_validation: valid
+context_isolation: fresh
+leakage_check:
+  golden_not_loaded: true
+  assertions_not_loaded: true
+  final_implementation_not_loaded: true
+  previous_run_not_read: true
+
+started_at: "2026-09-21T09:15:00+08:00"
+finished_at: "2026-09-21T09:20:00+08:00"
+execution_status: SUCCESS

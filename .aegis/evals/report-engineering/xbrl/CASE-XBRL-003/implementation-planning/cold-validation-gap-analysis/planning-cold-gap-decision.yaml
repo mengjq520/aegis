@@ -1,0 +1,117 @@
+# Planning Cold Validation Gap Decision — CASE-XBRL-003 STEP 06-O
+
+decision_id: IP-COLD-GAP-DECISION-v1
+case_id: CASE-XBRL-003
+stage: implementation-planning-cold-validation-gap-analysis
+analyzed_at: "2026-09-20T15:57:00+08:00"
+
+source_decision: COLD_VALIDATION_PARTIAL
+source_evaluator_ref: ../cold-validation-eval/release-decision.yaml
+experiment_valid: true
+
+failed_gate_items:
+  - { metric: average_score, required: 90, actual: 83.33, pass: false, blocking: true }
+  - { metric: IPAR, required: 0.90, actual: 0.7812, pass: false, blocking: true }
+  - { metric: IPCR, required: 0.90, actual: 0.8333, pass: false, blocking: true }
+  - { metric: FAR, required: 0.05, actual: 0.1429, pass: false, blocking: true }
+  - { metric: SCR, required: 0.90, actual: 0.5625, pass: false, blocking: true }
+  - { metric: OAR, required: 0.90, actual: 0.7500, pass: false, blocking: false }
+
+passed_gate_items:
+  - { metric: VCR, required: 0.90, actual: 0.8571, pass: false, na: false }
+  - { metric: RCR, required: 0.85, actual: 0.8000, pass: false, na: false }
+  - { metric: ETR, required: 0.90, actual: 0.9000, pass: true }
+  - { metric: UCR, required: 0.90, actual: 0.8667, pass: false }
+  - { metric: WCR, required: 0, actual: 0, pass: true }
+  - { metric: HCR, required: 0, actual: 0, pass: true }
+  - { metric: SBR, required: 0, actual: 0, pass: true }
+  - { metric: critical_failure_count, required: 0, actual: 0, pass: true }
+
+primary_decision: CAPABILITY_FIX_REQUIRED
+
+secondary_actions:
+  - INTERVENTION_V02_SPEC_REQUIRED
+  - NEW_COLD_VALIDATION_CASE_REQUIRED_AFTER_V02
+  - CASE003_ROLE_CHANGE_ON_INTERVENTION_USE
+
+secondary_notes:
+  INTERVENTION_V02: |
+    v0.1 (IP-R01/R02) 解决了 CASE-002 possibly_impacted/unknown 主因，
+    但 Cold Validation 暴露 verification decomposition 与 persistence companion sweep 缺口。
+    需 v0.2 规则候选，本阶段仅 spec，不修改 v0.1。
+  NEW_COLD_CASE: |
+    一旦根据 CASE-003 Gap 实施 Intervention v0.2，
+    CASE-003 必须从 independent_cold_validation 转为 planning_development_case；
+    下一次 Cold Validation 须重新 Selection + Seal。
+  REGRESSION: |
+    v0.2 设计后须 CASE-001 Negative Regression + CASE-002 Re-lift，
+    再对新 Selected Cold Case 跑 IP-CV。
+
+root_cause_counts:
+  capability_gap_count: 4
+  high_confidence_capability_gap_count: 2
+  medium_confidence_capability_gap_count: 2
+  coverage_gap_count: 0
+  dataset_gap_count: 0
+  evaluator_gap_count: 0
+  upstream_error_count: 0
+  experiment_gap_count: 0
+
+taxonomy_counts:
+  P01: 2
+  P02: 0
+  P03: 1
+  P04: 0
+  P05: 0
+  P06: 0
+  P07: 0
+  P08: 0
+  P09: 0
+  P10: 0
+  P11: 0
+  P12: 2
+  P13: 0
+  P14: 0
+  P15: 0
+  P16: 0
+  P17: 0
+  P18: 0
+
+stable_but_wrong_count: 0
+systematic_miss_count: 2
+cross_run_inconsistency_count: 3
+
+top_gap_clusters:
+  - GC-CV-01
+  - GC-CV-02
+  - GC-CV-03
+
+intervention_candidate_count: 4
+intervention_recommended: [IC-CV-01, IC-CV-02, IC-CV-03]
+
+planning_skill_required_now: false
+planning_intervention_required: true
+planning_intervention_next_form: contract_guardrails_v0.2_candidate
+intervention_v01_status: insufficient_for_cold_pass
+
+case003_role:
+  current: independent_cold_validation
+  after_intervention_v02_design: planning_development_case
+  cold_validation_evidence_still_valid_for_v01: true
+  note: |
+    CASE-003 作为 v0.1 Cold Validation 证据永久有效；
+    但不得再作为 v0.2+ 的 independent cold case。
+
+step_06_close_allowed: false
+step_07_allowed: false
+
+next_action: SPEC_IMPLEMENTATION_PLANNING_INTERVENTION_V02
+
+rationale: |
+  Cold Validation 实验有效；Average 83.33、SCR 56.25% 未达 Gate。
+  无 Critical Failure / WCR / Hallucination — 非实验无效。
+  主因：(1) 三 Run 系统性遗漏 Mapper VERIFY_ONLY 与 Grade Pairing 验证分解（P01）；
+  (2) Intervention v0.1 未消除 ADD/MODIFY/UNKNOWN 跨 Run 漂移（SCR）；
+  (3) IP-CV-002 单 Run IP-R01/R02 误用（DirectoryDto P12、OTHER-INHERIT P03）。
+  IP-CV-001 85 / IP-CV-003 84 证明 v0.1 部分泛化成功，但不足 Cold PASS。
+  推荐 v0.2 Contract Guardrail 扩展，非 Skill。

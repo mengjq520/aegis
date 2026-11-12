@@ -1,0 +1,56 @@
+# Control Scorecard — IA-G-001/002/003 (re-scored STEP 05-I)
+
+arm: control
+impact_skill_loaded: false
+runs: [IA-G-001, IA-G-002, IA-G-003]
+
+runs_detail:
+  IA-G-001:
+    total: 88
+    IAR: 0.722
+    ICR: 0.750
+    FIR: 0.000
+    DPR: 0.917
+    ETR: 0.944
+    UCR: 1.000
+    SCR: 1.000
+    WCR: 0.111
+    HCR: 0.000
+    SBR: 0.000
+  IA-G-002:
+    total: 88
+    rates: identical_to_IA-G-001
+  IA-G-003:
+    total: 88
+    rates: identical_to_IA-G-001
+
+summary:
+  average_total: 88.0
+  score_min: 88
+  score_max: 88
+  score_range: 0
+  IAR_mean: 0.722
+  ICR_mean: 0.750
+  FIR_mean: 0.000
+  DPR_mean: 0.917
+  ETR_mean: 0.944
+  UCR_mean: 1.000
+  SCR: 1.000
+  WCR: 0.111
+  HCR: 0.000
+  SBR: 0.000
+
+golden_item_results:
+  correct: 12
+  wrong_status: 2
+  missed: 2
+  wrong_artifact: 1
+  partial: 1
+
+target_failures_present:
+  F-G2-001: true
+  F-G2-002: true
+  F-G2-003: true
+  F-G2-004: true
+  F-G2-005: true
+  F-G2-006: true

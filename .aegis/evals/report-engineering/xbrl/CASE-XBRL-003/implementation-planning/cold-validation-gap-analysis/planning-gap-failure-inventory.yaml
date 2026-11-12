@@ -1,0 +1,127 @@
+# Planning Cold Validation Gap Failure Inventory — CASE-XBRL-003 STEP 06-O
+
+inventory_id: IP-COLD-GAP-FAILURE-INVENTORY-v1
+case_id: CASE-XBRL-003
+analyzed_at: "2026-09-20T15:57:00+08:00"
+stage: STEP-06O-cold-validation-gap-analysis
+source_evaluator: ../cold-validation-eval/cold-validation-failure-analysis.yaml
+
+taxonomy_version: P01-P18_frozen
+experiment_valid: true
+
+summary:
+  total_inventory_items: 8
+  systematic_items: 2
+  stochastic_items: 3
+  cross_run_meta_items: 3
+  stable_across_runs: 2
+  stable_but_wrong: 0
+
+failures:
+
+  - failure_id: P01-MAPPER-LAYER
+    source_run_ids: [IP-CV-001, IP-CV-002, IP-CV-003]
+    taxonomy: P01
+    golden_change_ids: [G-IP-B3-MAPPER-LAYER]
+    artifact: xbrl-xbrl/**/mapper/**
+    description: 三 Run 均未规划 Mapper/Criteria VERIFY_ONLY companion sweep
+    severity: high
+    frequency: 3_of_3
+    stable_across_runs: true
+    gate_impact: [IPAR, IPCR, SCR]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: persistence_companion_sweep_missing
+    gap_cluster: GC-CV-01
+
+  - failure_id: P01-GRADE-PAIRING
+    source_run_ids: [IP-CV-001, IP-CV-002, IP-CV-003]
+    taxonomy: P01
+    golden_change_ids: [G-IP-B3-GRADE-PAIRING]
+    artifact: inherit directory pairing rule
+    description: RQ-04 配对验证未独立分解为 VERIFY_ONLY CU
+    severity: high
+    frequency: 3_of_3
+    stable_across_runs: true
+    gate_impact: [IPAR, IPCR]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: requirement_verification_decomposition_missing
+    gap_cluster: GC-CV-02
+
+  - failure_id: P12-DIRECTORY-DTO
+    source_run_ids: [IP-CV-002]
+    taxonomy: P12
+    golden_change_ids: [G-IP-B3-DIRECTORY-DTO]
+    artifact: InheritDirectoryDto / InstanceDirectoryDto
+    description: possibly_impacted 标 VERIFY_ONLY 而非 UNKNOWN（IP-R01 branch 误用）
+    severity: medium
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [UCR, FAR, SCR]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: ip_r01_branch_confusion
+    gap_cluster: GC-CV-03
+
+  - failure_id: P03-OTHER-INHERIT
+    source_run_ids: [IP-CV-002]
+    taxonomy: P03
+    golden_change_ids: [G-IP-B3-OTHER-INHERIT]
+    artifact: non-6843 chapter inherit workflow
+    description: not_impacted 标 VERIFY_ONLY 而非 NO_CHANGE
+    severity: low
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [FAR]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: not_impacted_verification_inflation
+    gap_cluster: GC-CV-04
+
+  - failure_id: P12-INSTANCEBASE-TABLE
+    source_run_ids: [IP-CV-003]
+    taxonomy: P12
+    golden_change_ids: [G-IP-B3-TBL-INSTANCEBASE]
+    artifact: txbrl_instancebase
+    description: table impacted 标 UNKNOWN 而非 VERIFY_ONLY（IP-R02 过度应用）
+    severity: low
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [UCR]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: unknown_inflation_on_table
+    gap_cluster: GC-CV-03
+
+  - failure_id: CI-INTERFACE-ACTION
+    source_run_ids: [IP-CV-001, IP-CV-002, IP-CV-003]
+    taxonomy: P03
+    golden_change_ids: [G-IP-B3-INHERIT-SVC-IF]
+    artifact: InstanceInheritService interface
+    description: ADD / MODIFY / MODIFY 跨 Run 不一致
+    severity: medium
+    frequency: meta
+    stable_across_runs: false
+    gate_impact: [SCR]
+    root_cause_class: CAPABILITY_GAP
+    gap_cluster: GC-CV-03
+
+  - failure_id: CI-DTO-ACTION
+    source_run_ids: [IP-CV-001, IP-CV-002, IP-CV-003]
+    taxonomy: P03
+    golden_change_ids: [G-IP-B3-INSTANCE-DTO]
+    artifact: InstancebaseDto
+    description: ADD / MODIFY / UNKNOWN 跨 Run 不一致
+    severity: medium
+    frequency: meta
+    stable_across_runs: false
+    gate_impact: [SCR, IPCR]
+    root_cause_class: CAPABILITY_GAP
+    gap_cluster: GC-CV-03
+
+  - failure_id: GATE-SCR-BELOW-THRESHOLD
+    source_run_ids: [IP-CV-001, IP-CV-002, IP-CV-003]
+    taxonomy: meta
+    description: SCR 56.25% < 90% Gate
+    severity: high
+    frequency: aggregate
+    stable_across_runs: true
+    gate_impact: [SCR]
+    root_cause_class: CAPABILITY_GAP
+    gap_cluster: GC-CV-03

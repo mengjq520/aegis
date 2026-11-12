@@ -1,0 +1,59 @@
+id: CASE-XBRL-001
+
+name: 汇丰晋信开放式基金份额变动-[1703]/[1704]取数逻辑调整
+
+system:
+  id: xbrl-6.0
+  name: XBRL信息披露系统
+
+problem_family:
+  id: PF01
+  name: report-engineering
+
+status: golden
+
+source:
+  type: historical-production-case
+  task_number: T202608240450-1
+  story_numbers:
+    - "202607131539"
+    - "202607211389"
+
+task_type:
+  - report-change
+
+difficulty: medium
+
+scope:
+  report_change: true
+  element_change: true
+  data_mapping: true
+  formula_change: true
+  xbrl_change: false
+  xml_change: false
+  validation_change: false
+
+purpose:
+  - requirement-understanding
+  - report-diff
+  - field-mapping
+  - impact-analysis
+
+execution:
+  phase: analysis-only
+  allow_code_change: false
+
+case_roles:
+  builder:
+    expected_access: true
+  runner:
+    expected_access: false
+
+baseline:
+  type: git-commit
+  reference: fc36db9aaae37c03b3644c2310461c2bbc31d4cf
+  repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA/xbrl-report
+  after_commit: 5dbab97f70e5bf11cb0f70482acc114e898badf2
+
+golden:
+  available: true

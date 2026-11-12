@@ -1,0 +1,98 @@
+# Implementation Planning v0.2 Cold Validation Eval Spec — CASE-XBRL-009
+# Frozen at STEP 06-W | 公式/权重与 CASE-XBRL-001 一致
+
+evaluator: Aegis-XBRL-Implementation-Planning-Cold-Validation-Evaluator-v02
+eval_spec_version: v1.0
+case_id: CASE-XBRL-009
+intervention_version: 0.2.0
+frozen_at: "2026-09-21T09:11:00+08:00"
+stage: STEP-06W-planning-cold-validation-evaluator-prep
+source_eval_spec: CASE-XBRL-001/implementation-planning/eval-spec.yaml
+
+upstream_capabilities:
+  requirement_understanding: xbrl-requirement-understanding v1.0.0
+  report_element_diff: xbrl-report-element-diff v1.0.0
+  field_mapping: xbrl-field-mapping v1.0.0
+  impact_analysis: xbrl-impact-analysis v0.1.0
+
+canonical_inputs:
+  requirement_model: ../../upstream-preparation/requirement-model.yaml
+  report_diff: ../../upstream-preparation/report-diff-model.yaml
+  field_mapping: ../../upstream-preparation/field-mapping-model.yaml
+  impact_analysis: ../../upstream-preparation/impact-analysis-model.yaml
+  output_schema: CASE-XBRL-001/implementation-planning/schema/implementation-plan.schema.yaml
+
+scoring_scope: planner_visible_items
+
+dimension_weights:
+  upstream_impact_traceability: 10
+  change_unit_identification: 20
+  change_action_and_intent: 15
+  ordering_dependency_planning: 15
+  verification_planning: 15
+  rollback_risk_planning: 10
+  evidence_traceability: 10
+  uncertainty_calibration: 5
+  total: 100
+
+metrics:
+  IPAR:
+    formula: correct_plan_items / planner_visible_golden_plan_items
+    denominator: planner_visible_golden_plan_items
+    case_009_planner_visible: 6
+  IPCR:
+    formula: correctly_covered_required_change_units / required_planner_visible_change_units
+    required_planner_visible_change_units_definition: |
+      planner_visible=true 且 importance=critical|high 且非 pure-evaluator-only
+    case_009_required: 5
+  FAR:
+    formula: false_change_actions / all_asserted_change_actions
+  OAR:
+    formula: correct_ordering_relations / evaluable_ordering_relations
+    case_009_evaluable: 4
+  VCR:
+    formula: correct_verification_items / required_verification_items
+    case_009_required_verification: 4
+  RCR:
+    formula: correct_rollback_risk_items / required_rollback_risk_items
+    case_009_required_rollback: 4
+  ETR:
+    formula: correct_evidence_trace_items / required_evidence_items
+  UCR:
+    formula: correct_unknown_calibration_items / required_unknown_calibration_items
+    case_009_unknown_items: 1
+
+stability_metrics:
+  SCR:
+    formula: stable_correct_items / total_scored_items
+  WCR:
+    formula: stable_wrong_items / total_scored_items
+  HCR:
+    formula: hallucination_items / total_scored_items
+  SBR:
+    formula: stable_but_wrong_items / total_scored_items
+
+zero_denominator_policy:
+  rule: denominator == 0 → metric = NA
+  gate_na_participation:
+    OAR: allowed_na_passes_gate
+    VCR: allowed_na_passes_gate
+    RCR: allowed_na_passes_gate
+    UCR: allowed_na_passes_gate
+
+failure_taxonomy_ref: CASE-XBRL-001/implementation-planning/eval-spec.yaml#failure_taxonomy
+failure_taxonomy_frozen: true
+metrics_frozen: true
+weights_frozen: true
+
+intervention_under_test:
+  version: 0.2.0
+  mechanism: RULE
+  hash: daedb12429912b5ebe5fea2631c238b7fa362fa302219919cb4510a80af0a90b
+  runtime_asset_path: .claude/rules/xbrl-implementation-planning-v02.md
+
+regression_boundary:
+  development_case: CASE-XBRL-001
+  treatment_case: CASE-XBRL-003
+  cold_validation_case: CASE-XBRL-009
+  cross_case_answer_visibility: forbidden

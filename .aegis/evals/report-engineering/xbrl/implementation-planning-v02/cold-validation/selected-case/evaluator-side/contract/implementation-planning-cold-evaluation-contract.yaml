@@ -1,0 +1,48 @@
+# Implementation Planning v0.2 Cold Evaluation Contract — CASE-XBRL-009
+
+contract_id: IP-V02-COLD-EVAL-CONTRACT-v1
+case_id: CASE-XBRL-009
+intervention_version: 0.2.0
+frozen_at: "2026-09-21T09:11:00+08:00"
+
+input:
+  planner_visible:
+    - requirement-model.yaml
+    - report-diff-model.yaml
+    - field-mapping-model.yaml
+    - impact-analysis-model.yaml
+  planner_hidden:
+    - golden-implementation-plan.yaml
+    - assertions.yaml
+    - final_implementation_patch
+    - evaluation_results
+  temporal_cutoff: c2ede460ba12e792a3474a9596b4f5e7a9034da7
+
+output:
+  schema_ref: planner-output-schema.yaml
+  artifact_name: implementation-plan.yaml
+  allowed_actions: [ADD, MODIFY, DELETE, CONFIGURE, MIGRATE, VERIFY_ONLY, NO_CHANGE, UNKNOWN]
+  forbidden_output: [final_code, sql_patch, ddl, line_by_line_implementation]
+
+ground_truth:
+  golden_ref: ../golden/golden-implementation-plan.yaml
+  assertions_ref: ../assertions/assertions.yaml
+  scoring_scope: planner_visible_items
+
+metrics:
+  spec_ref: ../metrics/eval-spec.yaml
+  frozen: true
+
+failure_policy:
+  taxonomy_ref: CASE-XBRL-001/implementation-planning/eval-spec.yaml#failure_taxonomy
+  critical_failures_block_pass: true
+
+decision_rule:
+  gate_ref: ../metrics/cold-validation-gate.yaml
+  runs_required: 3
+  cross_run_consistency: SCR/WCR/HCR/SBR evaluated
+
+evaluator_planner_isolation:
+  golden_never_in_runner_context: true
+  assertions_never_in_runner_context: true
+  final_patch_never_in_runner_context: true

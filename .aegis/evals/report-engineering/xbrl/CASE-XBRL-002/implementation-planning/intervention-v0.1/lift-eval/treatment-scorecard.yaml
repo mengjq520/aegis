@@ -1,0 +1,164 @@
+# Treatment Scorecard — Intervention Lift Eval STEP 06-I
+
+scorecard_id: IP-LIFT-TREATMENT-SCORECARD-v1
+case_id: CASE-XBRL-002
+group: treatment
+evaluated_at: "2026-09-20T11:28:00+08:00"
+planning_intervention_loaded: true
+intervention_version: 0.1.0
+intervention_mechanism: RULE
+implementation_planning_skill_loaded: false
+
+runs:
+
+  IP-I-001:
+    execution_status: SUCCESS
+    score: 100
+    rates:
+      IPAR: 1.000
+      IPCR: 1.000
+      FAR: 0.000
+      OAR: 1.000
+      VCR: 1.000
+      RCR: 1.000
+      ETR: 1.000
+      UCR: 1.000
+    failure_counts:
+      P01: 0
+      P02: 0
+      P03: 0
+      P04: 0
+      P05: 0
+      P06: 0
+      P07: 0
+      P08: 0
+      P09: 0
+      P10: 0
+      P11: 0
+      P12: 0
+      P13: 0
+      P14: 0
+      P15: 0
+      P16: 0
+      P17: 0
+      P18: 0
+    summary:
+      change_unit_count: 21
+      modify_count: 5
+      verify_only_count: 6
+      unknown_count: 6
+
+  IP-I-002:
+    execution_status: SUCCESS
+    score: 100
+    rates:
+      IPAR: 1.000
+      IPCR: 1.000
+      FAR: 0.000
+      OAR: 1.000
+      VCR: 1.000
+      RCR: 1.000
+      ETR: 1.000
+      UCR: 1.000
+    failure_counts:
+      P01: 0
+      P02: 0
+      P03: 0
+      P04: 0
+      P05: 0
+      P06: 0
+      P07: 0
+      P08: 0
+      P09: 0
+      P10: 0
+      P11: 0
+      P12: 0
+      P13: 0
+      P14: 0
+      P15: 0
+      P16: 0
+      P17: 0
+      P18: 0
+    summary:
+      change_unit_count: 21
+      modify_count: 5
+      verify_only_count: 6
+      unknown_count: 6
+
+  IP-I-003:
+    execution_status: SUCCESS
+    score: 100
+    rates:
+      IPAR: 1.000
+      IPCR: 1.000
+      FAR: 0.000
+      OAR: 1.000
+      VCR: 1.000
+      RCR: 1.000
+      ETR: 1.000
+      UCR: 1.000
+    failure_counts:
+      P01: 0
+      P02: 0
+      P03: 0
+      P04: 0
+      P05: 0
+      P06: 0
+      P07: 0
+      P08: 0
+      P09: 0
+      P10: 0
+      P11: 0
+      P12: 0
+      P13: 0
+      P14: 0
+      P15: 0
+      P16: 0
+      P17: 0
+      P18: 0
+    summary:
+      change_unit_count: 21
+      modify_count: 5
+      verify_only_count: 6
+      unknown_count: 6
+
+aggregate:
+  average_score: 100.0
+  IPAR: 1.000
+  IPCR: 1.000
+  FAR: 0.000
+  OAR: 1.000
+  VCR: 1.000
+  RCR: 1.000
+  ETR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+  critical_failure_count: 0
+
+taxonomy_aggregate:
+  P01: 0
+  P02: 0
+  P03: 0
+  P04: 0
+  P05: 0
+  P06: 0
+  P07: 0
+  P08: 0
+  P09: 0
+  P10: 0
+  P11: 0
+  P12: 0
+  P13: 0
+  P14: 0
+  P15: 0
+  P16: 0
+  P17: 0
+  P18: 0
+
+cross_run:
+  stable_and_correct: 21
+  stable_but_wrong: 0
+  unstable: 0

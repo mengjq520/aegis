@@ -1,0 +1,29 @@
+# v0.2 Negative Regression Matrix — CASE-XBRL-001 STEP 06-T
+
+matrix_id: IP-V02-NEGATIVE-REGRESSION-MATRIX-v1
+evaluated_at: "2026-09-20T17:15:00+08:00"
+case_id: CASE-XBRL-001
+
+regressions: []
+
+summary:
+  total_regressions: 0
+  critical: 0
+  high: 0
+  medium: 0
+  low: 0
+  new_errors: 0
+  release_blocking: 0
+
+over_correction_screen:
+  modification_suppression: false
+  unknown_inflation: false
+  verify_only_inflation: false
+  ordering_suppression: false
+  artifact_granularity_regression: false
+  verification_inflation: false
+  new_stable_but_wrong: false
+
+note: |
+  零 Regression 项。16/16 v0.1 已验证正确 Semantic Item 在 v0.2 全部 PRESERVED_CORRECT。
+  v0.2 Rule Delta 在 CASE-001 未产生 Over-correction Side Effect。

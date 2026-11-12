@@ -1,0 +1,56 @@
+# CASE-XBRL-003 — Implementation Planning Capability Seal
+# 与 Impact CASE-SEAL.yaml 并存；不覆盖 Impact 角色
+
+case_id: CASE-XBRL-003
+capability: xbrl-implementation-planning
+role: planning_development_case
+previous_role: independent_cold_validation
+role_change_reason: used_for_intervention_v0.2_design
+role_changed_at: "2026-09-20T16:09:00+08:00"
+cold_validation_history_preserved: true
+previous_cold_validation_version: intervention_v0.1
+
+selected_candidate: PCAND-001
+original_requirement_id: "202604273090"
+task_number: T202608312679-2
+original_title: 产品资料概要/概要更新【基金运作综合费用测算】章节继承上期（tuplePid=6843）
+
+selected_at: "2026-09-20T14:28:00+08:00"
+selection_stage: STEP-06L0
+selection_policy_id: IP-COLD-SELECTION-POLICY-v1.0
+selection_policy_hash: 5b464650d58bc6b8137bfa8fa46bd558ab5330eb7525773e935499f08f0a75d6
+selection_result_ref: ../../case-selection/implementation-planning-cold-validation/case-selection-result.yaml
+
+source_snapshot:
+  git_repository: /Users/mengjq/2.MyProject/gitlab/hundsun/xbrl6.0/XBRL-BUSAREA
+  planning_temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+  impact_case_seal_ref: ../CASE-SEAL.yaml
+
+planning_contamination_check: PASS
+used_for_step06_contract_design: false
+used_for_step06_gap_analysis: false
+used_for_planning_intervention_design: true
+used_for_intervention_v02_spec: true
+used_for_intervention_authoring: false
+used_for_regression_design: false
+planning_answer_exposure: NONE
+final_patch_detail_exposure_during_selection: false
+intervention_tested_before_selection: false
+
+impact_analysis:
+  role: independent_cold_validation
+  note: Impact capability seal 见 ../CASE-SEAL.yaml；本文件仅 Planning capability
+
+intervention_under_test:
+  version: 0.1.0
+  runtime_mechanism: RULE
+  hash: e9b57522a6ba6da4f5d05c4f38f844e906fb3d7d9412f4ec9bffd1167985ebe3
+  modified_after_selection: false
+
+sealed: true
+
+replacement_policy: |
+  仅当 DATA_INVALID / CONTAMINATION_DISCOVERED / MISSING_GOLDEN /
+  TEMPORAL_RECONSTRUCTION_INVALID / EXPERIMENT_INVALID
+  可创建 case-rejection.yaml。
+  LOW_SCORE / MODEL_FAILURE / INTERVENTION_FAILED 不得换 Case。

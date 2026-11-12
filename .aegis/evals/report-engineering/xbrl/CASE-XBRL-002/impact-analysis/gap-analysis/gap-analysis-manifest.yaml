@@ -1,0 +1,33 @@
+manifest_id: IA-GAP-ANALYSIS-v1.0
+stage: STEP-05-G-impact-generalization-gap-analysis
+analyzed_at: "2026-09-18T21:05:00+08:00"
+case_id: CASE-XBRL-002
+development_case: CASE-XBRL-001
+
+source_artifacts:
+  - ../generalization-eval/release-decision.yaml
+  - ../generalization-eval/IMPACT-GENERALIZATION-REPORT.md
+  - ../generalization-eval/impact-generalization-scorecard.yaml
+  - ../generalization-eval/impact-failure-analysis.yaml
+  - ../generalization-eval/impact-consistency-matrix.md
+  - ../generalization-eval/impact-evidence-matrix.md
+  - ../generalization-eval/capability-coverage.yaml
+  - ../generalization-eval/generalization-gap.yaml
+  - ../generalization-eval/golden-impact-checklist.yaml
+  - .aegis/runs/CASE-XBRL-002/impact-analysis/IA-G-{001,002,003}/
+
+outputs:
+  - impact-generalization-gap-ledger.yaml
+  - metric-delta-matrix.md
+  - root-cause-analysis.md
+  - capability-vs-coverage.md
+  - gap-decision.yaml
+  - IMPACT-GENERALIZATION-GAP-REPORT.md
+  - ../intervention/intervention-spec.yaml
+
+constraints:
+  modify_ia_g_runs: false
+  modify_gate: false
+  modify_golden_v1: false
+  create_skill: false
+  modify_business_code: false

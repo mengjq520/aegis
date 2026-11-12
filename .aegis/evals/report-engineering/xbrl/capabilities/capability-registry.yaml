@@ -1,0 +1,30 @@
+# Aegis Capability Registry — XBRL Report Engineering
+# Updated at STEP 06-Z | 2026-09-21
+
+registry_id: XBRL-CAPABILITY-REGISTRY-v1
+updated_at: "2026-09-21T09:40:00+08:00"
+domain: report-engineering/xbrl
+
+capabilities:
+  xbrl-implementation-planning:
+    description: Transform upstream artifacts into structured implementation plans
+    version_timeline:
+      - version: 0.1.0
+        status: development
+        record: xbrl-implementation-planning-v0.1.0.yaml
+        preserved: true
+      - version: 0.2.0
+        status: released
+        validation: independent_cold_pass
+        record: xbrl-implementation-planning-v0.2.0.yaml
+        release_package: .aegis/capabilities/xbrl/implementation-planning/v0.2.0/
+    current_released_version: 0.2.0
+
+  xbrl-field-mapping:
+    current_released_version: 1.0.0
+    record: xbrl-field-mapping-v1.0.0.yaml
+
+registry_policy:
+  preserve_history: true
+  never_delete_versions: true
+  ref: .aegis/capabilities/xbrl/implementation-planning/capability-version-policy.yaml

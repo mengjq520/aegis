@@ -1,0 +1,36 @@
+manifest_id: IA-INTERVENTION-FREEZE-v0.1
+frozen_at: "2026-09-18T21:15:00+08:00"
+stage: STEP-05-H
+
+hashes:
+  skill_md:
+    path: .claude/skills/xbrl-impact-analysis/SKILL.md
+    sha256: 633cf0aed24864974a9b2bbc2f3466e0796e079b7b7542c5d414659408af768d
+  skill_manifest:
+    path: .claude/skills/xbrl-impact-analysis/manifest.yaml
+    sha256: 8769b8ec4a8ac660214f5ff5f5e24109ef75e42524fb7d0a965508210efc2105
+  intervention_spec:
+    path: ../intervention/intervention-spec.yaml
+    sha256: 1d9791ae8ba9f631b6d84ffb7e54a8fd5643472482cb20f4f93c701a6e9bd27d
+  intervention_traceability:
+    path: intervention-traceability.yaml
+    sha256: 3644d240da134092865f19677db447ff9f0d94a56d8fa575278136f39cdfee76
+  schema:
+    path: ../../CASE-XBRL-001/impact-analysis/schema/impact-analysis.schema.yaml
+    sha256: 9ad6fd067ff1b23cf2349b3169b1d90d2bd18dff6bd2d0ab0da938506bb552e3
+  runner_prompt:
+    path: ../generalization/runner-prompt.md
+    sha256: 901b6d8f92251a5daebf2fd81eee22d3600ae46dcc16f705ec1d50e651333373
+
+upstream_unchanged:
+  requirement_model: 8dcf5cc2af1b384c29b9cd1537f6b64f20d3bd066c98ad59ea9d5a7109100459
+  report_diff: 93597b16fcd918c7b8f1939e60552a8632beba2bda5a16c6593aa4cf14bad3ba
+  field_mapping: 7db8da1360881bf9c31b701a9de029b1cb14580d4b9e4b6d17f99d0a7993c4bc
+
+treatment_runs_planned:
+  - IA-I-001
+  - IA-I-002
+  - IA-I-003
+
+modification_locked: true
+ready_for_treatment: true

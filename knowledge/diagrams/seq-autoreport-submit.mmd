@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant Job as AutoReportConsumeJob
+  participant AR as AutoReportServiceImpl
+  participant XBRL as SubmittedServiceImpl
+  participant VAL as BC-VALIDATE
+  participant SUB as BC-SUBMIT
+  participant REG as 监管SOAP
+
+  Job->>AR: timedExecutionTask
+  AR->>AR: performTask 阶段机
+  Note over AR: extractData → newReport → calculationReport
+  AR->>VAL: validationData(ReportValidateApi等)
+  VAL-->>AR: 校验结果
+  AR->>XBRL: oneKeySubmit(isAutoReport)
+  XBRL->>XBRL: 打包 reportingFilePackaging
+  XBRL->>SUB: SubmitApi.oneKeySubmit
+  SUB->>REG: SoapClient upload/validate*
+  REG-->>SUB: 响应
+  SUB-->>XBRL: SubmitResultVo
+  XBRL->>XBRL: 回写报送日志与实例状态

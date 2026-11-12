@@ -1,0 +1,108 @@
+# Skill Necessity Decision — CASE-XBRL-001 Impact Analysis Baseline
+
+evaluated_at: "2026-09-18T20:20:00+08:00"
+case_id: CASE-XBRL-001
+stage: STEP-05-C
+eval_spec_version: v1.0
+impact_skill_loaded: false
+
+decision: NO_SKILL_NEEDED
+
+gate_checklist:
+  average_gte_95:
+    required: true
+    actual: 99.0
+    pass: true
+  IAR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  ICR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  FIR_lte_3pct:
+    required: true
+    actual: 0.000
+    pass: true
+  DPR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  ETR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  UCR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  SCR_gte_95pct:
+    required: true
+    actual: 1.000
+    pass: true
+  WCR_eq_0:
+    required: true
+    actual: 0.000
+    pass: true
+  HCR_eq_0:
+    required: true
+    actual: 0.000
+    pass: true
+  SBR_eq_0:
+    required: true
+    actual: 0.000
+    pass: true
+  critical_failure_eq_0:
+    required: true
+    actual: 0
+    pass: true
+
+metrics_summary:
+  average_score: 99.0
+  IAR: 1.000
+  ICR: 1.000
+  FIR: 0.000
+  DPR: 1.000
+  ETR: 1.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  SBR: 0.000
+
+critical_failure_count: 0
+systematic_failures: []
+stochastic_failures: [IFAIL-B-001, IFAIL-B-002]
+dataset_gaps: []
+evaluator_gaps: []
+upstream_errors: []
+
+top_failures:
+  - id: IFAIL-B-002
+    taxonomy: I06
+    severity: low
+    detail: 1704 dependency_path 少一环（三 Run 一致）
+  - id: IFAIL-B-001
+    taxonomy: I10
+    severity: low
+    detail: START-BOUNDARY path 格式轻微不一致
+  - id: IFAIL-B-003
+    taxonomy: info
+    severity: info
+    detail: 额外 granularity 项（非扣分）
+
+skill_required: false
+impact_analysis_skill_needed: NO_SKILL_NEEDED
+
+rationale: |
+  三 Run 平均 99.0，IAR/ICR/DPR/ETR/UCR/SCR 均 100%，FIR/WCR/HCR/SBR 均为 0。
+  16/16 Golden runner-visible 项语义正确；9/9 required impacts 全覆盖。
+  无 Invented Artifact/Symbol、无 Dependency-as-Impact、无 Temporal Leakage。
+  Service/Atom 正确标 possibly_impacted 而非 impacted。
+  verification_only（联动校验 + xbrl-validate 模块）正确识别。
+  满足 STEP 05-A 冻结 NO_SKILL_NEEDED 全部阈值。
+
+recommended_next_action: IMPACT_ANALYSIS_GENERALIZATION_PREP
+
+rollback_recommended: false

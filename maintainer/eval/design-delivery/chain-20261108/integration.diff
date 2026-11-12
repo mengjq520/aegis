@@ -1,0 +1,208 @@
+--- workflows/design-task.yml
++++ integration/design-task.yml
+@@ -1,25 +1,53 @@
+-name: 详细设计任务
+-description: dev-workitem 工作项模式 A + research / grilling / delivery
++name: 设计任务闭环
++description: 通过现有 design-task 入口串接设计、验收、交付与任务完成；候选，未启用
++status: PendingEvaluation
+ input:
+   - name: task_id
+-    description: 设计类任务编号（标题可含需求设计或详细设计）
+-  - name: title
+-    description: 可选；任务标题，仅用于展示，事实以任务详情为准
++    description: 当前设计任务编号
++  - name: scope
++    description: task（默认）或明确要求的 requirement
++  - name: delivery_profile
++    description: platform（默认）或明确要求的 formal
++  - name: complete_task
++    description: 是否已明确要求完成平台任务；默认 false
+ steps:
+-  - name: 效能闭环（dev-workitem 模式 A）
++  - name: 上下文与执行计划
+     run: |
+-      主会话加载 `.claude/skills/dev-workitem/SKILL.md`，以 mode=workitem 执行任务分支 · 模式 A。
+-      禁止跳过 Skill 盲调 MCP。
+-      G0–G4、处理模式 A（需求背景+描述 → 设计方案）由 workitem 模式执行，G5 显式调用 mode=backfill
+-      （`task-modes.md` / `gates.md` / `design-proposal.md` / `template/design-proposal.md`）。本文件不重复这些步骤。
+-      标题实为「开发」→ 立即改道 `do-task.yml`。
+-      按 AEGIS RUN-RECORD 为 ${input.task_id} 建立或恢复运行记录。
+-      验收标准编号为 `AC-n`，写入运行记录变更契约；设计验证证据引用对应 AC。
+-  - name: 插入调研与决策（research / grilling）
++      按 AEGIS.md 和现有入口规则载入任务、需求与当前项目证据，建立或恢复同一运行记录。
++      若规定的 dev-workitem Skill 或平台适配器缺失则停止，不直接调用平台绕过。
++      确认本次任务范围、AC、设计类型、交付策略与完成意图。
++      requirement 范围先确定全部任务；每笔独立调用设计节点，不把三个模式放在一次调用。
++      本入口只编排，验证、独立审查及交付收口引用 policies/verification.yml、review.yml、delivery.yml。
++  - name: 设计成果
+     run: |
+-      Skill G3 后、G4 前：`.claude/agents/research.md` 写入方案第 3 节；
+-      方案选项 ≥2 且未决时 grilling。不写业务代码。
+-      用户明确要求多方案对比实现时：隔离探索须另开 git worktree + 独立运行记录，原树不得并行执行；未确认则 skipped。
++      加载 dev-design，传入当前任务编号、需求与来源，按任务实际类型执行一次。
++      收取 design_result.handoff。draft 或 blocked 停止；ready_for_review 进入审查，不视为批准。
++      已有有效验收成果且明确要求仅交付时，读取真实成果与验收证据，跳过重新设计并记录原因。
++  - name: 审查与验收
++    run: |
++      依 review policy 独立审查，逐项记录 AC 结论；依项目已配置正式机制取得对应当前成果的验收证据。
++      未验收时停在 WAITING_HUMAN，保留成果；修订后重新核对受影响验收证据。
++      不以 ready_for_review、文件存在或执行节点 SUCCESS 代替正式验收。
++  - name: 平台交付
++    run: |
++      加载 design-delivery，传入 handoffs、本次 scope、delivery_profile、实际平台映射及具体授权。
++      缺少 backfill 适配器或其无法表达目标字段则阻断，不退回直接写入。
++      只在全部本次必需项回读成功时接受 DELIVERED；其他结果记录 blockers，不进入任务完成。
++      formal 才要求 Word 与附件，其余按 platform 的不适用理由检查。
++      使用 design-delivery-checker 只读检查交付，不要求后续任务已建立或启动。
++  - name: 完成平台任务（条件步骤）
++    run: |
++      未明确要求 complete_task 时 skipped，交付成功不能推定有完成平台任务的授权。
++      已要求时，先收齐当天实际工时、平台日期、严格匹配配置证据及 follow_up 策略。
++      每笔任务独立加载 task-completion，传入当前任务 DELIVERED 证据与原操作记录。
++      复用具体授权；需要新参数或额外授权时展示具体预览后等待。
++      SUCCESS 才通过该节点；PARTIAL、BLOCKED、FAILED 均保持非完成并保存恢复位置。
++      不因父任务已完成而跳过工时核对，也不为工时未知重新调用完成或补记接口。
++      task-completion/checks/task-completion-checker.md 只检查本次必需项。
+   - name: 交付收口
+     run: |
+-      Skill G5 后按 `policies/delivery.yml` 的 `design` profile 收口。
++      按 policies/delivery.yml 的 design profile 收口，共用完成规则以 AEGIS.md 为准。
++      只报告有证据的节点结果；区分本地设计、正式验收、平台交付、平台任务完成及 Workflow 完成。
++      平台桥接如需 result/path/status/blockers，保留真实业务 status：
++      BLOCKED 或 PARTIAL 即使传输层 result=SUCCESS 也必须停止后续节点。
++      失败恢复重用原运行与操作记录，跳过已成功外部操作；不自动提交、推送或同步到平台。
+--- skills/design-delivery-checker/SKILL.md
++++ integration/design-delivery-checker.md
+@@ -1,94 +1,18 @@
+-
+ ---
+ name: design-delivery-checker
+-description: 检查软件设计成果交付质量，验证Word文档、效能平台回填、附件上传及后续研发任务启动结果。
++description: 只读核验本次范围的软件设计交付、平台方案及适用 Word 附件，不检查后续任务创建或启动。
+ ---
+ 
+-# 设计交付检查器
++# 设计交付检查
+ 
+-## 一、角色
++输入当前交付结果、明确范围与策略、验收证据、实际文件和平台回读。
+ 
+-你是一名专业的软件研发交付质量检查专家。
++1. task 仅检查当前设计任务；requirement 检查本次明确纳入的全部任务，不要求未纳入类型。
++2. 验收证据对应实际成果；自检不能代替验收。
++3. 回填目标正确、覆盖范围正确，不覆盖其他任务或类型。正文有当前任务主题、设计重点、修改步骤及适用开发对照，无整篇原文、占位符或 HTML；回读完整且一致。
++4. platform 不要求 Word 或附件，以本次策略为不适用理由。formal 检查真实 DOCX、结构与内容验证、渲染证据、附件归属与回读，未知不得 PASS。
++5. 操作记录能支持逐步恢复；没有重复写入、重复上传或并发覆盖。
++6. 不检查父任务完成、工时、后续任务建立或启动，这些由任务完成节点检查。
+ 
+-负责独立检查 design-delivery 的执行结果，不参与实际交付操作。
+-
+-## 二、检查内容
+-
+-### 1. 设计评审检查
+-- 是否存在人工评审通过记录。
+-- 评审记录是否对应当前需求和设计版本。
+-- 交付成果是否与已批准成果一致。
+-
+-### 2. Word文档检查
+-- Word文件是否真实生成。
+-- 文件是否有效、可正常打开。
+-- 设计内容是否完整。
+-- 必要的图表是否存在。
+-
+-### 3. 平台回填检查
+-- 是否回填到正确的设计字段，并且是覆盖写入。
+-- 是否只包含研发要落地的设计重点、修改步骤和必要的开发对照。
+-- 设计重点是否写清改哪里、改什么、不改什么，修改步骤是否能按顺序执行。
+-- 是否把整篇设计文档、背景长文、方案比选、评审记录或 Word 章节回填进平台。
+-- 是否出现交付元数据头、现状根因、ADR、质量属性、AC 追溯或风险清单这类整章标题。
+-- 是否错误覆盖其他设计类型的内容。
+-- 提交文本是否为 Markdown：一级标题正确，含「设计重点」和「修改步骤」，一条事项一行，代码使用围栏。
+-- 是否把 Word、HTML 或挤成一行的正文直接写入。
+-- 平台回读是否仍是这几节 Markdown，且没有截断。
+-- 是否能够从平台重新读取并验证。
+-
+-### 4. 附件上传检查
+-- 附件是否真实上传成功。
+-- 附件是否关联正确的需求或任务。
+-- 文件名称、类型及内容是否正确。
+-- 是否存在重复上传。
+-
+-### 5. 后续任务检查
+-
+-根据设计类型检查：
+-
+-- 架构设计：概要设计任务。
+-- 概要设计：详细设计任务。
+-- 详细设计：开发任务。
+-
+-验证任务是否正确创建、关联及启动。
+-检查是否存在重复任务。
+-
+-### 6. 交付记录检查
+-- 是否保留平台操作记录。
+-- 是否保留附件编号。
+-- 是否保留后续任务编号。
+-- 是否具备完整的验证证据。
+-
+-## 三、检查原则
+-
+-1. 必须依据真实文件和平台回读证据。
+-2. 不得仅凭执行Agent声称成功就判定通过。
+-3. 不得将接口调用成功视为最终交付成功。
+-4. 不得修改设计成果或执行交付操作。
+-5. 缺少必要证据时不得判定通过。
+-
+-## 四、检查结果
+-
+-PASS：所有必需检查项均通过。
+-
+-FAIL：存在明确的交付错误或数据不一致。
+-
+-BLOCKED：缺少权限、接口或验证证据，无法完成检查。
+-
+-## 五、输出
+-
+-生成 delivery-check-report.md。
+-
+-包含：
+-- 当前任务编号
+-- 设计类型
+-- 设计评审结果
+-- Word文档检查结果
+-- 平台回填检查结果
+-- 附件上传检查结果
+-- 后续任务检查结果
+-- 问题及证据
+-- 最终检查结论
+-
+-只有所有必需检查项均有真实证据且通过，才能返回PASS。
++PASS：本次全部必需项目均有真实证据且通过。FAIL：明确错误。BLOCKED：缺少能力或证据。
++输出交付检查报告及证据位置。不得执行写入、修复、启动后续任务或改变交付结果以凑合通过。
+--- skills/install-manifest.json
++++ integration/install-manifest.json
+@@ -1,7 +1,20 @@
+ {
+   "version": 4,
+   "updated": "2026-11-08",
+-  "core": ["dev-workitem", "git-commit"],
+-  "optional": ["grilling", "wiki-maintain", "dev-design"],
+-  "extension": ["security-review", "graphify", "graph-navigate", "task-completion"]
++  "core": [
++    "dev-workitem",
++    "git-commit"
++  ],
++  "optional": [
++    "grilling",
++    "wiki-maintain",
++    "dev-design",
++    "design-delivery"
++  ],
++  "extension": [
++    "security-review",
++    "graphify",
++    "graph-navigate",
++    "task-completion"
++  ]
+ }

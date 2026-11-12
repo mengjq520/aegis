@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI编码实施"
+  short_description: "依据开发节点契约执行AI编码实施，核对当前版本并输出可追溯证据与真实结论"
+  default_prompt: "使用 $dev-implementation 处理当前 DEV-03 节点。"

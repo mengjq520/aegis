@@ -1,0 +1,200 @@
+# Planning Gap Failure Inventory — CASE-XBRL-002 STEP 06-G
+# 保留 STEP 06-F 全部 Failure，逐项分类与归因
+
+inventory_id: IP-GAP-FAILURE-INVENTORY-v1
+case_id: CASE-XBRL-002
+analyzed_at: "2026-09-20T09:37:00+08:00"
+stage: STEP-06-G-implementation-planning-generalization-gap-analysis
+source_evaluator: ../generalization-eval/planning-generalization-failure-analysis.yaml
+
+taxonomy_version: P01-P18_frozen
+experiment_valid: true
+
+summary:
+  total_inventory_items: 9
+  taxonomy_failures: 7
+  gate_symptom_items: 1
+  meta_consistency_items: 1
+  stable_across_runs: 0
+  stable_but_wrong: 0
+
+failures:
+
+  - failure_id: P03-INV-CATALOG-SVC
+    source_run_ids: [IP-G-001]
+    taxonomy: P03
+    golden_change_ids: [G2-IP-CATALOG-SVC]
+    artifact: CatalogInfoServiceImpl
+    description: |
+      Golden MODIFY assumption；IP-G-001 标 VERIFY_ONLY confirmed。
+      possibly_impacted 服务层；Contract 允许 VERIFY 路径；partial credit。
+    severity: low
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [IPAR, IPCR, SCR]
+    metric_impact: [IPAR_partial, SCR_unstable]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: possibly_impacted_calibration_inconsistency
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-CATALOG-SVC
+      - planning-generalization-consistency-matrix.md#CatalogInfoServiceImpl
+
+  - failure_id: P03-INV-TPL-ATOM
+    source_run_ids: [IP-G-001, IP-G-003]
+    taxonomy: P03
+    golden_change_ids: [G2-IP-TPL-ATOM]
+    artifact: TemplateAtomImpl
+    description: |
+      Golden MODIFY assumption；IP-G-001/003 VERIFY_ONLY，IP-G-002 MODIFY。
+      三 Run 两种 action 分歧，非 Stable-but-Wrong。
+    severity: medium
+    frequency: 2_of_3
+    stable_across_runs: false
+    gate_impact: [SCR, IPAR]
+    metric_impact: [SCR_unstable]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: possibly_impacted_calibration_inconsistency
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-TPL-ATOM
+      - INT-001 Atom 层独立评估
+
+  - failure_id: P03-INV-INST-SVC
+    source_run_ids: [IP-G-001]
+    taxonomy: P03
+    golden_change_ids: [G2-IP-INST-SVC]
+    artifact: InstancebaseServiceImpl
+    description: Golden MODIFY assumption；IP-G-001 VERIFY_ONLY。单 Run stochastic partial。
+    severity: low
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [SCR]
+    metric_impact: [SCR_unstable]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: possibly_impacted_calibration_inconsistency
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-INST-SVC
+
+  - failure_id: P03-INV-INST-SEL
+    source_run_ids: [IP-G-003]
+    taxonomy: P03
+    golden_change_ids: [G2-IP-INST-SEL]
+    artifact: InstanceServiceImpl
+    description: Golden MODIFY assumption；IP-G-003 VERIFY_ONLY。单 Run stochastic partial。
+    severity: low
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [SCR]
+    metric_impact: [SCR_unstable]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: possibly_impacted_calibration_inconsistency
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-INST-SEL
+
+  - failure_id: P03-INV-INST-TBL
+    source_run_ids: [IP-G-003]
+    taxonomy: P03
+    golden_change_ids: [G2-IP-INST-TBL]
+    artifact: txbrl_instancebase
+    description: |
+      Golden MODIFY assumption；IP-G-003 UNKNOWN。
+      E-UK-03 字段名/DDL unknown 导致 action 边界分歧；partial。
+    severity: low
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [IPAR, SCR]
+    metric_impact: [IPAR_partial]
+    root_cause_class: DATASET_GAP
+    root_cause_subclass: upstream_unknown_field_semantics
+    evidence_refs:
+      - requirement-model.yaml#E-UK-03
+      - field-mapping.yaml#G1-MAP-INST
+
+  - failure_id: P03-INV-WORD-TPL
+    source_run_ids: [IP-G-003]
+    taxonomy: P03
+    golden_change_ids: [G2-IP-WORD-TPL-DEPLOY]
+    artifact: Word template deployment
+    description: Golden UNKNOWN；IP-G-003 ADD assumption。文件名未编造但 action 升级。
+    severity: low
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [SCR, UCR]
+    metric_impact: [UCR_partial]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: unknown_boundary_drift
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-WORD-TPL-DEPLOY unknowns
+
+  - failure_id: P12-INV-AUTO-CONFIG
+    source_run_ids: [IP-G-003]
+    taxonomy: P12
+    golden_change_ids: [G2-IP-AUTO-CONFIG]
+    artifact: TextAutomateServiceImpl
+    description: |
+      Golden UNKNOWN；IP-G-003 VERIFY_ONLY confirmed。
+      在 config 表 unknown 时强行给出验证计划，违反 Unknown Stop Rule。
+    severity: medium
+    frequency: 1_of_3
+    stable_across_runs: false
+    gate_impact: [UCR, FAR]
+    metric_impact: [UCR_fail_single_run, FAR_bump]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: unknown_forced_to_verify
+    evidence_refs:
+      - impact-analysis.yaml#IMP-I2-AUTO-CONFIG
+      - runner-prompt Unknown Stop Rule
+
+  - failure_id: GATE-SCR-BELOW-THRESHOLD
+    source_run_ids: [IP-G-001, IP-G-002, IP-G-003]
+    taxonomy: null
+    golden_change_ids: []
+    artifact: cross-run semantic consistency
+    description: |
+      SCR 66.7% < 90% Generalization Gate。7 semantic units Unstable。
+      症状项，根因见 CAPABILITY_GAP clusters GC-01/GC-04。
+    severity: high
+    frequency: 3_of_3
+    stable_across_runs: true
+    gate_impact: [SCR]
+    metric_impact: [GENERALIZATION_PARTIAL]
+    root_cause_class: CAPABILITY_GAP
+    root_cause_subclass: action_calibration_instability
+    evidence_refs:
+      - planning-generalization-scorecard.yaml#gate_check.SCR
+      - planning-generalization-consistency-matrix.md
+
+  - failure_id: META-RCR-MARGINAL
+    source_run_ids: [IP-G-001, IP-G-003]
+    taxonomy: null
+    golden_change_ids: [G2-IP-CATALOG-SVC, G2-IP-TPL-ATOM, G2-IP-INST-SVC]
+    artifact: rollback/risk on VERIFY path
+    description: |
+      VERIFY_ONLY 路径替代 MODIFY 时 rollback=not_applicable，RCR 略低于 gate 边际。
+      非 P10 omission；VERIFY 路径合理。aggregate RCR 85.4% 仍 PASS。
+    severity: low
+    frequency: 2_of_3
+    stable_across_runs: false
+    gate_impact: []
+    metric_impact: [RCR_marginal]
+    root_cause_class: COVERAGE_GAP
+    root_cause_subclass: rollback_on_verify_path_not_in_spec
+    evidence_refs:
+      - planning-generalization-scorecard.yaml#aggregate.RCR
+
+absent_taxonomy_counts:
+  P01: 0
+  P02: 0
+  P04: 0
+  P05: 0
+  P06: 0
+  P07: 0
+  P08: 0
+  P09: 0
+  P10: 0
+  P11: 0
+  P13: 0
+  P14: 0
+  P15: 0
+  P16: 0
+  P17: 0
+  P18: 0

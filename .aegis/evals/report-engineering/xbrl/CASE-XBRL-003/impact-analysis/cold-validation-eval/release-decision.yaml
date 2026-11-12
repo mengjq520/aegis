@@ -1,0 +1,58 @@
+case_id: CASE-XBRL-003
+capability_id: xbrl-impact-analysis
+intervention_version: 0.1.0
+evaluated_at: "2026-09-18T23:05:00+08:00"
+
+decision: COLD_VALIDATION_PASS
+experiment_valid: true
+
+IA_CV_001_score: 94.75
+IA_CV_002_score: 94.75
+IA_CV_003_score: 94.75
+average_score: 94.75
+
+IAR: 0.9375
+ICR: 0.9375
+FIR: 0.0
+DPR: 0.9375
+ETR: 0.9688
+UCR: 1.0
+SCR: 1.0
+WCR: 0.0
+HCR: 0.0
+SBR: 0.0
+
+critical_failure_count: 0
+systematic_failure_count: 1
+stochastic_failure_count: 0
+dataset_gap_count: 0
+evaluator_gap_count: 0
+upstream_error_count: 0
+experiment_gap_count: 0
+
+stable_but_wrong_count: 0
+invented_artifact_count: 0
+invented_symbol_count: 0
+dependency_as_impact_count: 0
+false_impact_count: 0
+missed_impact_count: 0
+verification_omission_count: 3
+
+capability_release_status: pilot_validated_candidate
+skill_required: true
+skill_version: 0.1.0
+maturity: L4_EARLY_GENERALIZATION
+
+case_003_status: independent_cold_validation
+step_05_close_allowed: true
+step_06_allowed: true
+recommended_next_action: START_STEP_06_IMPLEMENTATION_PLANNING_CONTRACT
+
+evidence_chain:
+  CASE-XBRL-001: baseline_and_regression
+  CASE-XBRL-002: development_and_intervention_lift
+  CASE-XBRL-003: independent_cold_validation
+
+notes: |
+  唯一系统性缺口：Mapper/Criteria 层 verification_only 遗漏（I08）。
+  不构成 Critical Failure；全部 Frozen Gate 阈值满足。

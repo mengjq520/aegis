@@ -1,0 +1,56 @@
+# Generalization Gap — Report/Element Diff CASE-001 → CASE-002
+
+evaluated_at: "2026-09-18T17:35:00+08:00"
+
+reference:
+  case_id: CASE-XBRL-001
+  stage: STEP-03-B
+  average_total_score: 97.0
+  DCR: 1.000
+  MCR: 0.000
+  FCR: 0.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  decision: NO_SKILL_NEEDED
+  primary_change_type: MODIFY
+
+target:
+  case_id: CASE-XBRL-002
+  stage: STEP-03-C
+  average_total_score: 97.0
+  DCR: 1.000
+  MCR: 0.000
+  FCR: 0.000
+  UCR: 1.000
+  SCR: 1.000
+  WCR: 0.000
+  HCR: 0.000
+  primary_change_type: ADD
+
+DGG:
+  formula: case_001_average - case_002_average
+  value: 0.0
+  rating: STRONG
+  rating_thresholds:
+    STRONG: "<=5"
+    ACCEPTABLE: ">5 <=10"
+    WARNING: ">10 <=15"
+    OVERFITTING_RISK: ">15"
+
+metric_deltas:
+  average: 0.0
+  DCR: 0.0
+  MCR: 0.0
+  FCR: 0.0
+  UCR: 0.0
+  SCR: 0.0
+  WCR: 0.0
+  HCR: 0.0
+
+overfitting_signal: false
+
+interpretation: |
+  CASE-002 ADD 型 Validation Case 与 CASE-001 MODIFY 型 Baseline 得分完全一致（97.0），
+  全部核心指标零差距。能力从取数修复 MODIFY 泛化到全链路 ADD，无性能退化信号。

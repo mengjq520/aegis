@@ -1,0 +1,40 @@
+# Eval Manifest — CASE-XBRL-001 Field Mapping Baseline Eval STEP 04-C
+
+evaluator: Aegis-XBRL-Field-Mapping-Baseline-Evaluator
+evaluated_at: "2026-09-18T17:47:00+08:00"
+case_id: CASE-XBRL-001
+stage: STEP-04-C
+eval_spec_version: v1.0
+golden_mapping_version: v1.0
+mapping_skill_loaded: false
+
+runs_evaluated:
+  - MAP-B-001
+  - MAP-B-002
+  - MAP-B-003
+
+frozen_assets:
+  - field-mapping.schema.yaml
+  - eval-spec.yaml
+  - golden-mapping-checklist.yaml
+  - assertions.yaml
+  - leakage-policy.yaml
+
+canonical_upstream:
+  requirement_model: .aegis/runs/CASE-XBRL-001/requirement-model/RUN-007/requirement-model.yaml
+  report_diff: .aegis/runs/CASE-XBRL-001/report-diff/DIFF-B-001/report-diff.yaml
+
+scoring_scope: runner_visible_items  # 8
+required_mapping_targets: 6
+unknown_golden_items: 1
+
+outputs:
+  - eval-manifest.yaml
+  - mapping-run-scorecard.yaml
+  - mapping-consistency-matrix.md
+  - mapping-evidence-matrix.md
+  - mapping-failure-analysis.yaml
+  - skill-necessity-decision.yaml
+  - MAPPING-BASELINE-REPORT.md
+
+modifications_made: false

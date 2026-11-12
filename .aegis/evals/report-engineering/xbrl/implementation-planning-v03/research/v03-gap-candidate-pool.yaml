@@ -1,0 +1,213 @@
+# v0.3 Gap Candidate Pool — STEP 07-A
+# Problem statements only; no v0.3 solutions
+
+pool_id: IP-V03-GAP-CANDIDATE-POOL-v1
+created_at: "2026-09-21T09:50:00+08:00"
+source_policy: real_usage_and_eval_evidence_only
+synthetic_feedback: forbidden
+
+gaps:
+
+  - gap_id: GAP-V03-001
+    category: G05
+    category_name: Unknown Boundary Gap
+    source: CASE-XBRL-003 v02-treatment-lift-eval
+    scenario: InstancebaseDto possibly_impacted with upstream field ambiguity
+    observed_problem: v0.2 三 Run 稳定 UNKNOWN，Golden 期望 MODIFY — Modification Suppression (P04/SBR=6.25%)
+    impact: 真实 impacted table 层变更可能被漏规划，下游编码遗漏 MODIFY 单元
+    frequency: observed_in_3/3_treatment_runs_on_development_case
+    severity: high
+    confidence: high
+    evidence_refs:
+      - v02-gap-lift-matrix.yaml#GAP-V2-03
+      - v02-treatment-lift-decision.yaml#regression_signals
+
+  - gap_id: GAP-V03-002
+    category: G05
+    category_name: Unknown Boundary Gap
+    source: CASE-XBRL-003 v02-treatment-lift-eval
+    scenario: InheritDirectoryDto possibly_impacted DTO
+    observed_problem: v0.2 2/3 Run 过度 MODIFY，Golden 期望 UNKNOWN — Excessive Certainty (P12)
+    impact: 不确定 DTO 被错误标 MODIFY，引发不必要编码与验证成本
+    frequency: observed_in_2/3_treatment_runs
+    severity: high
+    confidence: high
+    evidence_refs:
+      - v02-gap-lift-matrix.yaml#GAP-V2-05b
+      - cold-validation-failure-analysis.yaml#ST-01
+
+  - gap_id: GAP-V03-003
+    category: G06
+    category_name: Verification Planning Gap
+    source: CASE-XBRL-003 v01_cold + v02_lift
+    scenario: not_impacted workflow artifact
+    observed_problem: OTHER-INHERIT 仅 2/3 Run 正确 NO_CHANGE，1 Run 仍 VERIFY_ONLY inflation
+    impact: not_impacted 项产生虚假验证负担，混淆实施优先级
+    frequency: stochastic_1/3_runs_v02_partially_closed
+    severity: medium
+    confidence: medium
+    evidence_refs:
+      - v02-gap-lift-matrix.yaml#GAP-V2-04
+      - planning-capability-gap-clusters.yaml#GC-CV-04
+
+  - gap_id: GAP-V03-004
+    category: G01
+    category_name: Planning Granularity Gap
+    source: CASE-XBRL-001 baseline-eval planning-failure-analysis
+    scenario: Service/Atom/Mapper/Validate 层 IA 粒度 vs Golden 合并粒度
+    observed_problem: Run 忠实 IA 拆分产出额外 CU（如 IMP-ATOM-LAYER VERIFY_ONLY），Golden 合并为单项 — 粒度不对齐非 Run 错误
+    impact: 评估口径与实际上游粒度不一致时，无法判断规划质量；工程侧可能过度拆分或合并
+    frequency: informational_3/3_runs_consistent
+    severity: medium
+    confidence: high
+    evidence_refs:
+      - planning-failure-analysis.yaml#IPFAIL-INFO-001
+      - planning-failure-analysis.yaml#IPFAIL-INFO-002
+
+  - gap_id: GAP-V03-005
+    category: G03
+    category_name: Cross-System Generalization Gap
+    source: CASE-XBRL-002 generalization-eval
+    scenario: ADD 型配置任务（国泰君安资管份额净值精度公告 T202606012306）
+    observed_problem: SCR 66.7% 未达 gate；possibly_impacted 服务层 MODIFY vs VERIFY_ONLY 跨 Run 不稳定
+    impact: 不同任务形态（ADD/CONFIGURE vs MODIFY/inherit）下规划一致性不足
+    frequency: observed_3/3_generalization_runs
+    severity: high
+    confidence: high
+    evidence_refs:
+      - planning-generalization-gap.yaml
+      - case.yaml task T202606012306
+
+  - gap_id: GAP-V03-006
+    category: G03
+    category_name: Cross-System Generalization Gap
+    source: v0.2 release capability-card + cold validation
+    scenario: Independent cold validation 仅 CASE-XBRL-009（ReplaceUtil T202607210624）
+    observed_problem: 单一 cold case 通过不代表跨 inherit/ADD/production-fix 形态泛化
+    impact: Release 后遇新任务形态可能无验证覆盖，Capability 成熟度被高估风险
+    frequency: structural_single_cold_case
+    severity: medium
+    confidence: high
+    evidence_refs:
+      - capability-card.md#Known Limitations
+      - IMPLEMENTATION-PLANNING-V02-COLD-FINAL-EVALUATION-REPORT.md
+
+  - gap_id: GAP-V03-007
+    category: G02
+    category_name: Dependency Reasoning Gap
+    source: CASE-XBRL-003 cold gap clusters (v0.1 baseline; v0.2 partial fix)
+    scenario: Service MODIFY + data_dependency → Mapper companion
+    observed_problem: v0.2 IP-R03 关闭 Mapper sweep gap，但复杂跨层依赖链（table→mapper→dto→workflow）仍无系统性推理框架
+    impact: 多层依赖任务（如 T202608312679-2 分级继承）仍出现 stable-wrong 或 over-certainty
+    frequency: recurring_on_multi_layer_cases
+    severity: high
+    confidence: medium
+    evidence_refs:
+      - planning-capability-gap-clusters.yaml#GC-CV-01
+      - v02-gap-lift-matrix.yaml#GAP-V2-03
+
+  - gap_id: GAP-V03-008
+    category: G07
+    category_name: Large Change Decomposition Gap
+    source: CASE-XBRL-003 requirement + upstream
+    scenario: 分级继承多模块变更（T202608312679-2）
+    observed_problem: 跨 Interface/DTO/Directory/Workflow/Mapper 多 artifact 同时变更时，action 跨 Run 漂移（CI-01/02/03）
+    impact: 大型需求拆解顺序与 action 决策不稳定，SCR 81.25% 仍低于 perfect
+    frequency: observed_v01_and_partial_v02
+    severity: medium
+    confidence: high
+    evidence_refs:
+      - cold-validation-failure-analysis.yaml#cross_run_inconsistencies
+      - CASE-SEAL.yaml task T202608312679-2
+
+  - gap_id: GAP-V03-004b
+    category: G04
+    category_name: Evidence Utilization Gap
+    source: CASE-XBRL-001 baseline-eval
+    scenario: Impact analysis 19 项 vs Golden checklist 16 项
+    observed_problem: Planner 正确跟随 IA，但 evaluator golden 粒度不同导致 scoring/evaluation 口径分裂
+    impact: 真实工程中 IA 与规划目标粒度不一致时，无法自动对齐
+    frequency: structural_evaluator_gap
+    severity: low
+    confidence: high
+    evidence_refs:
+      - planning-failure-analysis.yaml#EG-IP-001
+
+  - gap_id: GAP-V03-009
+    category: G09
+    category_name: Knowledge Asset Gap
+    source: v0.2 release manifest + skill-necessity decisions
+    scenario: RULE-only mechanism across CASE-001/002/003
+    observed_problem: 无独立 Skill 或 Knowledge 层可复用模式（如 XBRL inherit 规划模式库）
+    impact: 每次相似任务依赖 Rule 全文推理，无法沉淀领域模式降低 token 与错误率
+    frequency: structural_across_all_cases
+    severity: medium
+    confidence: medium
+    evidence_refs:
+      - release-manifest.yaml skill_required=false
+      - skill-necessity-decision.yaml NO_SKILL_NEEDED
+
+  - gap_id: GAP-V03-010
+    category: G10
+    category_name: Evaluation Gap
+    source: CASE-XBRL-002/003 metric gates
+    scenario: SCR as cross-run consistency gate
+    observed_problem: SCR 对 action 边界 case 高度敏感；v0.2 lift 后 SCR 81.25% 仍非 1.0，gate 与业务可接受性未校准
+    impact: 评估指标可能过度惩罚保守规划或 under-penalize stable-wrong
+    frequency: recurring_metric_tension
+    severity: medium
+    confidence: medium
+    evidence_refs:
+      - planning-generalization-gap.yaml#gate_gaps
+      - v02-treatment-lift-decision.yaml metrics SCR
+
+  - gap_id: GAP-V03-011
+    category: G08
+    category_name: Multi-Agent Collaboration Gap
+    source: XBRL pipeline architecture observation
+    scenario: 四上游 stage 独立产出，Planning 单 Agent 消费
+    observed_problem: Requirement/Diff/Mapping/Impact 矛盾或粒度不一致时，Planning 无协商/回写机制
+    impact: 上游错误或不一致 propagates 到 plan；真实 CR（如 CASE-001 生产问题 T202607131539）需人工协调
+    frequency: observed_when_upstream_granularity_diverges
+    severity: medium
+    confidence: medium
+    evidence_refs:
+      - CASE-XBRL-001/requirement.md production issue 202607211389
+      - planning-failure-analysis.yaml informational observations
+
+summary:
+  total_gaps: 12
+  by_category:
+    G01: 1
+    G02: 1
+    G03: 2
+    G04: 1
+    G05: 2
+    G06: 1
+    G07: 1
+    G08: 1
+    G09: 1
+    G10: 1
+  high_severity: 5
+  medium_severity: 6
+  low_severity: 1
+
+real_usage_feedback_sources:
+  - task: T202607131539
+    case: CASE-XBRL-001
+    type: production_issue
+    customer: 汇丰晋信
+    note: 科目方案错配导致申购赎回份额取数错误 — 需精确 impact→plan 映射
+  - task: T202608312679-2
+    case: CASE-XBRL-003
+    type: feature_development
+    note: 分级继承多模块 — cross-run action 不稳定
+  - task: T202607210624
+    case: CASE-XBRL-009
+    type: bug_fix
+    note: ReplaceUtil 数据集入参 — v0.2 cold pass 但形态单一
+  - task: T202606012306
+    case: CASE-XBRL-002
+    type: feature_add
+    customer: 国泰君安资管
+    note: 份额净值精度公告 — ADD 型 SCR 不足

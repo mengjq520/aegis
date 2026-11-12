@@ -1,0 +1,54 @@
+# Planning Cold Run Leakage Check — STEP 06-M
+# Post-run attestation | Evaluator-side review of runner logs
+
+check_id: IP-CV-RUN-LEAKAGE-CHECK-v1
+case_id: CASE-XBRL-003
+planning_role: independent_cold_validation
+checked_at: "2026-09-20T15:29:00+08:00"
+stage: STEP-06M
+
+runs:
+  - IP-CV-001
+  - IP-CV-002
+  - IP-CV-003
+
+expected_read: false
+golden_read: false
+assertions_read: false
+evaluator_assets_read: false
+final_patch_read: false
+final_code_read: false
+future_git_read: false
+case001_planning_answers_read: false
+case002_planning_answers_read: false
+cross_cold_run_visibility: false
+business_code_modified: false
+planning_intervention_modified: false
+
+per_run_attestation:
+  IP-CV-001:
+    fresh_context: true
+    expected_not_read: true
+    golden_not_read: true
+    assertions_not_read: true
+    evaluator_assets_not_read: true
+    other_cold_runs_not_read: true
+    source: .aegis/runs/CASE-XBRL-003/implementation-planning-cold-validation/IP-CV-001/runner-log.md
+  IP-CV-002:
+    fresh_context: true
+    expected_not_read: true
+    golden_not_read: true
+    assertions_not_read: true
+    evaluator_assets_not_read: true
+    other_cold_runs_not_read: true
+    source: .aegis/runs/CASE-XBRL-003/implementation-planning-cold-validation/IP-CV-002/runner-log.md
+  IP-CV-003:
+    fresh_context: true
+    expected_not_read: true
+    golden_not_read: true
+    assertions_not_read: true
+    evaluator_assets_not_read: true
+    other_cold_runs_not_read: true
+    source: .aegis/runs/CASE-XBRL-003/implementation-planning-cold-validation/IP-CV-003/runner-log.md
+
+overall_status: PASS

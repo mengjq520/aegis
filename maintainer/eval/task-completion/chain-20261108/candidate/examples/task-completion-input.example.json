@@ -1,0 +1,28 @@
+{
+  "task_no": "示例设计任务编号-替换为平台值",
+  "task_id": "示例平台任务ID-替换为平台值",
+  "requirement_id": "示例需求编号",
+  "product_no": "托管估值6.5实际产品编号",
+  "design_type": "ARCHITECTURE",
+  "design_version": "平台有效设计版本",
+  "writeback_status": "SUCCESS",
+  "target_field": "平台实际设计方案字段",
+  "work_date": "2026-11-08",
+  "actual_hours": 4,
+  "completion_progress": 100,
+  "work_description": "完成已审核设计方案的回填和检查。",
+  "strict_matching_mode": false,
+  "developer_tasks": [
+    {
+      "task_name": "按已批准设计成果确定开发任务名称",
+      "assignee": "平台有效处理人ID",
+      "estimated_hours": 8,
+      "modify_version": "平台有效版本",
+      "required_completion_time": "平台要求的时间格式",
+      "require_review": false,
+      "reviewer": null
+    }
+  ],
+  "follow_up": "development",
+  "operation_record": null
+}

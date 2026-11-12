@@ -23,6 +23,7 @@ Skill 包**只含运行时**（`SKILL.md`、`references/`、`scripts/`、`templa
 | `security-review`     | extension | 代码差异的安全审查                            |
 | `graphify`            | extension | 单个项目/语料知识图谱的构建、维护、查询与导出 |
 | `graph-navigate`      | extension | 基于代码图谱的结构理解与变更影响分析          |
+| `task-completion`     | extension | 设计任务完成：先完成任务，再确认工时，最后创建开发任务 |
 | `rockyas-integration` | extension | 为 XBRL 部署模块补齐 Rockyas Web 容器集成     |
 | `tool-version-sync`   | extension | 多仓库多 VCS 版本间代码同步                   |
 
@@ -41,6 +42,7 @@ Skill 包**只含运行时**（`SKILL.md`、`references/`、`scripts/`、`templa
 | 多仓统一图谱发布                | 架构师本机 skill（不在本仓） | 业务仓、单仓 `graphify`                  |
 | 安全差异审查                    | `security-review`            | `graph-navigate` review 模式冒充安全报告 |
 | 把任务轨迹编译进经验 wiki       | `wiki-maintain`              | `graphify`                               |
+| 设计任务完成并登记工时          | `task-completion`            | 用回填代替工时，或直调 `submit_task_workload` |
 | Rockyas 模块集成                | `rockyas-integration`        | 通用配置类 Skill                         |
 
 判断是否拆分 Skill 时，先问“它是否在解决另一类可独立复用的问题”，而不是“它是否有另一个

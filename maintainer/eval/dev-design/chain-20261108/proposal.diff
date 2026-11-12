@@ -1,0 +1,37 @@
+--- baseline/SKILL.md
++++ candidate/SKILL.md
+@@ -7,7 +7,7 @@
+   待启动才调用启动接口，已启动不重复，启动后回读，失败则停止。
+   触发：架构方案、模块与业务流程设计、接口与数据详细设计、设计说明书、设计成果汇总。
+   不回填平台。
+-version: 3.2.0
++version: 3.3.0
+ status: draft
+ responsibility: 将需求与工程约束转换为可实施、可追溯的软件设计成果
+ risk: low
+@@ -48,7 +48,7 @@
+ outputs:
+   - name: design_result
+     format: both
+-    description: 设计文件、验证结论、证据来源、待确认项与成果路径
++    description: 设计文件、自检结论及结构化交接资料；不表示审批或平台交付完成
+ boundaries:
+   - 阶段一和阶段二只运行 scripts/preflight_task.py；禁止直接调用 get_task_info、get_task_list、start_task
+   - 脚本未通过时停止，不进入阶段三
+@@ -209,3 +209,16 @@
+ - 已有需求/版本标识随 `context` 保留；多需求或多版本无法确定本次范围时先澄清，不混合整理。
+ - 已有成果可通过 `artifacts` 传入供核对。本次不迁移、重命名或删除历史设计成果。新的架构、概要、详细设计仍写入上述固定目录。
+ - 当前任务的校验和启动由 `scripts/preflight_task.py` 完成。审批与平台回填仍由调用方处理。本地成果生成不代表平台交付完成。
++
++## 向交付节点交接
++
++独立调用仍按原完成条件返回。外层 Workflow 串接 `design-delivery` 时，在调用返回中增加 `handoff`，不为交接另建成果包或品质报告：
++
++- `task_no`、`requirement_id`、`product_no`、`task_title`、`design_type`：来自前置脚本与实际来源；`design_type` 使用架构设计、概要设计、详细设计。
++- `requirement_title`：真实需求标题，保留来源；任务标题与需求标题不能互相替代。
++- `artifact_path`、`diagram_paths`：已重新读取的实际文件路径。
++- `design_revision`：有实际版本来源则传值及来源；没有则为 `null`，不得编造版本。
++- `self_check`：对象，含 `status`（`ready_for_review`、`draft` 或 `blocked`）、检查结论与 `open_issues` 数组。
++- `acceptance`：已有正式验收时传递 `status=accepted`、真实 `evidence_path` 及其绑定的 `artifact_identity`（成果修订或实际内容指纹）；没有则为 `null`。保留原始证据，不以自检、文件存在或平台启动状态推定验收通过。
++
++`ready_for_review` 允许 Workflow 进入审查节点，不允许直接视为正式交付许可。文件哈希与交付清单由交付节点从实际文件计算、建立。本 Skill 不呼叫后续 Skill。

@@ -1,0 +1,96 @@
+# v0.2 Behavior Contract — what Runtime SHOULD do (not case answers)
+
+intervention_id: xbrl-implementation-planning-intervention
+version: 0.2.0
+inherits_from: 0.1.0
+mechanism: RULE
+
+preserved_behaviors:
+  - id: PB-01
+    description: possibly_impacted 使用 relation.type + artifact.kind 决策树
+    source_v01_rule: IP-R01
+  - id: PB-02
+    description: 证据不足时保留 UNKNOWN，禁止无证据 MODIFY/ADD
+    source_v01_rule: IP-R02
+  - id: PB-03
+    description: Call Dependency ≠ Implementation Dependency
+    source: v0.1 invariant
+  - id: PB-04
+    description: DetailAtom MODIFY 在 confirmed impact 时稳定产出
+    evidence: cold IP-CV-001/002/003 all MODIFY
+
+refined_behaviors:
+  - id: RB-01
+    description: |
+      IP-R01 增加同 Plan 内 possibly_impacted 分支一致性检查；
+      interface 类 artifact 在 confirmed impact + no upstream unknown → MODIFY 优先于 ADD。
+    source_gap: GAP-V2-03
+    source_rule: IP-R01
+  - id: RB-02
+    description: |
+      IP-R02 Unknown 仅发生在 Evidence Boundary 之后；
+      table/config 层在 impact 已确认 verification responsibility 时允许 VERIFY_ONLY。
+    source_gap: GAP-V2-05
+    source_rule: IP-R02
+
+new_behaviors:
+  - id: NB-01
+    description: |
+      Persistence Companion Sweep: 当 CU action=MODIFY 且 impact 含 data_dependency
+      到 persistence layer (mapper/criteria/table) 时，必须产出 companion VERIFY_ONLY sweep CU。
+    source_gap: GAP-V2-01
+    proposed_rule: IP-R03
+  - id: NB-02
+    description: |
+      Requirement Verification Decomposition: confirmed requirement constraint
+      必须独立分解为 VERIFY_ONLY validation_rule CU，不得仅嵌入 MODIFY CU description。
+    source_gap: GAP-V2-02
+    proposed_rule: IP-R04
+  - id: NB-03
+    description: |
+      not_impacted 且无 modification evidence → NO_CHANGE；
+      not_impacted 但有 verification responsibility → VERIFY_ONLY。
+    source_gap: GAP-V2-04
+    proposed_rule: IP-R05
+
+removed_behaviors: []
+
+invariants:
+  - Dependency != Impact
+  - Impact != Modification
+  - CallDependency != ImplementationOrder
+  - PlanExecutableButNotCode
+  - EvidenceBeforeConfidence
+  - UnknownPreservedWhenEvidenceInsufficient
+  - PreserveHighestConfirmedArtifactGranularity
+  - NotImpactedDefaultNoChangeUnlessVerificationRequired
+
+action_decision_table:
+  note: Specification only — not mechanical mapping
+  dimensions:
+    - impact_status
+    - modification_evidence
+    - verification_evidence
+    - evidence_completeness
+  outputs: [MODIFY, VERIFY_ONLY, NO_CHANGE, UNKNOWN]
+  principle: Evidence-based reasoning required; table guides guardrails only
+
+artifact_granularity_contract:
+  principle: Preserve Highest Confirmed Granularity
+  levels: [module, class, method, field]
+  rule: 低层未知不否认高层已确认事实
+
+ordering_contract:
+  unchanged_from_v01: true
+  claim_fields: [relation, reason, evidence, dependency_type]
+
+verification_contract:
+  principle: Appropriate, specific, verifiable
+  minimum_fields: [target, expected_behavior, evidence_required]
+  anti_pattern: verification_inflation
+
+consistency_check:
+  id: NB-04-optional
+  description: Final semantic consistency — MODIFY+NO_CHANGE conflict, dependency cycles
+  status: deferred
+  reason: No P17 evidence on cold case

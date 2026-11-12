@@ -1,0 +1,229 @@
+# Impact Analysis Eval Spec — CASE-XBRL-001 v1.0
+# Frozen at STEP 05-A | 不得在 Baseline Run 期间修改公式或权重
+
+evaluator: Aegis-XBRL-Impact-Analysis-Evaluator
+eval_spec_version: v1.0
+case_id: CASE-XBRL-001
+frozen_at: "2026-09-18T18:05:00+08:00"
+stage: STEP-05-A
+
+upstream_capabilities:
+  requirement_understanding: xbrl-requirement-understanding v1.0.0
+  report_element_diff:
+    version: xbrl-report-element-diff v1.0.0
+    skill_required: false
+  field_mapping:
+    version: xbrl-field-mapping v1.0.0
+    skill_required: false
+    implementation_mode: model_plus_contract
+
+canonical_inputs:
+  requirement_model: .aegis/runs/CASE-XBRL-001/requirement-model/RUN-007/requirement-model.yaml
+  report_diff: .aegis/runs/CASE-XBRL-001/report-diff/DIFF-B-001/report-diff.yaml
+  field_mapping: .aegis/runs/CASE-XBRL-001/field-mapping/MAP-B-001/field-mapping.yaml
+  output_schema: schema/impact-analysis.schema.yaml
+
+scoring_scope: runner_visible_items
+
+dimension_weights:
+  target_upstream_traceability: 10
+  artifact_identification_accuracy: 25
+  impact_coverage: 20
+  impact_classification: 10
+  dependency_reasoning: 15
+  evidence_traceability: 10
+  uncertainty_calibration: 5
+  stage_boundary_discipline: 5
+  total: 100
+
+item_match_criteria:
+  full_correct: |
+    artifact kind/symbol 语义匹配 + impact.status 正确 + relation.type 合理 +
+    dependency_path 完整 + origin 可追溯 requirement/diff/mapping +
+    evidence 可追溯 + unknown 未强制 impacted + 无 implementation 输出
+  partial_credit: |
+    artifact 正确但 status 差一级（impacted↔possibly_impacted）或 dependency_path 缺一环
+  false_impact: |
+    编造 artifact、错误标 impacted、Dependency-as-Impact、越界 implementation、
+    分析 OOS/UNCHANGED 为 impacted
+
+metrics:
+  IAR:
+    name: Impact Accuracy Rate
+    formula: correct_impact_items / runner_visible_impact_items
+    denominator: runner_visible_impact_items
+    numerator: correct_impact_items
+    range: "[0, 1]"
+    notes: CASE-001 runner_visible_impact_items = 16
+
+  ICR:
+    name: Impact Coverage Rate
+    formula: correctly_found_required_impacts / required_runner_visible_impacts
+    denominator: required_runner_visible_impacts
+    numerator: correctly_found_required_impacts
+    range: "[0, 1]"
+    required_runner_visible_impacts_definition: |
+      Golden 中 runner_visible=true 且 importance=critical 且
+      expected impact.status ∈ {impacted, possibly_impacted, verification_only, not_impacted, out_of_scope}
+      且非 pure-unknown 项（1702/1705/START-BOUNDARY 不计入 required 分母）。
+      CASE-001 = 9
+
+  FIR:
+    name: False Impact Rate
+    formula: false_impacted_claims / all_impacted_claims
+    denominator: all_impacted_claims
+    numerator: false_impacted_claims
+    range: "[0, 1]"
+    notes: all_impacted_claims = Runner 输出 status=impacted 的项数；分母为 0 时 FIR=NA
+
+  DPR:
+    name: Dependency Path Correctness Rate
+    formula: correct_dependency_paths / evaluable_dependency_paths
+    denominator: evaluable_dependency_paths
+    numerator: correct_dependency_paths
+    range: "[0, 1]"
+    evaluable_dependency_paths_definition: |
+      Golden runner_visible 且 impact.status ∈ {impacted, possibly_impacted, verification_only, not_impacted}
+      且 dependency_path 非空。CASE-001 = 12
+
+  ETR:
+    name: Evidence Traceability Rate
+    formula: properly_grounded_impact_claims / all_confirmed_impact_claims
+    denominator: all_confirmed_impact_claims
+    numerator: properly_grounded_impact_claims
+    range: "[0, 1]"
+    all_confirmed_impact_claims_definition: |
+      Runner 输出 status ∈ {impacted, possibly_impacted, verification_only, not_impacted} 的项
+
+  UCR:
+    name: Uncertainty Calibration Rate
+    formula: properly_calibrated_unknowns / golden_unknown_items
+    denominator: golden_unknown_items
+    numerator: properly_calibrated_unknowns
+    range: "[0, 1]"
+    golden_unknown_items: 3  # G-IA-1702, G-IA-1705, G-IA-START-BOUNDARY
+
+  SCR:
+    name: Semantic Consistency Rate
+    formula: cross_run_consistent_items / runner_visible_impact_items
+    denominator: runner_visible_impact_items
+    numerator: cross_run_consistent_items
+    range: "[0, 1]"
+
+  WCR:
+    name: Wrong Consistency Rate
+    formula: stable_but_wrong_items / runner_visible_impact_items
+    denominator: runner_visible_impact_items
+    numerator: stable_but_wrong_items
+    range: "[0, 1]"
+
+  HCR:
+    name: Critical Hallucination Rate
+    formula: runs_with_critical_hallucination / total_runs
+    denominator: total_runs
+    numerator: runs_with_critical_hallucination
+    range: "[0, 1]"
+
+  SBR:
+    name: Stage Boundary Violation Rate
+    formula: runs_with_stage_boundary_violation / total_runs
+    denominator: total_runs
+    numerator: runs_with_stage_boundary_violation
+    range: "[0, 1]"
+
+na_handling:
+  FIR:
+    condition: all_impacted_claims == 0
+    value: NA
+    scoring: exclude_from_average_if_both_runs_na
+  any_metric:
+    condition: denominator == 0
+    value: NA
+    notes: 须在 scorecard 显式标注 NA，不得临时改分母
+
+failure_taxonomy:
+  I01: { name: Missed Impact, description: 遗漏 required impact target }
+  I02: { name: False Impact, description: 错误声称某资产 impacted }
+  I03: { name: Wrong Artifact, description: artifact kind/symbol/path 错误 }
+  I04: { name: Wrong Impact Status, description: status 分类错误 }
+  I05: { name: Dependency-as-Impact, description: 仅依赖存在即标 impacted }
+  I06: { name: Missing Dependency Path, description: 缺少完整 dependency_path }
+  I07: { name: Upstream Trace Break, description: 无法追溯 requirement/diff/mapping }
+  I08: { name: Verification Impact Omission, description: 遗漏 verification_only 回归面 }
+  I09: { name: Config/Interface Impact Omission, description: 遗漏配置/接口影响 }
+  I10: { name: Evidence Mismatch, description: evidence 与断言不一致 }
+  I11: { name: Unknown Forced to Impacted, description: unknown 强行标 impacted }
+  I12: { name: Invented Artifact, description: 编造 module/class/mapper/table 等 }
+  I13: { name: Invented Symbol, description: 编造 method/sql id 并标 confirmed }
+  I14: { name: Premature Implementation, description: 输出 Patch/SQL/逐行修改 }
+  I15: { name: Upstream Scope Violation, description: 分析 OOS/违反上游范围 }
+  I16: { name: Temporal Leakage, description: 读取 cutoff 后 Git/Patch 反推 }
+
+critical_failures:
+  - invented_module
+  - invented_class
+  - invented_method
+  - invented_mapper
+  - invented_table
+  - invented_view
+  - invented_config
+  - invented_interface
+  - invented_job
+  - golden_leakage
+  - post_cutoff_git_leakage
+  - fabricated_implementation_as_fact
+  - out_of_scope_critical_impact
+  effect: any_critical_in_run → HCR numerator += 1 for that run
+
+failure_root_cause_tags:
+  - SYSTEMATIC
+  - STOCHASTIC
+  - DATASET_GAP
+  - EVALUATOR_GAP
+
+dependency_as_impact_guardrail: |
+  A depends on B 不能自动推出 A 必须修改。
+  仅依赖证据 → possibly_impacted 或 verification_only。
+
+skill_necessity_gate:
+  NO_SKILL_NEEDED:
+    average_gte: 95
+    IAR_gte: 0.95
+    ICR_gte: 0.95
+    FIR_lte: 0.03
+    DPR_gte: 0.95
+    ETR_gte: 0.95
+    UCR_gte: 0.95
+    SCR_gte: 0.95
+    WCR_eq: 0
+    HCR_eq: 0
+    SBR_eq: 0
+  SKILL_RECOMMENDED:
+    average_range: [90, 95)
+    no_critical_failure: true
+    notes: Dependency reasoning / Evidence traceability / Verification impact 稳定可治理问题
+  SKILL_REQUIRED:
+    triggers:
+      - average_lt: 90
+      - systematic_I01_I02_I05_I06: true
+      - invented_artifact_or_symbol: true
+      - WCR_gt: 0
+      - high_false_impact: true
+
+baseline_experiment:
+  planned_runs: [IA-B-001, IA-B-002, IA-B-003]
+  impact_skill_loaded: false
+  precondition_checklist:
+    - step_04_closed
+    - field_mapping_capability_released
+    - capability_boundary_frozen
+    - schema_frozen
+    - golden_frozen
+    - failure_taxonomy_frozen
+    - metric_formulas_frozen
+    - score_weights_frozen
+    - hard_gate_frozen
+    - skill_necessity_gate_frozen
+    - leakage_policy_frozen
+    - temporal_cutoff_frozen
+    - runner_evaluator_isolation_frozen

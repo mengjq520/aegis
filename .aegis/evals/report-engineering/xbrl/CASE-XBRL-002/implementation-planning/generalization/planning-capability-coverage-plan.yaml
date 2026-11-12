@@ -1,0 +1,224 @@
+# Planning Capability Coverage Plan — CASE-XBRL-001 + CASE-XBRL-002 v1.0
+# Frozen at STEP 06-D
+
+plan_id: IP-CAPABILITY-COVERAGE-v1.0
+frozen_at: "2026-09-18T23:45:00+08:00"
+cases:
+  development: CASE-XBRL-001
+  generalization: CASE-XBRL-002
+
+action_coverage:
+  MODIFY:
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: { CASE-XBRL-001: 3, CASE-XBRL-002: 7 }
+    planner_visible_count: { CASE-XBRL-001: 3, CASE-XBRL-002: 5 }
+    notes: CASE-002 含 evaluator-only Mapper MODIFY
+  ADD:
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: { CASE-XBRL-001: 5, CASE-XBRL-002: 2 }
+    planner_visible_count: { CASE-XBRL-001: 0, CASE-XBRL-002: 0 }
+    notes: 两 Case ADD 均在 evaluator-only；Runner 不应提前 ADD 具体 artifact
+  DELETE:
+    covered_by_cases: []
+    golden_count: { CASE-XBRL-001: 0, CASE-XBRL-002: 0 }
+    planner_visible_count: { CASE-XBRL-001: 0, CASE-XBRL-002: 0 }
+    status: not_yet_validated
+  CONFIGURE:
+    covered_by_cases: [CASE-XBRL-002]
+    golden_count: { CASE-XBRL-001: 0, CASE-XBRL-002: 5 }
+    planner_visible_count: { CASE-XBRL-001: 0, CASE-XBRL-002: 3 }
+    notes: ADD 型配置表数据；CASE-001 无 CONFIGURE
+  MIGRATE:
+    covered_by_cases: []
+    golden_count: { CASE-XBRL-001: 0, CASE-XBRL-002: 0 }
+    planner_visible_count: { CASE-XBRL-001: 0, CASE-XBRL-002: 0 }
+    status: not_yet_validated
+  VERIFY_ONLY:
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: { CASE-XBRL-001: 3, CASE-XBRL-002: 6 }
+    planner_visible_count: { CASE-XBRL-001: 3, CASE-XBRL-002: 6 }
+  NO_CHANGE:
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: { CASE-XBRL-001: 4, CASE-XBRL-002: 1 }
+    planner_visible_count: { CASE-XBRL-001: 4, CASE-XBRL-002: 1 }
+  UNKNOWN:
+    covered_by_cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: { CASE-XBRL-001: 5, CASE-XBRL-002: 6 }
+    planner_visible_count: { CASE-XBRL-001: 5, CASE-XBRL-002: 6 }
+  OUT_OF_SCOPE:
+    covered_by_cases: [CASE-XBRL-001]
+    golden_count: { CASE-XBRL-001: 1, CASE-XBRL-002: 0 }
+    planner_visible_count: { CASE-XBRL-001: 1, CASE-XBRL-002: 0 }
+
+ordering_pattern_coverage:
+  independent_changes:
+    cases: [CASE-XBRL-002]
+    count: 2
+    examples: [catalog||template config parallel]
+  linear_dependency:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 8
+  multi_dependency:
+    cases: [CASE-XBRL-002]
+    count: 3
+    examples: [CU-010 depends on catalog+template+atom]
+  parallelizable_changes:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 9
+  validation_after_change:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 12
+  config_before_code:
+    cases: [CASE-XBRL-002]
+    count: 4
+    notes: ADD 型 PREPARE → CORE_CHANGE
+  code_before_validation:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 10
+  unknown_order:
+    cases: [CASE-XBRL-002]
+    count: 4
+    examples: [AUTO-CONFIG, WORD-TPL-DEPLOY, ELEM-NEW, AUTH]
+
+verification_type_coverage:
+  unit_test:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: 2
+  integration_test:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: 12
+  report_validation:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: 10
+  regression:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: 8
+  interface_test:
+    cases: [CASE-XBRL-002]
+    golden_count: 1
+  data_reconciliation:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    golden_count: 4
+  configuration_check:
+    cases: [CASE-XBRL-002]
+    golden_count: 5
+  manual_confirmation:
+    cases: []
+    status: not_yet_validated
+  unknown:
+    cases: [CASE-XBRL-002]
+    golden_count: 6
+
+rollback_boundary_coverage:
+  code_rollback:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 10
+  config_rollback:
+    cases: [CASE-XBRL-002]
+    count: 4
+  schema_rollback:
+    cases: [CASE-XBRL-002]
+    count: 1
+  deployment_rollback:
+    cases: [CASE-XBRL-002]
+    count: 1
+  none:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 8
+  unknown:
+    cases: [CASE-XBRL-002]
+    count: 6
+
+risk_type_coverage:
+  business_logic:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 8
+  data_integrity:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 5
+  report_accuracy:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 10
+  interface_compatibility:
+    cases: [CASE-XBRL-002]
+    count: 2
+  regression:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 8
+  configuration:
+    cases: [CASE-XBRL-002]
+    count: 6
+  deployment:
+    cases: [CASE-XBRL-002]
+    count: 2
+  performance:
+    cases: []
+    status: not_yet_validated
+  unknown:
+    cases: [CASE-XBRL-002]
+    count: 6
+
+unknown_pattern_coverage:
+  upstream_unknown_stop:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+    count: 11
+  field_name_unknown:
+    cases: [CASE-XBRL-002]
+    count: 3
+  artifact_id_unknown:
+    cases: [CASE-XBRL-002]
+    count: 4
+  validation_scope_unknown:
+    cases: [CASE-XBRL-002]
+    count: 2
+
+artifact_kind_coverage:
+  class:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+  mapper:
+    cases: [CASE-XBRL-001, CASE-XBRL-002]
+  table:
+    cases: [CASE-XBRL-002]
+  config:
+    cases: [CASE-XBRL-002]
+  workflow:
+    cases: [CASE-XBRL-002]
+  interface:
+    cases: [CASE-XBRL-002]
+  deployment:
+    cases: [CASE-XBRL-002]
+  report_rule:
+    cases: [CASE-XBRL-002]
+  validation_rule:
+    cases: [CASE-XBRL-002]
+  unknown:
+    cases: [CASE-XBRL-002]
+  method:
+    cases: [CASE-XBRL-001]
+  view:
+    cases: [CASE-XBRL-001]
+
+new_capability_from_case002:
+  - CONFIGURE action for ADD-type config tables
+  - config_before_code ordering (PREPARE → CORE_CHANGE)
+  - deployment artifact planning
+  - interface/workflow export mount VERIFY_ONLY
+  - multi-unknown upstream stop patterns (E-UK-02/04/05)
+
+repeated_coverage:
+  - MODIFY assumption from possibly_impacted
+  - VERIFY_ONLY from verification_only impact
+  - UNKNOWN stop rule
+  - NO_CHANGE from not_impacted
+  - linear_dependency + validation_after_change
+  - Impact-to-Modification gate
+
+still_unvalidated_planning_space:
+  - DELETE action
+  - MIGRATE action
+  - manual_confirmation verification
+  - performance risk
+  - OUT_OF_SCOPE in CASE-002
+  - deployment risk at scale
+
+uncovered_is_not_failed: true

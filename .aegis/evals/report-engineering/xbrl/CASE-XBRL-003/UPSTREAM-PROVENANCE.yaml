@@ -1,0 +1,49 @@
+case_id: CASE-XBRL-003
+role: independent_cold_validation
+pipeline_completed_at: "2026-09-18T22:36:00+08:00"
+temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+requirement_model:
+  status: accepted
+  version: v1.0
+  run_id: REQ-U1-001
+  hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+  capability_id: xbrl-requirement-understanding
+  capability_version: v1.0.0
+  evaluator_version: upstream-eval-v1.0
+  accepted_at: "2026-09-18T22:30:00+08:00"
+  runner_context: fresh
+  evaluator_context: fresh
+  impact_answer_used: false
+
+report_diff:
+  status: accepted
+  version: v1.0
+  run_id: DIFF-U2-001
+  hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+  capability_id: xbrl-report-element-diff
+  capability_version: v1.0.0
+  evaluator_version: upstream-eval-v1.0
+  requirement_model_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+  accepted_at: "2026-09-18T22:32:00+08:00"
+  runner_context: fresh
+  evaluator_context: fresh
+  impact_answer_used: false
+
+field_mapping:
+  status: accepted
+  version: v1.0
+  run_id: MAP-U3-001
+  hash: af941333180fc14b5df92798692e40926df929c97c1080a1e1dcae5c68c40206
+  capability_id: xbrl-field-mapping
+  capability_version: v1.0.0
+  evaluator_version: upstream-eval-v1.0
+  requirement_model_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+  report_diff_hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+  accepted_at: "2026-09-18T22:34:00+08:00"
+  runner_context: fresh
+  evaluator_context: fresh
+  impact_answer_used: false
+
+upstream_capability_modified: false
+impact_intervention_modified: false

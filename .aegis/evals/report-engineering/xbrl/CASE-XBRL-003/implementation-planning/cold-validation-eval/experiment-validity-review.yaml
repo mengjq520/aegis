@@ -1,0 +1,28 @@
+# Planning Cold Validation Experiment Validity Review — STEP 06-N
+
+review_id: IP-CV-EXPERIMENT-VALIDITY-v1
+case_id: CASE-XBRL-003
+reviewed_at: "2026-09-20T15:36:00+08:00"
+
+experiment_valid: true
+experiment_comparable: true
+
+case_seal_valid: true
+freeze_manifest_intact: true
+upstream_hash_drift: false
+intervention_hash_drift: false
+golden_leakage: false
+cross_run_visibility: false
+business_code_modified: false
+
+runs_technically_successful: 3
+runs_technically_failed: 0
+
+evaluator_read_golden: true
+evaluator_read_assertions: true
+evaluator_read_runs: true
+evaluator_context_fresh: true
+
+validity_conclusion: |
+  实验条件有效；Evaluator 在 Fresh Context 下完成评分。
+  结果 PARTIAL 反映 Intervention v0.1 泛化缺口，非实验设计缺陷。

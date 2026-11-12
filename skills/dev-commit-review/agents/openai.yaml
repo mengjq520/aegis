@@ -1,0 +1,4 @@
+interface:
+  display_name: "提交交付独立检查"
+  short_description: "依据开发节点契约执行提交交付独立检查，核对当前版本并输出可追溯证据与真实结论"
+  default_prompt: "使用 $dev-commit-review 处理当前 DEV-08 节点。"

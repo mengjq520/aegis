@@ -1,0 +1,70 @@
+# Cold Validation Experiment — CASE-XBRL-003 v1.0
+# Frozen at STEP 05-L2 | IA-CV Runs NOT EXECUTED
+
+experiment_id: IA-COLD-CASE-XBRL-003-v1
+case_id: CASE-XBRL-003
+case_role: independent_cold_validation
+frozen_at: "2026-09-18T22:45:00+08:00"
+status: READY_FOR_EXECUTION
+
+capability:
+  id: xbrl-impact-analysis
+  version: 0.1.0
+
+intervention:
+  version: 0.1.0
+  skill_hash: 633cf0aed24864974a9b2bbc2f3466e0796e079b7b7542c5d414659408af768d
+  skill_manifest_hash: 8769b8ec4a8ac660214f5ff5f5e24109ef75e42524fb7d0a965508210efc2105
+
+development_cases:
+  - CASE-XBRL-001
+  - CASE-XBRL-002
+
+validation_case: CASE-XBRL-003
+
+runs:
+  - IA-CV-001
+  - IA-CV-002
+  - IA-CV-003
+
+runs_executed: false
+
+requirement_model_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
+report_diff_hash: 98fdede6e19ebf868484e66747cbf21567d2fa40628971051cf1707d98e608f7
+field_mapping_hash: af941333180fc14b5df92798692e40926df929c97c1080a1e1dcae5c68c40206
+
+schema_version: v1.0
+schema_hash: 9ad6fd067ff1b23cf2349b3169b1d90d2bd18dff6bd2d0ab0da938506bb552e3
+eval_spec_version: v1.0
+runner_prompt_version: v1.0-cv
+gate_version: IA-CV-GATE-CASE-XBRL-003-v1
+golden_version: v1.0
+temporal_cutoff: 2208a8bbf79b9917f1ccb8a4875c770784f0f360
+
+context_isolation_required: true
+context_isolation_design: fresh_runner_per_run + fresh_evaluator_at_step_05N
+
+case_seal_required: true
+case_seal_valid: true
+
+case_selection_bias_review: PASS
+intervention_modified: false
+upstream_modified: false
+
+model_policy:
+  same_model_family: true
+  cross_run_visibility: none
+
+precondition_checklist:
+  - case_seal_valid
+  - upstream_integrity_pass
+  - upstream_hash_frozen
+  - intervention_hash_verified
+  - temporal_cutoff_frozen
+  - golden_frozen
+  - eval_spec_frozen
+  - gate_frozen
+  - leakage_policy_frozen
+  - runner_prompt_frozen
+  - context_isolation_defined
+  - ia_cv_not_executed

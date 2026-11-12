@@ -1,0 +1,60 @@
+# v0.3 Research Hypotheses — STEP 07-D
+# Hypotheses only; NOT implementation plans
+
+hypotheses_id: IP-V03-RESEARCH-HYPOTHESES-v1
+created_at: "2026-09-21T11:52:00+08:00"
+
+hypotheses:
+
+  - hypothesis_id: H-V03-PRIMARY-01
+    direction_id: RD-V03-001
+    status: PRIMARY
+    current_limit: >
+      v0.2 在 possibly_impacted 场景下无法稳定区分 MODIFY/UNKNOWN/VERIFY_ONLY，
+      产生 modification suppression（3/3 stable UNKNOWN）与 excessive certainty（2/3 MODIFY）双极错误。
+    expected_improvement: >
+      基于 upstream evidence 组合（impact confidence + mapping completeness + diff signal）
+      的 action 边界判定逻辑，可能显著提升 possibly_impacted 判定稳定性，
+      消除 stable-wrong，使 SBR→0 且 UCR 恢复。
+    validation_method: CASE-XBRL-003 treatment experiment; P04/SBR/UCR metrics; 3-run consistency
+    success_criteria:
+      - SBR: 0 on CASE-003 treatment
+      - UCR: no regression vs v0.2 best run
+      - P04 modification suppression: 0/3 runs
+      - P12 excessive certainty on DTO: 0/3 runs
+      - CASE-XBRL-001 regression: REGRESSION_PASS
+
+  - hypothesis_id: H-V03-SEC-01
+    direction_id: RD-V03-002
+    status: SECONDARY
+    current_limit: >
+      v0.2 IP-R03 关闭 Mapper sweep 单点，但 Service→Mapper→Table→DTO→Workflow
+      全链 action 传播仍不稳定，SCR 81.25%。
+    expected_improvement: >
+      显式 dependency 链推理可能系统性推导 companion action 与 ordering，
+      减少逐条 Rule 堆叠，提升 multi-layer inherit 规划一致性。
+    validation_method: TF-03 impact model dependency trace; SCR≥90%; CI-01/02/03 elimination
+    success_criteria:
+      - SCR ≥ 0.90 on CASE-XBRL-003
+      - cross_run_inconsistencies: 0
+      - no new stable-wrong introduced
+    dependency: H-V03-PRIMARY-01 partial progress recommended
+
+  - hypothesis_id: H-V03-SEC-02
+    direction_id: RD-V03-003
+    status: SECONDARY
+    current_limit: >
+      ADD/CONFIGURE 型任务（TF-02）SCR 66.7%，possibly_impacted 服务层 action 跨 Run 不稳定。
+    expected_improvement: >
+      识别 task morphology（ADD vs MODIFY vs FIX）并分离 planning 决策路径，
+      可能提升 ADD 型任务 action 稳定性与跨 Run 一致性。
+    validation_method: CASE-XBRL-002 generalization re-eval
+    success_criteria:
+      - SCR ≥ 0.90 on CASE-XBRL-002
+      - no regression on CASE-XBRL-001
+    dependency: independent of PRIMARY; parallel research track allowed
+
+summary:
+  primary_hypotheses: 1
+  secondary_hypotheses: 2
+  implementation_plans: none
