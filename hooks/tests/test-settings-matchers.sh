@@ -4,7 +4,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-SETTINGS="$ROOT/settings.json"
+# Git Bash 下 $ROOT 为 /e/... 风格, Python 的 open() 无法解析, 转成 E:/ 混合路径
+SETTINGS="$(cygpath -m "$ROOT/settings.json" 2>/dev/null || echo "$ROOT/settings.json")"
 
 fail=0
 

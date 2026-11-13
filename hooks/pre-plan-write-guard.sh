@@ -11,6 +11,19 @@ INPUT=$(cat)
 FILE=$(echo "$INPUT" | json_get "file_path")
 [[ -z "$FILE" ]] && exit 0
 
+# Windows: Write/Edit 传入反斜杠绝对路径, 与 git rev-parse 的正斜杠前缀不匹配, 统一转正斜杠
+if [[ "$FILE" == *"\\"* ]]; then
+  FILE="${FILE//"\\"/"/"}"
+fi
+
+# Git Bash: /e/xxx 风格盘符路径转 E:/xxx
+case "$FILE" in
+  /[a-zA-Z]/*)
+    _drive=$(printf %s "${FILE:1:1}" | tr "[:lower:]" "[:upper:]")
+    FILE="${_drive}:${FILE:2}"
+    ;;
+esac
+
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 # Prefer deployed .claude when it has runs/workflows; else source-repo layout at root.
 if [[ -d "$ROOT/.claude/.aegis/runs" || -d "$ROOT/.claude/workflows" ]]; then
@@ -33,7 +46,8 @@ case "$FILE" in
     exit 0 ;;
   "$FRAMEWORK_DIR"/CLAUDE.md|"$FRAMEWORK_DIR"/CLAUDE.local.md|\
   "$FRAMEWORK_DIR"/AEGIS.md|"$FRAMEWORK_DIR"/.mcp.json|\
-  "$FRAMEWORK_DIR"/settings.json|"$FRAMEWORK_DIR"/statusline|"$FRAMEWORK_DIR"/.gitlab-ci.yml|\
+  "$FRAMEWORK_DIR"/settings.json|"$FRAMEWORK_DIR"/settings.local.json|\
+  "$FRAMEWORK_DIR"/statusline|"$FRAMEWORK_DIR"/.gitlab-ci.yml|\
   "$ROOT"/CLAUDE.md|"$ROOT"/CLAUDE.local.md|"$ROOT"/AGENTS.md|\
   "$ROOT"/AEGIS.md|"$ROOT"/settings.json)
     exit 0 ;;

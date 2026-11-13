@@ -1,8 +1,8 @@
 {
   "version": 3,
-  "updated": "2026-09-01",
+  "updated": "2026-09-14",
   "core": ["dev-inbox", "dev-clarify", "dev-backfill", "git-commit"],
-  "optional": ["dev-retro", "grilling", "wiki-maintain", "sync-requirement-versions"],
+  "optional": ["dev-retro", "external-api-doc", "grilling", "wiki-maintain", "sync-requirement-versions"],
   "extension": [
     "decompose-story",
     "differential-review",

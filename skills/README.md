@@ -18,6 +18,7 @@ python3 skills/scripts/aegis_harness.py validate
 | `dev-backfill`        | core      | Dev 平台任务结果和状态回填                               |
 | `git-commit`          | core      | 符合公司规范的完整代码提交闭环                           |
 | `dev-retro`           | optional  | 从开发证据做编码复盘、学习行动和可选投递                 |
+| `external-api-doc`    | optional  | 按公司模板把表结构、接口逻辑与出入参产出为对外接口文档  |
 | `grilling`            | optional  | 一个主题中开放决策的追问与闭合                           |
 | `wiki-maintain`       | optional  | 把任务轨迹编译为持久经验 Wiki                            |
 | `decompose-story`     | extension | 效能平台需求与任务工作项（受理/建单/启动/设计·开发分流） |
@@ -41,6 +42,7 @@ python3 skills/scripts/aegis_harness.py validate
 | 安全差异审查                   | `differential-review`           | `graph-navigate` review 模式冒充安全报告 |
 | 把任务轨迹编译进经验 wiki      | `wiki-maintain`                 | `dev-retro`、`graphify`                  |
 | 个人编码成长复盘               | `dev-retro`                     | `wiki-maintain`                          |
+| 生成/输出对外接口文档          | `external-api-doc`              | `document-skills:docx` 裸写              |
 
 判断是否拆分 Skill 时，先问“它是否在解决另一类可独立复用的问题”，而不是“它是否有另一个
 步骤、命令或输出”。
