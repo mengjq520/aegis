@@ -3,7 +3,7 @@ name: git-commit
 type: skill
 description: 按公司规范完成 Git 提交：编写提交信息、精确暂存、模板提交。触发：提交代码、git commit、编写提交信息、按规范提交、git-commit。
 disable-model-invocation: true
-version: 1.2.0
+version: 1.2.1
 status: stable
 responsibility: 完成一次符合公司规范的代码提交闭环
 targets: [claude]
@@ -52,7 +52,7 @@ failure_codes:
 gates:
   - commit-confirm
 tags: [git, workflow]
-updated: 2026-08-01
+updated: 2026-11-17
 ---
 
 # Git 提交工作流
@@ -97,6 +97,7 @@ updated: 2026-08-01
    - `[修改补充说明]`：根据代码更改内容生成其值，只填写到 `[修改补充说明]:` 后面
    - 严禁替换 `[修改单编号]`、`[缺陷编号]`、`[任务编号]`、`[需求编号]`、`[修改补充说明]` 这些标签名本身
    - 必须按完整字段行生成最终结果，例如 `[任务编号]:T202603204282-5`，不能生成 `T202603204282-5:` 这类标签名被覆盖的格式
+   - **需求挂多个版本时，`[修改单编号]`/`[任务编号]` 必须取当前分支版本对应的任务号**：先按 `rules/common/git-convention.md`「版本分支识别」确认当前分支所属版本（`develop` 看根 `pom.xml` 版本），只写该版本任务号，禁止把其他版本的任务号写进本版本提交
 
 6. **暂存更改**：使用 `git add <file>` 将更改添加到暂存区
    - 优先使用 `git add <file>` 精确添加，避免 `git add .` 误提交 .DS_Store、.idea/ 等文件

@@ -3,7 +3,7 @@ name: sync-requirement-versions
 type: skill
 description: |
   输入一个需求编号（如 202605283398），将该需求在某一个已提交版本上的任务内容、工时、启动状态和实际代码同步到其余挂载版本。触发：同步需求到其他版本、需求跨版本同步、同步任务内容、需求挂了哪几个版本、多版本同步。
-version: 1.0.0
+version: 1.0.1
 status: stable
 responsibility: 将一个需求在已提交版本上的任务物料、工时、启动状态与代码同步到其余挂载版本
 targets: [claude]
@@ -50,7 +50,7 @@ gates:
   - user-confirm
   - source-version-confirmed
 tags: [dev-hub, version, sync]
-updated: 2026-08-25
+updated: 2026-11-17
 ---
 
 # 需求跨版本同步
@@ -115,6 +115,9 @@ updated: 2026-08-25
 - 若同日期已有工时且仅需改完成度，用 `real_workload="0"` 重报避免累加翻倍
 
 ### Step 7：同步实际代码
+
+0. **分支识别（强制）**：先按 `rules/common/git-convention.md` 的「版本分支识别」核对目标版本是否存在 `origin/<版本号>-develop` 分支，且 `git show origin/<分支>:pom.xml` 的版本与目标版本一致。不存在 → 判定分支未拉出，**停止并告知用户**，禁止私自创建/拉取版本分支，也不得把源提交推到错误分支。
+   - 源版本同样按 pom 判断：当前工作分支 pom 版本即其所属版本（如 develop 的 pom 为 `202601.10.000-SNAPSHOT` 即源版本为 10.000）。
 
 1. **定位源提交**：`git log --oneline -- <源文件>`，找到源任务对应的 commit（提交信息含「任务编号: <源任务号>」）
 2. **确认同步文件**：列出源提交涉及文件，与用户确认需同步/跳过哪些（如批量工具可能不需要同步）
