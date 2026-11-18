@@ -9,8 +9,11 @@ python3 scripts/bind_ai_flow.py \
   --project-dir "<项目根>" \
   --product-no "<产品编号>" \
   --task-no "<任务编号>" \
-  --task-type <106|102|103|2>
+  --task-type <106|102|103|2> \
+  --task-name "<任务名称>"
 ```
+
+`--task-name` 用于开发类任务的标题判定：标题命中 `漏洞` / `安全修复` / `安全漏洞` / `CVE-` / `脆弱性` / `风险修复` / `安全扫描` 时绑定安全流程，否则回落普通开发流程。设计类、需求类任务不参与标题判定，只按任务类型映射。缺 `--task-name` 时退回纯类型映射。
 
 `--project-dir` 是业务项目根（含 `.mcp.json` 或 `.claude/.mcp.json`）。有 `.dev-cli/workflow-bind-rules.json` 时只认其中 `matchOrder` 的 `taskTypeNames`，不使用该文件的 fallback。没有该文件时用内置对应：
 
@@ -18,6 +21,7 @@ python3 scripts/bind_ai_flow.py \
 | --- | --- | --- |
 | 概要设计、详细设计 | 102、103 | `tpl-1793936397720` |
 | 开发、编码、程序开发 | 2 | `tpl-1793931909149` |
+| 开发（标题命中安全关键词） | 2 | `tpl-1794392598900`（安全流程，需在规则文件 `templates.security` 声明） |
 | 架构设计 | 106 | 不绑定 |
 
 脚本调用 `bind_ai_flow`：`entityType=TASK`，`bizNos` 为任务编号，`productNo` 为产品编号，`flowCode` 为上表模板编码。

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Bind one created task to the AI workflow selected from its task type.
+"""Bind one created task to the AI workflow selected from its task type and title.
 
 Reads `.dev-cli/workflow-bind-rules.json` when the project has it.
 Otherwise uses the built-in map for 概要设计, 详细设计, and 开发.
 架构设计 is left unbound unless that file names it.
+For development tasks, a rule's titleKeywords may override the type mapping:
+a vulnerability fix titled 漏洞/安全 goes to the security flow.
 Stdout is one JSON object. Credentials are not printed.
 """
 
@@ -43,25 +45,40 @@ def emit(payload: dict[str, Any], code: int) -> int:
     return code
 
 
-def load_name_map(project: Path) -> tuple[dict[str, tuple[str, str]], str]:
+DEVELOP_TYPE_NAMES = {"开发", "编码", "程序开发"}
+
+
+def load_rules(project: Path) -> tuple[list[dict[str, Any]], str]:
     path = project / ".dev-cli" / "workflow-bind-rules.json"
     if not path.is_file():
-        return dict(BUILTIN_BY_NAME), "builtin"
+        rows = []
+        for name, (code, label) in BUILTIN_BY_NAME.items():
+            rows.append(
+                {
+                    "flow_code": code,
+                    "flow_name": label,
+                    "task_type_names": [name],
+                    "title_keywords": [],
+                }
+            )
+        return rows, "builtin"
     rules = json.loads(path.read_text(encoding="utf-8-sig"))
     templates = rules.get("templates") or {}
-    mapping: dict[str, tuple[str, str]] = {}
+    rows: list[dict[str, Any]] = []
     for rule in rules.get("matchOrder") or []:
-        bucket = rule.get("bucket")
-        template = templates.get(bucket) or {}
+        template = templates.get(rule.get("bucket")) or {}
         flow_code = str(template.get("tplCode") or "").strip()
-        flow_name = str(template.get("name") or "").strip()
         if not flow_code:
             continue
-        for type_name in rule.get("taskTypeNames") or []:
-            name = str(type_name).strip()
-            if name:
-                mapping[name] = (flow_code, flow_name)
-    return mapping, str(path)
+        rows.append(
+            {
+                "flow_code": flow_code,
+                "flow_name": str(template.get("name") or "").strip(),
+                "task_type_names": [str(x).strip() for x in (rule.get("taskTypeNames") or []) if str(x).strip()],
+                "title_keywords": [str(x).strip() for x in (rule.get("titleKeywords") or []) if str(x).strip()],
+            }
+        )
+    return rows, str(path)
 
 
 def resolve_type_name(task_type: int | None, task_type_name: str | None) -> str:
@@ -75,9 +92,21 @@ def resolve_type_name(task_type: int | None, task_type_name: str | None) -> str:
 
 def select_flow(
     type_name: str,
-    mapping: dict[str, tuple[str, str]],
-) -> tuple[str, str] | None:
-    return mapping.get(type_name)
+    task_name: str,
+    rules: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    default = None
+    for rule in rules:
+        if type_name and type_name in rule["task_type_names"]:
+            default = rule
+            break
+    title = (task_name or "").strip()
+    if type_name in DEVELOP_TYPE_NAMES and title:
+        low = title.lower()
+        for rule in rules:
+            if any(keyword.lower() in low for keyword in rule["title_keywords"]):
+                return rule
+    return default
 
 
 def bind_failed(rows: Any) -> str | None:
@@ -102,6 +131,7 @@ def main() -> int:
     parser.add_argument("--task-no", required=True)
     parser.add_argument("--task-type", type=int)
     parser.add_argument("--task-type-name")
+    parser.add_argument("--task-name", default="", help="任务名称；开发类任务据此识别安全/漏洞流程")
     args = parser.parse_args()
 
     project = Path(args.project_dir).expanduser().resolve()
@@ -111,8 +141,8 @@ def main() -> int:
         return emit({"ok": False, "failure_code": "MISSING_INPUT", "message": "task-no and product-no are required"}, EXIT_USAGE)
 
     type_name = resolve_type_name(args.task_type, args.task_type_name)
-    mapping, source = load_name_map(project)
-    selected = select_flow(type_name, mapping) if type_name else None
+    rules, source = load_rules(project)
+    selected = select_flow(type_name, args.task_name, rules) if type_name else None
     if selected is None:
         return emit(
             {
@@ -127,7 +157,7 @@ def main() -> int:
             EXIT_UNMATCHED,
         )
 
-    flow_code, flow_name = selected
+    flow_code, flow_name = selected["flow_code"], selected["flow_name"]
     try:
         url, headers, _credential = load_mcp_settings(project)
         client = McpClient(url, headers)

@@ -28,6 +28,7 @@ from submit_workload import (  # noqa: E402
 )
 
 PRIORITIES = ("紧急", "高", "中", "低")
+MAX_TASK_NAME_LEN = 100
 TASK_TYPES = {
     2: "开发",
     4: "配置",
@@ -92,8 +93,14 @@ def validate_hours(value: str) -> float:
 
 
 def build_arguments(args: argparse.Namespace) -> dict[str, Any]:
+    task_name = require_text(args.task_name, "task-name")
+    if len(task_name) > MAX_TASK_NAME_LEN:
+        raise WorkloadError(
+            EXIT_USAGE,
+            f"task-name 超过 {MAX_TASK_NAME_LEN} 字符，疑似批量列表被当成单个参数；请逐个建单",
+        )
     payload: dict[str, Any] = {
-        "task_name": require_text(args.task_name, "task-name"),
+        "task_name": task_name,
         "product_no": require_text(args.product_no, "product-no"),
         "priority_name": validate_priority(args.priority),
         "task_type": validate_task_type(args.task_type),
@@ -193,7 +200,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--task-source", default="需求", help="需求、研发缺陷、综合事务")
     parser.add_argument("--pre-task", default="", help="前置任务编号，设计任务完成后挂开发任务用")
     parser.add_argument("--version-no", default="")
-    parser.add_argument("--project-no", required=True, help="项目编号，从父任务列表的 project_no 读取")
+    parser.add_argument(
+        "--project-no",
+        required=True,
+        help="项目编号；父任务 project_no 为空时按 SKILL.md「project_no 解析顺序」用 version_no 反查",
+    )
     parser.add_argument("--owner", default="", help="负责人域账号")
     parser.add_argument("--estimate-hours", default="")
     parser.add_argument("--estimate-start", default="", help="yyyy-MM-dd HH:mm:ss")

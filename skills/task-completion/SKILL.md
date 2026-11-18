@@ -56,6 +56,20 @@ python3 scripts/create_task.py --project-dir "项目根目录" --task-name "开�
 
 使用开发类型 `2`，`pre_task_number` 关联第一步的设计任务，`story_num` 关联原需求。默认值：处理人取流程上下文 `executor`（缺省用 `flow_owner`）；预估工时 **8 小时**；要求完成时间取首次执行日 **+10 天**的 `23:59:59`；审核 **默认不需要**（`review_mark=0`）。用户显式指定时以用户为准；明确要求审核时才加 `--review --reviewer "实际审核账号"`。
 
+### project_no 解析顺序（禁止因取不到就判阻塞）
+
+任务与需求上的 `project_no` 常为 `null`，此时必须按顺序解析，取到唯一值即继续建单：
+
+1. 同需求任务：`get_task_list(tproduct_id=<product_no>, req_num=<story_num>)`，取任务上的 `project_no`；非空且唯一即用。
+2. **Version 反查项目**：`get_task_list(tproduct_id=<product_no>, version_no=<本次 version_no>)`，取返回任务里 distinct 的 `project_no`。恰好 1 个即该 Version 所属项目，直接使用；0 个或多个才停止并报告 `PROJECT_AMBIGUOUS`。
+3. 前两步都取不到才向用户索要，禁止猜选。
+
+`get_task_list` 的 `project_no_list` / `projectNoList` / `reqNum` 会被平台静默忽略并返回全量，不能用来验证项目归属。详细口径见 `skills/dev-workitem/references/project-version-discovery.md`。
+
+### 批量建单
+
+一个需求拆多个任务时，用列表（Python list 或 JSON 文件）逐项调用 `create_task.py`，禁止 `for m in $未加引号的变量` 这类 shell 循环——zsh 不做词分割，会把整个列表当成一个参数，建出名称拼接、描述为空的脏单，而平台无删单接口、任务名不可修改。每批先 `--dry-run`，再 `--yes`。
+
 第一步未完成（`strict_match` 降级路径）时仍按此关联创建：已实测平台接受进行中的前置任务（回读 `design_task_numbers` 含该设计任务）。若被拒则报告第三步失败，不摘掉 `pre_task_number` 绕过。
 
 `create_task.py` 在创建前自动按 产品 + 项目 + 类型 + 名称 + 版本 查重；命中时输出 `reused: true` 与已有任务编号，不重复创建。候选超过一页（60 条）时脚本拒绝创建，要求人工核对。平台任务清单不返回来源设计任务字段，关联关系须在创建后回读确认。回读新任务编号、处理人、工时、版本、完成时间、审核配置及关联关系。
