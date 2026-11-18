@@ -16,6 +16,7 @@ alwaysApply: false
 - DM 使用 GBK，其余 UTF-8。
 - 脚本只进入对应模块 deploy/sqls，禁止修改 isms6-system-database。
 - 【强制】表结构变动（新增表、新增/修改字段、索引、约束）时，除新增对应版本的变更脚本外，必须同步回改该表的**历史全量建表脚本**（首次 `CREATE TABLE` 那份），使其结构与最新 version 一致；禁止只追加增量脚本而让历史建表脚本停留在旧结构。全量脚本同样按五库维护（DM GBK、其余 UTF-8），并与变更脚本在同一需求内一并提交。
+- 【强制】代码中的 SQL 脚本**不添加表/列注释**（`COMMENT`、`COMMENT ON COLUMN`、MySQL `COMMENT '...'`），除非用户明确要求。
 - DML 幂等；DDL 先判断对象，按现有项目风格创建约束和索引。
 - SQL/MyBatis 禁止默认使用 MySQL 方言（如 limit 1）。
 - DDL、标准字段和标准字典必须先核对 `../isms6-ares` 当前 diff 和元数据。

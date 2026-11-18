@@ -26,10 +26,6 @@ paths: **/*.sql
 
 - 【强制】所有表必须有主键
 
-### Oracle 特有
-
-- 【强制】字段添加注释 `COMMENT ON COLUMN`，字符字段明确 CHAR/VARCHAR2
-
 ## 格式规范
 
 - 【强制】缩进 2 空格，禁止 Tab
