@@ -1,6 +1,16 @@
 ---
 name: dev-cli
-version: 1.0.0
+type: "skill"
+version: "1.0.0"
+status: "stable"
+responsibility: "按能力域提供研发效能平台的统一入口"
+risk: "medium"
+triggers: ["dev-cli"]
+inputs: ["能力域与操作参数"]
+outputs: ["工作流、工作待办、工作区与 MCP 调用结果"]
+boundaries: ["只做平台能力路由与调用，不承载业务实现"]
+failure_codes: ["MCP_UNAVAILABLE", "INVALID_ARGUMENT"]
+gates: ["按正文已有前置条件与授权执行"]
 description: >
   研发效能平台统一入口（dev-cli 技能包），按能力域组织，支持 CLI 与 MCP 双模式。
   ① 工作流：查询可用工作流、执行工作流（本地 local / 客户端两种模式）；

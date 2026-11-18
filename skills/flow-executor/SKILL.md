@@ -1,6 +1,6 @@
 ---
 name: flow-executor
-description: >-
+description: >
   --local 模式工作流执行编排器。按 STEP 循环协议执行：向平台取当前节点（currentNode），
   执行后上报节点状态，再依据上报应答的 nextNodes/hasNext 取下一节点。
   每轮只处理一个节点，流转顺序完全由平台决定。
@@ -8,6 +8,15 @@ description: >-
 type: skill
 author: 效能研发工具团队
 version: 3.3.0
+status: "stable"
+responsibility: "按平台节点循环执行工作流并上报节点状态"
+risk: "medium"
+triggers: ["flow-executor"]
+inputs: ["工作流运行上下文与当前节点"]
+outputs: ["节点执行结果与流转状态"]
+boundaries: ["只处理当前节点，不决定流转顺序"]
+failure_codes: ["NODE_EXECUTE_FAILED", "MANUAL_CONFIRM_REQUIRED"]
+gates: ["人工确认节点须等待用户确认"]
 ---
 
 # Flow Executor

@@ -2,10 +2,13 @@
 """Bind one created task to the AI workflow selected from its task type and title.
 
 Reads `.dev-cli/workflow-bind-rules.json` when the project has it.
-Otherwise uses the built-in map for 概要设计, 详细设计, and 开发.
+Otherwise uses the built-in map for 概要设计, 详细设计, 开发, and the
+security flow for vulnerability-titled development tasks.
 架构设计 is left unbound unless that file names it.
 For development tasks, a rule's titleKeywords may override the type mapping:
 a vulnerability fix titled 漏洞/安全 goes to the security flow.
+The built-in security flow is used only when the product's template list
+contains it; otherwise the task falls back to the normal development flow.
 Stdout is one JSON object. Credentials are not printed.
 """
 
@@ -39,6 +42,10 @@ BUILTIN_BY_NAME = {
     "程序开发": ("tpl-1793931909149", "Aegis · 【开发任务】AI 辅助编码全流程（5 步）"),
 }
 
+SECURITY_FLOW_CODE = "tpl-1794392598900"
+SECURITY_FLOW_NAME = "Aegis ·【安全任务】安全问题修复与验证"
+SECURITY_TITLE_KEYWORDS = ["漏洞", "安全修复", "安全漏洞", "CVE-", "CVE：", "脆弱性", "风险修复", "安全扫描"]
+
 
 def emit(payload: dict[str, Any], code: int) -> int:
     print(json.dumps(payload, ensure_ascii=False))
@@ -51,7 +58,14 @@ DEVELOP_TYPE_NAMES = {"开发", "编码", "程序开发"}
 def load_rules(project: Path) -> tuple[list[dict[str, Any]], str]:
     path = project / ".dev-cli" / "workflow-bind-rules.json"
     if not path.is_file():
-        rows = []
+        rows: list[dict[str, Any]] = [
+            {
+                "flow_code": SECURITY_FLOW_CODE,
+                "flow_name": SECURITY_FLOW_NAME,
+                "task_type_names": [],
+                "title_keywords": SECURITY_TITLE_KEYWORDS,
+            }
+        ]
         for name, (code, label) in BUILTIN_BY_NAME.items():
             rows.append(
                 {
@@ -109,6 +123,22 @@ def select_flow(
     return default
 
 
+def flow_available(client: McpClient, product_no: str) -> bool | None:
+    """True/False when the product template list is readable, None when unknown."""
+    try:
+        result = client.call_tool("get_flow_template_list", {"product_no": product_no})
+    except FetchError:
+        return None
+    templates = result.get("templates") if isinstance(result, dict) else None
+    if not isinstance(templates, list):
+        return None
+    return any(
+        str(item.get("tplCode") or "").strip() == SECURITY_FLOW_CODE
+        for item in templates
+        if isinstance(item, dict)
+    )
+
+
 def bind_failed(rows: Any) -> str | None:
     if not isinstance(rows, list) or not rows:
         return "bind_ai_flow returned no data"
@@ -157,10 +187,45 @@ def main() -> int:
             EXIT_UNMATCHED,
         )
 
-    flow_code, flow_name = selected["flow_code"], selected["flow_name"]
     try:
         url, headers, _credential = load_mcp_settings(project)
         client = McpClient(url, headers)
+    except FetchError as exc:
+        return emit(
+            {
+                "ok": False,
+                "failure_code": "MCP_UNAVAILABLE" if exc.code == EXIT_MCP_UNAVAILABLE else "BIND_FAILED",
+                "task_no": task_no,
+                "product_no": product_no,
+                "flow_code": selected["flow_code"],
+                "message": str(exc),
+            },
+            exc.code if exc.code in (EXIT_MCP_UNAVAILABLE, EXIT_INVALID_RESPONSE) else EXIT_INVALID_RESPONSE,
+        )
+
+    note = None
+    builtin_security = source == "builtin" and selected["flow_code"] == SECURITY_FLOW_CODE
+    if builtin_security and flow_available(client, product_no) is False:
+        fallback = select_flow(type_name, "", rules)
+        if fallback is None:
+            return emit(
+                {
+                    "ok": False,
+                    "failure_code": "FLOW_UNMATCHED",
+                    "task_no": task_no,
+                    "product_no": product_no,
+                    "task_type_name": type_name,
+                    "flow_code": SECURITY_FLOW_CODE,
+                    "rules": source,
+                    "message": f"产品 {product_no} 未登记安全流程模板，且无同类型开发流程可回落，未绑定",
+                },
+                EXIT_UNMATCHED,
+            )
+        note = f"{SECURITY_FLOW_CODE} 不在产品 {product_no} 的模板清单，已回落 {fallback['flow_code']}"
+        selected = fallback
+
+    flow_code, flow_name = selected["flow_code"], selected["flow_name"]
+    try:
         business = client.call_tool(
             "bind_ai_flow",
             {
@@ -200,19 +265,19 @@ def main() -> int:
             EXIT_INVALID_RESPONSE,
         )
 
-    return emit(
-        {
-            "ok": True,
-            "task_no": task_no,
-            "product_no": product_no,
-            "task_type_name": type_name,
-            "flow_code": flow_code,
-            "flow_name": flow_name,
-            "rules": source,
-            "data": business.get("data") if isinstance(business, dict) else None,
-        },
-        0,
-    )
+    payload: dict[str, Any] = {
+        "ok": True,
+        "task_no": task_no,
+        "product_no": product_no,
+        "task_type_name": type_name,
+        "flow_code": flow_code,
+        "flow_name": flow_name,
+        "rules": source,
+        "data": business.get("data") if isinstance(business, dict) else None,
+    }
+    if note:
+        payload["note"] = note
+    return emit(payload, 0)
 
 
 if __name__ == "__main__":
