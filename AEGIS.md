@@ -90,6 +90,7 @@ MUST use search/tool before asking. Ask only for unavailable information that ch
 - P0_COMMIT: `P0已确认放行 | done` when P0 exists.
 - LOW framework/docs MAY continue after context/plan; MEDIUM/HIGH business change MUST wait for confirmation.
 - Agent MUST NOT mark confirmation `done` without user signal.
+- Whenever user confirmation or a decision is required, Agent MUST ask through the AskUserQuestion tool with 2–4 mutually exclusive options (recommended option first), instead of an open-ended question in prose. Values already determined by rules or context MUST NOT be asked.
 - MUST block or require explicit authorization for production DB mutation, DROP/TRUNCATE/DELETE/UPDATE, secret/permission change, production config, breaking API, major dependency upgrade, protected-branch push, Force Push, CI bypass, recursive/bulk deletion.
 
 ## 6. Validate, Review, Deliver
