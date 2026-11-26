@@ -2,6 +2,6 @@
   "version": 4,
   "updated": "2026-11-08",
   "core": ["dev-workitem", "git-commit"],
-  "optional": ["grilling", "wiki-maintain", "dev-design", "external-api-doc", "sync-requirement-versions"],
+  "optional": ["grilling", "wiki-maintain", "dev-design", "external-api-doc", "sync-requirement-versions", "xml-encoding-safe-edit"],
   "extension": ["security-review", "graphify", "graph-navigate", "task-completion", "version-switch"]
 }

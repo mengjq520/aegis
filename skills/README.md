@@ -22,6 +22,7 @@ Skill 包**只含运行时**（`SKILL.md`、`references/`、`scripts/`、`templa
 | `dev-design`          | optional  | 设计类型已确定后编写并保存设计文档            |
 | `external-api-doc`    | optional  | 按公司模板把表结构、接口逻辑与出入参产出为对外接口文档 |
 | `sync-requirement-versions` | optional | 把一个需求在已提交版本上的任务、工时和代码同步到其余挂载版本 |
+| `xml-encoding-safe-edit` | optional | 按原编码安全修改 GBK/GB2312 XML，避免中文乱码 |
 | `security-review`     | extension | 代码差异的安全审查                            |
 | `graphify`            | extension | 单个项目/语料知识图谱的构建、维护、查询与导出 |
 | `graph-navigate`      | extension | 基于代码图谱的结构理解与变更影响分析          |
@@ -52,6 +53,7 @@ Skill 包**只含运行时**（`SKILL.md`、`references/`、`scripts/`、`templa
 | 多仓库切到同一版本              | `version-switch`             | 逐仓手写 `git checkout`                        |
 | 生成/输出对外接口文档           | `external-api-doc`           | 裸写 docx                                        |
 | 需求跨版本同步任务与代码        | `sync-requirement-versions`  | 在每个版本手工重做一遍                           |
+| 修改 GBK/GB2312 XML             | `xml-encoding-safe-edit`     | 用普通编辑把中文写成乱码                         |
 
 判断是否拆分 Skill 时，先问“它是否在解决另一类可独立复用的问题”，而不是“它是否有另一个
 步骤、命令或输出”。
