@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: unit-integration-test-executor
 description: 面向 TST-03 单元集成测试执行与证据收集的执行技能。基于授权代码提交、测试计划和 CI 入口执行或读取单元/集成测试，收集真实运行日志、测试结果、覆盖率、失败清单和构建信息，形成可追溯报告；无授权或工具不可用时明确阻断，不伪造执行结果。
 ---

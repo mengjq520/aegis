@@ -1,11 +1,12 @@
 ---
+disable-model-invocation: true
 name: dev-version-prepare
 description: 在DEV-00依据任务修改Version与明确项目映射，逐仓库检查并安全准备原工作区分支；用于开发前版本准入，遇到歧义或脏工作区阻断。
 ---
 
 # 版本匹配与工作区准备
 
-先读取[共同契约](references/dev-contract.md)。只处理DEV-00，工作区可以包含多个独立仓库，不把Version直接当Git分支。
+先读取[共同契约](../../workflows/policies/dev-node-contract.md)。只处理DEV-00，工作区可以包含多个独立仓库，不把Version直接当Git分支。
 
 ## 执行步骤
 

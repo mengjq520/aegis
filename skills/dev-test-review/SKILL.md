@@ -1,11 +1,12 @@
 ---
+disable-model-invocation: true
 name: dev-test-review
 description: 独立核验 DEV-04 测试原始日志、命令结果、验收覆盖和缺陷处置；用于测试检查，阻止未执行或历史证据冒充通过。
 ---
 
 # 测试证据独立检查
 
-先读取 [共同契约](references/dev-contract.md)，严格核对当前节点 `DEV-04` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
+先读取 [共同契约](../../workflows/policies/dev-node-contract.md)，严格核对当前节点 `DEV-04` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
 
 ## 执行步骤
 

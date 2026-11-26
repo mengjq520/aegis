@@ -60,7 +60,8 @@ for script in \
   aegis_skill_propose.py \
   aegis_wikiskill_loop.py \
   aegis_evolution_dataset.py \
-  aegis_verify_exec.py
+  aegis_verify_exec.py \
+  resolve_skill_path.py
 do
   if [[ -f "$SRC/workflows/scripts/$script" ]]; then
     install -m 644 "$SRC/workflows/scripts/$script" "$DEST/workflows/scripts/$script"
@@ -69,6 +70,22 @@ done
 install -m 755 "$SRC/workflows/scripts/aegis-sync-claude.sh" "$DEST/workflows/scripts/aegis-sync-claude.sh"
 if [[ -f "$SRC/statusline" ]]; then
   install -m 755 "$SRC/statusline" "$DEST/statusline"
+fi
+
+mkdir -p "$DEST/skills" "$DEST/workflows/policies"
+if [[ -d "$SRC/skills" ]]; then
+  if [[ -f "$SRC/skills/install-manifest.json" ]]; then
+    install -m 644 "$SRC/skills/install-manifest.json" "$DEST/skills/install-manifest.json"
+  fi
+  for node in "$SRC/skills"/*/; do
+    [[ -d "$node" && -f "$node/SKILL.md" ]] || continue
+    name="$(basename "$node")"
+    mkdir -p "$DEST/skills/$name"
+    rsync -a --exclude '.*' "$node" "$DEST/skills/$name/"
+  done
+fi
+if [[ -d "$SRC/workflows/policies" ]]; then
+  rsync -a --exclude '.*' "$SRC/workflows/policies/" "$DEST/workflows/policies/"
 fi
 
 echo "已同步 → $DEST"

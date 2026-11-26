@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: dev-baseline-audit
 description: DEV-01 开发基线与约束校验执行技能。基于已授权的项目工作区、Git、JDK、构建文件及前置文档，收集可追溯证据并生成 dev-readiness.md；不假设工具调用成功，不擅自修改代码或环境。
 ---

@@ -1,0 +1,4 @@
+interface:
+  display_name: "代码评审报告独立复核"
+  short_description: "独立核验评审报告的证据真实性、验收覆盖完整性与人工结论边界"
+  default_prompt: "使用 $dev-code-review-checker 处理当前 DEV-06 节点。"

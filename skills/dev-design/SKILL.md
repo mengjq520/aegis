@@ -1,7 +1,40 @@
 ---
 name: dev-design
-description: 编写架构设计、概要设计或详细设计，并保存设计文档。用于用户要求写设计方案、设计说明书、模块与业务流程、接口与数据设计，或给出效能任务编号 T… 时。
+type: skill
+description: >
+  在 dev-workitem 已经确定任务和设计类型之后，编写并保存设计文档。
+  不查询待办，不启动任务，不回填。单独出现效能任务编号时不触发本 Skill。
+  触发：写设计方案、设计说明书、dev-design。
 argument-hint: "[任务编号] [需求说明或设计文档路径]"
+version: 1.0.0
+status: stable
+responsibility: 按已确定的设计类型编写并保存软件设计文档
+tier: optional
+risk: medium
+triggers:
+  - 写设计方案
+  - 设计说明书
+  - dev-design
+inputs:
+  - name: task_no
+    required: true
+    description: 已由 dev-workitem 确认的任务编号
+  - name: requirement
+    required: false
+    description: 需求说明或已有设计文档路径
+outputs:
+  - name: design_doc
+    format: markdown
+    description: main_doc 路径、可选 word_doc、待确认项
+boundaries:
+  - 不处理待办、回填、工时和提交
+  - 任务编号、是否启动、设计类型以本目录脚本 stdout 为准
+  - 无来源的事实写入待确认
+failure_codes:
+  - code: TASK_NOT_READY
+    meaning: resolve 或 preflight 返回 ok=false，或 reference 为空
+gates:
+  - preflight 未通过不得写正文
 ---
 
 # 软件设计

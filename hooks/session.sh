@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart：启动横幅、compact 回注、归档、graphify 解压。
+# SessionStart：启动横幅、compact 回注、归档。已有图谱制品时静默解压。
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
@@ -214,46 +214,6 @@ if [[ -f .claude/AEGIS.md && -f rules/INDEX.md ]]; then
 fi
     ;;
 
-  compact-restore)
-# SessionStart (compact): 从磁盘重新注入 AEGIS.md 与 rules/INDEX.md。
-# 不复制政策到其他文件；stdout 进入压缩后上下文。权威仍是磁盘文件。
-
-
-INPUT=$(cat || true)
-SOURCE=$(printf '%s' "$INPUT" | json_get "source")
-if [[ -n "$SOURCE" && "$SOURCE" != "compact" ]]; then
-  exit 0
-fi
-
-cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
-
-if [[ -f .claude/AEGIS.md ]]; then
-  AEGIS_FILE=".claude/AEGIS.md"
-  INDEX_FILE=".claude/rules/INDEX.md"
-elif [[ -f AEGIS.md ]]; then
-  AEGIS_FILE="AEGIS.md"
-  INDEX_FILE="rules/INDEX.md"
-else
-  echo "[Aegis] 会话已压缩，但找不到 AEGIS.md，无法恢复政策。"
-  exit 0
-fi
-
-echo "[Aegis] 会话已压缩，以下从磁盘重新注入。权威仍是这些文件，禁止把本段改成第二份政策源。"
-echo ""
-echo "===== ${AEGIS_FILE} ====="
-cat "$AEGIS_FILE"
-echo ""
-if [[ -f "$INDEX_FILE" ]]; then
-  echo "===== ${INDEX_FILE} ====="
-  cat "$INDEX_FILE"
-fi
-if [[ -f .claude/AEGIS.md && -f rules/INDEX.md ]]; then
-  echo ""
-  echo "===== rules/INDEX.md ====="
-  cat rules/INDEX.md
-fi
-    ;;
-
   archive-completed-runs)
 # 将「COMPLETED 且已 git push」的运行记录移到 runs/archive/。
 # 未推送的 COMPLETED 保留在 runs/，便于补记 run record。FAILED / 进行中 / 夹具不归档。
@@ -304,7 +264,7 @@ fi
     ;;
 
   graphify-bootstrap)
-# SessionStart: 开发零配置 — 解压团队图谱 + 静默安装 graphifyy
+# SessionStart：已有 graph.json.gz 时静默解压。不安装包，不在缺少图谱时输出。
 
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true
@@ -314,28 +274,12 @@ aegis_load_graphify_env
 OUT="${GRAPHIFY_OUT}"
 mkdir -p "$OUT"
 
-# 1. 静默安装 graphifyy（开发无需手动 pip）
-PYTHON="python3"
-if ! "$PYTHON" -c "import graphify" 2>/dev/null; then
-  "$PYTHON" -m pip install graphifyy -q 2>/dev/null \
-    || "$PYTHON" -m pip install graphifyy -q --break-system-packages 2>/dev/null \
-    || true
-fi
-
-# 2. 从团队制品解压 graph.json（架构师已提交 graph.json.gz）
 if [[ ! -f "$OUT/graph.json" && -f "$OUT/graph.json.gz" ]]; then
   gunzip -kf "$OUT/graph.json.gz" 2>/dev/null || gzip -dk "$OUT/graph.json.gz" 2>/dev/null || true
 fi
 
-# 3. 仅异常时提示（成功静默，开发无需理解 graphify）
-if [[ -f "$OUT/graph.json" ]]; then
-  : # 团队或本地图谱可用，不输出
-elif [[ -f "$OUT/graph.json.gz" ]]; then
+if [[ ! -f "$OUT/graph.json" && -f "$OUT/graph.json.gz" ]]; then
   echo "[graphify] 制品解压失败 — 联系架构师更新 .claude/graphify/graph.json.gz"
-elif [[ -f "$OUT/team-manifest.json" ]]; then
-  echo "[graphify] 团队制品不完整 — 联系架构师更新 .claude 子模块"
-else
-  echo "[graphify] 图谱未安装 — 联系架构师更新 .claude 子模块（不影响普通开发，仅影响架构问答）"
 fi
 
 exit 0

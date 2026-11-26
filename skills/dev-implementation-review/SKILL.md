@@ -1,11 +1,12 @@
 ---
+disable-model-invocation: true
 name: dev-implementation-review
 description: 独立检查 DEV-03 的真实代码变更、任务清单覆盖及修改边界；用于实施检查，不仅检查报告字段，不修改业务代码。
 ---
 
 # 编码实施独立检查
 
-先读取 [共同契约](references/dev-contract.md)，严格核对当前节点 `DEV-03` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
+先读取 [共同契约](../../workflows/policies/dev-node-contract.md)，严格核对当前节点 `DEV-03` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
 
 ## 执行步骤
 

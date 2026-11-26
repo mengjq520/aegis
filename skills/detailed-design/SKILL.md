@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: |
   企业级软件系统详细设计能力。用于现有工程分析、Java 类和方法设计、 API
   详细设计、数据库表结构、索引和 SQL 设计、核心业务逻辑、

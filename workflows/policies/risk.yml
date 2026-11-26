@@ -1,6 +1,6 @@
 # 变更风险分级策略
-# 被 hooks/pre-tool.sh 的 pre-plan-write-guard 引用，自动判断写操作的风险等级和控制强度。
-# 修改分级规则时，需同步更新 hooks/pre-tool.sh 里 pre-plan-write-guard 的 case 模式。
+# hooks/pre-tool.sh 的 pre-plan-write-guard 读取本文件。LOW 和未命中路径直接放行。
+# HIGH 必须在运行记录写「高风险已确认 | done」。改分级只改本文件。
 
 levels:
   LOW:
@@ -24,13 +24,33 @@ levels:
       - "AGENTS.md"
       - "CLAUDE.md"
       - "CLAUDE.local.md"
+      - "AEGIS.md"
+      - "settings.json"
+      - ".mcp.json"
+      - "statusline"
+      - ".gitlab-ci.yml"
+      - ".dev-cli/**"
+      - "agents/**"
+      - "skills/**"
+      - "hooks/**"
+      - "workflows/**"
+      - "rules/**"
+      - "commands/**"
+      - ".aegis/**"
+      - "guides/**"
+      - "docs/**"
+      - ".cursor/**"
+      - ".claude/guides/**"
+      - ".claude/.cursor/**"
+      - ".claude/.mcp.json"
+      - ".claude/statusline"
+      - ".claude/.gitlab-ci.yml"
 
   MEDIUM:
-    description: 业务逻辑代码，需要开发计划确认后才允许修改
-    control: require_plan_confirmed
+    description: 业务逻辑代码。计划写在运行记录里，Hook 不拦截
+    control: allow_always
     how_to_unblock: |
-      在 `.claude/.aegis/runs/<task_id>.md` 的「阶段状态」表中，将
-        用户确认计划 | pending -> 用户确认计划 | done
+      在运行记录里确认计划后再改。Hook 不检查这一项。
     patterns:
       - "src/**"
       - "main/**"
@@ -42,8 +62,8 @@ levels:
       - "**/*.xml"
 
   HIGH:
-    description: 高风险变更，需要计划确认 + 运行记录中明确标注「高风险已确认 | done」
-    control: require_plan_confirmed + require_high_risk_confirmed
+    description: 高风险变更。Hook 要求运行记录有「高风险已确认 | done」
+    control: require_high_risk_confirmed
     patterns:
       - "**/*.sql"
       - "**/db/migration/**"

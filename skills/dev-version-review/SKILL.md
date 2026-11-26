@@ -1,11 +1,12 @@
 ---
+disable-model-invocation: true
 name: dev-version-review
 description: 在DEV-00独立核验真实修改Version、版本映射、逐仓库实际分支及HEAD和授权路径；用于版本准备后的准入检查，不执行切换。
 ---
 
 # 版本工作区独立检查
 
-先读取[共同契约](references/dev-contract.md)。只处理DEV-00，工作区可以包含多个独立仓库，不把Version直接当Git分支。
+先读取[共同契约](../../workflows/policies/dev-node-contract.md)。只处理DEV-00，工作区可以包含多个独立仓库，不把Version直接当Git分支。
 
 ## 执行步骤
 

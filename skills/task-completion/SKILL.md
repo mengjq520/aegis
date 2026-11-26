@@ -1,7 +1,38 @@
 ---
 name: task-completion
-description: 严格依次通过脚本调用 MCP：完成任务、填写工时、创建关联开发任务。工时默认8小时，完成进度100%。用于任务完成、填报工时并完成、task-completion。
+type: skill
+description: >
+  用户明确要求完成效能任务、填报工时并创建关联开发任务时执行。
+  三步都由本目录脚本调用 MCP。任务回填走 dev-workitem mode=backfill，不由本 Skill 处理。
+  触发：task-completion、填报工时并完成、创建关联开发任务。
 version: 1.6.3
+status: stable
+responsibility: 完成效能任务、登记工时并创建关联开发任务
+tier: extension
+risk: high
+triggers:
+  - task-completion
+  - 填报工时并完成
+  - 创建关联开发任务
+inputs:
+  - name: task_no
+    required: true
+    description: 要完成的设计任务编号
+outputs:
+  - name: completion_result
+    format: markdown
+    description: 三步脚本的退出码、平台回读和成功或 PARTIAL 结论
+boundaries:
+  - 未得到用户授权不得加 --yes
+  - 不替代 dev-workitem 的任务回填
+  - 不在网页上手动改状态
+failure_codes:
+  - code: STRICT_MATCH
+    meaning: 平台拒绝完成，任务保持未完成并走降级路径
+  - code: PROJECT_AMBIGUOUS
+    meaning: 无法唯一确定 project_no
+gates:
+  - 用户明确要求完成并授权后才能执行写入
 ---
 
 # 任务完成

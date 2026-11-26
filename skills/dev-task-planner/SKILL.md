@@ -1,11 +1,12 @@
 ---
+disable-model-invocation: true
 name: dev-task-planner
 description: 接收已审核设计和 DEV-01 基线，为开发任务列任务清单、编码计划、验收矩阵；用于编码前规划，不执行代码修改。
 ---
 
 # 任务拆解与编码计划
 
-先读取 [共同契约](references/dev-contract.md)，严格核对当前节点 `DEV-02` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
+先读取 [共同契约](../../workflows/policies/dev-node-contract.md)，严格核对当前节点 `DEV-02` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
 
 ## 执行步骤
 

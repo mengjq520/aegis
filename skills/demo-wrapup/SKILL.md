@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: demo-wrapup
 description: AI协作平台内置 Demo。只写一个两行文件。
 type: "skill"

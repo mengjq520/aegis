@@ -1,11 +1,12 @@
 ---
+disable-model-invocation: true
 name: dev-test-verify
 description: 按验收矩阵执行编译、单元、集成及相关回归测试，对比开发前基线并输出缺陷；用于 DEV-04，不私自修改业务代码。
 ---
 
 # 测试验证与缺陷反馈
 
-先读取 [共同契约](references/dev-contract.md)，严格核对当前节点 `DEV-04` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
+先读取 [共同契约](../../workflows/policies/dev-node-contract.md)，严格核对当前节点 `DEV-04` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
 
 ## 执行步骤
 

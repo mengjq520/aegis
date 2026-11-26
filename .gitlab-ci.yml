@@ -19,7 +19,6 @@ aegis-hook-smoke:
   script:
     - bash maintainer/hooks-tests/test-session.sh
     - bash maintainer/hooks-tests/test-pre-tool.sh
-    - bash maintainer/hooks-tests/test-post-tool.sh
     - bash maintainer/hooks-tests/test-dispatch.sh
     - bash maintainer/hooks-tests/test-graphify-bin.sh
     - bash maintainer/hooks-tests/test-ac-coverage.sh

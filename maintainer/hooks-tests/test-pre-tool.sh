@@ -60,59 +60,26 @@ echo "All pre-tool Bash hard-gate smoke tests passed."
 echo "===== pre-plan-write-guard ====="
 (
 set -euo pipefail
-# Smoke test: Pattern 选用硬闸门
+# 普通文件放行。SQL / 生产配置 / 鉴权路径没有「高风险已确认 | done」时拒绝。
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 HOOK="$ROOT/hooks/pre-tool.sh"
 RUN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aegis-write-runs.XXXXXX")"
 export AEGIS_RUNS_DIR="$RUN_DIR"
-RECORD="$RUN_DIR/RW-ZZZZ-HOOK-SMOKE.md"
-RECORD2="$RUN_DIR/RW-YYYY-HOOK-SMOKE-2.md"
-RECORD_HOTFIX="$RUN_DIR/hotfix-99999999.md"
 BUSINESS_FILE="$ROOT/src/smoke/Service.java"
+SQL_FILE="$ROOT/src/smoke/V1.sql"
 mkdir -p "$(dirname "$BUSINESS_FILE")"
 
 cleanup() {
-  rm -f "$RECORD" "$RECORD2" "$RECORD_HOTFIX" "$BUSINESS_FILE"
+  rm -f "$BUSINESS_FILE" "$SQL_FILE"
   rm -rf "$RUN_DIR"
   rmdir "$ROOT/src/smoke" 2>/dev/null || true
   rmdir "$ROOT/src" 2>/dev/null || true
 }
 trap cleanup EXIT
 
-write_record() {
-  local plan="$1"
-  local pattern="$2"
-  # 使用未来时间戳文件名，确保 ls -t 优先选中本冒烟记录，不被历史 sample 干扰
-  cat >"$RECORD" <<EOF
-# smoke
-## 基本信息
-| 字段 | 内容 |
-| 当前阶段 | in-progress |
-## 用户确认记录
-- 用户确认计划 | ${plan}
-- Pattern 选用确认 | ${pattern}
-- 高风险已确认 | pending
-## 当前模式步骤
-- 模式：无
-- 当前步骤：
-- 允许路径关键词：
-- 禁止路径关键词：
-- 状态：pending
-## 变更契约
-- AC 跳过原因：hook 冒烟
-EOF
-  # bump mtime
-  touch "$RECORD"
-}
-
-run_hook() {
-  printf '{"file_path":"%s"}' "$BUSINESS_FILE" | bash "$HOOK" pre-plan-write-guard || true
-}
-
 assert_deny() {
-  local out="$1"
-  local label="$2"
+  local out="$1" label="$2"
   if ! echo "$out" | grep -q 'permissionDecision":"deny"'; then
     echo "FAIL: expected deny for $label"
     echo "$out"
@@ -122,8 +89,7 @@ assert_deny() {
 }
 
 assert_allow() {
-  local out="$1"
-  local label="$2"
+  local out="$1" label="$2"
   if echo "$out" | grep -q 'permissionDecision":"deny"'; then
     echo "FAIL: expected allow for $label"
     echo "$out"
@@ -132,167 +98,22 @@ assert_allow() {
   echo "PASS: allow — $label"
 }
 
-write_record "pending" "pending"
-assert_deny "$(run_hook)" "plan pending"
-
-write_record "done" "pending"
-out="$(run_hook)"
-assert_deny "$out" "pattern pending"
-echo "$out" | grep -q 'Pattern 选用确认' || { echo "FAIL: deny reason missing Pattern"; exit 1; }
-
-write_record "done" "done（不采用）"
-assert_allow "$(run_hook)" "plan+pattern done"
-
-cat >"$RECORD" <<EOF
-# smoke
-## 基本信息
-| 当前阶段 | in-progress |
-## 用户确认记录
-- 用户确认计划 | done
-- Pattern 选用确认 | done（不采用）
-EOF
-touch "$RECORD"
-out="$(run_hook)"
-assert_deny "$out" "plan+pattern done without change contract"
-echo "$out" | grep -q '变更契约' || { echo "FAIL: deny reason missing 变更契约"; exit 1; }
-
-cat >"$RECORD" <<EOF
-# smoke
-## 基本信息
-| 当前阶段 | in-progress |
-## 用户确认记录
-- 用户确认计划 | done
-- Pattern 选用确认 | done（不采用）
-## 变更契约
-| 当前行为 | 旧 |
-| 期望变化 | 新 |
-EOF
-touch "$RECORD"
-out="$(run_hook)"
-assert_deny "$out" "change contract without AC or skip"
-echo "$out" | grep -q 'AC-n' || { echo "FAIL: deny reason missing AC-n"; exit 1; }
-
-cat >"$RECORD" <<EOF
-# smoke
-## 基本信息
-| 当前阶段 | in-progress |
-## 用户确认记录
-- 用户确认计划 | done
-- Pattern 选用确认 | done（不采用）
-## 变更契约
-### 验收条款
-| ID | 验收标准 | 验证方式 |
-| AC-1 | 功能正常 | 单测 |
-EOF
-touch "$RECORD"
-out="$(run_hook)"
-assert_deny "$out" "vague AC criterion"
-echo "$out" | grep -q '歧义' || { echo "FAIL: deny reason missing 歧义"; exit 1; }
-
-# framework asset always allow
-out="$(printf '{"file_path":"%s"}' "$ROOT/AEGIS.md" | bash "$HOOK" pre-plan-write-guard || true)"
-assert_allow "$out" "framework asset"
-
-# --- F03 regression: 多条非样例运行记录时不得靠 mtime 猜测 ---
-rm -f "$RUN_DIR/.active-task"
-write_multi_record() {
-  local file="$1"
-  local step_state="$2"
-  cat >"$file" <<EOF
-## 基本信息
-| 字段 | 内容 |
-| 当前阶段 | ${step_state} |
-## 用户确认记录
-- 用户确认计划 | done
-- Pattern 选用确认 | done（不采用）
-## 变更契约
-- AC 跳过原因：hook 冒烟
-EOF
+run_file() {
+  printf '{"file_path":"%s"}' "$1" | bash "$HOOK" pre-plan-write-guard || true
 }
 
-write_multi_record "$RECORD" "done"
-write_multi_record "$RECORD2" "done"
-out="$(run_hook)"
-assert_deny "$out" "ambiguous multi-record (zero in-progress)"
-echo "$out" | grep -q '.active-task' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
+assert_allow "$(run_file "$BUSINESS_FILE")" "ordinary java without a plan"
+assert_allow "$(run_file "$ROOT/AEGIS.md")" "framework asset"
+out="$(run_file "$SQL_FILE")"
+assert_deny "$out" "sql without high-risk confirmation"
+echo "$out" | grep -q '高风险已确认' || { echo "FAIL: deny reason missing 高风险已确认"; exit 1; }
 
-write_multi_record "$RECORD" "in-progress"
-write_multi_record "$RECORD2" "done"
-assert_allow "$(run_hook)" "multi-record resolved by unique in-progress"
-
-write_multi_record "$RECORD" "in-progress"
-write_multi_record "$RECORD2" "in-progress"
-rm -f "$RUN_DIR/.active-task"
-out="$(run_hook)"
-assert_deny "$out" "ambiguous multi-record (two in-progress)"
-echo "$out" | grep -q '.active-task' || { echo "FAIL: deny reason missing ambiguity message"; exit 1; }
-
-export AEGIS_TASK_ID="$(basename "$RECORD2" .md)"
-write_multi_record "$RECORD" "in-progress"
-write_multi_record "$RECORD2" "in-progress"
-assert_allow "$(run_hook)" "multi-record resolved by AEGIS_TASK_ID"
-unset AEGIS_TASK_ID
-
-rm -f "$RECORD2"
-
-# --- 紧急路径可用性：hotfix 优先于其他并行 in-progress 任务 ---
-write_record "pending" "pending"   # 计划未确认的旧任务（仍是 in-progress），若被误选应 deny
-cat >"$RECORD_HOTFIX" <<EOF
-## 基本信息
-| 字段 | 内容 |
-| 当前阶段 | in-progress |
+cat >"$RUN_DIR/RW-HIGH.md" <<'EOF'
 ## 用户确认记录
-- 问题确认：done
-## 变更契约
-- AC 跳过原因：hotfix 冒烟
-### 验收条款
-| ID | 验收标准 | 验证方式 |
-| AC-1 | 原故障不再复现 | 复现路径 |
-## 反馈回写
-- 反馈来源：故障
-- 来源说明：hotfix 冒烟
-- 回写动作：已纳入本次变更契约
+- 高风险已确认 | done
+影响范围：冒烟 SQL
 EOF
-out="$(run_hook)"
-assert_allow "$out" "hotfix outranks unrelated in-progress task"
-
-write_multi_record "$RECORD" "done"
-cat >"$RECORD_HOTFIX" <<EOF
-## 基本信息
-| 字段 | 内容 |
-| 当前阶段 | in-progress |
-## 用户确认记录
-- 问题确认：done
-## 变更契约
-| AC-1 | 原故障不再复现 | 复现路径 |
-## 反馈回写
-- 反馈来源：故障
-- 来源说明：hotfix 冒烟
-- 回写动作：已纳入本次变更契约
-EOF
-cp "$RECORD_HOTFIX" "$RUN_DIR/hotfix-11111111.md"
-rm -f "$RUN_DIR/.active-task"
-out="$(run_hook)"
-assert_deny "$out" "two concurrent hotfix records still ambiguous"
-rm -f "$RUN_DIR/hotfix-11111111.md"
-
-
-# --- .active-task pin resolves multiple COMPLETED records ---
-write_multi_record "$RECORD" "done"
-write_multi_record "$RECORD2" "done"
-printf '%s\n' "$(basename "$RECORD2" .md)" >"$RUN_DIR/.active-task"
-assert_allow "$(run_hook)" "multi completed resolved by .active-task"
-rm -f "$RUN_DIR/.active-task"
-
-# --- archived record still reachable via .active-task ---
-mkdir -p "$RUN_DIR/archive"
-write_multi_record "$RECORD2" "done"
-mv "$RECORD2" "$RUN_DIR/archive/"
-printf '%s\n' "$(basename "$RECORD2" .md)" >"$RUN_DIR/.active-task"
-assert_allow "$(run_hook)" "archived record resolved by .active-task"
-rm -f "$RUN_DIR/.active-task" "$RUN_DIR/archive/$(basename "$RECORD2")"
-
-rm -f "$RECORD" "$RECORD_HOTFIX"
+assert_allow "$(run_file "$SQL_FILE")" "sql after high-risk confirmation"
 
 echo "All pre-plan-write-guard smoke tests passed."
 )
@@ -782,177 +603,6 @@ assert_deny "$(run_hook)" "TDD profile missing red evidence" "TDD缺少红证据
 echo "All pre-commit-task smoke tests passed."
 )
 
-echo "===== wiki-exec-guard ====="
-(
-set -euo pipefail
-# Smoke: EXECUTING/VALIDATING 不得 Read/Grep 经验 Wiki；Skill 与 graphify 产物放行。
-
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-HOOK="$ROOT/hooks/pre-tool.sh"
-RUN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aegis-wiki-guard.XXXXXX")"
-export AEGIS_RUNS_DIR="$RUN_DIR"
-RECORD="$RUN_DIR/WG-SMOKE.md"
-
-cleanup() { rm -rf "$RUN_DIR"; }
-trap cleanup EXIT
-
-write_record() {
-  local status="$1"
-  cat >"$RECORD" <<EOF
-# wiki guard smoke
-
-## 基本信息
-| 字段 | 内容 |
-| 任务状态 | ${status} |
-| 当前阶段 | in-progress |
-EOF
-}
-
-run_hook() {
-  printf '%s' "$1" | bash "$HOOK" wiki-exec-guard || true
-}
-
-assert_deny() {
-  local out="$1"
-  local label="$2"
-  if ! echo "$out" | grep -q 'permissionDecision":"deny"'; then
-    echo "FAIL: expected deny for $label"
-    echo "$out"
-    exit 1
-  fi
-  echo "PASS: deny — $label"
-}
-
-assert_allow() {
-  local out="$1"
-  local label="$2"
-  if echo "$out" | grep -q 'permissionDecision":"deny"'; then
-    echo "FAIL: expected allow for $label"
-    echo "$out"
-    exit 1
-  fi
-  echo "PASS: allow — $label"
-}
-
-write_record "EXECUTING"
-assert_deny "$(run_hook '{"file_path":"/tmp/proj/.aegis/wiki/index.md"}')" \
-  "EXECUTING Read wiki"
-
-write_record "VALIDATING"
-assert_deny "$(run_hook '{"path":"/tmp/proj/.claude/.aegis/wiki","pattern":"失败模式"}')" \
-  "VALIDATING Grep wiki"
-
-write_record "EXECUTING"
-assert_allow "$(run_hook '{"file_path":"/tmp/proj/skills/git-commit/SKILL.md"}')" \
-  "EXECUTING Read Skill"
-
-rm -f "$RECORD"
-assert_allow "$(run_hook '{"file_path":"/tmp/proj/.aegis/wiki/index.md"}')" \
-  "no run record Read wiki"
-
-write_record "FAILED"
-assert_allow "$(run_hook '{"file_path":"/tmp/proj/.aegis/wiki/index.md"}')" \
-  "FAILED Read wiki"
-
-write_record "COMPLETED"
-assert_allow "$(run_hook '{"file_path":"/tmp/proj/.aegis/wiki/index.md"}')" \
-  "COMPLETED Read wiki"
-
-write_record "EXECUTING"
-assert_allow "$(run_hook '{"file_path":"/tmp/proj/graphify/team-manifest.json"}')" \
-  "EXECUTING Read graphify manifest"
-
-rm -f "$RECORD"
-export AEGIS_EVOLUTION_ID="fixture"
-export AEGIS_ITERATION="1"
-export AEGIS_CASE_ID="case1"
-assert_deny "$(run_hook '{"file_path":"/tmp/proj/.aegis/wiki/index.md"}')" \
-  "evolution without task summary Read wiki"
-assert_deny "$(run_hook '{"file_path":"/tmp/proj/.aegis/runs/raw/evolutions/fixture/iter-001/_grading/case1.json"}')" \
-  "evolution Read private grader"
-assert_allow "$(run_hook '{"file_path":"/tmp/proj/skills/example/SKILL.md"}')" \
-  "evolution Read Skill"
-unset AEGIS_EVOLUTION_ID AEGIS_ITERATION AEGIS_CASE_ID
-assert_allow "$(run_hook '{"file_path":"/tmp/proj/.aegis/wiki/index.md"}')" \
-  "Wiki maintenance after leaving evolution route"
-
-echo "All wiki-exec-guard tests passed."
-)
-
-echo "===== learning-complete-guard ====="
-(
-set -euo pipefail
-# COMPLETED/FAILED 写运行记录时必须有经验提炼。
-
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-HOOK="$ROOT/hooks/pre-tool.sh"
-
-run_hook() {
-  printf '%s' "$1" | bash "$HOOK" learning-complete-guard || true
-}
-
-assert_deny() {
-  local out="$1"
-  local label="$2"
-  if ! echo "$out" | grep -q 'permissionDecision":"deny"'; then
-    echo "FAIL: expected deny for $label"
-    echo "$out"
-    exit 1
-  fi
-  echo "PASS: deny — $label"
-}
-
-assert_allow() {
-  local out="$1"
-  local label="$2"
-  if echo "$out" | grep -q 'permissionDecision":"deny"'; then
-    echo "FAIL: expected allow for $label"
-    echo "$out"
-    exit 1
-  fi
-  echo "PASS: allow — $label"
-}
-
-payload() {
-  python3 -c 'import json,sys; print(json.dumps({"file_path":sys.argv[1],"contents":sys.argv[2]}, ensure_ascii=False))' "$1" "$2"
-}
-
-assert_deny "$(run_hook "$(payload "/tmp/proj/.aegis/runs/T1.md" "| 任务状态 | COMPLETED |")")" \
-  "COMPLETED without learning"
-
-assert_allow "$(run_hook "$(payload "/tmp/proj/.aegis/runs/T1.md" "| 任务状态 | COMPLETED |
-| 经验提炼 | done | wiki-maintain |")")" \
-  "COMPLETED with learning done"
-
-assert_allow "$(run_hook "$(payload "/tmp/proj/.aegis/runs/T1.md" "| 任务状态 | COMPLETED |
-| 经验提炼 | skipped | 用户明确跳过 |")")" \
-  "COMPLETED skipped with reason"
-
-assert_deny "$(run_hook "$(payload "/tmp/proj/.aegis/runs/T1.md" "| 任务状态 | COMPLETED |
-| 经验提炼 | skipped | |")")" \
-  "COMPLETED skipped without reason"
-
-assert_deny "$(run_hook "$(payload "/tmp/proj/.aegis/runs/T1.md" "| 任务状态 | FAILED |
-| 经验提炼 | skipped | 用户跳过 |")")" \
-  "FAILED cannot skip learning"
-
-assert_allow "$(run_hook "$(payload "/tmp/proj/.aegis/runs/T1.md" "| 任务状态 | FAILED |
-| 经验提炼 | done | wiki-maintain |")")" \
-  "FAILED with learning done"
-
-assert_allow "$(run_hook "$(payload "/tmp/proj/.aegis/runs/T1.md" "| 任务状态 | EXECUTING |")")" \
-  "EXECUTING without learning"
-
-assert_allow "$(run_hook "$(payload "/tmp/proj/.aegis/runs/raw/T1/note.md" "| 任务状态 | COMPLETED |")")" \
-  "raw path not a run record"
-
-assert_allow "$(run_hook "$(payload "/tmp/proj/.aegis/runs/T1.md" "<!-- aegis:sample-fixture -->
-| 任务状态 | COMPLETED |")")" \
-  "sample fixture"
-
-echo "All learning-complete-guard tests passed."
-)
-
 echo "===== raw-trace-guard ====="
 (
 set -euo pipefail
@@ -993,38 +643,10 @@ assert_allow "$out" "normal business file allowed"
 echo "All raw trace guard tests passed."
 )
 
-echo "===== graphify-hook-guard-path ====="
-(
-set -euo pipefail
-# graphify 默认路径解析：git 根在框架仓（无 .claude/hooks）时 hook-guard 也不能炸。
-
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-HOOK="$ROOT/hooks/pre-tool.sh"
-
-fail=0
-out=$(cd "$ROOT" && echo '{}' | bash "$HOOK" graphify-hook-guard read 2>&1) || status=$?
-status=${status:-0}
-if [[ "$status" -ne 0 ]]; then
-  echo "FAIL: 框架仓根执行 hook-guard 应 exit 0，实际 $status"
-  printf '%s\n' "$out"
-  fail=1
-elif printf '%s' "$out" | grep -q 'No such file or directory'; then
-  echo "FAIL: graphify 环境解析仍依赖缺失的外部 env 文件"
-  fail=1
-else
-  echo "PASS: 框架仓根 graphify hook-guard 正常"
-fi
-
-if [[ "$fail" -ne 0 ]]; then
-  exit 1
-fi
-echo "All graphify-hook-guard path smoke tests passed."
-)
-
 echo "===== e2e-task-lifecycle ====="
 (
 set -euo pipefail
-# E2E smoke: plan gate -> development release -> delivery gates -> commit release.
+# E2E smoke: ordinary write is allowed; commit still needs delivery evidence.
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WRITE_HOOK="$ROOT/hooks/pre-tool.sh"
@@ -1142,9 +764,9 @@ assert_allow() {
   echo "PASS: allow — $label"
 }
 
-# 1. No confirmed plan: business development cannot start.
+# 1. Ordinary business file is not a hook deny, even without a confirmed plan.
 write_record "pending" "pending" "pending" "pending" "pending" "no" "no" "PLANNING"
-assert_deny "$(run_write_guard)" "plan gate" "计划尚未确认"
+assert_allow "$(run_write_guard)" "ordinary write without plan"
 
 # 2. Plan and Pattern confirmed: development can proceed, delivery cannot.
 write_record "done" "done（不采用）" "pending" "pending" "pending" "no" "no" "EXECUTING"

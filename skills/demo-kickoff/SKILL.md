@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: demo-kickoff
 description: AI协作平台内置 Demo。只输出两行丸子。
 type: "skill"

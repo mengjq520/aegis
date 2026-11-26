@@ -1,11 +1,12 @@
 ---
+disable-model-invocation: true
 name: dev-implementation
 description: 依据 DEV-02 已获批计划逐项实现代码并处理重验缺陷；用于 DEV-03，不承担人工批准、提交或正式质量验收。
 ---
 
 # AI编码实施
 
-先读取 [共同契约](references/dev-contract.md)，严格核对当前节点 `DEV-03` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
+先读取 [共同契约](../../workflows/policies/dev-node-contract.md)，严格核对当前节点 `DEV-03` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
 
 ## 执行步骤
 

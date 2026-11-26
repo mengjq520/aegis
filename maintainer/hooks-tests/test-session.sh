@@ -12,7 +12,7 @@ HOOK="$ROOT/hooks/session.sh"
 
 fail=0
 
-out=$(cd "$ROOT" && echo '{"source":"startup"}' | bash "$HOOK" compact-restore)
+out=$(cd "$ROOT" && echo '{"source":"startup"}' | bash "$HOOK" session-compact-restore)
 if [[ -n "$out" ]]; then
   echo "FAIL: startup 不应注入政策"
   fail=1
@@ -20,7 +20,7 @@ else
   echo "PASS: startup 静默退出"
 fi
 
-out=$(cd "$ROOT" && echo '{"source":"compact"}' | bash "$HOOK" compact-restore)
+out=$(cd "$ROOT" && echo '{"source":"compact"}' | bash "$HOOK" session-compact-restore)
 if ! printf '%s' "$out" | grep -q '<policy id="aegis-policy">'; then
   echo "FAIL: compact 未注入 AEGIS.md 政策块"
   fail=1

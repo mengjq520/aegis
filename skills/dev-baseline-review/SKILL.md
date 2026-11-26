@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: dev-baseline-review
 description: DEV-01 开发基线检查结果独立复核技能。对 dev-readiness.md 的每项断言、源证据、版本一致性和准入条件进行交叉检查，不重复执行阶段的结论，不代替人工审批。
 ---

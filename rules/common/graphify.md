@@ -4,7 +4,7 @@ type: rule
 description: 知识图谱、graphify、建图、发布图谱、graph.json 的约束
 version: 0.8.0
 alwaysApply: false
-paths: graphify/**, .claude/graphify/**, skills/graphify*/**, hooks/session.sh, hooks/user-prompt.sh, hooks/pre-tool.sh, hooks/post-tool.sh, rules/common/graphify.md
+paths: graphify/**, .claude/graphify/**, skills/graphify*/**, hooks/session.sh, hooks/pre-tool.sh, rules/common/graphify.md
 ---
 
 # graphify
@@ -23,7 +23,8 @@ Hook 通过 `aegis_load_graphify_env` 自动解析，**无需** `graphify.env` �
 
 ## 约束
 
-- 仅当用户要求建图时，才允许运行 `graphify` 全量构建或 `graphify update`。
+- Hook 不把图谱写入上下文：不在 Read、Grep、改文件或每条用户消息上执行 `query`、`explain` 或 `update`。查结构时先命中本规则，再由用户显式运行 `graphify query`、`explain` 或 `path`。
+- 仅当用户要求建图时，才允许运行 `graphify` 全量构建或 `graphify update`。SessionStart 只解压已有 `graph.json.gz`，不安装 `graphifyy`。
 - 仅当用户要求发布时，才允许在 aegis-platform 源仓运行本机发布脚本。禁止在业务仓执行发布。
 - 发布 Skill 不得出现在框架仓 `skills/` 或业务仓 `.claude/skills/`。
 - 禁止在 `rules/`、Skill 缺省参数中写入仓库路径或产品线名称。

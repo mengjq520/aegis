@@ -73,7 +73,7 @@ activity 节点：**execute 与 check 分两次上报**，`nodeId` 原样回传�
 
 **同一 nodeId 再次下发且 phase=CHECK**：只跑 check，**禁止重跑 execute**。
 
-详文：`.claude/skills/flow-executor/SKILL.md`、`.claude/commands/flow-command.md`。
+详文：`skills/flow-executor/SKILL.md`；业务仓为 `.claude/skills/flow-executor/SKILL.md`。命令见 `.claude/commands/flow-command.md`。
 
 ---
 

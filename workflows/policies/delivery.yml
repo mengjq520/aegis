@@ -47,8 +47,39 @@ commit:
 learning:
   - 先加载并执行 `skills/wiki-maintain/SKILL.md`。写 pattern / index 的唯一入口。无运行记录或用户明确跳过时在运行记录标记 skipped 及原因。
   - 运行记录任务状态为 FAILED：必须执行 wiki-maintain，「经验提炼」只能 done。
-  - 否则执行 wiki-maintain 前询问用户（选项必须含「编译经验 wiki」）；跳过须写原因。回填/工时/结束不得顶替该问。
-  - Hook `hooks/pre-tool.sh` 的 learning-complete-guard 在写 COMPLETED/FAILED 时检查「经验提炼」；未写不得标记完成。
+  - 否则执行 wiki-maintain 前询问用户（选项必须含「编译经验 wiki」）；跳过须写原因。回填/工时/结束不得顶替该问。未写经验提炼不得把任务标成完成。
   - 选择生成或修改 Skill 时调用 add-capability.yml；选择生成开发 Pattern 时调用 add-pattern.yml。二者都必须先读 wiki/index.md 与 skill-impact.md。
   - wiki-maintain 之后按 `agents/evolution-steward.md` 判断是否建议 `skill-evolve.yml`；不得自动 adopt。
   - 不沉淀一次性调试噪声。
+completion:
+  completed_yes_iff:
+    - 必需阶段为 done，或 skipped 且写了原因
+    - 验证有真实命令和结果；没有命令、测试或 diff 证据不算完成
+    - 每个编号 AC 都有计划步骤、验证证据和审查结论（覆盖/偏离/未验证/未涉及），或写了 AC 跳过原因
+    - 变更契约选择了 TDD 时，有先失败再通过的证据；TDD 不是默认档
+    - P0 已修复或明确放行
+    - 任务已回填，或写了无任务单原因
+    - 报告含运行记录、Git Diff、风险和未关闭项
+    - 公开事实变化时更新了长期文档，或写了跳过原因
+    - 故障、验证失败、审查发现或用户变更已写回本次 AC、长期文档或后续任务；没有则记无
+    - 经验提炼为 done，或 skipped 且原因非空；FAILED 只能经 wiki-maintain 标 done
+    - gate_bypassed=no
+  incomplete_when: 任一必需项为 pending 或 blocked
+verify:
+  commands:
+    - python3 skills/scripts/aegis_harness.py validate
+    - bash -n hooks/*.sh
+    - bash maintainer/hooks-tests/test-session.sh
+    - bash maintainer/hooks-tests/test-pre-tool.sh
+    - bash maintainer/hooks-tests/test-dispatch.sh
+    - bash maintainer/hooks-tests/test-graphify-bin.sh
+    - bash maintainer/hooks-tests/test-ac-coverage.sh
+    - python3 -m unittest discover -s maintainer/workflow-scripts-tests -p 'test_aegis_*.py' -v
+    - python3 -m unittest discover -s maintainer/eval/tests -p 'test_*.py' -v
+    - python3 workflows/scripts/aegis_evolution_rollout.py status --help
+    - bash workflows/scripts/aegis-sync-claude.sh --diff
+recover:
+  - Hook 拒绝后先读原因，补证据或确认再重试一次。不要连试绕过。
+  - 错误的业务改动先还原，标记 blocked，重新确认计划。
+  - 错误的 Hook 改动先还原，再执行 bash -n hooks/*.sh，并核对 settings.json。
+  - 带 P0 的提交被拒绝时，先修复或取得明确放行，再跑 hooks/pre-tool.sh pre-commit-task。

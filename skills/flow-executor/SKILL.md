@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: flow-executor
 description: >
   --local 模式工作流执行编排器。按 STEP 循环协议执行：向平台取当前节点（currentNode），
@@ -241,7 +242,7 @@ dev-cli flow report-node-status --run-code <runCode> --node-id <nodeId> --status
 dev-cli flow report-node-status --run-code <runCode> --node-id <nodeId> --status RUNNING --pid <PID>
 ```
 
-3.1.2 **执行**：调用对应的 skill（`currentNode.skillPath` 指向的技能文件或 `currentNode.nodeName` 对应的 skill）
+3.1.2 **执行**：调用对应的 skill（`currentNode.skillPath` 指向的技能文件，或 `skills/<name>/SKILL.md`；业务仓为 `.claude/skills/<name>/SKILL.md`）
 
 3.1.3 **【必须执行】归档产物 + 上报 COMPLETED/FAILED**（**一条命令**；CLI 内部先归档产物再报状态，顺序不可拆）：
 ```bash

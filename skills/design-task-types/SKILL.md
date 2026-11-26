@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: design-task-types
 description: >
   判定效能平台「设计」菜单下的概要设计、详细设计、架构设计：各自回答什么、交出什么、绑哪条工作流。

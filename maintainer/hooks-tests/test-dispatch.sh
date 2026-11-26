@@ -11,7 +11,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SETTINGS="$ROOT/settings.json"
 PRE_TOOL="$ROOT/hooks/pre-tool.sh"
-POST_TOOL="$ROOT/hooks/post-tool.sh"
 
 fail=0
 
@@ -74,28 +73,21 @@ for entries in data.get('hooks', {}).values():
         n += len(entry.get('hooks', []))
 print(n)
 ")
-if [[ "$command_count" -ne 5 ]]; then
-  echo "FAIL: settings.json should register 5 hook commands, found $command_count"
+if [[ "$command_count" -ne 2 ]]; then
+  echo "FAIL: settings.json should register 2 hook commands, found $command_count"
   fail=1
 else
-  echo "PASS: settings.json registers 5 hook commands"
+  echo "PASS: settings.json registers 2 hook commands"
 fi
 
 check_event_registered session
-check_event_registered user-prompt
 check_event_registered pre-tool
-check_event_registered post-tool
-check_event_registered stop
 
 check_matcher_covers_multiedit PreToolUse
-check_matcher_covers_multiedit PostToolUse
 
-check_leaf_routed "$PRE_TOOL" learning-complete-guard
+check_leaf_routed "$PRE_TOOL" raw-trace-guard
 check_leaf_routed "$PRE_TOOL" pre-plan-write-guard
-check_leaf_routed "$PRE_TOOL" xml-write-guard
-check_leaf_routed "$PRE_TOOL" graphify-pre-edit-context
-check_leaf_routed "$POST_TOOL" post-tool-write-reminder
-check_leaf_routed "$POST_TOOL" graphify-post-edit-update
+check_leaf_routed "$PRE_TOOL" pre-tool-bash-guard
 
 if [[ "$fail" -ne 0 ]]; then
   exit 1
@@ -109,7 +101,6 @@ echo "===== event-dispatch ====="
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PRE="$ROOT/hooks/pre-tool.sh"
-POST="$ROOT/hooks/post-tool.sh"
 SESSION="$ROOT/hooks/session.sh"
 RUN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aegis-invoke.XXXXXX")"
 export AEGIS_RUNS_DIR="$RUN_DIR"
@@ -121,23 +112,6 @@ trap cleanup EXIT
 cat >"$RUN_DIR/T-001.md" <<'EOF'
 | 任务状态 | EXECUTING |
 EOF
-
-payload='{"hook_event_name":"PostToolUse","tool_name":"Read","tool_input":{"file_path":"/tmp/x"},"tool_result":"ok"}'
-printf '%s' "$payload" | bash "$POST" post-tool-trace-capture
-
-trace_file="$RUN_DIR/raw/T-001/trace.jsonl"
-if [[ ! -f "$trace_file" ]]; then
-  echo "FAIL: post-tool leaf did not capture trace"
-  exit 1
-fi
-echo "PASS: post-tool leaf captures trace"
-
-printf '%s' "$payload" | bash "$POST"
-if [[ ! -f "$trace_file" ]]; then
-  echo "FAIL: post-tool event did not capture trace"
-  exit 1
-fi
-echo "PASS: post-tool event dispatches trace capture"
 
 deny_payload='{"hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":"/tmp/proj/.aegis/runs/raw/T-001/trace.jsonl"}}'
 deny_out="$(printf '%s' "$deny_payload" | bash "$PRE" || true)"
@@ -182,7 +156,7 @@ fi
 echo "PASS: unknown pre-tool is a no-op"
 
 session_out="$(printf '%s' '{"source":"startup"}' | bash "$SESSION")"
-if ! printf '%s' "$session_out" | grep -q 'Aegis 开发环境已就绪'; then
+if ! printf '%s' "$session_out" | grep -q 'Aegis 已就绪'; then
   echo "FAIL: session event should print session banner"
   echo "$session_out"
   exit 1

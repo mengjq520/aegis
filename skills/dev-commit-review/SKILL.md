@@ -1,11 +1,12 @@
 ---
+disable-model-invocation: true
 name: dev-commit-review
 description: 独立核验 DEV-08 提交Hash、父提交、实际内容与人工批准范围的一致性，检查重复或越权提交；用于提交后检查，不修改 Git 历史。
 ---
 
 # 提交交付独立检查
 
-先读取 [共同契约](references/dev-contract.md)，严格核对当前节点 `DEV-08` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
+先读取 [共同契约](../../workflows/policies/dev-node-contract.md)，严格核对当前节点 `DEV-08` 的职责和输入。当前节点配置与事实不一致时说明冲突并停止相关操作，不静默迁移到其他阶段。
 
 ## 执行步骤
 

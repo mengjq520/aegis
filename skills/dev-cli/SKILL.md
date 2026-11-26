@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: dev-cli
 type: "skill"
 version: "1.0.0"

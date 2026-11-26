@@ -2,8 +2,8 @@
 name: graph-navigate
 type: skill
 description: >
-  用 code-review-graph MCP 回答代码结构、调用链与变更影响。触发：探索代码、谁调用了、爆炸半径、定位问题。
-  不要用 graphify CLI 代替本 Skill。安全差异审查走 security-review。
+  用 code-review-graph MCP 回答代码结构、调用链与变更影响。触发：谁调用了、影响范围、爆炸半径、变更影响。
+  不要用 graphify CLI 代替本 Skill。安全差异审查走 security-review。普通排障、定位 bug 不触发本 Skill。
 version: 1.0.0
 status: stable
 responsibility: 基于代码知识图谱完成代码结构理解与变更影响分析
@@ -11,18 +11,13 @@ targets: [claude]
 tier: extension
 risk: medium
 triggers:
-  - 探索代码
   - 看懂架构
   - 代码导航
   - 谁调用了
   - 影响范围
   - 爆炸半径
   - 变更影响
-  - 定位问题
-  - 排查 bug
   - 重构影响
-  - 死代码
-  - explore codebase
   - impact radius
 dependencies:
   mcp:

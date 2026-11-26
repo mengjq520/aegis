@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "role": "效能平台只排节点；Skill 正文在 .claude/skills；账本在 .dev-cli/client/flows。",
+  "role": "效能平台只排节点；Skill 正文在 skills/，业务仓为 .claude/skills。账本在 .dev-cli/client/flows。",
   "shortFlows": {
     "design": ["FND-01", "REQ-01", "FND-05"],
     "develop": ["FND-01", "DEV-02", "FND-05"]

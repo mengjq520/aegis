@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: design-delivery
 description: 将已有设计方案回填效能平台；存在对应版本的 Word 时，必须调用脚本上传到目标附件并回查。用于设计回填、设计附件上传或完整设计交付。
 argument-hint: "[任务编号或设计文档路径] [回填、上传附件或完整交付]"

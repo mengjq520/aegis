@@ -79,7 +79,7 @@ def fm_scalar(fm: str, key: str) -> str | None:
     if not m:
         return None
     val = m.group(1).strip().strip("'\"")
-    if val in ("", "|", ">"):
+    if val in ("", "|", ">", "|-", "|+", ">-", ">+"):
         lines = fm.splitlines()
         for i, line in enumerate(lines):
             if re.match(rf"^{re.escape(key)}\s*:", line):
@@ -305,13 +305,27 @@ def check_skills(root: Path, manifest: dict, errors: list[str], warnings: list[s
         if not skill_md.is_file():
             errors.append(f"skill dir without SKILL.md: {d.name}")
             continue
-        if d.name not in index:
-            errors.append(f"{d.name}: on disk but not in install-manifest.json")
-
         fm = extract_frontmatter(skill_md.read_text(encoding="utf-8"))
         if fm is None:
             errors.append(f"{d.name}: SKILL.md missing YAML frontmatter")
             continue
+
+        disabled = (fm_scalar(fm, "disable-model-invocation") or "").lower() == "true"
+        if d.name not in index:
+            if not disabled:
+                errors.append(
+                    f"{d.name}: not in install-manifest.json; "
+                    "set disable-model-invocation: true or register the skill"
+                )
+            continue
+        if d.name == "git-commit":
+            if not disabled:
+                errors.append("git-commit: manifest skill must keep disable-model-invocation: true")
+        elif disabled:
+            errors.append(
+                f"{d.name}: install-manifest.json skill must stay auto-invocable; "
+                "remove disable-model-invocation"
+            )
 
         for key in REQUIRED_FM:
             if not fm_has_key(fm, key):

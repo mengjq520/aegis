@@ -3,7 +3,7 @@
   "model": "claude-opus-4-6",
   "includeCoAuthorBy": true,
   "permissions": {
-    "defaultMode": "bypassPermissions",
+    "defaultMode": "default",
     "allow": [
       "Read",
       "Edit",
@@ -12,15 +12,12 @@
       "Grep",
       "Bash(bun:*)",
       "Bash(git status*)",
-      "Bash(git commit:*)",
       "Bash(gh pr:*)"
     ],
-    "ask": [
-      "Bash(git push:*)"
-    ],
     "deny": [
-      "Bash(rm -rf *)",
-      "Bash(git push --force:*)",
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
       "Read(./.env)",
       "Read(./secrets/**)"
     ]
@@ -34,7 +31,6 @@
     "dev-hundsun"
   ],
   "env": {
-    "ENABLE_TOOL_SEARCH": "true",
-    "AEGIS_RELAX": "1"
+    "ENABLE_TOOL_SEARCH": "true"
   }
 }

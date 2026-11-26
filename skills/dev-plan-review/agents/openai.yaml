@@ -1,0 +1,4 @@
+interface:
+  display_name: "编码计划独立复核"
+  short_description: "独立核验编码计划、任务清单与验收矩阵的完整性与可判定性"
+  default_prompt: "使用 $dev-plan-review 处理当前 DEV-02 节点。"

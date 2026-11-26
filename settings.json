@@ -1,14 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-    "defaultMode": "bypassPermissions",
+    "defaultMode": "default",
     "allow": [
       "Bash(git status)",
       "Bash(git diff*)",
       "Bash(git log*)",
-      "Bash(git add*)",
       "Bash(git branch*)",
-      "Bash(git checkout*)",
       "Bash(git stash*)",
       "Bash(git fetch*)",
       "Bash(git pull*)",
@@ -28,16 +26,19 @@
       "Bash(cp*)",
       "Bash(mv*)",
       "Bash(graphify*)",
-      "Bash(python3*)",
+      "Bash(python3 skills/scripts/*)",
+      "Bash(python3 skills/*/scripts/*)",
+      "Bash(python3 skills/*/script/*)",
+      "Bash(python3 workflows/scripts/*)",
       "Read",
       "Write",
       "Edit",
       "MultiEdit"
     ],
     "deny": [
-      "Bash(git push --force*)",
-      "Bash(git push -f*)",
-      "Bash(git reset --hard HEAD~*)",
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
       "Bash(git clean -fd*)",
       "Bash(curl * | bash)",
       "Bash(wget * | sh)",
@@ -55,45 +56,13 @@
         ]
       }
     ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/user-prompt.sh\" \"$R/.claude/hooks/user-prompt.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'",
-            "timeout": 25
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
-        "matcher": "Bash|Write|Edit|MultiEdit|Grep|Read|Glob",
+        "matcher": "Bash|Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
             "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/pre-tool.sh\" \"$R/.claude/hooks/pre-tool.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": ".*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/post-tool.sh\" \"$R/.claude/hooks/post-tool.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/stop.sh\" \"$R/.claude/hooks/stop.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
           }
         ]
       }

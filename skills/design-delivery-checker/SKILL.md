@@ -1,5 +1,5 @@
-
 ---
+disable-model-invocation: true
 name: design-delivery-checker
 description: 检查软件设计成果交付质量，验证Word文档、效能平台回填、附件上传及后续研发任务启动结果。
 ---

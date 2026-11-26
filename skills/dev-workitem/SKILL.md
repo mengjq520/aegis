@@ -2,10 +2,10 @@
 name: dev-workitem
 type: skill
 description: >
-  效能平台工作项统一入口。触发：我的待办、今天做什么、查询或澄清需求/任务详情、生成工作计划、
-  效能需求编号、任务编号 T…、受理、拆任务、启动任务、需求设计、开发、回填任务单、更新任务信息。
-  待分解需求（待排期）先按规模和修改点识别架构设计、概要设计或详细设计，再在效能平台按该任务类型建单，回查通过后按任务类型绑定 AI 工作流。
-  仅给编号时也触发，先查询事实，不推定用户要求写入或启动；已明确表达设计/开发等工作意图且任务待启动时，自动 start_task，不再询问。
+  效能平台工作项入口。触发：我的待办、今天做什么、查询需求或任务、生成工作计划、需求编号、任务编号、
+  受理、拆任务、启动、需求设计、架构设计、概要设计、详细设计、回填、更新任务信息。
+  只给编号时只查询。已明确设计或开发且任务待启动时自动 start_task，只改平台状态。
+  设计正文交给 dev-design，完成和工时交给 task-completion。
 version: 3.3.0
 status: stable
 responsibility: 查询和处理效能平台的需求与任务工作项
@@ -68,37 +68,14 @@ outputs:
     format: both
     description: 当前模式对应的待办、详情、计划、工作项操作或回填结果
 boundaries:
-  - 一个调用只进入一个模式，只加载该模式所需模块，完成后停止
-  - 明确用户意图优先于编号形态；只给编号时进入 detail，不启动、不建单、不回填
-  - inbox、detail、plan 是只读模式，不得触发 create_task、start_task 或 update_task_info
-  - 任务待启动（modifyStatus=0）且用户已表达设计、开发、处理等工作意图时，直接调用 start_task，不再询问；失败展示原文并停止
-  - workitem 的 create_task 无需用户确认：拆分粒度、设计类型、工时、应用线、负责人、优先级、提效方式、Version/项目一律自动决定并写理由，输出完整任务清单后直接批量建单并逐单回查，禁止逐项询问或建单前等待确认；回查通过后执行 `scripts/bind_ai_flow.py`，绑定失败不撤单；backfill 整理字段后直接 update_task_info 并回查；用户事后要求调整时用 update_task_info 修正
-  - backfill 只接受用户明确回填意图或 Workflow 显式 mode=backfill，不因“代码完成”等模糊上下文自动写入
-  - 不修改业务代码；编码、验证、独立审查和跨 Skill 交付由 Workflow 负责
-  - MCP 查询失败时停止，不猜测工作项事实；凭证不得输出、转述或落盘
-failure_codes:
-  - code: MISSING_INPUT
-    meaning: 当前模式缺少编号、详情或待办所需配置
-  - code: PRODUCT_UNCONFIGURED
-    meaning: inbox/workitem 无法确定产品线
-  - code: MCP_UNAVAILABLE
-    meaning: dev-hub MCP 配置、网络或鉴权失败
-  - code: TASK_NOT_FOUND
-    meaning: 任务不存在或当前用户无权访问
-  - code: STORY_NOT_FOUND
-    meaning: 需求不存在或当前用户无权访问
-  - code: DETAIL_INCOMPLETE
-    meaning: 目标、范围或验收标准不足以形成计划
-  - code: USER_REJECTED
-    meaning: 用户取消写操作
-  - code: CREATE_FAILED
-    meaning: create_task 或 start_task 被拒绝
-  - code: UPDATE_FAILED
-    meaning: update_task_info 被拒绝
-  - code: BIND_FAILED
-    meaning: bind_ai_flow 被拒绝或返回的 flowCode 为空
-  - code: FLOW_UNMATCHED
-    meaning: 任务类型没有对应的 AI 工作流，未绑定
+  - 一次只进一个模式，只读该模式的首次文件
+  - 只给编号时进入 detail，不启动、不建单、不回填
+  - inbox、detail、plan 只读，不调用 create_task、start_task、update_task_info
+  - 任务待启动且用户已要求设计或开发时直接 start_task，失败则展示原文并停止
+  - 建单和回填不逐项询问；建单回查后执行 scripts/bind_ai_flow.py，绑定失败不撤单
+  - backfill 只在用户明确要求或 Workflow 传入 mode=backfill 时进入
+  - 不改业务代码；MCP 失败即停止，不猜测事实，不输出凭证
+failure_codes: [MISSING_INPUT, PRODUCT_UNCONFIGURED, MCP_UNAVAILABLE, TASK_NOT_FOUND, STORY_NOT_FOUND, DETAIL_INCOMPLETE, USER_REJECTED, CREATE_FAILED, UPDATE_FAILED, BIND_FAILED, FLOW_UNMATCHED]
 gates:
   - none
 tags: [dev-hub, inbox, analysis, planning, task-management, backfill]
@@ -137,7 +114,4 @@ updated: 2026-11-12
 
 ## 权限边界
 
-- 所有模式均不设人工确认闸门；只有缺失输入（编号、项目、Version 多候选、无设计方案）才问一次。
-- `workitem` 建单与 `backfill` 回填均无确认闸门：自动决定全部可推导字段，输出完整清单后直接批量 `create_task` 并逐单回查；回填整理字段后直接 `update_task_info` 并回查；用户事后可要求调整，用 `update_task_info` 修正。
-- 包级 Skill 允许自然语言触发；原 `disable-model-invocation` 的限制收敛到 `backfill` 模式：只有明确回填意图或 Workflow 显式调用才能进入，不能从完成状态自行推断。
-- 每种模式都可独立调用，不要求从待办开始走完整生命周期。
+缺编号、项目或 Version 多候选时才问一次。建单和回填直接执行并回查。回填不能从「代码完成」自行推断。四种模式都可以单独进入。
