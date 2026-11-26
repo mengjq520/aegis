@@ -48,6 +48,20 @@ paths: **/*.java
 - 5.2 【强制】`subList` 不可强转；对原集合增删会抛异常。
 - 5.3 【强制】集合转数组用 `toArray(T[])`；`Arrays.asList()` 不可 add/remove。
 - 5.4 【强制】不在 foreach 中 remove/add。`Comparator` 须满足自反/传递/对称性。
+- 5.5 【强制】Dubbo/Hessian 会擦除 RPC **方法参数** `List<Long>` 的元素泛型，小整数反序列化后是 `Integer`。提供者端禁止直接对元素做 Long 拆箱（`id > 0`、算术、`Long.valueOf`、`contains(Long)`），必须先按 `Number` 归一化：
+
+  ```java
+  for (Object value : sourceIds) {
+      if (value instanceof Number) {
+          long id = ((Number) value).longValue();
+          if (id > 0) {
+              // 使用 id
+          }
+      }
+  }
+  ```
+
+  禁止 `sourceIds.stream().filter(id -> id > 0)`、`for (Long id : sourceIds)`：编译器会在 lambda/循环入口插入 `checkcast Long`，元素是 Integer 时抛 `Integer cannot be cast to java.lang.Long`（被 jrescloud 包装成 `BaseBizException(-1)`，外层日志只剩“XX-HTTP触发失败”）；`contains(Long)` 则会静默返回 false。DTO 字段中的 `List<Long>` 泛型可保留、不受影响，风险只在方法参数。参考实现：`FundConfirmDateServiceImpl#doListStaleConfirmFunds`。已发生两次：T202606042296-1、T202610213467。
 
 ## 并发
 

@@ -56,6 +56,11 @@ steps:
   - name: 统一交付收口
     run: |
       回填显式调用 dev-workitem mode=backfill。
-      再执行 policies/delivery.yml 的 task 或 feature profile。
+      再执行 policies/delivery.yml 的 task 或 feature profile（含 `workload` 键）。
+      工时填报独立于任务单字段回填，按 policies/delivery.yml 的 `workload` 节执行：
+      本 profile 实际执行了 commit 时必须在 commit 成功之后填报，未 commit 则在收口时填报；
+      默认取任务单 estimate_workload，提交前展示 task_number / work_date / real_workload / finish_percentage，
+      并提示核对平台当日合计以免重复填报累加；
+      无关联任务单或用户拒绝填报 → 在运行记录「工时填报」行记 `skipped` 及原因。
       收口必须问 wiki-maintain（编译经验 / 跳过并写原因）；未写「经验提炼」不得标 COMPLETED。
-      禁止用「填报工时 / 结束」顶替该问。
+      禁止用「填报工时 / 结束」顶替该问。工时行未 done 或 skipped 时同样不得标 COMPLETED。

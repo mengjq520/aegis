@@ -37,7 +37,8 @@
 | 回填任务单      | pending / done / blocked           |          |
 | 交付报告        | pending / done / blocked           |          |
 | 可选提交        | pending / done / skipped / blocked |          |
-| 经验提炼        | pending / done / skipped / blocked |          | <!-- COMPLETED 须 done 或 skipped+原因；FAILED 只能 done --> |
+| 工时填报        | pending / done / skipped / blocked |          |
+| 经验提炼        | pending / done / skipped / blocked |          | <!-- COMPLETED 须 done 或 skipped+原因；FAILED 只能 done -->
 | 设计确认        | pending / done / skipped / blocked |          |
 
 ## 度量（Metrics）

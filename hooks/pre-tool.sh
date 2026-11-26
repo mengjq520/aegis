@@ -74,6 +74,17 @@ INPUT=$(cat)
 FILE=$(echo "$INPUT" | json_get "file_path")
 [[ -z "$FILE" ]] && exit 0
 
+# Windows / Git Bash 路径与 git 的正斜杠前缀对齐
+if [[ "$FILE" == *"\\"* ]]; then
+  FILE="${FILE//"\\"/"/"}"
+fi
+case "$FILE" in
+  /[a-zA-Z]/*)
+    _drive=$(printf %s "${FILE:1:1}" | tr "[:lower:]" "[:upper:]")
+    FILE="${_drive}:${FILE:2}"
+    ;;
+esac
+
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 # Prefer deployed .claude when it has runs/workflows; else source-repo layout at root.
 if [[ -d "$ROOT/.claude/.aegis/runs" || -d "$ROOT/.claude/workflows" ]]; then
@@ -192,6 +203,15 @@ COMMAND=$(echo "$INPUT" | json_get "command")
 
 if ! echo "$COMMAND" | grep -qE '(^git commit|git-commit\.sh)'; then
   exit 0
+fi
+
+BIZ_OUT="$(python3 "${SCRIPT_DIR}/check-biz-guard.py" 2>&1)" || {
+  printf '%s\n' "$BIZ_OUT" >&2
+  json_deny "${BIZ_OUT:-提交前业务门禁未通过}"
+  exit 0
+}
+if [[ -n "$BIZ_OUT" ]]; then
+  printf '%s\n' "$BIZ_OUT" >&2
 fi
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"

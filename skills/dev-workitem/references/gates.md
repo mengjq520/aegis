@@ -42,6 +42,18 @@ G2 不设确认：按 `task-modes.md` §1 由任务类型直接判定模式 A（
 8. 任务名称禁止拼接 Version、项目名、需求编号；Version 只体现在 `version_no` 字段。命名格式见 `task-creation.md` §1.1。
 9. `create_task` 返回 200 + 任务号不等于建单成功；必须逐单 `update_task_info`/`get_task_info` 回查存在，回查失败按 §1.2 重试或停止，禁止把 200 当成功写进报告。
 
+
+## 分解建单矩阵
+
+「分解建单」输出的必须是矩阵，缺任一列不得 `create_task`：
+
+| 任务名 | 类型 | 版本 | 项目 | 范围（仓库/模块/脚本） | 前置任务 |
+| --- | --- | --- | --- | --- | --- |
+
+- 矩阵下方必须写明张数推导：`V 个版本 × (设计 1 + 开发交付单元 N) + ares 1`，并列出判定依据（仓库数、模块数、是否含 DDL、是否含调度）。
+- 矩阵与推导必须与 `task-creation.md` §2.1 决策表一致；不一致不得 `create_task`。
+- 矩阵与完整清单输出后直接批量 `create_task` 并逐单回查，不另设确认闸门。
+
 ## G0 模板
 
 状态行必须抄 `get_task_list` 的 `modifyStatusName` + `modifyStatus`。  

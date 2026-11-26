@@ -20,6 +20,8 @@ Skill 包**只含运行时**（`SKILL.md`、`references/`、`scripts/`、`templa
 | `grilling`            | optional  | 一个主题中开放决策的追问与闭合                |
 | `wiki-maintain`       | optional  | 把任务轨迹编译为持久经验 Wiki                 |
 | `dev-design`          | optional  | 设计类型已确定后编写并保存设计文档            |
+| `external-api-doc`    | optional  | 按公司模板把表结构、接口逻辑与出入参产出为对外接口文档 |
+| `sync-requirement-versions` | optional | 把一个需求在已提交版本上的任务、工时和代码同步到其余挂载版本 |
 | `security-review`     | extension | 代码差异的安全审查                            |
 | `graphify`            | extension | 单个项目/语料知识图谱的构建、维护、查询与导出 |
 | `graph-navigate`      | extension | 基于代码图谱的结构理解与变更影响分析          |
@@ -48,6 +50,8 @@ Skill 包**只含运行时**（`SKILL.md`、`references/`、`scripts/`、`templa
 | 设计任务完成并登记工时          | `task-completion`            | 用 `dev-workitem` 回填代替工时，或直调 `submit_task_workload` |
 | 写设计正文                      | `dev-design`                 | 只用任务编号触发 `dev-design`；编号先走 `dev-workitem` |
 | 多仓库切到同一版本              | `version-switch`             | 逐仓手写 `git checkout`                        |
+| 生成/输出对外接口文档           | `external-api-doc`           | 裸写 docx                                        |
+| 需求跨版本同步任务与代码        | `sync-requirement-versions`  | 在每个版本手工重做一遍                           |
 
 判断是否拆分 Skill 时，先问“它是否在解决另一类可独立复用的问题”，而不是“它是否有另一个
 步骤、命令或输出”。

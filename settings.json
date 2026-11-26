@@ -70,6 +70,6 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}\"; for s in \"$R/.claude/statusline\" \"$R/statusline\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
+    "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}\"; for s in \"$R/.claude/statusline\" \"$R/statusline\"; do [[ -f \"$s\" ]] && exec python3 \"$s\"; done; exit 0'"
   }
 }

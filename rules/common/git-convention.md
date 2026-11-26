@@ -2,7 +2,7 @@
 name: git-convention
 type: rule
 description: Git 提交、分支、commit message、禁止 git commit -m 裸提交
-version: 0.1.0
+version: 0.2.0
 alwaysApply: false
 ---
 
@@ -52,6 +52,14 @@ fix/<task-id>-<short-desc>      # Bug 修复
 hotfix/<task-id>-<short-desc>   # 生产紧急修复
 refactor/<scope>-<short-desc>   # 重构
 ```
+
+## 版本分支识别
+
+- 【强制】`develop` 是持续版本分支，其所属版本以根 `pom.xml` 的 `<version>` 去掉 `-SNAPSHOT` 为准（如 `202601.10.000-SNAPSHOT` 即 `ISMS6.5V202601.10.000`），禁止凭分支名或印象判断。
+- 【强制】其他版本以远程 `origin/<版本号>-develop` 分支为准；识别时用 `git show origin/<分支>:pom.xml` 核对 pom 版本，分支名与 pom 不一致时以 pom 为准。
+- 【强制】查不到对应 `-develop` 分支即视为该版本分支尚未拉出：停止并告知用户，禁止自行 `git branch` / `git worktree add` 创建版本分支，禁止猜测分支名重试。
+- 【强制】提交信息的「修改单编号」「任务编号」必须使用**当前分支版本**对应的任务单号；需求挂多个版本时，不得把其他版本的任务号写进本版本提交。
+- 【强制】同一需求的代码落到多个版本时，本版本提交只引用本版本任务号，其他版本在各自分支独立提交后再推送。
 
 ## 人工闸门
 
