@@ -1,9 +1,0 @@
-{
-  "target": "design-delivery",
-  "decision": "PendingEvaluation",
-  "change_class": "behavior",
-  "publication_authorized": false,
-  "business_benefit_claimed": false,
-  "baseline_sha256": "b6cc4682eadfe99f4fd34ed8e2e08ea96964fc569578571dd3f729b1604a898a",
-  "reason": "入口与方法已整理；尚无本轮真实任务配对评测。现有目录无 offline/runner.py、score.py、dataset.json。"
-}

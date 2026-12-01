@@ -1,7 +1,0 @@
-{
-  "status": "invalid_environment_interruption",
-  "reason": "Both Codex CLI runs terminated by account usage limit before turn completion; do not report 1/12 as skill performance. file_unchanged assertions also misgraded pre-existing untracked fixture files and were replaced by byte hash checks.",
-  "new_artifacts": "/tmp/aegis-two-skill-20261110-new-valid",
-  "old_artifacts": "/tmp/aegis-two-skill-20261110-old-valid",
-  "usage_telemetry": "incomplete; zero token fields are not real zero usage"
-}

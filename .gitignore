@@ -60,4 +60,9 @@ graphify/20*/
 .code-review-graph/
 .gstack/
 .aegis/runs/
+.aegis/.active-task
+.aegis/memory/
+.aegis/evals/
+.aegis/interventions/
+.aegis/capabilities/
 .dev-cli/

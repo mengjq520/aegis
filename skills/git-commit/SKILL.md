@@ -3,7 +3,7 @@ name: git-commit
 type: skill
 description: 按公司规范完成 Git 提交：编写提交信息、精确暂存、模板提交。触发：提交代码、git commit、编写提交信息、按规范提交、git-commit。
 disable-model-invocation: true
-version: 1.2.1
+version: 1.1.0
 status: stable
 responsibility: 完成一次符合公司规范的代码提交闭环
 targets: [claude]
@@ -30,19 +30,22 @@ inputs:
   - name: task_nums
     required: false
     description: 任务/修改单等编号；优先从 dev-hub 查询填充模板
+  - name: authorization_source
+    required: false
+    description: 明确授权本次提交的用户指令或用户已批准的上层工作流步骤
 outputs:
   - name: commit_result
     format: both
     description: 人类可读提交摘要；JSON 含 branch、commit、files、status
 boundaries:
-  - 仅在用户明确要求提交时执行
+  - 仅在用户明确要求提交，或上层工作流传入可追溯的用户提交授权时执行
   - 禁止 git commit -m 简单提交；必须使用公司模板
   - 禁止 --no-verify / --no-gpg-sign 等跳过 hook
   - 禁止 git add . 盲目暂存；须精确 add 并排除无关文件
   - 不自动 push；push/PR 仅在用户明确要求时执行
 failure_codes:
   - code: USER_GATE_REQUIRED
-    meaning: 用户未明确要求提交，拒绝执行
+    meaning: 用户指令或上层工作流未提供明确、可追溯的提交授权
   - code: MERGE_CONFLICT
     meaning: git pull 冲突，须用户手动解决后再继续
   - code: EMPTY_DIFF
@@ -52,7 +55,7 @@ failure_codes:
 gates:
   - commit-confirm
 tags: [git, workflow]
-updated: 2026-11-17
+updated: 2026-09-11
 ---
 
 # Git 提交工作流
@@ -77,11 +80,14 @@ updated: 2026-11-17
 
 ## 提交清单
 
-当执行 Git 提交时，按以下步骤进行：
+当执行 Git 提交时，先确认授权来源：用户在当前请求中直接要求提交，或 `authorization_source` 指向用户明确批准的上层工作流提交步骤，均满足 `commit-confirm`。仅凭开发任务已完成、工作流走到末尾或 Agent 自行判断，不构成提交授权；授权满足后无需再次询问是否提交。
+
+提交前检查当前分支、变更清单与项目版本规则。`deploy.xml` 或发布包版本尚未定稿，不单独构成源代码提交阻塞：若项目规范说明版本由当前 Git 分支或构建流程推导，核实当前分支与规则后继续提交，不等待人工填写派生值。只有本次待提交的受控源文件确实要求人工决定版本，且项目规范／当前分支无法提供权威值时，才因该文件阻塞提交，并明确具体文件及所缺决策。不得把构建输出中的 `deploy.xml` 版本当作提交前必须手工修改的源文件值。
+
+授权与版本检查通过后，按以下步骤进行：
 
 1. **更新代码**：调用 `sh script/git-update.sh` 将代码更新到最新版本（执行 `git pull`）
    - 若出现合并冲突，提示用户手动解决冲突后再继续后续步骤
-   - `git pull` 会带入他人新代码，可能使本地改动与依赖不匹配。本次提交涉及代码改动时，pull 后必须重新编译（如 `mvn -pl <module> -am compile -DskipTests`）确认通过，再进入暂存与提交；编译失败按普通构建错误处理，不得带病提交
 
 2. **查看更改状态**：调用 `sh script/git-status.sh` 查看当前更改状态，确保了解哪些文件被修改、添加或删除
 
@@ -97,7 +103,6 @@ updated: 2026-11-17
    - `[修改补充说明]`：根据代码更改内容生成其值，只填写到 `[修改补充说明]:` 后面
    - 严禁替换 `[修改单编号]`、`[缺陷编号]`、`[任务编号]`、`[需求编号]`、`[修改补充说明]` 这些标签名本身
    - 必须按完整字段行生成最终结果，例如 `[任务编号]:T202603204282-5`，不能生成 `T202603204282-5:` 这类标签名被覆盖的格式
-   - **需求挂多个版本时，`[修改单编号]`/`[任务编号]` 必须取当前分支版本对应的任务号**：先按 `rules/common/git-convention.md`「版本分支识别」确认当前分支所属版本（`develop` 看根 `pom.xml` 版本），只写该版本任务号，禁止把其他版本的任务号写进本版本提交
 
 6. **暂存更改**：使用 `git add <file>` 将更改添加到暂存区
    - 优先使用 `git add <file>` 精确添加，避免 `git add .` 误提交 .DS_Store、.idea/ 等文件

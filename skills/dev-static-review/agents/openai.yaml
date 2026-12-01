@@ -1,4 +1,0 @@
-interface:
-  display_name: "静态检查独立复核"
-  short_description: "独立核验静态扫描与依赖风险报告的真实性、范围有效性和未处置风险"
-  default_prompt: "使用 $dev-static-review 处理当前 DEV-05 节点。"

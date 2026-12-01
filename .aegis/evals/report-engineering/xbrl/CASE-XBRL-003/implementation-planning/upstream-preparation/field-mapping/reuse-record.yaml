@@ -1,9 +1,0 @@
-stage: U3
-action: REUSE
-decision: ACCEPTED
-run_id: MAP-U3-001
-reused_from: ../../upstream/field-mapping/runner/field-mapping.yaml
-canonical_artifact: ../../field-mapping.yaml
-artifact_hash: af941333180fc14b5df92798692e40926df929c97c1080a1e1dcae5c68c40206
-accepted_at: "2026-09-18T22:34:00+08:00"
-planning_answer_leakage: false

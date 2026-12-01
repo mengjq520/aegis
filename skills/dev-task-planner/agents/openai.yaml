@@ -1,4 +1,0 @@
-interface:
-  display_name: "开发任务拆解与编码计划"
-  short_description: "接收已审核设计，输出可追溯任务清单、编码计划和验收矩阵并等待确认"
-  default_prompt: "使用 $dev-task-planner 规划当前开发任务并列出任务清单。"

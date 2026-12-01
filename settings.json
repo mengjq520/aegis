@@ -3,37 +3,17 @@
   "permissions": {
     "defaultMode": "default",
     "allow": [
-      "Bash(git status)",
-      "Bash(git diff*)",
-      "Bash(git log*)",
-      "Bash(git branch*)",
-      "Bash(git stash*)",
-      "Bash(git fetch*)",
-      "Bash(git pull*)",
-      "Bash(mvn*)",
-      "Bash(gradle*)",
-      "Bash(npm*)",
-      "Bash(npx prettier*)",
-      "Bash(ls*)",
-      "Bash(cat*)",
-      "Bash(head*)",
-      "Bash(tail*)",
-      "Bash(find*)",
-      "Bash(grep*)",
-      "Bash(rg*)",
-      "Bash(echo*)",
-      "Bash(mkdir*)",
-      "Bash(cp*)",
-      "Bash(mv*)",
       "Bash(graphify*)",
       "Bash(python3 skills/scripts/*)",
       "Bash(python3 skills/*/scripts/*)",
       "Bash(python3 skills/*/script/*)",
       "Bash(python3 workflows/scripts/*)",
-      "Read",
-      "Write",
-      "Edit",
-      "MultiEdit"
+      "Bash(python3 .claude/skills/scripts/*)",
+      "Bash(python3 .claude/skills/*/scripts/*)",
+      "Bash(python3 .claude/skills/*/script/*)",
+      "Bash(python3 .claude/workflows/scripts/*)",
+      "Bash(bash .claude/workflows/scripts/*)",
+      "Bash(bash workflows/scripts/*)"
     ],
     "deny": [
       "Bash(git push*)",
@@ -42,7 +22,10 @@
       "Bash(git clean -fd*)",
       "Bash(curl * | bash)",
       "Bash(wget * | sh)",
-      "Bash(chmod -R 777*)"
+      "Bash(chmod -R 777*)",
+      "Bash(rm -r*)",
+      "Bash(rm -R*)",
+      "Bash(rm --recursive*)"
     ]
   },
   "hooks": {

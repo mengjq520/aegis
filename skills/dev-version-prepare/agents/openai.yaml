@@ -1,4 +1,0 @@
-interface:
-  display_name: "版本匹配与工作区准备"
-  short_description: "核对真实任务修改版本和多仓库分支映射，保护已有修改并输出版本准入证据"
-  default_prompt: "使用 $dev-version-prepare 处理当前DEV-00版本准入。"

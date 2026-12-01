@@ -1,9 +1,0 @@
-stage: U1
-action: REUSE
-decision: ACCEPTED
-run_id: REQ-U1-001
-reused_from: ../../upstream/requirement-understanding/runner/requirement-model.yaml
-canonical_artifact: ../../requirement-model.yaml
-artifact_hash: c9b8a9b0afca59a89f164cb242cea7efa5f27645c30f933febf41d2befeed240
-accepted_at: "2026-09-18T22:30:00+08:00"
-planning_answer_leakage: false
