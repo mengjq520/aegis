@@ -17,14 +17,16 @@ Dev Hub 正式设计任务进入方案设计时，按业务任务／需求关联
 
 方案完成并定稿后、离开方案设计阶段前，必须调用 `../../design-plan-writeback/SKILL.md`，传入当前 Dev Hub 任务编号及 `recovery_manifest`。若方案产物在前序运行已定稿，直接以清单指定文件的同一正文快照回填并上传，不要求重复设计；若本次运行完成了新设计，则先将其登记为清单中最新的定稿来源。该交接只允许用同一正文快照更新“设计方案”字段并作为附件上传。只有字段回读与附件回查都通过后，才可继续后续阶段；任一阻塞时暂停，并保留本地设计成果与任务证据。
 
+设计回填为 `READY` 后、离开本阶段前，按 [`../references/development-task-handoff.md`](../references/development-task-handoff.md) 为当前概要设计（102）、详细设计（103）或架构设计（106）任务建立或复用一笔关联开发任务并启动。任务启动状态回读确认后，才交给 REL-03 完成当前设计任务。此步骤只创建并启动后续工作项，不执行 AI 编码或代码测试；设计成果仍可进行需求符合性、方案一致性与文档完整性检查。
+
 Order of work:
 
 1. Print the anchor line. Apply **principle-scope-first** to every node. Design-only scope marks implementation, PR and babysit steps not applicable.
 2. Recover upstream artifacts per the rules above. Apply **principle-ground-before-act**, **principle-exclude-invalid** and **principle-one-source**. Produce one `recovery_manifest`.
 3. Trace the affected subsystem as in **Investigation**. Run `architect` when ownership, layering or a function boundary changes. Run **arena** when several shapes are valid, and **interrogate** when the design is contested. Drafts enter the manifest only once finalized.
-4. Subagents here are read-only. Only the lead calls `design-plan-writeback`.
+4. Subagents here are read-only. Only the lead calls `design-plan-writeback` and performs development-task handoff writes.
 5. Retries re-check before writing, per **principle-make-operations-idempotent**. The same body snapshot never uploads twice.
-6. Exit only when `design-plan-writeback` returned `READY` and both the field read-back and the attachment check passed. Any block pauses under **principle-block-only-when-blocked**, with local design work and task evidence kept.
+6. Exit only when `design-plan-writeback` returned `READY`, both the field read-back and attachment check passed, and the linked development task is confirmed active. Any block pauses under **principle-block-only-when-blocked**, with local design work and task evidence kept.
 
-**Reply:** the manifest (excluded artifacts, adopted source, SHA-256), the design, the write-back evidence, labeled `[已核实]`, `[推断]` or `[未知]`.
+**Reply:** the manifest (excluded artifacts, adopted source, SHA-256), the design, the write-back evidence, the linked development task and active-state read-back, labeled `[已核实]`, `[推断]` or `[未知]`.
 ---
