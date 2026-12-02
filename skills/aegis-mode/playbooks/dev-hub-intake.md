@@ -1,22 +1,38 @@
 ---
 ### Dev Hub intake
 
-**You own the gate. Read-only understanding, then start the task.**
+**You own the gate. Understand the requirement, then choose and start its design task.**
 
-先选定任务型 Playbook，再判断工作是否属于 Dev Hub 正式交付。调查、咨询、原型及其他没有 Dev Hub 工作项的Playbook 不触发此路由。正式交付流程（包括流程节点明确要求需求理解、需求编号或关联任务的情形）必须在离开需求理解阶段前调用 `../../requirement-intake/SKILL.md`，传入需求资料、执行意图，以及流程提供的当前任务编号（如有）。
+本阶段按顺序执行：启动需求分析任务（104）→ 定稿 `requirements.md` → 关闭 104 并核验自行核算的工时 → 调用 MCP `create_task` 创建设计任务（102/103/106）→ 启动并回读 → 将新设计任务编号交给方案设计阶段。
 
-`requirement-intake` 优先核验并启动流程当前任务；没有当前任务时才按契约查找或建立需求分析任务。只有收到 `STARTED`并取得任务详情回读，才能继续正式交付的下一个阶段。`BLOCKED` 时保留任务编号与证据并暂停；不得以`requirements.md` 已产出代替任务启动。`UNDERSTOOD` 仅适用于非 Dev Hub 咨询路径。目标版本与仓库基线仍由`version-baseline` 单独处理。
+## 设计任务类型选择
 
-仅当当前正式交付任务类型为需求分析（104）时，在需求分析成果定稿并通过需求范围、验收条件及文档完整性检查后，才于离开需求理解阶段前按 [`../references/development-task-handoff.md`](../references/development-task-handoff.md) 建立或复用一笔以前置任务关联当前需求分析任务的开发任务并启动。需要目标版本时，先完成 `version-baseline`。状态回读确认后才继续后续设计流程。此交接不执行 AI 编码或代码测试；只验证需求分析成果本身。其他当前流程任务仍按其实际类型路由，不在此处额外建单。
+- **架构设计（106）**：需求需要决定跨系统／跨模块边界、关键技术路线、部署拓扑、数据所有权、可用性／安全边界或其他会约束多个模块的架构决策。
+- **详细设计（103）**：整体架构与模块边界已有依据，但本需求仍需明确接口契约、数据结构、算法／处理步骤、状态转换或模块内实现规则，才能安全编码。
+- **概要设计（102）**：需求范围明确，主要需要定义方案组成、模块职责、主流程及模块间关系；无需新架构决策，也无需展开到接口或数据结构级别。
 
-完成正式 Dev Hub 需求理解并确认后续需基于目标版本仓库开展设计／开发时，立即调用`../../version-baseline/SKILL.md` 准备基线，并按其结果继续或处理阻塞。
+选择当前需求尚未解决的最高层设计问题所对应的一种类型。若架构决策是关键未知，选 106；若架构稳定但模块实现契约未明，选 103；其余选 102。将选择理由、目标、范围和验收边界写入设计任务描述，不为同一需求并行创建多种设计类型。
 
-Order of work:
+## 执行
 
-1. Print the anchor line. Fetch missing fields per **principle-authority-order**.
-2. Work as in **Investigation**: read only what this step needs.
-3. Run `requirement-intake` and `version-baseline` in the lead, never in a subagent.
-4. Exit only when `requirement-intake` returned `STARTED` and the task detail was read back, and any required `version-baseline` is handled. If the current task is type 104, also require finalized requirement analysis and `development-task-handoff` `READY` with the linked development task active. Label each with `[已核实]` and its read-back.
+1. 调用 `../../requirement-intake/SKILL.md` 核验并启动当前 104。恢复已完成任务时直接核验身份与定稿成果，继续收尾回查。
+2. 定稿 `requirements.md`，核验需求编号、范围与验收条件，记录绝对路径和 SHA-256；依据上表选择一种设计类型，整理选择理由、任务名称、目标、范围与验收明细。
+3. 调用 `../../document-delivery/SKILL.md` 的 104 分支，传入需求文档路径、摘要和完成活动证据。自行核算工时，关闭 104，回读任务状态与工时；已登记工时只核验或补差，不询问用户。收尾 `READY` 或严格匹配拒绝分支的 `CONTINUE_WITH_WARNINGS` 后进入下一步；严格匹配拒绝时记录关闭未成功，继续核验／补报工时与下游建单。
+4. 调用 `../../dev-hub-task-handoff/SKILL.md`，传入来源 104、关闭与工时回执、需求文件路径／摘要、目标设计类型及任务草稿。通过 MCP `create_task` 创建设计任务，再调用 `start_task` 并回读。恢复时核对既有任务，已作废任务由该 Skill 按替代建单规则处理。
+5. 向后续阶段传递新设计任务编号、类型、来源 104 编号、需求文件路径与摘要。方案设计、写回及附件使用新设计任务编号。流程运行编号仅用于归档，不作为业务任务编号。
+6. 后续设计需要目标版本时调用 `../../version-baseline/SKILL.md`。基线阻塞只阻止依赖该基线的设计执行；保留已确认的关闭、工时和建单结果，报告下一阶段阻塞。
 
-**Reply:** the anchor line, intake and version-baseline results, the development-task handoff result, each with `[已核实]` evidence, and any `[推断]` or `[未知]` that remains with its effect.
+本阶段授权包含关闭 104、登记工时、MCP 建单和启动。业务代码调查采用只读方式。节点输出 `requirements.md` 是成果文件，阶段交接完成还要求上述平台回执；后续 DES-01 节点负责执行设计工作。
+
+## 完成条件
+
+正式任务的“需求理解／需求澄清／需求分析”以及 REQ-01、REQ-03 均执行本完整流程。待确认清单只包含真实业务或资料缺口；设计类型、是否完成 104、是否建后继设计任务及设计后的开发建单，按现行流程自行执行，不列为用户待决定事项。
+
+以 dev-hub-task-handoff 的 `task-handoff.json` 交接业务编号，按其回执契约执行建单前和放行前校验。退出码非零时节点报告 BLOCKED，即使 requirements.md 已归档。
+
+仅在 104 已关闭、工时已核验、设计任务已创建并启动且编号交接已确认时报告需求交接 `READY`。缺少任一回执则报告已完成部分与具体阻塞，不能将文档归档等同于交接完成。方案设计所需基线结果单独报告。
+
+回报需求文档路径／摘要、104 关闭及工时证据、设计类型与选择理由、MCP 创建结果、设计任务编号及状态、编号交接与基线结果。
 ---
+
+严格匹配拒绝按 dev-hub-task-handoff 的继续分支处理：关闭未成功单独记录，继续工时、建单、尝试启动和编号交接；阶段报告 CONTINUE_WITH_WARNINGS，不报告全部平台状态已完成。

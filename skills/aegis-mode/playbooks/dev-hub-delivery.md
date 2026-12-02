@@ -3,13 +3,13 @@
 
 **You own the hand-off. Deliver, read back, commit.**
 
-Dev Hub 正式流程进入 REL-03「文档与交付」节点时，调用 `../../document-delivery/SKILL.md` 完成本阶段收尾。它按当前 Dev Hub 任务类型选择开发交付或设计交付：开发任务填写并回读交付字段、完成开发任务后调用 `../../git-commit/SKILL.md`；设计任务只有在前序 `design-plan-writeback` 已返回 `READY` 时，才按 Skill 的工时来源规则自动完成当前设计任务，不再询问是否继续。该路由只负责 REL-03，不改其他阶段、`flow-command` 或既有设计回填行为。
+开发任务在 REL-03 调用 `../../document-delivery/SKILL.md` 回填交付字段、完成任务并调用 `../../git-commit/SKILL.md`。设计任务在方案设计阶段已按 **Dev Hub design** 完成方案回填、关闭、工时登记核验与 MCP 开发建单；REL-03 核对这些回执，缺失时返回设计流程恢复，不能重复关闭或记账。
 
 Order of work:
 
 1. Print the anchor line. Apply **principle-scope-first**. A design task has no coding or PR step.
 2. Development tasks: before `document-delivery`, run `/deslop` from `cursor-team-kit`, or without it reread the diff and cut slop. Then `git-commit` runs through `document-delivery`.
-3. Design tasks: complete only if the earlier `design-plan-writeback` returned `READY`.
+3. Design tasks: reconcile the design-stage completion, workload and development-task creation receipts. If already completed, do not repeat completion or workload registration. Recover missing steps through Dev Hub design in the order write-back → close → verify/register workload → MCP create_task.
 4. Opening a PR and Babysit run only when project conventions ask for them.
 5. Exit with the delivery fields read back, labeled `[已核实]`.
 

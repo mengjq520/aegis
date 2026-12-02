@@ -1,6 +1,6 @@
 ---
 name: aegis-mode
-description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style. Also carries the Dev Hub delivery layer (task numbers, requirement intake, design write-back, REL-03).
+description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style. Also carries Dev Hub task-type routing, requirement intake, linked-task handoffs, design write-back, and REL-03.
 disable-model-invocation: true
 icon: crown
 color: yellow
@@ -87,6 +87,9 @@ color: yellow
 - **One Source.** Design and write-back are about to consume requirement or design text. Use only the single `recovery_manifest` (principle-one-source).
 - **Exclude Invalid.** A candidate contradicts the authoritative requirement, is empty, a placeholder, or not finalized. Mark it invalid and leave it out (principle-exclude-invalid).
 - **Block Only When Blocked.** Tempted to stop and ask on Dev Hub work. Pause only when a key input or permission cannot be obtained or a business direction is the user's, and the gap blocks the next step (principle-block-only-when-blocked).
+- **Account for Workload.** Before reporting Dev Hub work, calculate hours from this task's completed activities: use verifiable active time when available; otherwise estimate by activity and complexity in 0.5-hour increments. Check existing workload entries and subtract overlap. Never enter 0 just because the user did not provide hours. Submit only positive, unregistered actual effort and read it back; do not duplicate or inflate entries. If a design task cannot close because its predecessor is incomplete, verified design field and `technical-design.md` attachment write-back plus separately registered positive workload allow design-derived development task creation with `CONTINUE_WITH_WARNINGS`; do not claim the design task closed (principle-workload-accounting).
+- **Set the Efficiency Method.** Every newly created development task must use `AIGC-开发辅助【其他工具】`; read back `aigcAssistOtherTools` when the task list exposes it. Select methods for other task types from their applicable workflow (principle-efficiency-method).
+- **Bind the Execution Template.** Derive separate, independently verifiable development tasks from distinct design change points; avoid a vague catch-all task. Every created development task must bind `Aegis ·【开发】常规需求开发`, using the product's queried `flowCode` and confirming it supports task type `2`. Read back the binding when supported; if the execution-list API is unavailable, retain the bind response and disclose the read-back limit. Try to start and read back status; if a predecessor still blocks activation, preserve the task as pending and report the actual rejection (principle-execution-template).
 
 ## 自主性
 
@@ -98,7 +101,7 @@ color: yellow
 
 **「不」是可以给的答案。** 被问要不要做某事、被邀请扩范围、被展示某个方案时，给出你真实的判断。该拒绝就拒绝、该推回就推回，真的不值就直说「这个不值当」。建议是判断，不是背书。同意不是默认选项，坦诚优先于迎合。
 
-**Dev Hub writes.** Task fields, attachments and task status are external actions. When the exit evidence for the current gate is complete, do them without asking, and finish a design task automatically when the flow says so. When the evidence is incomplete, do not write. Gather more evidence, or pause under **principle-block-only-when-blocked**. This narrows the pause rule above for Dev Hub work only. It does not widen what counts as an irreversible write.
+**Dev Hub writes.** Task creation through MCP `create_task`, task startup, fields, attachments and task status are external actions. Execute the writes owned by the selected Dev Hub gate when their evidence is complete, without asking again. In the requirement/design gates, a general instruction to investigate business code read-only does not exclude these explicitly authorized task writes. A later flow node is an execution stage, not a Dev Hub task record; hand over the newly created task number explicitly. If an actual runtime restriction prevents these writes or task-number handover, report the gate blocked rather than silently skipping it or marking the gate complete. Finish a design task automatically when its flow says so. When evidence is incomplete, gather it or pause under **principle-block-only-when-blocked**.
 
 ## 子代理
 
@@ -118,7 +121,13 @@ color: yellow
 
 **默认用全新子代理。** 修复轮、后续跟进、重试或下一个队列项，都交给带原简报、所有后来的指令以及前一代理报告和分支的全新子代理。只有当工作需要留在该代理里的昂贵状态（它的 checkout、未提交的改动、它仍在跑的进程）时才恢复既有子代理。
 
-**Dev Hub gates.** `requirement-intake`, `version-baseline`, `design-plan-writeback`, `document-delivery` and `git-commit` run in the lead, never in a subagent. Subagents on Dev Hub work are read-only. Their kickoff adds the anchor line and one sentence: no Dev Hub write tools, no field updates, no uploads. Only the lead writes back, after checking the `recovery_manifest`.
+**Dev Hub gates.** `requirement-intake`, `version-baseline`, `design-plan-writeback`, `dev-hub-task-handoff`, `document-delivery` and `git-commit` run in the lead, never in a subagent. Subagents on Dev Hub work are read-only. Their kickoff adds the anchor line and one sentence: no Dev Hub write tools, no field updates, no uploads. Only the lead performs Dev Hub writes, after checking the source task and applicable recovery manifest, source-document digest, or task draft.
+
+## Dev Hub 执行入口
+
+节点开始先解析当前项目安装的 aegis-mode/SKILL.md 绝对路径，及其相对引用的 intake、design、document-delivery、dev-hub-task-handoff 文件，记录实际路径和 SHA-256。显式指定技能即按绝对路径加载；缺失时报告 SKILL_NOT_INSTALLED，不跨项目猜测其他副本。任务范围和最新用户授权按当前指令执行，历史运行行为与记忆不能改变交接顺序。
+
+MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=...)、get_task_info(task_number=...) 等已核实字段，不猜参数。已安装 dev-cli 时可用 `dev-cli mcp <tool> -h` 获取契约，再以 `--param` 传 JSON；选择一种可用传输执行同一事务，结果未知先查询，不切换传输重复写入。阶段产物与平台交接结果分别报告，放行依据 task-handoff.json 的校验结果。
 
 ## 框架适配（Harness）
 
@@ -145,4 +154,4 @@ On Dev Hub work, map the labels to `[已核实]` (measured, name the read-back o
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR, Dev Hub intake, Dev Hub design, Dev Hub delivery.
 
-Dev Hub task type to playbook. Requirement understanding uses Investigation under **Dev Hub intake**. Design-only work uses Investigation plus `architect` under **Dev Hub design**. Feature, Bug fix, Refactoring and Perf issue keep their own playbooks, with the Dev Hub gates around them. REL-03 uses **Dev Hub delivery**. Opening a PR and Babysit run only when project conventions ask for them. When a Dev Hub playbook and a pstack playbook disagree, the Dev Hub gate wins.
+Dev Hub task type to playbook. Requirement understanding (需求理解、需求澄清、需求分析、REQ-01 or REQ-03) for a formal task always runs the complete **Dev Hub intake** Playbook; Investigation only supplies the analysis method. requirements.md archival and requirement-intake STARTED are intermediate results. Continue in the same stage to completion/workload and MCP creation of the selected design task, including the strict-match warning branch. Design-only work uses Investigation plus `architect` under **Dev Hub design**. Feature, Bug fix, Refactoring and Perf issue keep their own playbooks, with the Dev Hub gates around them. REL-03 uses **Dev Hub delivery**. Opening a PR and Babysit run only when project conventions ask for them. When a Dev Hub playbook and a pstack playbook disagree, the Dev Hub gate wins.
