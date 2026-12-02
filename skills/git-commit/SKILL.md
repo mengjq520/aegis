@@ -3,7 +3,7 @@ name: git-commit
 type: skill
 description: 按公司规范完成 Git 提交：编写提交信息、精确暂存、模板提交。触发：提交代码、git commit、编写提交信息、按规范提交、git-commit。
 disable-model-invocation: true
-version: 1.1.0
+version: 1.2.0
 status: stable
 responsibility: 完成一次符合公司规范的代码提交闭环
 targets: [claude]
@@ -40,6 +40,7 @@ outputs:
 boundaries:
   - 仅在用户明确要求提交，或上层工作流传入可追溯的用户提交授权时执行
   - 禁止 git commit -m 简单提交；必须使用公司模板
+  - 所有公司 GitLab 提交须通过系统 `prepare-commit-msg` 模板校验；Claude Code 中直接运行 `git commit` 会被 PreToolUse Hook 拦截，必须走本 Skill 的模板脚本
   - 禁止 --no-verify / --no-gpg-sign 等跳过 hook
   - 禁止 git add . 盲目暂存；须精确 add 并排除无关文件
   - 不自动 push；push/PR 仅在用户明确要求时执行
@@ -52,10 +53,13 @@ failure_codes:
     meaning: 无可提交变更
   - code: TEMPLATE_MISSING
     meaning: commit 模板或提交脚本缺失
+  - code: COMMIT_TEMPLATE_REJECTED
+    meaning: 系统 Git Hook 拒绝提交信息；按模板补齐字段后重新经本 Skill 提交，不得绕过 Hook
 gates:
   - commit-confirm
+  - company-template-valid
 tags: [git, workflow]
-updated: 2026-09-11
+updated: 2026-12-02
 ---
 
 # Git 提交工作流
@@ -101,6 +105,7 @@ updated: 2026-09-11
    - `[任务编号]`：从 MCP 返回结果中获取其值（如有），只填写到 `[任务编号]:` 后面
    - `[需求编号]`：从 MCP 返回结果中获取其值（如有），只填写到 `[需求编号]:` 后面
    - `[修改补充说明]`：根据代码更改内容生成其值，只填写到 `[修改补充说明]:` 后面
+   - 若 Dev Hub 任务详情或本次用户输入中出现缺陷编号，必须填写到 `[缺陷编号]:` 字段；不可只在补充说明里提及。补充说明包含 GVE／CVE 编号时，系统 Hook 会要求该编号同时出现在缺陷编号字段
    - 严禁替换 `[修改单编号]`、`[缺陷编号]`、`[任务编号]`、`[需求编号]`、`[修改补充说明]` 这些标签名本身
    - 必须按完整字段行生成最终结果，例如 `[任务编号]:T202603204282-5`，不能生成 `T202603204282-5:` 这类标签名被覆盖的格式
 
@@ -112,7 +117,7 @@ updated: 2026-09-11
    1. 先定位当前 skill 的 base directory，记为 `SKILL_DIR`；不要假设当前工作目录下存在 `script/` 或 `template/`
    2. 在系统临时目录复制模板，不要在仓库里建 `.aegis/tmp`：`COMMIT_MSG="$(mktemp "${TMPDIR:-/tmp}/aegis-commit-XXXXXX")" && cp "$SKILL_DIR/template/commit-template.txt" "$COMMIT_MSG"`
    3. 将步骤 5 中准备好的字段值写入 `$COMMIT_MSG` 对应字段行的冒号后面；只能重建完整字段行，或仅替换冒号后的值，不能替换标签名本身
-   4. 提交前先自检 `$COMMIT_MSG` 是否仍包含以下前缀：`[修改单编号]:`、`[缺陷编号]:`、`[任务编号]:`、`[需求编号]:`、`[修改补充说明]:`
+   4. 提交前先自检五个字段各出现一次且顺序正确；`[修改单编号]`、`[任务编号]` 和 `[修改补充说明]` 必须有值。若提交信息没有完整匹配模板，系统 Git Hook 会拒绝提交；修正后仍须经本 Skill 脚本提交，禁止绕过 Hook
    5. 使用绝对路径执行提交脚本：`sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"`
 
 8. **推送更改**（可选）：如果需要，将提交推送到远程仓库：`git push origin <branch>`
