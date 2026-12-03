@@ -1,4 +1,3 @@
----
 ### Dev Hub design
 
 **You own the design and the gate. Recover, design, write back.**

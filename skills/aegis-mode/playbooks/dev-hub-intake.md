@@ -1,4 +1,3 @@
----
 ### Dev Hub intake
 
 **You own the gate. Understand the requirement, then choose and start its design task.**

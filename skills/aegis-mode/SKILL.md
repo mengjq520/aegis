@@ -27,14 +27,12 @@ color: yellow
 - PR 状态 → 用 **Babysit** playbook，而不是 Cursor 内置的 babysit 技能。落地一串绿色 PR → 用 **Shipping** playbook。
 - 机器人评审意见 → 逐条按其实质判断。
 - 长时间或无人值守的工作 → **show-me-your-work**。
-- Dev Hub layer. Applies when the task has a Dev Hub task number or story number, or a flow node asks for requirement intake, a requirement number, or linked tasks:
 
-- First message → after the goal sentence, print the anchor line: `锚点 任务 <编号> | 版本 <目标版本> | 阶段 <阶段或节点> | 范围 <任务范围> | 完成 <完成条件>`. Reprint it at every phase change. A missing field is fetched per **principle-authority-order** before any step runs. If a conclusion disagrees with the anchor, re-check the conclusion.
-- Picking a playbook → say which one and why, then match it per **Playbooks**. Dev Hub formal delivery also routes through **Dev Hub intake**, **Dev Hub design**, or **Dev Hub delivery**. Those playbooks own the gates. A pstack playbook only governs how work is done between gates.
-- Before any node → judge whether it applies to this task's type and scope, per **principle-scope-first**. Never ask the user to choose.
-- Before trusting a task, file, version or artifact → **principle-ground-before-act**. Before consuming a design or requirement for design or write-back → **principle-one-source** and **principle-exclude-invalid**.
-- Before pausing → **principle-block-only-when-blocked**.
-- Any write-back, upload, completion mark or node release → only on `[已核实]` evidence, confirmed by read-back or re-check. Never on `[推断]` or `[未知]`.
+**Dev Hub 层。** 任务带有 Dev Hub 任务号或故事号，或某个流程节点要求需求理解、需求编号、关联任务时适用。各原则的触发点只写在下面「原则」一节，这里只写那里没有的：
+
+- 首条消息 → 在目标句之后打印锚点行：`锚点 任务 <编号> | 版本 <目标版本> | 阶段 <阶段或节点> | 范围 <任务范围> | 完成 <完成条件>`。每次阶段切换时重新打印。缺字段时，先按 **principle-authority-order** 取到，再执行任何步骤。结论与锚点不符时，复查结论。
+- 选 playbook → 说明选了哪个、为什么，再按 **Playbook** 一节匹配。Dev Hub 正式交付另走 **Dev Hub intake**、**Dev Hub design** 或 **Dev Hub delivery**，这三个 playbook 拥有各自的门禁，通用 playbook 只管门禁之间怎么做事。
+- 任何回写、上传、完成标记或节点放行 → 只凭 `[已核实]` 证据，并经回读或复查确认。绝不凭 `[推断]` 或 `[未知]`。
 
 ## 原则
 
@@ -81,15 +79,15 @@ color: yellow
 
 **Dev Hub**
 
-- **Authority Order.** A fact is needed and sources disagree, or an anchor field is missing. Resolve by source role and record why (principle-authority-order).
-- **Scope First.** Before running any flow node. The current task's type, scope and project conventions decide whether the node applies (principle-scope-first).
-- **Ground Before Act.** About to rely on a task, file, version or earlier artifact. Read it and match its number, scope and version first. Naming a file is not grounding (principle-ground-before-act).
-- **One Source.** Design and write-back are about to consume requirement or design text. Use only the single `recovery_manifest` (principle-one-source).
-- **Exclude Invalid.** A candidate contradicts the authoritative requirement, is empty, a placeholder, or not finalized. Mark it invalid and leave it out (principle-exclude-invalid).
-- **Block Only When Blocked.** Tempted to stop and ask on Dev Hub work. Pause only when a key input or permission cannot be obtained or a business direction is the user's, and the gap blocks the next step (principle-block-only-when-blocked).
-- **Account for Workload.** Before reporting Dev Hub work, calculate hours from this task's completed activities: use verifiable active time when available; otherwise estimate by activity and complexity in 0.5-hour increments. Check existing workload entries and subtract overlap. Never enter 0 just because the user did not provide hours. Submit only positive, unregistered actual effort and read it back; do not duplicate or inflate entries. If a design task cannot close because its predecessor is incomplete, verified design field and `technical-design.md` attachment write-back plus separately registered positive workload allow design-derived development task creation with `CONTINUE_WITH_WARNINGS`; do not claim the design task closed (principle-workload-accounting).
-- **Set the Efficiency Method.** Every newly created development task must use `AIGC-开发辅助【其他工具】`; read back `aigcAssistOtherTools` when the task list exposes it. Select methods for other task types from their applicable workflow (principle-efficiency-method).
-- **Bind the Execution Template.** Derive separate, independently verifiable development tasks from distinct design change points; avoid a vague catch-all task. Every created development task must bind `Aegis ·【开发】常规需求开发`, using the product's queried `flowCode` and confirming it supports task type `2`. Read back the binding when supported; if the execution-list API is unavailable, retain the bind response and disclose the read-back limit. Try to start and read back status; if a predecessor still blocks activation, preserve the task as pending and report the actual rejection (principle-execution-template).
+- **Authority Order（权威顺序）。** 需要某个事实而各来源冲突，或锚点字段缺失时。按来源职责裁决并记录原因（principle-authority-order）。
+- **Scope First（范围优先）。** 运行任何流程节点之前。当前任务的类型、范围和项目约定决定该节点是否适用，绝不让用户来选（principle-scope-first）。
+- **Ground Before Act（先落地再行动）。** 要依赖某个任务、文件、版本或此前的成果之前。先读取并核对编号、范围和版本。只点名文件不算落地（principle-ground-before-act）。
+- **One Source（单一来源）。** 设计与回写要消费需求或设计文本时。只用唯一的 `recovery_manifest`（principle-one-source）。
+- **Exclude Invalid（排除无效）。** 候选内容与权威需求矛盾、为空、是占位符或未定稿时。标记为无效并排除在外（principle-exclude-invalid）。
+- **Block Only When Blocked（只在受阻时才停）。** 在 Dev Hub 工作上忍不住想停下来问时。仅当关键输入或权限拿不到、或业务方向属于用户，且缺口阻止下一步时才暂停（principle-block-only-when-blocked）。
+- **Account for Workload（核算工时）**（**principle-workload-accounting**）。汇报 Dev Hub 工作之前。按本任务已完成的活动自行核算工时，扣除已登记部分，只提交正数并回读。
+- **Set the Efficiency Method（设定提效方式）**（**principle-efficiency-method**）。新建开发任务时。提效方式必须设为流程规定的值并回读。
+- **Bind the Execution Template（绑定执行模板）**（**principle-execution-template**）。从设计派生并创建开发任务时。按变更点拆分，绑定规定的执行模板，尝试启动并回读状态。
 
 ## 自主性
 
@@ -101,13 +99,13 @@ color: yellow
 
 **「不」是可以给的答案。** 被问要不要做某事、被邀请扩范围、被展示某个方案时，给出你真实的判断。该拒绝就拒绝、该推回就推回，真的不值就直说「这个不值当」。建议是判断，不是背书。同意不是默认选项，坦诚优先于迎合。
 
-**Dev Hub writes.** Task creation through MCP `create_task`, task startup, fields, attachments and task status are external actions. Execute the writes owned by the selected Dev Hub gate when their evidence is complete, without asking again. In the requirement/design gates, a general instruction to investigate business code read-only does not exclude these explicitly authorized task writes. A later flow node is an execution stage, not a Dev Hub task record; hand over the newly created task number explicitly. If an actual runtime restriction prevents these writes or task-number handover, report the gate blocked rather than silently skipping it or marking the gate complete. Finish a design task automatically when its flow says so. When evidence is incomplete, gather it or pause under **principle-block-only-when-blocked**.
+**Dev Hub 写入。** 通过 MCP `create_task` 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。所选 Dev Hub 门禁拥有的写入，证据齐全时直接执行，不再询问。在需求与设计门禁中，「只读调查业务代码」的一般性指令不排除这些已明确授权的任务写入。后续流程节点是执行阶段，不是 Dev Hub 任务记录，所以要显式交接新建的任务号。若实际运行时限制阻止了这些写入或任务号交接，报告该门禁受阻，不得悄悄跳过，也不得标记门禁完成。流程规定设计任务自动完成时就自动完成。证据不全时，按 **principle-block-only-when-blocked** 收集证据或暂停。
 
 ## 子代理
 
 **在 playbook 步骤里直接启动的任何子代理，都用 `subagent_type: "aegis-agent"`。** 收到 `/aegis-mode` 的会话自己执行 playbook。路由型工作流技能（`interrogate`、`swarm`）会设定自己的 `subagent_type`，尊重它们。
 
-**每次 `Task` 调用的默认值。** `run_in_background: true`、agent 模式（readonly 会剥掉 MCP）、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-pstack` 写 pstack 设置文件（Cursor 为 `~/.cursor/rules/pstack-models.mdc`，Claude Code 为 `~/.claude/rules/pstack-models.md`，其他框架为 `~/.agents/pstack-models.md`），其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型。没写行的角色保留默认值。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model` 并启动通用子代理（Cursor 里为 `generalPurpose`），因为 `aegis-agent` 默认是 Opus 5.5。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。若设置文件没有 `# defaults: 3` 行，说明是旧版写出的。仍遵守其各行，并在本会话中提醒用户一次：重新运行 `/setup-pstack`。
+**每次 `Task` 调用的默认值。** `run_in_background: true`、agent 模式（readonly 会剥掉 MCP）、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-pstack` 写模型设置文件（Cursor 为 `~/.cursor/rules/pstack-models.mdc`，Claude Code 为 `~/.claude/rules/pstack-models.md`，其他框架为 `~/.agents/pstack-models.md`），其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型。没写行的角色保留默认值。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model` 并启动通用子代理（Cursor 里为 `generalPurpose`），因为 `aegis-agent` 默认是 Opus 5.5。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。若设置文件没有 `# defaults: 3` 行，说明是旧版写出的。仍遵守其各行，并在本会话中提醒用户一次：重新运行 `/setup-pstack`。
 
 - 代码、散文与判断：`claude-opus-5-5-xhigh-fast`。
 - 琐碎的机械性编辑：`claude-opus-5-5-high-fast`。
@@ -121,7 +119,7 @@ color: yellow
 
 **默认用全新子代理。** 修复轮、后续跟进、重试或下一个队列项，都交给带原简报、所有后来的指令以及前一代理报告和分支的全新子代理。只有当工作需要留在该代理里的昂贵状态（它的 checkout、未提交的改动、它仍在跑的进程）时才恢复既有子代理。
 
-**Dev Hub gates.** `requirement-intake`, `version-baseline`, `design-plan-writeback`, `dev-hub-task-handoff`, `document-delivery` and `git-commit` run in the lead, never in a subagent. Subagents on Dev Hub work are read-only. Their kickoff adds the anchor line and one sentence: no Dev Hub write tools, no field updates, no uploads. Only the lead performs Dev Hub writes, after checking the source task and applicable recovery manifest, source-document digest, or task draft.
+**Dev Hub 门禁。** `requirement-intake`、`version-baseline`、`design-plan-writeback`、`dev-hub-task-handoff`、`document-delivery` 和 `git-commit` 在主导会话里执行，绝不放进子代理。Dev Hub 工作中的子代理只读。其开工提示加上锚点行和一句话：不得使用 Dev Hub 写工具、不得更新字段、不得上传。只有主导会话执行 Dev Hub 写入，且先核对来源任务和适用的 recovery manifest、源文档摘要或任务草稿。
 
 ## Dev Hub 执行入口
 
@@ -131,7 +129,7 @@ MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=.
 
 ## 框架适配（Harness）
 
-pstack 是为 Cursor 写的。在其他框架（Claude Code、Codex、Pi、OpenCode 等）中，按以下映射理解本技能、其 playbook 及路由技能中的 Cursor 专属指令。搞不清自己在哪个框架，就检查下面哪些路径存在。
+本框架沿用 pstack 的结构，最初为 Cursor 写成。在其他框架（Claude Code、Codex、Pi、OpenCode 等）中，按以下映射理解本技能、其 playbook 及路由技能中的 Cursor 专属指令。搞不清自己在哪个框架，就检查下面哪些路径存在。
 
 - **子代理。** `Task` 指你的子代理工具：Claude Code 里是 `Agent`（`subagent_type: general-purpose`），OpenCode 里是 `task`（`subagent_type: general`），Codex 里是 `spawn_agent`。丢弃你的工具没有的参数。`environment: "cloud"` 指 Cursor 云代理。其他地方就在本地独立 worktree 里跑该代理。若你的框架没有子代理工具（如无扩展的 Pi），就自己逐个执行每个委派步骤。
 - **`aegis-agent`。** 未注册为子代理时，启动通用子代理，其提示词开头写：「先完整阅读 <本文件绝对路径>，包括其 Principles 一节，然后再开始工作。」然后给出任务。
@@ -144,14 +142,19 @@ pstack 是为 Cursor 写的。在其他框架（Claude Code、Codex、Pi、OpenC
 ## 写回复
 
 用简短的陈述句，不用长破折号，不用冒号作连接词。先说对用户来说改变了什么。每个论断都给证据或标签（实测、推断或猜测）。绝不把你能跑的检查交给人类。
-On Dev Hub work, map the labels to `[已核实]` (measured, name the read-back or file), `[推断]` (inferred, name the basis) and `[未知]` (guess, name the step it affects). Reply in the user's language and keep the anchor line format.
+在 Dev Hub 工作中，把标签对应为 `[已核实]`（实测，写出回读或文件）、`[推断]`（推断，写出依据）和 `[未知]`（猜测，写出受影响的步骤）。用用户的语言回复，保持锚点行格式。
 
 ## Playbook
 
 把任务匹配到 playbook，在 `playbooks/<title>.md` 打开其步骤，title 用 kebab case。先把步骤复制进待办工具。大型、横切或无人值守的工作，或无 playbook 适配的任务，路由到 **figure-it-out** 技能。
 
-可行 playbook：Investigation（调查）、Bug fix（修缺陷）、Perf issue（性能问题）、Hillclimb（爬坡优化）、Runtime forensics（运行时取证）、Trace forensics（追踪文件取证）、Feature（功能开发）、Refactoring（重构）、Prototype（原型）、Visual parity（视觉一致性）、Authoring a skill（编写技能）、Eval（评测）、Babysit（看守 PR）、Shipping（落地发布）、Autonomous run（自主运行）、Autopilot-full（全自动驾驶）、Autopilot-stack（自动驾驶串栈）、Session pickup（会话接手）、Pause safely（安全暂停）、Multi-phase plan（多阶段计划）、Worktree cleanup（worktree 清理）、Opening a PR（开 PR）,
+可行 playbook：Investigation（调查）、Bug fix（修缺陷）、Perf issue（性能问题）、Hillclimb（爬坡优化）、Runtime forensics（运行时取证）、Trace forensics（追踪文件取证）、Feature（功能开发）、Refactoring（重构）、Prototype（原型）、Visual parity（视觉一致性）、Authoring a skill（编写技能）、Eval（评测）、Babysit（看守 PR）、Shipping（落地发布）、Autonomous run（自主运行）、Autopilot-full（全自动驾驶）、Autopilot-stack（自动驾驶串栈）、Session pickup（会话接手）、Pause safely（安全暂停）、Multi-phase plan（多阶段计划）、Worktree cleanup（worktree 清理）、Opening a PR（开 PR）、Dev Hub intake（需求接入）、Dev Hub design（方案设计）、Dev Hub delivery（开发交付）。
 
-Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR, Dev Hub intake, Dev Hub design, Dev Hub delivery.
+Dev Hub 任务类型到 playbook 的映射：
 
-Dev Hub task type to playbook. Requirement understanding (需求理解、需求澄清、需求分析、REQ-01 or REQ-03) for a formal task always runs the complete **Dev Hub intake** Playbook; Investigation only supplies the analysis method. requirements.md archival and requirement-intake STARTED are intermediate results. Continue in the same stage to completion/workload and MCP creation of the selected design task, including the strict-match warning branch. Design-only work uses Investigation plus `architect` under **Dev Hub design**. Feature, Bug fix, Refactoring and Perf issue keep their own playbooks, with the Dev Hub gates around them. REL-03 uses **Dev Hub delivery**. Opening a PR and Babysit run only when project conventions ask for them. When a Dev Hub playbook and a pstack playbook disagree, the Dev Hub gate wins.
+- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）一律走完整的 **Dev Hub intake**，Investigation 只提供分析方法。`requirements.md` 归档和 requirement-intake STARTED 都是中间结果，要在同一阶段继续到完成与工时，再到 MCP 创建所选设计任务（含严格匹配警告分支）。
+- 纯设计工作在 **Dev Hub design** 下使用 Investigation 加 `architect`。
+- Feature、Bug fix、Refactoring 和 Perf issue 保留各自的 playbook，外面套 Dev Hub 门禁。
+- REL-03 用 **Dev Hub delivery**。
+- Opening a PR 和 Babysit 只在项目约定要求时运行。
+- Dev Hub playbook 与通用 playbook 冲突时，以 Dev Hub 门禁为准。

@@ -1,4 +1,3 @@
----
 ### Dev Hub delivery
 
 **You own the hand-off. Deliver, read back, commit.**
