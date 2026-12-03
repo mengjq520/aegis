@@ -9,7 +9,7 @@
 3. 通过 **show-me-your-work** 技能开启决策日志。一个 `decision.tsv`，每次尝试一行：id、假设、改动、前、后、差值、测试、裁决（保留或回退）、备注。每次尝试前读它。把它留在树外（gitignored）。
 4. 每个假设都扎根于第 1 步的架构模型，点名具体机制（「把 X 移出启动路径，因为它阻塞首屏绘制」），而不是「试试加点缓存」。性能类指标，按 Perf issue playbook 第 2 步（`playbooks/perf-issue.md`）的性能口诀给假设排序。只借用其顺序，不借用该步的停止规则。
 5. 循环，每轮一个假设：
-   - 把改动交给子代理，使用你配置的 hillclimb 模型（默认 `claude-opus-5-5-xhigh-fast`），范围要紧。按 Subagents 一节，为每个子代理选择合适的推理档位。监督并评审 diff，而不是自己敲（**guard-the-context-window** 原则技能）。多个独立假设并行时，扇出到并行子代理，每个用自己的 worktree（**separate-before-serializing-shared-state** 原则技能）。
+   - 把改动交给子代理，使用你配置的 hillclimb 模型（默认 `opus`），范围要紧。按 Subagents 一节，为每个子代理选择合适的推理档位。监督并评审 diff，而不是自己敲（**guard-the-context-window** 原则技能）。多个独立假设并行时，扇出到并行子代理，每个用自己的 worktree（**separate-before-serializing-shared-state** 原则技能）。
    - 用冻结的脚手架测前后，并跑回归门禁。
    - 只有指标越过噪声且门禁保持全绿才接受。否则完整回退该改动。「也许有用」的微调不保留。
    - 每个接受的修复一个提交，只暂存你改的文件（`git add <files>`，绝不用 `-A`）。无论保留或回退，都记下该行。

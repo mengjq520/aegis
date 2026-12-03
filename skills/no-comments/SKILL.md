@@ -16,7 +16,7 @@ disable-model-invocation: true
 
 ## 步骤
 
-1. 使用 `subagent_type: "comment-sicko"` 派发 `Task`，并传入范围。按照 **aegis-mode** 技能中“Subagents（子智能体）”一节的要求，为每个子智能体选择与任务匹配的推理级别，不要复述其规则。如果当前运行环境未将 comment-sicko 注册为子智能体（即除安装了 pstack 插件的 Cursor 之外的任意环境），则改为派发通用子智能体：在 Claude Code 中使用 `Agent`（`subagent_type: general-purpose`），在 OpenCode 中使用 `task`（`subagent_type: general`），在 Codex 中使用 `spawn_agent`。其提示词为原样传入 [`references/comment-sicko.md`](references/comment-sicko.md) 的内容，随后附上范围。如果当前环境没有子智能体工具（例如未安装扩展的 Pi），则由你自己在全新一轮遍历中针对该范围直接执行该提示词。
+1. 用 `Agent` 工具派发，`subagent_type` 为 `"aegis:comment-sicko"`（独立安装则为 `"comment-sicko"`，一个报错就换另一个），并传入范围。按照 **aegis-mode** 技能中「Subagents（子代理）」一节的要求，为每个子代理选择与任务匹配的推理级别，不要复述其规则。如果该子代理未注册，则改为派发 `general-purpose` 子代理，其提示词为原样传入 [`references/comment-sicko.md`](references/comment-sicko.md) 的内容，随后附上范围。如果当前环境没有子代理工具，则由你自己在全新一轮遍历中针对该范围直接执行该提示词。
 2. 检查其报告与 diff。驳回以下内容：业务应用代码修改、越界变更、受例外条款保护的删除、表述有误的 `MUST KILL` 理由，以及将保留的刻意设计代码视为有问题的标记。针对己方代码中反常设计的重构标记仍需处理。不要恢复这些注释。仅当有证据表明某条保留项指向我们无法更改的外部因素时，才予以保留。审计范围内遗漏的 lint 和 TypeScript 抑制注释。涉及正确性或安全性的抑制注释仍视为必须清除的可执行 `MUST KILL` 项。仅当存在精确匹配的例外条款且具备范围内的证据时，才恢复被删除的注释。在采纳依据薄弱的 `IMPORTANT` 或 `do not remove` 类删除项或保留项之前，先追踪其关联符号，或对其运行 `/why`。若删除项存在歧义，不要恢复。若保留项被证伪或仍然存在歧义，则将其删除；但涉及外部规则的 `REVIEW` 保留项除外，该项需暂留直至有人核实该规则，并将其作为未决事项上报。对被驳回的报告，回滚变更并指明失败原因后重跑一次。如果重跑结果仍被驳回，仅回滚其中被驳回的发现项，将其作为未决事项上报，并继续处理已采纳的发现项。
 3. 对于已采纳的简单标记，直接通过删除死路径、移除冗余参数或改用真实 API 来修复。如果任一修复需要结构设计，则针对已采纳的问题集合及其周边代码运行一次 `/architect`。停留在设计草图阶段即可：`/architect` 负责设计结构，步骤 4 负责实现。
 4. 在范围内实施最小化的根因修复，移除所有点名的变通方案。如果根因超出当前范围，则在范围内落地最小修复，并将剩余部分作为未决事项上报。**principle-fix-root-causes** 和 **principle-redesign-from-first-principles** 技能仅用于指导设计意图，二者均未授权扩大变更边界或修复边界之外的实例。绝不外挂表面症状守卫。

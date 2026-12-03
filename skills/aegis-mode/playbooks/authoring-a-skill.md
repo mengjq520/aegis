@@ -2,7 +2,7 @@
 
 **你负责技能的声音。**
 
-1. 使用你的技能创作技能：Cursor 里是 **create-skill**（内置），其他地方用 Anthropic 的 `skill-creator`。两者都没有时，遵循 agentskills.io 的 Agent Skills 格式。
+1. 使用 Anthropic 的 `skill-creator` 技能。没有时，遵循 agentskills.io 的 Agent Skills 格式。
 2. 校验技能：frontmatter 有 `name` 和 `description`，引用的文件存在，跨技能链接可解析。
 3. 结构性改动要测试用例。主观改动跳过。
 4. 运行 **Opening a PR**。

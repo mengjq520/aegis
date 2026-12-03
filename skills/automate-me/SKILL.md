@@ -10,13 +10,13 @@ disable-model-invocation: true
 
 本技能编排以下三部分：内联挖掘阶段（见步骤 1）、当前运行环境的技能编写技能（负责撰稿），以及 **unslop** 技能（规范行文）。它负责串联调度，而非取而代之。
 
-这里的技能编写技能指 Cursor 内置的 `create-skill` 或 Anthropic 的 `skill-creator`。若两者均无，则遵循 agentskills.io 的 Agent Skills 格式规范。下文中的“`create-skill`”均代指你实际使用的对应方案。
+这里的技能编写技能指 Anthropic 的 `skill-creator`。没有它，就遵循 agentskills.io 的 Agent Skills 格式规范。下文中的“`create-skill`”均代指你实际使用的对应方案。
 
 ## 执行流程
 
 ### 0. 检查现有技能
 
-在当前运行环境的技能目录中，递归查找与用户标识（handle）匹配的 `*-mode/SKILL.md`。项目级目录包括：`.cursor/skills/`（Cursor）、`.claude/skills/`（Claude Code）、`.pi/skills/`（Pi）或 `.agents/skills/`（Codex、OpenCode 等）。用户级目录包括：`~/.cursor/skills/`、`~/.claude/skills/`、`~/.pi/agent/skills/`、`~/.codex/skills/`、`~/.config/opencode/skills/` 或 `~/.agents/skills/`。模式技能不仅可放在顶层，也可能位于个人分类目录（`<skills>/<handle>/`）下。若已存在对应技能，除非用户已明确表示“更新我的技能”等意图，否则使用结构化提问工具（Cursor 中的 `AskQuestion`、Claude Code 中的 `AskUserQuestion`、OpenCode 中的 `question`）确认意图：
+在当前运行环境的技能目录中，递归查找与用户标识（handle）匹配的 `*-mode/SKILL.md`。项目级目录包括：`.cursor/skills/`（Cursor）、`.claude/skills/`（Claude Code）、`.pi/skills/`（Pi）或 `.agents/skills/`（Codex、OpenCode 等）。用户级目录包括：`~/.cursor/skills/`、`~/.claude/skills/`、`~/.pi/agent/skills/`、`~/.codex/skills/`、`~/.config/opencode/skills/` 或 `~/.agents/skills/`。模式技能不仅可放在顶层，也可能位于个人分类目录（`<skills>/<handle>/`）下。若已存在对应技能，除非用户已明确表示“更新我的技能”等意图，否则使用结构化提问工具 `AskUserQuestion` 确认意图：
 
 - 更新现有技能（重复执行时的默认选项）
 - 从头创建（极少见，执行前需先询问原因）
@@ -30,7 +30,6 @@ disable-model-invocation: true
 
 在并行展开前，先定位当前活跃工作区的对话记录。仅使用该工作区对应的目录，切勿跨所有项目目录执行 glob 匹配——这会越过工作区边界，读取无关项目的隐私对话。记录路径取决于当前运行环境：
 
-- **Cursor**：系统提示词会指明 `~/.cursor/projects/` 下对应工作区的 `agent-transcripts/` 目录。
 - **Claude Code**：`~/.claude/projects/<slug>/*.jsonl`，其中 `<slug>` 为工作区路径将所有非字母数字字符替换为 `"-"` 后的结果。
 - **Pi**：`~/.pi/agent/sessions/--<slug>--/*.jsonl`，其中 `<slug>` 为工作区路径去掉开头斜杠并将每个 `"/"` 替换为 `"-"` 后的结果。
 - **Codex**：`~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`。仅保留首行中 `payload.cwd` 等于当前工作区路径的文件。
@@ -49,9 +48,9 @@ disable-model-invocation: true
 
 ### 2. 直接向用户提问
 
-历史挖掘无法覆盖尚未在对话中体现的意图。请使用结构化提问工具（结构化多选：Cursor 中的 `AskQuestion`、Claude Code 中的 `AskUserQuestion`、OpenCode 中的 `question`），不要让用户从头手打长段描述。若当前运行环境没有此类工具，则在对话中以编号选项的形式提问。
+历史挖掘无法覆盖尚未在对话中体现的意图。请使用结构化提问工具 `AskUserQuestion`（多选），不要让用户从头手打长段描述。若当前运行环境没有此类工具，则在对话中以编号选项的形式提问。
 
-提问形式：1–2 个问题，每题提供 4–6 个选项；分类问题启用多选（Cursor 中设置 `allow_multiple: true`）。先宽泛切入（“哪些方面对你最重要？”），再针对所选领域追问具体选项。结构化问答结束后，在对话中提一个开放式问题，补全选项未覆盖的细节。
+提问形式：1–2 个问题，每题提供 4–6 个选项；分类问题启用多选（`multiSelect: true`）。先宽泛切入（“哪些方面对你最重要？”），再针对所选领域追问具体选项。结构化问答结束后，在对话中提一个开放式问题，补全选项未覆盖的细节。
 
 不要一次性抛出 20 个问题。
 

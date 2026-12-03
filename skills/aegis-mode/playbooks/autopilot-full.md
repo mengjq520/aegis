@@ -5,13 +5,13 @@
 裁决只覆盖一个 patch，绿色 CI 只覆盖一个 head。第 4 步的完整 swarm 只跑一次，只有重大变更才再跑。`playbooks/shipping.md` 的 patch-id 规则可以让某条 lane 的结果延续，但每个新 head 都需要自己的绿色 CI。
 
 1. **操作者的门禁优先。** 授权只覆盖队列中的项，所以操作者声明属于自己的项、以及队列外的 PR，都停在「可合入」。要求你陈述计划不等于放行。
-2. **每个 PR 启动一个负责人，并把它的话放在接班人找得到的地方。** forge 对整个程序只解析一次。默认 GitHub CLI（`gh`）。若 `command -v origin` 成功且 Origin 能解析该仓库，所有 PR 操作改用 `origin pr`。否则留在 `gh` 并记录这一回退。绝不要求 Graphite（`gt`）。每个负责人是一个 Cursor 云代理，负责构建、按 `playbooks/opening-a-pr.md` 开 PR、在真实产物上证明改动、按 `playbooks/babysit.md` 守到全绿，并在第 4、5 步放行后合入。该 playbook 说「上报需要 rebase」处，负责人自己 rebase 自己的分支，并用 `git push --force-with-lease` 发布。
+2. **每个 PR 启动一个负责人，并把它的话放在接班人找得到的地方。** forge 对整个程序只解析一次。默认 GitHub CLI（`gh`）。若 `command -v origin` 成功且 Origin 能解析该仓库，所有 PR 操作改用 `origin pr`。否则留在 `gh` 并记录这一回退。绝不要求 Graphite（`gt`）。每个负责人是一个在自己 worktree 里的后台 `Agent` 子代理，负责构建、按 `playbooks/opening-a-pr.md` 开 PR、在真实产物上证明改动、按 `playbooks/babysit.md` 守到全绿，并在第 4、5 步放行后合入。该 playbook 说「上报需要 rebase」处，负责人自己 rebase 自己的分支，并用 `git push --force-with-lease` 发布。
 
-   尽早开 PR，让 CI 和机器人并行运行。代码只有在去过注水（`cursor-team-kit` 插件的 `deslop` 技能（`/deslop`））并跑过 `/no-comments` 之后才算就绪，完整 swarm 跑在完工的代码上。然后 rebase 到当前主干，在自证之前上报「代码就绪」的 head，使验证跑在 patch 落地的基座上。上报之后每个 head，并在自证、CI、babysit 完成后上报「可合入」。除主干冲突、破坏 CI 或确实有并发改动落到相同文件外，修复轮次都留在该基座上，因为每次 rebase 都会重启 CI。在代码就绪推送之前、以及需要验证器的后续推送之前，对已提交 head 跑仓库对涉及路径的检查。
+   尽早开 PR，让 CI 和机器人并行运行。代码只有在去过注水（**deslop** 技能）并跑过 `/no-comments` 之后才算就绪，完整 swarm 跑在完工的代码上。然后 rebase 到当前主干，在自证之前上报「代码就绪」的 head，使验证跑在 patch 落地的基座上。上报之后每个 head，并在自证、CI、babysit 完成后上报「可合入」。除主干冲突、破坏 CI 或确实有并发改动落到相同文件外，修复轮次都留在该基座上，因为每次 rebase 都会重启 CI。在代码就绪推送之前、以及需要验证器的后续推送之前，对已提交 head 跑仓库对涉及路径的检查。
 
    假设 VM 会死。启动后尽快推送，并按 **show-me-your-work** 技能在根代理的存储（路径见系统提示词）中开启决策轨迹，之后每个完成的单元都在下一个开始前推送。启动子代理的一方要在该存储记录其 id、状态，以及同类任务过去的 stuck-after 时长，以便父代理死掉时根代理能探查它。只 force-push 你自己的分支，`--force-with-lease` 钉在你最后推送或接管的 SHA 上；遇到不是你发起的推送，停下并上报根代理。
 3. **负责人并行、都从主干分叉，绝不成栈，** 让每个 PR 各自独立落地。
-4. **swarm 验证一次。** 完整 swarm 在「代码就绪」head 跑一次。新的行为、重设计或大块新 diff 才再跑一次完整 swarm。rebase、解决合并冲突或小修复，在新 head 上跑单个验证器；纯措辞改动不跑。按 **swarm** 技能在代码就绪 SHA 上扇出独立验证器。它们重跑门禁，通过对应 control 技能（如 `cursor-team-kit` 的 `control-ui` 或 `control-cli`）或已点名的驱动器在真实界面上实证承重行为，并审计 diff。没有实跑 lane，或在你审计「可合入」报告的回执之前，裁决不算干净——因为没有 lane 会信自己没有核实过的断言。
+4. **swarm 验证一次。** 完整 swarm 在「代码就绪」head 跑一次。新的行为、重设计或大块新 diff 才再跑一次完整 swarm。rebase、解决合并冲突或小修复，在新 head 上跑单个验证器；纯措辞改动不跑。按 **swarm** 技能在代码就绪 SHA 上扇出独立验证器。它们重跑门禁，通过 Playwright／CDP 浏览器、tmux／PTY 或已点名的驱动器在真实界面上实证承重行为，并审计 diff。没有实跑 lane，或在你审计「可合入」报告的回执之前，裁决不算干净——因为没有 lane 会信自己没有核实过的断言。
 
    只有你能展示的问题才阻塞 PR：head 上有失败的运行，或 PR 把某行文档改错了。PR 基座本来就有的问题（主干，或栈中其下方那个 PR）不阻塞，除非该 PR 复制了它或新触达了它。只有用户会碰到的 bug、失败的门禁、发布文档写错才阻塞，其余一律进后续项。
 5. **负责人只合你验证过、且在其落地的那个主干上测过的东西。** 绿色 CI 本身从不授权合入。swarm 的各 lane 启动后，合入准备把分支 rebase 到当前主干、上报新 head，并等待绿色 CI。

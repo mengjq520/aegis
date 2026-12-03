@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## 1. 阐释
 
-启动一个只读的通用子智能体，在单次执行中完成探索与阐释：在 Cursor 中使用 `Task`（设置 `subagent_type: generalPurpose` 与 `readonly: true`），在 Claude Code 中使用 `Agent`（`subagent_type: general-purpose`），在 OpenCode 中使用 `task`（`subagent_type: general`），在 Codex 中使用 `spawn_agent`。若当前运行环境未提供子智能体工具（例如未装扩展的 Pi），则由你自行完成探索与撰写。将用户的问题与以下任务简报一并交给它：
+启动一个只读的通用子代理，在单次执行中完成探索与阐释：用 `Agent` 工具（`subagent_type: general-purpose`）。若当前运行环境未提供子代理工具，则由你自行完成探索与撰写。将用户的问题与以下任务简报一并交给它：
 
 > 你正在为一名资深工程师撰写架构说明。请探索代码库并输出一份解析，让不熟悉该领域的资深工程师读完后能够建立扎实的心智模型，充分理解其架构并自信地上手开发。你对代码库仅拥有只读权限。
 

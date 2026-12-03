@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 ## 并发分发
 
-执行 **arena** 技能的 Phase A 第 3、4 步及 Phase B，但作如下四项调整：读取 `interrogate reviewers` 配置行以替代 `arena runners`；将审查范围内的未提交变更复制到每个 worktree；以通用子代理（Cursor 中为 `generalPurpose`）启动每个对抗方；向每个对抗方提供审查范围、变更意图及如下简报，替代原 arena 的任务与理由说明：
+执行 **arena** 技能的 Phase A 第 3、4 步及 Phase B，但作如下四项调整：读取 `interrogate reviewers` 配置行以替代 `arena runners`；将审查范围内的未提交变更复制到每个 worktree；以通用子代理（`Agent` 的 `general-purpose`）启动每个对抗方；向每个对抗方提供审查范围、变更意图及如下简报，替代原 arena 的任务与理由说明：
 
 > 击破这项变更。每项发现都必须通过针对真实代码的实际运行来证明，例如失败的测试、复现脚本或展示错误行为的命令输出。若是设计或方案，则运行原型或探测当前代码树。将复现代码保留在你自己的 worktree 中。报告每项发现时，必须包含标题、精确命令、实际打印输出以及意图所要求的预期输出。剔除一切未经实际运行验证的内容，涵盖风格、命名、结构问题，以及需要未来变更才会成立的风险。“无发现”也是有效结果。
 

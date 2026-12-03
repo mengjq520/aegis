@@ -97,6 +97,45 @@ if "aegis-agent" in router_text and not agent.is_file():
 if len(re.findall(r"Autopilot-stack", router_text)) > 1:
     err("R7 路由器里 Playbook 清单重复出现")
 
+# R8 Claude Code 主路径里不得残留 Cursor 专属内容（映射表与重写说明除外）
+import json
+FORBIDDEN = [r"xhigh-fast", r"high-fast", r"generalPurpose", r"cursor-team-kit", r"gemini-4", r"\.cursor/rules", r"environment: \"cloud\"", r"AskQuestion"]
+ALLOW = {ROUTER_DIR / "references" / "harness-other.md", ROOT / "setup-pstack" / "SKILL.md"}
+for f in list(ROOT.glob("**/*.md")):
+    if f in ALLOW or "node_modules" in f.parts:
+        continue
+    text = read(f)
+    for pat in FORBIDDEN:
+        if re.search(pat, text):
+            err(f"R8 {f.relative_to(ROOT)}: 含 Cursor 专属内容 {pat}")
+
+# R9 插件清单与钩子：JSON 可解析，钩子脚本存在且可执行，命名空间一致
+PLUGIN_ROOT = ROOT.parent
+manifest = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
+hooks_json = PLUGIN_ROOT / "hooks" / "hooks.json"
+try:
+    meta = json.loads(read(manifest))
+    if not meta.get("name") or not meta.get("version"):
+        err("R9 plugin.json 缺少 name 或 version")
+    if meta.get("name") and f"{meta['name']}:aegis-agent" not in router_text:
+        err(f"R9 路由器没有写出命名空间子代理 {meta['name']}:aegis-agent")
+except Exception as e:
+    err(f"R9 plugin.json 不可用: {e}")
+try:
+    hj = json.loads(read(hooks_json))
+    for ev, groups in hj["hooks"].items():
+        for g in groups:
+            for h in g["hooks"]:
+                m = re.search(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", h["command"])
+                if not m or not (PLUGIN_ROOT / m.group(1)).is_file():
+                    err(f"R9 hooks.json {ev}: 命令指向的脚本不存在")
+                elif not (PLUGIN_ROOT / m.group(1)).stat().st_mode & 0o111:
+                    err(f"R9 {m.group(1)}: 钩子脚本没有可执行权限")
+except Exception as e:
+    err(f"R9 hooks.json 不可用: {e}")
+if not (PLUGIN_ROOT / "hooks" / "session-start-context.md").is_file():
+    err("R9 hooks/session-start-context.md 不存在")
+
 if errors:
     print(f"发现 {len(errors)} 处违规：")
     for e in errors:

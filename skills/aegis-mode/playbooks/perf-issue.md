@@ -14,7 +14,7 @@
    7. 更便宜地做。
 
    较早的口诀达到目标时就停。
-3. 依据追踪规划修复。跨函数边界的，先 `architect`。把实现委派给子代理，使用你配置的 perf-issue 模型（默认 `claude-opus-5-5-xhigh-fast`）。按 Subagents 一节，为每个子代理选择合适的推理档位。审 diff。采集修复后追踪。
+3. 依据追踪规划修复。跨函数边界的，先 `architect`。把实现委派给子代理，使用你配置的 perf-issue 模型（默认 `opus`）。按 Subagents 一节，为每个子代理选择合适的推理档位。审 diff。采集修复后追踪。
    应用 **sequence-verifiable-units** 原则技能，每次尝试验证后再试下一个。
 4. 解析并对比产物（JSON 转 sqlite、diff）。「无结论」或用错界面不算通过，要标记出来。
 5. 在 PR 中引用测量结果。

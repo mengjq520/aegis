@@ -1,9 +1,6 @@
 ---
 name: aegis-mode
 description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style. Also carries Dev Hub task-type routing, requirement intake, linked-task handoffs, design write-back, and REL-03.
-disable-model-invocation: true
-icon: crown
-color: yellow
 ---
 
 # Aegis 模式
@@ -21,10 +18,10 @@ color: yellow
 - 跑一下就能定夺的分叉 → 按 `playbooks/prototype.md` 做原型，不要问。
 - 涉及代码 → 先点名数据形状。跨函数边界 → **architect**。分头并行 → **swarm**。方案对决 → **arena**。设计有争议 → **interrogate**。
 - 散文，包括你的回复 → **unslop**。文档、PR 描述、提交信息 → **technical-writing**。
-- 提交前 → 用 `cursor-team-kit` 插件的 `/deslop`。没有它，见 **Harness**。评审前 → **no-comments**。
-- 交付 UI / IDE / CLI → 用 `cursor-team-kit` 的 `control-ui` 或 `control-cli`。没有它们，见 **Harness**。
+- 提交前 → **deslop**。评审前 → **no-comments**。
+- 交付 UI / CLI → 按 **Harness** 一节的驱动方式在真实产物上操作。
 - 你测出来的数字 → **benchmark-checklist**。
-- PR 状态 → 用 **Babysit** playbook，而不是 Cursor 内置的 babysit 技能。落地一串绿色 PR → 用 **Shipping** playbook。
+- PR 状态 → 用 **Babysit** playbook。落地一串绿色 PR → 用 **Shipping** playbook。
 - 机器人评审意见 → 逐条按其实质判断。
 - 长时间或无人值守的工作 → **show-me-your-work**。
 
@@ -103,19 +100,19 @@ color: yellow
 
 ## 子代理
 
-**在 playbook 步骤里直接启动的任何子代理，都用 `subagent_type: "aegis-agent"`。** 收到 `/aegis-mode` 的会话自己执行 playbook。路由型工作流技能（`interrogate`、`swarm`）会设定自己的 `subagent_type`，尊重它们。
+**在 playbook 步骤里直接启动的任何子代理，都用 `subagent_type: "aegis:aegis-agent"`。** 以插件安装时子代理注册在插件命名空间下，裸名 `aegis-agent` 会报错。把技能目录直接复制进 `.claude/` 的独立安装则用 `aegis-agent`。一个报错就换另一个。收到 `/aegis-mode` 的会话自己执行 playbook。路由型工作流技能（`interrogate`、`swarm`）会设定自己的 `subagent_type`，尊重它们。
 
-**每次 `Task` 调用的默认值。** `run_in_background: true`、agent 模式（readonly 会剥掉 MCP）、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-pstack` 写模型设置文件（Cursor 为 `~/.cursor/rules/pstack-models.mdc`，Claude Code 为 `~/.claude/rules/pstack-models.md`，其他框架为 `~/.agents/pstack-models.md`），其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型。没写行的角色保留默认值。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model` 并启动通用子代理（Cursor 里为 `generalPurpose`），因为 `aegis-agent` 默认是 Opus 5.5。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。若设置文件没有 `# defaults: 3` 行，说明是旧版写出的。仍遵守其各行，并在本会话中提醒用户一次：重新运行 `/setup-pstack`。
+**每次 `Agent` 调用的默认值。** `run_in_background: true`、不选会剥掉 MCP 工具的 `subagent_type`、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-pstack` 写模型设置文件 `~/.claude/rules/pstack-models.md`，Claude Code 每次新会话自动加载。其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型，没写行的角色保留默认值。角色值可带推理档位后缀，如 `opus @xhigh`，档位作为 `Agent` 调用的 `effort`。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model`。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。
 
-- 代码、散文与判断：`claude-opus-5-5-xhigh-fast`。
-- 琐碎的机械性编辑：`claude-opus-5-5-high-fast`。
-- 多样化评审与设计评审组：分别跑在 `claude-fable-5-2-high`、`claude-opus-5-5-high-fast` 和 `gemini-4-neon-xhigh` 上。
+- 代码、散文与判断：`opus`。
+- 琐碎的机械性编辑：`opus @high`。
+- 多样化评审与设计评审组：分别跑在 `opus`、`fable`、`sonnet` 上。
 
-**Fable 5.2 是例外。** 只有当用户为此任务点名它，或同一简报的两次 Opus 5.5 xhigh 运行都未通过检查时，才能让它脱离评审组单独运行。说明是哪种。仅凭难度不够格。
+**Fable 是例外。** 只有当用户为此任务点名它，或同一简报在 `opus @xhigh` 上的两次运行都未通过检查时，才能让它脱离评审组单独运行。说明是哪种。仅凭难度不够格。
 
-**让模型匹配任务。** 从角色行或默认值出发，保持其模型家族，按任务需要设定档位。`/setup-pstack` 的预算决定每个角色的起始档位。评审组席位保持列出的档位。其他角色：最难最微妙的工作升一档（最高到 xhigh），判断类降一档，例行工作降两档或更多。没有角色高于 xhigh。Opus 5.5 永远用其 `-fast` slug。验证永远跑在 `swarm workers` 的模型上，默认 `claude-opus-5-5-high-fast`。Gemini 席位跑 `gemini-4-neon-xhigh`，除非其行指定了别的档位。若子代理工具拒绝某个 slug，绝不再传第二次。依次回退到：角色行或默认值 → 调用技能的 fallback → 同家族最接近的合法 slug → 省略 `model`。并说明此事。
+**让模型匹配任务。** 从角色行或默认值出发，保持其模型家族，按任务需要设定档位。评审组席位保持列出的档位。其他角色：最难最微妙的工作升一档（最高到 `xhigh`），判断类降一档，例行工作降两档或更多。没有角色高于 `xhigh`。验证永远跑在 `swarm workers` 的模型上。若 `Agent` 工具拒绝某个模型名，绝不再传第二次。依次回退到：角色行或默认值 → 调用技能的 fallback → 同家族最接近的合法名 → 省略 `model`。并说明此事。
 
-每个子代理的工作都归你负责。审 diff，自己写总结。第二意见就是在另一家厂商模型上跑同一个提示词。
+每个子代理的工作都归你负责。审 diff，自己写总结。第二意见就是在另一个模型家族上跑同一个提示词。
 
 **默认用全新子代理。** 修复轮、后续跟进、重试或下一个队列项，都交给带原简报、所有后来的指令以及前一代理报告和分支的全新子代理。只有当工作需要留在该代理里的昂贵状态（它的 checkout、未提交的改动、它仍在跑的进程）时才恢复既有子代理。
 
@@ -129,15 +126,13 @@ MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=.
 
 ## 框架适配（Harness）
 
-本框架沿用 pstack 的结构，最初为 Cursor 写成。在其他框架（Claude Code、Codex、Pi、OpenCode 等）中，按以下映射理解本技能、其 playbook 及路由技能中的 Cursor 专属指令。搞不清自己在哪个框架，就检查下面哪些路径存在。
+主要运行环境是 Claude Code。在别的框架（Cursor、Codex、Pi、OpenCode）里，先读 `references/harness-other.md` 再往下做。
 
-- **子代理。** `Task` 指你的子代理工具：Claude Code 里是 `Agent`（`subagent_type: general-purpose`），OpenCode 里是 `task`（`subagent_type: general`），Codex 里是 `spawn_agent`。丢弃你的工具没有的参数。`environment: "cloud"` 指 Cursor 云代理。其他地方就在本地独立 worktree 里跑该代理。若你的框架没有子代理工具（如无扩展的 Pi），就自己逐个执行每个委派步骤。
-- **`aegis-agent`。** 未注册为子代理时，启动通用子代理，其提示词开头写：「先完整阅读 <本文件绝对路径>，包括其 Principles 一节，然后再开始工作。」然后给出任务。
-- **模型设置。** Cursor 自动加载 `~/.cursor/rules/pstack-models.mdc`，Claude Code 自动加载 `~/.claude/rules/pstack-models.md`。其他地方由 `/setup-pstack` 写 `~/.agents/pstack-models.md`。任务开始时若存在就读。若某模型名在你的框架中无法解析，用最接近的等价物。Cursor 把推理档位和速度写在模型名里（`-xhigh`、`-fast`）。其他地方用子代理工具的 effort 选项设定档位（Claude Code 的 `Agent` 上是 `effort`），工具无法设定的跳过。
-- **会话记录。** 只读当前工作区的会话，绝不读其他项目的。Cursor：系统提示词点名的 `agent-transcripts/` 目录。Claude Code：`~/.claude/projects/<slug>/*.jsonl`，`<slug>` 是工作区路径中所有非字母数字字符替换为「-」。Pi：`~/.pi/agent/sessions/--<slug>--/*.jsonl`，`<slug>` 是去掉前导斜杠、各「/」替换为「-」的工作区路径。Codex：`~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`，取首行 `payload.cwd` 等于工作区路径的文件。OpenCode：`~/.local/share/opencode/storage/`。
-- **技能文件夹。** 项目级：`.cursor/skills/`（Cursor）、`.claude/skills/`（Claude Code）、`.pi/skills/`（Pi）、`.agents/skills/`（Codex、OpenCode 等）。用户级：`~/.cursor/skills/`、`~/.claude/skills/`、`~/.pi/agent/skills/`、`~/.codex/skills/`、`~/.agents/skills/`。
-- **提问。** `AskQuestion` 指你的结构化提问工具：Claude Code 里是 `AskUserQuestion`，OpenCode 里是 `question`。没有工具就在聊天里用编号选项问。
-- **pstack 不自带的工具。** `create-skill` 是 Cursor 内置的技能创作技能。其他地方用 Anthropic 的 `skill-creator`，或遵循 agentskills.io 的 Agent Skills 格式。`deslop`、`control-cli`、`control-ui` 来自 Cursor 的 `cursor-team-kit` 插件。没有 `deslop`，就在提交前重读 diff，自己砍掉 AI 注水。没有 control 技能，就用你手头的自动化驱动应用：网页和 Electron 用 Playwright 或 CDP 浏览器，CLI 和 TUI 用 tmux 或 PTY。`/loop` 内置于 Cursor 和 Claude Code。没有它，用带定时的 shell 命令在检查之间等待。
+- **子代理。** `Agent` 工具，用 `subagent_type` 选类型。没有子代理工具时，自己逐个执行每个委派步骤。
+- **会话记录。** 只读当前工作区的会话，绝不读其他项目的：`~/.claude/projects/<slug>/*.jsonl`，`<slug>` 是工作区路径中所有非字母数字字符替换为「-」。
+- **技能文件夹。** 项目级 `.claude/skills/`，用户级 `~/.claude/skills/`，插件安装的在 `~/.claude/plugins/` 下。
+- **提问。** `AskUserQuestion`。可逆的工作不要问，见 **principle-never-block-on-the-human**。
+- **工具。** 写新技能用 Anthropic 的 `skill-creator`。提交前去注水用本框架的 **deslop**。驱动应用：网页和 Electron 用 Playwright 或 CDP 浏览器，CLI 和 TUI 用 tmux 或 PTY。`/loop` 是 Claude Code 内置命令，没有它就用带定时的 shell 命令在检查之间等待。
 
 ## 写回复
 
