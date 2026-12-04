@@ -13,4 +13,3 @@ Order of work:
 5. Exit with the delivery fields read back, labeled `[已核实]`.
 
 **Reply:** the delivery fields after read-back, the commit or the task completion result, labeled with evidence.
----

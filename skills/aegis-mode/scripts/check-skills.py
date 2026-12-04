@@ -85,6 +85,8 @@ router_norm = norm(router_text)
 for f in sorted(ROUTER_DIR.glob("playbooks/*.md")):
     if read(f).lstrip().startswith("---"):
         err(f"R5 {f.name}: 以 --- 开头，playbook 不是带 frontmatter 的技能")
+    if any(l.strip() == "---" for l in read(f).split("\n")):
+        err(f"R5 {f.name}: 含单独的 --- 分隔线，其后的规则会游离在结构之外")
     if norm(f.stem) not in router_norm:
         err(f"R5 {f.name}: 路由器 Playbook 清单里没有登记")
 

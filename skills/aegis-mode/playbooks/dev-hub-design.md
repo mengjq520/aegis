@@ -33,7 +33,6 @@ Order of work:
 5. Retries re-check before writing, per **principle-make-operations-idempotent**. The same body snapshot never uploads twice.
 6. Exit when `design-plan-writeback` returned `READY`, both the field read-back and attachment check passed, and workload is verified without duplicate entries. Normally the design task must be confirmed closed and the created development task active. If `finish_task` is rejected because a predecessor is incomplete, allow `CONTINUE_WITH_WARNINGS` only after independently registering and reading back a positive activity-based workload; create the design-derived development tasks, bind the required efficiency method and execution template, and retain pending status plus the actual start rejection when the platform still blocks activation. Any other unverified state pauses under **principle-block-only-when-blocked**, with local design work and task evidence kept.
 
-**Reply:** the manifest (excluded artifacts, adopted source, SHA-256), the design, the write-back evidence, the MCP `create_task` result and active-state read-back for the development task, labeled `[已核实]`, `[推断]` or `[未知]`.
----
-
 关闭因严格匹配或未完成前置任务而受阻时，按对应的已核实继续分支处理：先确认设计回填及工时证据，再创建由设计修改点拆分的开发任务，绑定规定的提效方式与执行模板，尝试启动并回读状态；关闭或启动未成功均如实保留，阶段报告 `CONTINUE_WITH_WARNINGS`。其他失败原因不适用此分支。
+
+**Reply:** the manifest (excluded artifacts, adopted source, SHA-256), the design, the write-back evidence, the MCP `create_task` result and active-state read-back for the development task, labeled `[已核实]`, `[推断]` or `[未知]`.
