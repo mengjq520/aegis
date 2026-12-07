@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""校验 requirements.md 是否符合固定模板。
+
+用法: python3 check_requirements.py <requirements.md>
+退出码:
+  0 通过
+  1 格式错误（按输出逐条修正后重跑）
+  2 文件不可读
+  3 格式通过，但第 12 章存在“待确认（阻塞）”，需求待确认，不得关闭任务或建单
+"""
+import re
+import sys
+from pathlib import Path
+
+SECTIONS = [
+    (1, "背景与目标"),
+    (2, "需求来源与附件核验"),
+    (3, "范围与非目标"),
+    (4, "业务需求"),
+    (5, "功能需求"),
+    (6, "数据需求"),
+    (7, "接口需求"),
+    (8, "非功能需求"),
+    (9, "异常及边界场景"),
+    (10, "现状与证据"),
+    (11, "验收标准"),
+    (12, "待确认问题与默认采用"),
+    (13, "设计类型建议"),
+]
+CONDITIONAL = {6, 7, 8}
+HEADER_KEYS = ["需求编号", "需求分析任务", "目标版本", "客户", "更新时间"]
+Q_STATUS = {"待确认（阻塞）", "已确认", "默认采用"}
+ID_FORMATS = {"BR": r"BR-\d{3}", "FR": r"FR-\d{3}", "EX": r"EX-\d{3}", "API": r"API-\d{3}"}
+ID_SECTIONS = {4, 5, 7, 9}
+PLACEHOLDERS = [
+    (r"【(填写|请|待|示例)[^】]*】", "占位符"),
+    (r"\bTBD\b", "TBD"),
+    (r"待补", "待补"),
+    (r"^> 填写说明", "未删除的填写说明"),
+]
+FORBIDDEN = [
+    (r"^锚点 ", "锚点行已取消"),
+    (r"\[已核实[^\]]*\]", "“已核实”标签已取消，直接写证据；仅保留 [推断]"),
+    (r"同时挂在", "客户行只写客户名称，不写其他版本"),
+    (r"（类型 ?\d+[，,]\s*状态", "任务类型与状态已取消，只写任务编号"),
+    (r"流程运行|real_workload|download_attachment|OAuth|task-handoff|复跑", "运行记录不得写入 requirements.md"),
+]
+
+
+def split_row(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def is_separator(line):
+    return re.fullmatch(r"\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?", line.strip()) is not None
+
+
+def table_rows(body):
+    rows, seen_header = [], False
+    for line in body:
+        s = line.strip()
+        if not s.startswith("|") or is_separator(s):
+            continue
+        if not seen_header:
+            seen_header = True
+            continue
+        rows.append(split_row(s))
+    return rows
+
+
+def parse(lines):
+    header, sections, unknown = {}, {}, []
+    current, in_fence = None, False
+    for i, raw in enumerate(lines, 1):
+        if raw.strip().startswith("```"):
+            in_fence = not in_fence
+        m = None if in_fence else re.match(r"^## (\d+)\. (.+?)\s*$", raw)
+        other = None if in_fence else re.match(r"^## (?!\d+\. )(.+)$", raw)
+        if m:
+            current = int(m.group(1))
+            sections.setdefault(current, {"title": m.group(2), "line": i, "body": []})
+        elif other:
+            unknown.append((i, other.group(1)))
+            current = None
+        elif current is None:
+            km = re.match(r"^- ([^：:]+)[：:]\s*(.*)$", raw)
+            if km:
+                header.setdefault(km.group(1).strip(), (i, km.group(2).strip()))
+        else:
+            sections[current]["body"].append(raw)
+    return header, sections, unknown
+
+
+def main():
+    if len(sys.argv) != 2:
+        print(__doc__)
+        return 2
+    try:
+        text = Path(sys.argv[1]).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"ERROR 无法读取文件: {e}")
+        return 2
+
+    errors, blocked = [], []
+    lines = text.split("\n")
+    header, sections, unknown = parse(lines)
+
+    if "\ufffd" in text:
+        idx = next(i for i, l in enumerate(lines, 1) if "\ufffd" in l)
+        errors.append(f"第 {idx} 行含乱码字符（编码损坏）")
+
+    if not re.match(r"^# 需求澄清：\S+", lines[0] if lines else ""):
+        errors.append("首行必须为 `# 需求澄清：<任务编号> <标题>`")
+
+    for key in HEADER_KEYS:
+        if key not in header:
+            errors.append(f"头部缺少字段：{key}")
+        elif not header[key][1]:
+            errors.append(f"头部字段为空：{key}")
+    task = header.get("需求分析任务", (0, ""))[1]
+    if task and not re.fullmatch(r"[A-Za-z0-9\-]+", task) and not task.startswith("【"):
+        errors.append("头部“需求分析任务”只写任务编号，不写类型和状态")
+    if "文档状态" in header:
+        errors.append(f"第 {header['文档状态'][0]} 行：“文档状态”字段已取消")
+    if "更新时间" in header and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", header["更新时间"][1]):
+        errors.append("更新时间格式须为 YYYY-MM-DD")
+
+    for ln, title in unknown:
+        errors.append(f"第 {ln} 行：非模板章节「{title}」（章节不得增删）")
+
+    expected = {n for n, _ in SECTIONS}
+    for n, title in SECTIONS:
+        if n not in sections:
+            errors.append(f"缺少章节：## {n}. {title}")
+        elif sections[n]["title"] != title:
+            errors.append(f"第 {sections[n]['line']} 行：章节 {n} 标题应为「{title}」，当前为「{sections[n]['title']}」")
+    for n in sorted(set(sections) - expected):
+        errors.append(f"第 {sections[n]['line']} 行：多余章节 {n}「{sections[n]['title']}」")
+    known = [n for n in sorted(sections, key=lambda k: sections[k]["line"]) if n in expected]
+    if known != sorted(known):
+        errors.append("章节顺序错误")
+
+    def body_of(n):
+        return sections[n]["body"] if n in sections else []
+
+    def body_text(n):
+        return "\n".join(l for l in body_of(n) if l.strip() and not l.startswith("> 填写说明")).strip()
+
+    for n, _ in SECTIONS:
+        if n in sections and not body_text(n):
+            errors.append(f"章节 {n} 内容为空（不涉及须写“不涉及：<依据>”，无内容写“无”）")
+
+    for n in CONDITIONAL:
+        t = body_text(n)
+        if t.startswith("不涉及") and not re.match(r"^不涉及[：:]\s*\S+", t):
+            errors.append(f"章节 {n}：写“不涉及”必须附一句依据，格式 `不涉及：<依据>`")
+
+    if 10 in sections:
+        for row in table_rows(body_of(10)):
+            if len(row) < 2 or not row[1]:
+                errors.append(f"章节 10：表格行缺少证据：{row[0][:40] if row else ''}")
+
+    for n in ID_SECTIONS & set(sections):
+        for row in table_rows(body_of(n)):
+            first = row[0] if row else ""
+            pm = re.match(r"^([A-Z]+)-", first)
+            if pm and pm.group(1) in ID_FORMATS and not re.fullmatch(ID_FORMATS[pm.group(1)], first):
+                errors.append(f"章节 {n}：编号格式不合规：{first}（应为 {ID_FORMATS[pm.group(1)]}）")
+
+    if 11 in sections:
+        ids = [r[0] for r in table_rows(body_of(11)) if r]
+        if not ids:
+            errors.append("章节 11：至少需要一条验收标准")
+        for a in ids:
+            if not re.fullmatch(r"AC-\d+", a):
+                errors.append(f"章节 11：验收编号不合规：{a}（应为 AC-\\d+）")
+        if len(ids) != len(set(ids)):
+            errors.append("章节 11：验收编号重复")
+
+    if 12 in sections:
+        rows = table_rows(body_of(12))
+        if not rows and body_text(12) != "无":
+            errors.append("章节 12：没有问题时整章写“无”，有问题须使用表格")
+        qids = []
+        for r in rows:
+            if len(r) < 5:
+                errors.append(f"章节 12：表格须为 5 列（编号｜问题｜影响｜状态｜默认采用值及依据），行：{r[0] if r else ''}")
+                continue
+            qids.append(r[0])
+            if not re.fullmatch(r"Q-\d+", r[0]):
+                errors.append(f"章节 12：问题编号不合规：{r[0]}（应为 Q-\\d+）")
+            if r[3] not in Q_STATUS:
+                errors.append(f"章节 12：{r[0]} 状态「{r[3]}」不在允许集合 {sorted(Q_STATUS)}")
+            elif r[3] == "待确认（阻塞）":
+                blocked.append(f"{r[0]} {r[1][:40]}")
+            elif r[3] == "默认采用" and (not r[4] or r[4] in {"—", "-"}):
+                errors.append(f"章节 12：{r[0]} 为默认采用，必须填写默认值及依据")
+        if len(qids) != len(set(qids)):
+            errors.append("章节 12：问题编号重复")
+
+    if 13 in sections and not re.search(r"\b(102|103|106)\b", body_text(13)):
+        errors.append("章节 13：须明确建议的设计类型 102/103/106")
+
+    for i, line in enumerate(lines, 1):
+        for pat, msg in FORBIDDEN:
+            if re.search(pat, line):
+                errors.append(f"第 {i} 行：{msg}")
+                break
+        if i == 1:
+            continue
+        for pat, name in PLACEHOLDERS:
+            if re.search(pat, line):
+                errors.append(f"第 {i} 行：含{name}")
+                break
+
+    for e in errors:
+        print("ERROR " + e)
+    if errors:
+        print(f"FAILED  {len(errors)} 个错误")
+        return 1
+    if blocked:
+        for b in blocked:
+            print("BLOCKED " + b)
+        print("BLOCKED  格式通过，但存在待确认（阻塞）问题，需求待确认")
+        return 3
+    print("OK  通过校验")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
