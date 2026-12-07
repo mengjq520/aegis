@@ -110,7 +110,9 @@ def main():
         errors.append(f"第 {idx} 行含乱码字符（编码损坏）")
 
     if not re.match(r"^# 需求澄清：\S+", lines[0] if lines else ""):
-        errors.append("首行必须为 `# 需求澄清：<任务编号> <标题>`")
+        errors.append("首行必须为 `# 需求澄清：<需求标题>`")
+    elif re.match(r"^# 需求澄清：\s*T\d{6,}", lines[0]):
+        errors.append("标题不写任务编号（任务编号只在头部“需求分析任务”写一次）")
 
     for key in HEADER_KEYS:
         if key not in header:
