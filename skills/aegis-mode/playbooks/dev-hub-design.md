@@ -14,6 +14,8 @@
 
 若有多个候选，优先选同一交付链中最近且有效、未被后续有效版本取代的产物；不得要求用户在可判定的候选间选择。只有查询资料不完整、找不到可读取的有效产物，或候选在需求范围、验收条件、目标版本等关键事实上实质冲突且权威资料无法裁定时，才以明确证据阻塞，不继续设计或回填。
 
+**格式契约。** 起草或修订 `technical-design.md` 前，调用 `../../design-spec/SKILL.md`，按 `get_task_info` 回读的设计类型（概要 102、详细 103、架构 106）读取对应的公司设计模板，严格按其章节标题、编号、顺序与表头输出，不增删、改名。定稿前运行该 Skill 的 `scripts/check_design.py`：退出码 1 按输出逐条修正再重跑；退出码 3 表示待确认表有“待确认（阻塞）”，按阻塞处理，不回填、不建单；退出码 0 才算定稿，记录绝对路径和 SHA-256。模板落地前已定稿的既有 `technical-design.md` 不因未通过该校验而被判无效，只有本次新写或修订的正文须通过。
+
 方案完成并定稿后、离开方案设计阶段前，必须调用 `../../design-plan-writeback/SKILL.md`，传入当前 Dev Hub 任务编号及 `recovery_manifest`。若方案产物在前序运行已定稿，直接以清单指定文件的同一正文快照回填并上传，不要求重复设计；若本次运行完成了新设计，则先将其登记为清单中最新的定稿来源。该交接只允许用同一正文快照更新“设计方案”字段并作为附件上传。只有字段回读与附件回查都通过后，才可继续后续阶段；任一阻塞时暂停，并保留本地设计成果与任务证据。
 
 进入设计实施前，用 `get_task_info` 核实设计任务状态：待启动时调用 MCP `start_task` 并回读，已进行中则继续，其他不可执行状态报告阻塞。
@@ -28,7 +30,7 @@ Order of work:
 
 1. Print the anchor line. Apply **principle-scope-first** to every node. Design-only scope marks implementation, PR and babysit steps not applicable.
 2. Recover upstream artifacts per the rules above. Apply **principle-ground-before-act**, **principle-exclude-invalid** and **principle-one-source**. Produce one `recovery_manifest`.
-3. Trace the affected subsystem as in **Investigation**. Run `architect` when ownership, layering or a function boundary changes. Run **arena** when several shapes are valid, and **interrogate** when the design is contested. Drafts enter the manifest only once finalized.
+3. Trace the affected subsystem as in **Investigation**. Run `architect` when ownership, layering or a function boundary changes. Run **arena** when several shapes are valid, and **interrogate** when the design is contested. Write `technical-design.md` from the matching `design-spec` template; a draft is finalized, and enters the manifest, only when `check_design.py` exits 0.
 4. Subagents here are read-only. Only the lead calls `design-plan-writeback`, `document-delivery` and `dev-hub-task-handoff`, in that order.
 5. Retries re-check before writing, per **principle-make-operations-idempotent**. The same body snapshot never uploads twice.
 6. Exit when `design-plan-writeback` returned `READY`, both the field read-back and attachment check passed, and workload is verified without duplicate entries. Normally the design task must be confirmed closed and the created development task active. If `finish_task` is rejected because a predecessor is incomplete, allow `CONTINUE_WITH_WARNINGS` only after independently registering and reading back a positive activity-based workload; create the design-derived development tasks, bind the required efficiency method and execution template, and retain pending status plus the actual start rejection when the platform still blocks activation. Any other unverified state pauses under **principle-block-only-when-blocked**, with local design work and task evidence kept.
