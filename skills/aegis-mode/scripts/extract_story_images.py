@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read one get_story_info story record from stdin and find rich-text images."""
+"""Find and save Dev Hub rich-text images using an original story response."""
 
 import argparse
 import hashlib
@@ -13,14 +13,15 @@ from html.parser import HTMLParser
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import build_opener
 
-from download_attachment import NoRedirect, RICH_TEXT_IMAGE_PATH
+from download_attachment import NoRedirect, RICH_TEXT_IMAGE_PATH, evidence_directory, fetch_story
 
 
 IMAGE_HOST = "dev-img.hundsun.com"
 MAX_IMAGE_BYTES = 32 * 1024 * 1024
+ACCESS_PARAMS = {"expires", "signature", "token", "ossaccesskeyid", "security-token"}
 
 
 class ImageParser(HTMLParser):
@@ -91,6 +92,46 @@ def direct_url(sources):
     return None
 
 
+def image_key(url):
+    parts = urlsplit(url)
+    query = parse_qs(parts.query, keep_blank_values=True)
+    paths = query.get("path", [])
+    other_params = {name.lower() for name in query if name != "path"}
+    # The image service uses path to select the stored object. Unknown parameters
+    # could change the response, so only known access parameters can be ignored.
+    if len(paths) == 1 and paths[0] and other_params <= ACCESS_PARAMS:
+        url = f"{parts.netloc}{parts.path}\n{paths[0]}"
+    return hashlib.sha256(url.encode()).hexdigest()
+
+
+def image_destination(image, directory, url):
+    if url is not None:
+        key = image_key(url)
+    elif image["sources"]:
+        reference = json.dumps(image, sort_keys=True)
+        key = hashlib.sha256(f"browser\n{reference}".encode()).hexdigest()
+    else:
+        return None
+    return directory / f"{key}.image"
+
+
+def register_browser_image(images, directory, field, position, filename):
+    match = next((image for image in images
+                  if image["field"] == field and str(image["position"]) == position), None)
+    if match is None:
+        raise ValueError("需求详情中没有该字段与顺序的图片")
+    destination = image_destination(match, directory, direct_url(match["sources"]))
+    if destination is None:
+        raise ValueError("图片没有可核对的资源属性，请保留浏览器原图及来源")
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=directory) as staging:
+        temporary = Path(staging) / "image"
+        shutil.copyfile(filename, temporary)
+        temporary.chmod(0o600)
+        verify_image(temporary)
+        os.replace(temporary, destination)
+
+
 def download_image(url, destination):
     opener = build_opener(NoRedirect)
     for _ in range(2):
@@ -101,15 +142,12 @@ def download_image(url, destination):
                 if (response.status != 200 or not data or len(data) > MAX_IMAGE_BYTES
                         or (expected is not None and len(data) != int(expected))):
                     raise ValueError("图片响应为空、不完整或超过大小限制")
-            with tempfile.NamedTemporaryFile(dir=destination.parent) as temporary:
-                temporary.write(data)
-                temporary.flush()
-                verify_image(Path(temporary.name))
-                # Keep every successful version and publish only a verified file.
-                try:
-                    os.link(temporary.name, destination)
-                except FileExistsError:
-                    pass
+            with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
+                temporary = Path(directory) / "image"
+                temporary.write_bytes(data)
+                temporary.chmod(0o600)
+                verify_image(temporary)
+                os.replace(temporary, destination)
             return
         except HTTPError as error:
             error.close()
@@ -120,23 +158,38 @@ def download_image(url, destination):
 
 
 def save_images(images, directory):
-    directory.mkdir(parents=True, exist_ok=True)
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     results = []
     for image in images:
         result = {"field": image["field"], "position": image["position"]}
         results.append(result)
         url = direct_url(image["sources"])
-        if url is None:
+        destination = image_destination(image, directory, url)
+        if destination is None:
             result.update(status="browser_required", reason="需要由原始需求页载入")
             continue
-        key = hashlib.sha256(url.encode()).hexdigest()
-        destination = directory / f"{key}.image"
+        legacy = directory / f"{hashlib.sha256(url.encode()).hexdigest()}.image" if url else destination
         try:
-            status = "reused" if destination.is_file() else "downloaded"
-            if status == "downloaded":
-                download_image(url, destination)
+            status = "downloaded"
+            for candidate in dict.fromkeys((destination, legacy)):
+                if not candidate.is_file():
+                    continue
+                try:
+                    verify_image(candidate)
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    continue
+                if candidate != destination:
+                    try:
+                        os.link(candidate, destination)
+                    except FileExistsError:
+                        destination = candidate
+                status = "reused"
+                break
             else:
-                verify_image(destination)
+                if url is None:
+                    result.update(status="browser_required", reason="需要由原始需求页载入")
+                    continue
+                download_image(url, destination)
             with destination.open("rb") as saved:
                 digest = hashlib.file_digest(saved, "sha256").hexdigest()
             result.update(status=status, file=str(destination), bytes=destination.stat().st_size, sha256=digest)
@@ -161,13 +214,25 @@ def save_receipt(directory, story_number, results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--save-dir", type=Path, help="保存已验证图片的本机证据目录")
+    parser.add_argument("--story-num", help="由 dev-cli 直接读取该需求；省略时从标准输入接收单笔原始记录")
+    save = parser.add_mutually_exclusive_group()
+    save.add_argument("--save", action="store_true", help="保存到需求专属的默认本机证据目录")
+    save.add_argument("--save-dir", type=Path, help="指定保存已验证图片的本机证据目录")
+    parser.add_argument("--from-image", nargs=3, metavar=("FIELD", "POSITION", "FILE"),
+                        help="登记在原始需求页核对后保存的图片")
     args = parser.parse_args()
+    if args.from_image and not (args.save or args.save_dir):
+        parser.error("--from-image 须搭配 --save 或 --save-dir")
     try:
-        story = json.load(sys.stdin)
+        story = fetch_story(args.story_num) if args.story_num is not None else json.load(sys.stdin)
         images = extract_images(story)
-        if args.save_dir is not None:
-            directory = args.save_dir.resolve()
+        directory = args.save_dir
+        if args.save:
+            directory = evidence_directory(story.get("story_num")) / "rich-text"
+        if directory is not None:
+            directory = directory.resolve()
+            if args.from_image:
+                register_browser_image(images, directory, *args.from_image)
             images = save_images(images, directory)
             receipt = save_receipt(directory, story.get("story_num"), images)
             output = {"receipt": str(receipt), "images": images}
