@@ -16,7 +16,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import build_opener
 
-from download_attachment import NoRedirect
+from download_attachment import NoRedirect, RICH_TEXT_IMAGE_PATH
 
 
 IMAGE_HOST = "dev-img.hundsun.com"
@@ -84,7 +84,7 @@ def direct_url(sources):
         try:
             parts = urlsplit(url)
             if (parts.scheme == "https" and parts.netloc == IMAGE_HOST
-                    and parts.path == "/pm/hep-pm-server/v1/pm/image/show" and parts.query):
+                    and parts.path == RICH_TEXT_IMAGE_PATH and parts.query):
                 return url
         except ValueError:
             continue

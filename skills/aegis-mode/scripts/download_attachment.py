@@ -17,12 +17,20 @@ from urllib.request import HTTPRedirectHandler, build_opener
 from zipfile import BadZipFile, ZipFile
 
 
+RICH_TEXT_IMAGE_PATH = "/pm/hep-pm-server/v1/pm/image/show"
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
 
 def signed_url(file_path):
+    if urlsplit(file_path.strip()).path == RICH_TEXT_IMAGE_PATH:
+        raise RuntimeError(
+            "这是 Dev Hub 富文本图片地址。请保留完整查询参数直接读取原图，"
+            "或用 extract_story_images.py --save-dir 保存。附件取址请使用 files[].file_url。"
+        )
     result = subprocess.run(
         ["dev-cli", "mcp", "get_file_download_url", "--param",
          json.dumps({"file_path": file_path}), "--json"],
