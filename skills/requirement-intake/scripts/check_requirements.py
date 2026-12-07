@@ -44,6 +44,7 @@ FORBIDDEN = [
     (r"同时挂在", "客户行只写客户名称，不写其他版本"),
     (r"（类型 ?\d+[，,]\s*状态", "任务类型与状态已取消，只写任务编号"),
     (r"流程运行|real_workload|download_attachment|OAuth|task-handoff|复跑", "运行记录不得写入 requirements.md"),
+    (r"\bget_file_download_url\b|直接访问.{0,20}返回空内容", "图片取址和下载诊断不得写入需求文档；直接查看原需求页或读取完整图片原址"),
 ]
 
 
@@ -204,6 +205,8 @@ def main():
         errors.append("章节 13：须明确建议的设计类型 102/103/106")
 
     for i, line in enumerate(lines, 1):
+        if "[推断]" in line and re.search(r"图片(?:内容)?(?:未取得|未获取|未读取|无法读取)", line):
+            errors.append(f"第 {i} 行：图片尚未读取，不得推断图片内容或对范围与验收的影响")
         for pat, msg in FORBIDDEN:
             if re.search(pat, line):
                 errors.append(f"第 {i} 行：{msg}")
