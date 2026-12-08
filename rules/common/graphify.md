@@ -4,7 +4,7 @@ type: rule
 description: 知识图谱、graphify、建图、发布图谱、graph.json 的约束
 version: 0.8.0
 alwaysApply: false
-paths: graphify/**, .claude/graphify/**, skills/graphify*/**, hooks/session.sh, hooks/user-prompt.sh, hooks/pre-tool.sh, hooks/post-tool.sh, rules/common/graphify.md
+paths: graphify/**, .claude/graphify/**, skills/graphify*/**, hooks/session-start.sh, hooks/graphify.sh, hooks/graphify-env.sh, rules/common/graphify.md
 ---
 
 # graphify
