@@ -28,29 +28,6 @@
       "Bash(rm --recursive*)"
     ]
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/session.sh\" \"$R/.claude/hooks/session.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR}\"; for s in \"$R/hooks/pre-tool.sh\" \"$R/.claude/hooks/pre-tool.sh\"; do [[ -f \"$s\" ]] && exec bash \"$s\"; done; exit 0'"
-          }
-        ]
-      }
-    ]
-  },
   "statusLine": {
     "type": "command",
     "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}\"; for s in \"$R/.claude/statusline\" \"$R/statusline\"; do [[ -f \"$s\" ]] && exec python3 \"$s\"; done; exit 0'"

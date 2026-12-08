@@ -4,7 +4,7 @@ type: rule
 description: 经验 Wiki、WikiSkill、失败模式、技能影响账本的约束
 version: 0.1.0
 alwaysApply: false
-paths: .aegis/wiki/**, skills/wiki-maintain/**, hooks/pre-tool.sh, rules/common/wiki.md
+paths: .aegis/wiki/**, skills/wiki-maintain/**, rules/common/wiki.md
 ---
 
 # 经验 Wiki
