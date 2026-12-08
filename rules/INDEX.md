@@ -19,6 +19,7 @@
 | Vue、JavaScript、CSS、HTML、template         | `frontend/coding.md`       |
 | 前端性能、首屏、webpack                      | `frontend/performance.md`  |
 | SQL、建表、索引、脚本模板                    | `database/coding.md`       |
+| 表结构设计、表设计、DDL 变更、表字段变更、实体与表映射 | `common/table-design.md`   |
 | Redis、缓存、Jedis                           | `middleware/redis.md`      |
 | RabbitMQ、消息队列                           | `middleware/rabbitmq.md`   |
 | ZooKeeper、znode、Curator                    | `middleware/zookeeper.md`  |
