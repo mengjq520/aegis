@@ -135,8 +135,8 @@ try:
                     err(f"R9 {m.group(1)}: 钩子脚本没有可执行权限")
 except Exception as e:
     err(f"R9 hooks.json 不可用: {e}")
-if not (PLUGIN_ROOT / "hooks" / "session-start-context.md").is_file():
-    err("R9 hooks/session-start-context.md 不存在")
+if "aegis:aegis-mode" not in read(PLUGIN_ROOT / "hooks" / "hooks.sh"):
+    err("R9 hooks/hooks.sh 缺少会话路由提示（aegis:aegis-mode）")
 
 if errors:
     print(f"发现 {len(errors)} 处违规：")
