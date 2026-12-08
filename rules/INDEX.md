@@ -9,7 +9,6 @@
 
 | 命中                                         | 加载                       |
 | -------------------------------------------- | -------------------------- |
-| Git 提交、分支、commit                       | `common/git-convention.md` |
 | 知识图谱、graphify、建图、发布图谱           | `common/graphify.md`       |
 | 经验 wiki、WikiSkill、失败模式、技能影响账本 | `common/wiki.md`           |
 | MCP、`.mcp.json`、任务单字段                 | `common/api.md`            |
