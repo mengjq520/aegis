@@ -33,5 +33,4 @@ paths: **/*.vue, **/*.js, **/*.css, **/*.html
 
 ## 事件处理
 
-- 【强制】页面退出时清除所有监听事件（添加必有移除）
 - 【强制】退出/切换/隐藏时清理 `setTimeout`/`setInterval`/`requestAnimationFrame`

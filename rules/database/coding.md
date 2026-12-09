@@ -46,7 +46,7 @@ paths: **/*.sql
 ### JOIN 规范
 
 - 【强制】禁止超过 5 张表的 JOIN
-- 【强制】禁止 LEFT JOIN 后侧使用 `IS NULL` 模拟 NOT IN（应直接用 NOT IN/NOT EXISTS）
+- 【强制】禁止 LEFT JOIN 后侧使用 `IS NULL` 模拟 NOT IN（应改用 NOT EXISTS）
 
 ### 聚合与排序
 

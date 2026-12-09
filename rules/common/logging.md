@@ -1,7 +1,7 @@
 ---
-description: 日志、log、logger、SLF4J、LOG4J2、日志级别、脱敏
+description: 日志、log、logger、SLF4J、LOG4J2、DLOG、C++ 日志、日志级别、脱敏
 alwaysApply: false
-paths: **/*.java, **/log4j2*.xml, **/log4j2*.yml, **/logback*.xml
+paths: **/*.java, **/*.cpp, **/*.cc, **/*.cxx, **/*.h, **/*.hpp, **/log4j2*.xml, **/log4j2*.yml, **/logback*.xml
 ---
 
 # 日志规范
@@ -12,8 +12,8 @@ paths: **/*.java, **/log4j2*.xml, **/log4j2*.yml, **/logback*.xml
 
 ## 基础要求
 
-- 2.1 【强制】C++ 用 DLOG，Java 用 SLF4J+LOG4J2，不可直接使用 Log4j/Logback API
-- 2.3 【强制】使用 SLF4J 门面模式，统一日志接口
+- 2.1 【强制】C++ 用 DLOG；Java 用 SLF4J+LOG4J2
+- 2.3 【强制】Java 使用 SLF4J 门面模式统一日志接口，不可直接使用 Log4j/Logback API
 - 2.4 【强制】禁止同步阻塞写日志
 - 2.6 【强制】禁止输出未脱敏的密码、银行卡号、手机号
 

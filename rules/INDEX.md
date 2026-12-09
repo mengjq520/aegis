@@ -1,9 +1,11 @@
 # 规则加载
 
-路径相对本目录（业务仓即 `.claude/rules/`）。禁止改本表登记 domain。禁止把本表写入 `AGENTS.md` / `CLAUDE.md`。
+路径相对本目录（业务仓即 `.claude/rules/`）。禁止改本表登记 domain。禁止把本表写入 `AGENTS.md` / `CLAUDE.md`。未 Read = 未加载。
 
-- INDEX：命中下表关键词 → Read 对应文件。未 Read = 未加载。压缩后须再 Read。Hook 回注本文件 ≠ 已加载专题。禁止凭记忆。
-- domain：SessionStart 只给文件名/别名。当前路径或用户话命中 `<stem>` 或别名 → Read `domain/<stem>.md`（`.claude/rules/domain/` 优先于仓根 `rules/domain/`）。未匹配不引用。未 Read = 未加载。文件不存在标未知并停。禁止补本表。写新文件只写 `rules/domain/<模块目录名>.md`，只写【强制】。
+建表同时加载 `database/coding.md` 与 `common/table-design.md`。
+
+- INDEX：命中下表关键词 → Read 对应文件。压缩后须再 Read。Hook 回注本文件 ≠ 已加载专题。禁止凭记忆。
+- domain：SessionStart 只给文件名/别名。当前路径或用户话命中 `<stem>` 或别名 → Read `domain/<stem>.md`（`.claude/rules/domain/` 优先于仓根 `rules/domain/`）。未匹配不引用。文件不存在标未知并停。禁止补本表。写新文件只写 `rules/domain/<模块目录名>.md`，只写【强制】。
 
 ## 命中表
 
@@ -14,7 +16,7 @@
 | MCP、`.mcp.json`、任务单字段                 | `common/api.md`            |
 | 框架 md/yml/sh/py/json 资产写法              | `common/code-style.md`     |
 | Java 源码、命名、异常、集合、线程            | `language/coding.md`       |
-| 日志、SLF4J、LOG4J2                          | `common/logging.md`        |
+| 日志、SLF4J、LOG4J2、DLOG、C++ 日志          | `common/logging.md`        |
 | Vue、JavaScript、CSS、HTML、template         | `frontend/coding.md`       |
 | 前端性能、首屏、webpack                      | `frontend/performance.md`  |
 | SQL、建表、索引、脚本模板                    | `database/coding.md`       |
