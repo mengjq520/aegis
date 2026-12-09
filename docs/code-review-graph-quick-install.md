@@ -1,30 +1,36 @@
 # Aegis code-review-graph MCP
 
-Aegis configures the pinned `code-review-graph==2.4.0` MCP server in the root `.mcp.json`.
+Aegis declares the pinned `code-review-graph==2.4.0` MCP server in the repository root `.mcp.json`. Claude Code starts it through `uvx`.
 
-## Installation
+## Supported platforms
 
-No separate installer command or `scripts/` directory is required.
+- Windows 10/11: Claude Code can be launched from either Command Prompt (CMD) or PowerShell. Aegis uses the built-in `powershell.exe` process for first-run preparation; it does not depend on the terminal that launched Claude Code.
+- macOS: Aegis uses the system `/bin/sh` and `curl`.
+- Linux is not a supported target for this integration.
 
-1. Install or update Aegis as usual.
-2. Start Claude Code in a project where the Aegis plugin is enabled.
-3. On the first session, the existing Aegis `SessionStart` hook checks for `uvx`. If it is missing, it installs Astral uv using the official platform installer, then prefetches Python 3.12 and CRG 2.4.0.
-4. Because Claude Code starts MCP servers before running `SessionStart` hooks, close Claude Code and start it again from a new terminal after the first-time bootstrap message.
+## First launch
+
+1. Install or update Aegis as usual and enable the plugin.
+2. Start Claude Code.
+3. If `uvx` is missing, the native Aegis hooks module installs Astral uv, prepares Python 3.12, and prefetches CRG 2.4.0.
+4. Claude Code starts MCP servers before the session-start hook runs. Therefore, after a first-time installation, close Claude Code and start it again so the MCP process can find the newly installed `uvx`.
 5. Run `/mcp` and confirm `code-review-graph` is connected.
 
-The hook is idempotent: when `uvx` is already available, it does not reinstall uv. The MCP configuration then lets `uvx` manage the pinned CRG package and its cache.
+If `uvx` is already available, no bootstrap is needed: the `.mcp.json` command lets `uvx` fetch and cache the pinned CRG package automatically.
 
-## Platform handling
+## Requirements
 
-- Windows: the existing Bash hook invokes the official Astral PowerShell installer.
-- macOS and Linux: the hook downloads and runs the official Astral shell installer.
-- All platforms use the same `.mcp.json`, Python 3.12, and CRG 2.4.0.
+- Claude Code **v2.1.287 or later**, which supports native JavaScript hooks modules (mods).
+- First-time setup requires network access to `astral.sh` and the configured Python package index.
+- Windows uses the built-in Windows PowerShell 5.1 executable, so neither Git Bash nor a separately installed PowerShell 7 is required.
+- macOS uses its built-in `/bin/sh`; no Homebrew installation of PowerShell is required.
 
-First-time setup requires network access to `astral.sh` and the configured Python package index. Restricted enterprise environments should use approved internal mirrors.
+For restricted enterprise networks, use approved internal mirrors for the Astral installer and Python package index.
 
 ## Scope
 
-- No separate repository installer scripts or `scripts/` directory.
-- No extra CRG Hooks, vendor Skills, or Workflow changes.
+- No standalone `scripts/` directory or external Node.js runtime.
+- One native hooks module under the existing `hooks/` directory handles both platform selection and Aegis routing-context injection.
+- No Linux branch.
 - No automatic graph build, graph update, or watch process.
-- If installation fails, the session continues and reports the issue; graph-query can continue with source inspection.
+- Installation failure is reported but does not block the Aegis session.
