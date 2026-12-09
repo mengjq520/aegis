@@ -1,78 +1,32 @@
 ---
 name: graph-query
 description: >-
-  Explore the current repository's code knowledge graph with code-review-graph
-  when architecture, symbol relationships, callers, callees, tests, data flow,
-  debugging, review, or change impact can benefit from structural evidence.
-  Use on demand; do not query or build a graph for every task.
+  Query existing Graphify code and knowledge graphs on demand for architecture,
+  symbols, relationships, call paths, dependencies, debugging, change impact and
+  related documents. 不要求 MCP；按需检索，不自动建图。
 ---
 
-# Graph Query
+# 图谱检索
 
-Use `code-review-graph` as a local structural index that helps decide what source code to inspect. It complements source reading; it does not replace it or establish business truth.
+Agent 自主判断图谱是否能减少搜索范围或补充证据。简单修改、已知文件或直接源码搜索更合适时，跳过图谱。业务规则与设计文档需要权威来源时，使用 svn-query。
 
-## Decide whether to use it
+## 查询现有图谱
 
-Use graph exploration when it can materially narrow or deepen the current task, for example:
-- locating a symbol by meaning rather than exact name;
-- tracing callers, callees, imports, inheritance, event handlers, or execution paths;
-- understanding module boundaries and architecture;
-- assessing the likely impact of a change or finding related tests;
-- investigating a bug whose behavior crosses files or modules.
+1. 确认当前目标仓库和扫描根目录。只使用该仓库的 graphify-out/graph.json；如有经过来源及版本验证的团队共享压缩图谱，也可只读读取其内容，不修改制品。
+2. 检查图谱存在、非空、可解析；记录可获得的来源、版本与新鲜度。无法证明索引新鲜时标记为未知。
+3. 按问题选择已安装的 Graphify CLI：
+   - `graphify query "关键词"`：节点和邻域，默认 BFS。
+   - `graphify query "关键词" --dfs`：沿关系深度探索。
+   - `graphify path "节点A" "节点B"`：路径。
+   - `graphify explain "节点"`：节点及连接。
+4. 查询词应基于真实节点标签，必要时从图谱词汇选择中英文对应词。命令在目标仓库根目录执行，参数作为独立参数传递。
+5. CLI 不可用、失败或共享图谱尚未展开时，用已有 Python 解释器及标准库 json、gzip、collections 直接读取已核实的图谱。检查 nodes 与 links（或 edges）的实际结构；按节点 id 建索引，按 source/target 建邻接表。保留关系类型、方向、置信度、来源位置及平行边。按需执行 BFS/DFS 或最短路径；调用方查询走入边，被调用方走出边。无向图或方向未证实不得声称调用方向已确定。限制深度、结果数量与输出预算。无需安装额外包。Windows CMD/PowerShell 使用 python 或 py -3，macOS 使用 python3；不要使用 Bash 专属命令替代原生终端操作。
+6. 图谱缺失、无命中、过期或无法读取时，继续使用宿主源码搜索、文件读取、配置、测试、Git 历史或 svn-query；标明没有取得有效图谱证据。不要为普通查询自动安装、构建、更新、启动服务或 watch。
 
-Skip it when the task is trivial, confined to an obvious single location, or graph context is unlikely to improve the answer. The agent chooses the tool and exploration depth from the task; there is no mandatory query sequence.
+## 证据与边界
 
-## MCP first
-
-When the `code-review-graph` MCP server is present in the current tool inventory, prefer its structured tools. Discover the tools and read their current input schemas; never assume a tool is available merely because it is named here.
-
-Useful tool families include:
-- `get_minimal_context_tool` or `list_graph_stats_tool` for a compact, read-only health/context check when graph readiness is relevant;
-- `semantic_search_nodes_tool` to find symbols and code entities;
-- `query_graph_tool` to inspect callers, callees, imports, tests, inheritance, and paths;
-- `traverse_graph_tool` to follow relationships when a focused query reveals a useful next question;
-- `get_impact_radius_tool`, `get_affected_flows_tool`, and `detect_changes_tool` for change impact and review context;
-- `get_architecture_overview_tool`, flow, and community tools when broader structure matters.
-
-Resolve the repository root (for example, with `git rev-parse --show-toplevel`) and pass it as `repo_root` when the tool accepts that argument. A health check is useful on the first relevant graph task or when freshness is uncertain; do not poll graph status on every turn. Select only the tools that answer the question.
-
-## Graph readiness and maintenance
-
-A running MCP server does not mean a graph exists or is current. Treat a graph as unavailable when its database is missing or empty, and as potentially stale when its indexed commit does not match the current repository state.
-
-Graph creation and maintenance are writes. Do not call `build_or_update_graph_tool`, `run_postprocess_tool`, `embed_graph_tool`, or start watch mode merely because the MCP is connected, the graph is missing, or a task would benefit from graph data. Build or update only when the user explicitly asks for graph creation/refresh or has clearly authorized that maintenance for the current task. The request to install or connect this MCP alone is not authorization to build the repository graph.
-
-If the graph is missing, empty, stale, or unavailable and maintenance has not been authorized, report that limitation once and continue with source search, file reading, tests, Git history, or other available evidence. Do not let graph availability block useful work.
-
-## Evidence discipline
-
-- Graph edges are navigation leads, not verified behavior or business rules.
-- Distinguish extracted, inferred, ambiguous, and unresolved relationships when the result exposes them.
-- Check important relationships against current source code, configuration, tests, logs, or runtime behavior.
-- If graph and source disagree, trust the current source/runtime and report the discrepancy.
-- Keep results focused: cite repository-relative paths, symbols, relationship type, and relevant call-site locations where available.
-- Never claim CRG was used if its MCP tools and CLI fallback both failed.
-
-## CLI fallback
-
-If MCP is unavailable, use the same pinned CRG package and Python version as the root `.mcp.json`. Run the following commands from the active repository root in PowerShell, Command Prompt, Bash, or Zsh; no shell-specific variable assignment is needed.
-
-```text
-uvx --python 3.12 code-review-graph@2.4.0 status
-uvx --python 3.12 code-review-graph@2.4.0 search "payment settlement"
-uvx --python 3.12 code-review-graph@2.4.0 query callers_of "TargetSymbol"
-uvx --python 3.12 code-review-graph@2.4.0 impact
-uvx --python 3.12 code-review-graph@2.4.0 architecture --detail-level minimal
-```
-
-Choose only the read-only command that fits the task. If running outside the repository root, pass `--repo` with the verified absolute root as a separate argument. If `uvx` is unavailable, continue with source inspection; do not silently install system tools or change PATH.
-
-Claude Code starts the stdio server through `uvx` on Windows, macOS, and Linux. The initial run obtains the pinned CRG package and a compatible Python 3.12 runtime if needed; subsequent runs can reuse the cache. The shared prerequisite is a working `uvx` executable on Claude Code's PATH. See [uv installation](https://docs.astral.sh/uv/getting-started/installation/) for platform-specific setup. If a connection fails, check `uvx --version` and `uvx --python 3.12 code-review-graph@2.4.0 --version` before changing MCP configuration. First-run downloads require an accessible, approved package source.
-
-Do not use `serve` as a one-shot query. Do not use mutating CLI commands such as `build`, `update`, `postprocess`, `embed`, `watch`, or refactor-apply operations without explicit user authorization.
-
-## Boundaries
-
-This Skill queries and reasons over the code graph. It does not install MCP servers, modify MCP configuration, build or refresh the graph without authorization, or modify application code. Graph construction and maintenance are available through CRG when explicitly requested; Graphify remains the separate general code/document graph capability.
-
-Return concise findings with their source paths and evidence, and state whether the evidence came from CRG MCP or CLI fallback.
+- 图谱仅提供导航线索；验证关键关系与当前源码、配置、测试或运行事实。
+- 区分已提取、推断、歧义和未知关系；Graphify 的影响范围不是专用静态分析器的等价替代。
+- 对图谱数据只读。不要自动回写答案、生成缓存、修改图谱或启用额外服务。
+- 用户明确要求建图、更新或导出时才交给 graphify Skill。
+- 输出相关节点、关系、文件位置、验证证据和数据限制；不要声称未执行的检索已经成功。
