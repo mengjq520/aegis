@@ -9,7 +9,7 @@
     python scripts/graph_health_check.py <input_path> [--directed]
 
 输入：
-    graphify/.graphify_extract.json  — 合并后的提取结果
+    graphify-out/.graphify_extract.json  — 合并后的提取结果
 
 输出：
     stdout  — 诊断报告（人类可读）
@@ -33,7 +33,7 @@ def main() -> None:
         format_diagnostic_report,
     )
 
-    extraction_path = Path("graphify/.graphify_extract.json")
+    extraction_path = Path("graphify-out/.graphify_extract.json")
     extraction = json.loads(extraction_path.read_text(encoding="utf-8"))
 
     summary = diagnose_extraction(extraction, directed=directed, root=input_path)
