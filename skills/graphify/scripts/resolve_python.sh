@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 检测并输出可用的 Python 解释器路径，写入 graphify/.graphify_python。
+# 检测并输出可用的 Python 解释器路径，写入 graphify-out/.graphify_python。
 # 若 graphify 未安装则自动安装（uv tool / pipx / pip 三种回退路径）。
-# 同时写入 graphify/.graphify_root 记录扫描根目录。
+# 同时写入 graphify-out/.graphify_root 记录扫描根目录。
 # 用法：bash scripts/resolve_python.sh <input_path>
 set -euo pipefail
 
@@ -49,7 +49,7 @@ if ! "$PYTHON" -c "import graphify" 2>/dev/null; then
 fi
 
 # 写入解释器路径（跨调用持久化）
-"$PYTHON" -c "import sys; open('graphify/.graphify_python', 'w', encoding='utf-8').write(sys.executable)"
+"$PYTHON" -c "import sys; open('graphify-out/.graphify_python', 'w', encoding='utf-8').write(sys.executable)"
 
 # 记录扫描根目录
-echo "$(cd "$INPUT_PATH" && pwd)" > graphify/.graphify_root
+echo "$(cd "$INPUT_PATH" && pwd)" > graphify-out/.graphify_root
