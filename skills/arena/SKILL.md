@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 1. 明确每个候选方需要产出的产物。
 2. 制定评分标准（rubric）：针对*当前*任务提炼 3–6 条具体、可量化的成功标准。该标准供阶段 D 的选型者使用，候选方仅可见任务本身。
-3. 从模型设置文件 `~/.claude/rules/pstack-models.md` 的 `arena runners` 配置行中选取参赛模型，默认为 `opus`、`fable` 和 `sonnet`。`auto` 或 `inherit-parent` 条目代表父模型，此时应省略 `model` 参数。若 `Agent` 工具拒绝某个模型名，则改用其报错信息里同族最接近的有效名；或者放弃该席位（至少保留两个参赛模型）并说明情况。需要探索多种设计方向时可多派生不同模型；当任务受限于生成采样而非判断力敏感时，可重复使用同一模型。各子代理的推理深度按 **aegis-mode** 技能的 Subagents 章节配置。
+3. 从模型设置文件 `~/.claude/rules/aegis-models.md` 的 `arena runners` 配置行中选取参赛模型，默认为 `opus`、`fable` 和 `sonnet`。`auto` 或 `inherit-parent` 条目代表父模型，此时应省略 `model` 参数。若 `Agent` 工具拒绝某个模型名，则改用其报错信息里同族最接近的有效名；或者放弃该席位（至少保留两个参赛模型）并说明情况。需要探索多种设计方向时可多派生不同模型；当任务受限于生成采样而非判断力敏感时，可重复使用同一模型。各子代理的推理深度按 **aegis-mode** 技能的 Subagents 章节配置。
 4. 依据 **separate-before-serializing-shared-state** 原则技能，为每个候选方分配独立的输出位置（优先使用 git worktree，否则使用 `/tmp/arena-<slug>/candidate-<n>/`）。
 
 ## 阶段 B：并行分发（Fan out）
@@ -25,7 +25,7 @@ disable-model-invocation: true
 
 ## 阶段 C：交叉评审（Cross-judge）
 
-阶段 B 的全部候选方完成后，从 `~/.claude/rules/pstack-models.md` 的 `arena cross-judge pool` 配置行中选取模型，启动一个只读评审者（默认为 `opus`、`fable`）。评审者不得是父模型本身，优先选与多数参赛者不同家族的条目。`auto` 或 `inherit-parent` 条目均视为父模型。若池里只剩父模型，就选首个真实模型名并注明未做跨家族校验。若 `Agent` 工具拒绝某个模型名，依次回退至其报错信息里同族最接近的有效名、配置池中的下一条符合条件的条目，或直接跳过交叉评审，并说明情况。在你进行阶段 D 的阅读期间，评审者按路径标签对各候选方案逐条对照评分标准打分，并给出基准方案建议。
+阶段 B 的全部候选方完成后，从 `~/.claude/rules/aegis-models.md` 的 `arena cross-judge pool` 配置行中选取模型，启动一个只读评审者（默认为 `opus`、`fable`）。评审者不得是父模型本身，优先选与多数参赛者不同家族的条目。`auto` 或 `inherit-parent` 条目均视为父模型。若池里只剩父模型，就选首个真实模型名并注明未做跨家族校验。若 `Agent` 工具拒绝某个模型名，依次回退至其报错信息里同族最接近的有效名、配置池中的下一条符合条件的条目，或直接跳过交叉评审，并说明情况。在你进行阶段 D 的阅读期间，评审者按路径标签对各候选方案逐条对照评分标准打分，并给出基准方案建议。
 
 ## 阶段 D：选定基准（Pick a base）
 

@@ -104,7 +104,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 **在 playbook 步骤里直接启动的任何子代理，都用 `subagent_type: "aegis:aegis-agent"`。** 以插件安装时子代理注册在插件命名空间下，裸名 `aegis-agent` 会报错。把技能目录直接复制进 `.claude/` 的独立安装则用 `aegis-agent`。一个报错就换另一个。收到 `/aegis-mode` 的会话自己执行 playbook。路由型工作流技能（`interrogate`、`swarm`）会设定自己的 `subagent_type`，尊重它们。
 
-**每次 `Agent` 调用的默认值。** `run_in_background: true`、不选会剥掉 MCP 工具的 `subagent_type`、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-pstack` 写模型设置文件 `~/.claude/rules/pstack-models.md`，Claude Code 每次新会话自动加载。其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型，没写行的角色保留默认值。角色值可带推理档位后缀，如 `opus @xhigh`，档位作为 `Agent` 调用的 `effort`。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model`。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。
+**每次 `Agent` 调用的默认值。** `run_in_background: true`、不选会剥掉 MCP 工具的 `subagent_type`、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-aegis` 写模型设置文件 `~/.claude/rules/aegis-models.md`，Claude Code 每次新会话自动加载。其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型，没写行的角色保留默认值。角色值可带推理档位后缀，如 `opus @xhigh`，档位作为 `Agent` 调用的 `effort`。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model`。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。
 
 - 代码、散文与判断：`opus`。
 - 琐碎的机械性编辑：`opus @high`。

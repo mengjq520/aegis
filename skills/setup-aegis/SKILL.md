@@ -1,11 +1,11 @@
 ---
-name: setup-pstack
-description: 配置 aegis 各角色使用的模型及其推理预算。检测当前可用模型，并写入一条始终生效的规则以覆盖技能默认配置。适用于 /setup-pstack、"configure pstack models"、"pstack budget" 或更改模型选择。
+name: setup-aegis
+description: 配置 aegis 各角色使用的模型及其推理预算。检测当前可用模型，并写入一条始终生效的规则以覆盖技能默认配置。适用于 /setup-aegis、"configure aegis models"、"aegis budget" 或更改模型选择。
 ---
 
 # 配置模型
 
-写入各角色的模型配置，每个角色一行。文件是 `~/.claude/rules/pstack-models.md`，Claude Code 在每次新会话自动加载 `~/.claude/rules/` 下的所有文件。若该文件不存在，也读一下 `~/.agents/pstack-models.md`（旧版曾写入该路径）。其他框架见 `../aegis-mode/references/harness-other.md`。
+写入各角色的模型配置，每个角色一行。文件是 `~/.claude/rules/aegis-models.md`，Claude Code 在每次新会话自动加载 `~/.claude/rules/` 下的所有文件。若该文件不存在，也读一下 `~/.agents/aegis-models.md`（旧版曾写入该路径）。其他框架见 `../aegis-mode/references/harness-other.md`。
 
 ## 步骤
 

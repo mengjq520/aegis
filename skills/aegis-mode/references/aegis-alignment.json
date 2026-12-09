@@ -1,6 +1,6 @@
 {
   "upstream": {
-    "repository": "https://github.com/backnotprop/pstack",
+    "repository": "https://github.com/backnotprop/aegis",
     "principles": [
       "laziness-protocol",
       "foundational-thinking",
@@ -69,7 +69,7 @@
     "preservationRules": [
       "保留 Aegis 的 Dev Hub 任务锚点、权威来源裁决、recovery_manifest、证据分级与回读门禁。",
       "Dev Hub 的任务创建、设计回填、文档交付和代码提交仍由主代理执行；子代理保持只读。",
-      "pstack 的通用 playbook 负责工程方法，Aegis 的 Dev Hub playbook 负责业务流程门禁，发生冲突时以后者为准。",
+      "aegis 的通用 playbook 负责工程方法，Aegis 的 Dev Hub playbook 负责业务流程门禁，发生冲突时以后者为准。",
       "模型名称、IDE 专属工具和代理参数必须按宿主适配，不得假定 Cursor 配置可直接用于 Codex 或其他宿主。"
     ]
   }

@@ -1,16 +1,16 @@
-# pstack 核心设计对齐记录
+# aegis 核心设计对齐记录
 
 ## 对齐基线
 
-- 上游项目：backnotprop/pstack
+- 上游项目：backnotprop/aegis
 - 上游设计入口：`poteto-mode`
 - 本框架入口：`aegis-mode`
-- 对齐清单：本目录的 `pstack-alignment.json`
+- 对齐清单：本目录的 `aegis-alignment.json`
 - 维护原则：吸收工程方法与验证机制，不复制宿主专属配置，不覆盖 Aegis 的业务治理边界。
 
 ## 第一性原理映射
 
-| pstack 的根本问题 | Aegis 中的承载位置 | 应保持的不变量 |
+| aegis 的根本问题 | Aegis 中的承载位置 | 应保持的不变量 |
 |---|---|---|
 | 如何让每次复杂任务都遵循同一工程方法 | `skills/aegis-mode/SKILL.md` | 主模式负责路由，叶子技能负责具体规则 |
 | 如何减少无效代码与无效抽象 | `principle-laziness-protocol`、`principle-subtract-before-you-add` | 先删减，再构建；以最小正确改动为目标 |
@@ -22,9 +22,9 @@
 
 ## 明确保留的 Aegis 差异
 
-Aegis 并非 pstack 的简单镜像。Dev Hub 的任务身份、版本、阶段、需求范围、交付记录和平台写回具有业务约束，必须由 Aegis 专属规则治理。通用工程 playbook 不得绕过这些门禁。
+Aegis 并非 aegis 的简单镜像。Dev Hub 的任务身份、版本、阶段、需求范围、交付记录和平台写回具有业务约束，必须由 Aegis 专属规则治理。通用工程 playbook 不得绕过这些门禁。
 
-- 通用工程方法由 pstack 对应原则和 playbook 提供。
+- 通用工程方法由 aegis 对应原则和 playbook 提供。
 - Dev Hub 任务流由 Aegis 专属 playbook 提供。
 - 子代理不能代替主代理执行 Dev Hub 写操作。
 - 任何状态写回都必须有可追溯证据，并在能力允许时回读确认。

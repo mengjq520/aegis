@@ -19,7 +19,7 @@ disable-model-invocation: true
 
 1. 明确完成判据（done predicate）以及 swarm 必须返回的产物或报告。
 2. 确定执行形态：切分切片并行、让 N 个 worker 基于相同简报（brief）竞速，或两者混合。若采用竞速或混合形态，在派发前声明采用 `first pass`、`rank all` 还是 `best-of`。
-3. 从 `~/.claude/rules/pstack-models.md` 的 `swarm workers` 行选取 worker 模型。若文件或该配置行缺失，使用 `opus @high`。若配置为 `auto` 或 `inherit-parent`，则省略 `model`，使 worker 运行在父模型上。若 `Agent` 工具拒绝某个模型名，改用默认值并予以说明；若默认值也被拒绝，则从报错信息里选同系列最接近的有效名。若开展模型竞速，需预先指明各分支（arm）所用的模型。依据 **aegis-mode** 技能的 Subagents 章节，按任务需求为每个子代理选定推理强度。
+3. 从 `~/.claude/rules/aegis-models.md` 的 `swarm workers` 行选取 worker 模型。若文件或该配置行缺失，使用 `opus @high`。若配置为 `auto` 或 `inherit-parent`，则省略 `model`，使 worker 运行在父模型上。若 `Agent` 工具拒绝某个模型名，改用默认值并予以说明；若默认值也被拒绝，则从报错信息里选同系列最接近的有效名。若开展模型竞速，需预先指明各分支（arm）所用的模型。依据 **aegis-mode** 技能的 Subagents 章节，按任务需求为每个子代理选定推理强度。
 4. 若 worker 涉及写操作，为其各自指定独立的可写输出。当 worker 用于验证或度量 commit 时，每份简报须指明精确的 SHA；涉及度量的简报还须指明方法（样本数、单次样本定义、执行顺序）。worker 须在结果中同时记录这两项信息。
 
 ## 阶段 B：扇出（Fan out）

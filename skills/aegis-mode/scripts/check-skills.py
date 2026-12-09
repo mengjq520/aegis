@@ -102,7 +102,7 @@ if len(re.findall(r"Autopilot-stack", router_text)) > 1:
 # R8 Claude Code 主路径里不得残留 Cursor 专属内容（映射表与重写说明除外）
 import json
 FORBIDDEN = [r"xhigh-fast", r"high-fast", r"generalPurpose", r"cursor-team-kit", r"gemini-4", r"\.cursor/rules", r"environment: \"cloud\"", r"AskQuestion"]
-ALLOW = {ROUTER_DIR / "references" / "harness-other.md", ROOT / "setup-pstack" / "SKILL.md"}
+ALLOW = {ROUTER_DIR / "references" / "harness-other.md", ROOT / "setup-aegis" / "SKILL.md"}
 for f in list(ROOT.glob("**/*.md")):
     if f in ALLOW or "node_modules" in f.parts:
         continue

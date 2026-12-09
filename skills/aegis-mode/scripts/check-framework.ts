@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dir, "../../..");
-const manifestPath = resolve(repoRoot, "skills/aegis-mode/references/pstack-alignment.json");
+const manifestPath = resolve(repoRoot, "skills/aegis-mode/references/aegis-alignment.json");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
   upstream: { principles: string[]; playbooks: string[] };
   aegis: { additionalPlaybooks: string[]; additionalPrinciples: string[] };
