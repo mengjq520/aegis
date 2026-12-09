@@ -10,7 +10,10 @@ fail() { say "ERROR: $*" >&2; exit 1; }
 if ! command -v uvx >/dev/null 2>&1; then
   say "uv/uvx not found; installing uv with the official Astral installer..."
   command -v curl >/dev/null 2>&1 || fail "curl is required to bootstrap uv."
-  curl -LsSf https://astral.sh/uv/install.sh | sh
+  INSTALLER_FILE="$(mktemp)"
+  trap 'rm -f "$INSTALLER_FILE"' EXIT HUP INT TERM
+  curl -fLsS https://astral.sh/uv/install.sh -o "$INSTALLER_FILE" || fail "Could not download the official uv installer."
+  sh "$INSTALLER_FILE" || fail "The official uv installer failed."
 
   # The installer updates the user PATH for future shells. Resolve the binary
   # directly so this script works without restarting the current shell.
