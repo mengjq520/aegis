@@ -10,7 +10,7 @@
       "name": "aegis",
       "source": "./",
       "description": "Dev Hub 交付框架：aegis-mode 路由、原则叶子、需求接入/设计/交付门禁。",
-      "version": "1.0.3"
+      "version": "1.0.4"
     }
   ]
 }
