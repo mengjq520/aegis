@@ -13,7 +13,7 @@ Aegis starts the pinned `code-review-graph==2.4.0` MCP server directly with Pyth
 - Python **3.10 or later** available as `python3` on PATH.
 - Python's `pip` module. If it is missing, Aegis tries the standard-library `ensurepip` module.
 - Network access to PyPI (or the configured Python package index) for the first package installation.
-- Claude Code **v2.1.287 or later** for the native JavaScript hooks module.
+- Claude Code **v2.1.328 or later** for the native JavaScript hooks module.
 
 ## First launch
 
