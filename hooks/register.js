@@ -18,18 +18,18 @@ const WINDOWS_BOOTSTRAP = [
   "$ErrorActionPreference = 'Stop'",
   "$pythonCommand = Get-Command python3 -ErrorAction Stop",
   "$python = $pythonCommand.Source",
-  "& $python -c \\"import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)\\"",
+  '& $python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)"',
   "if ($LASTEXITCODE -ne 0) { throw 'Python 3.10 or later is required.' }",
   "$target = '__TARGET__'",
   "New-Item -ItemType Directory -Force -Path $target | Out-Null",
   "$env:PYTHONPATH = $target",
-  "& $python -c \\"import importlib.metadata as m; raise SystemExit(0 if m.version('code-review-graph') == '2.4.0' else 1)\\" 2>$null",
+  '& $python -c "import importlib.metadata as m; raise SystemExit(0 if m.version(''code-review-graph'') == ''2.4.0'' else 1)" 2>$null',
   "if ($LASTEXITCODE -eq 0) { Write-Output 'AEGIS_CRG_PRESENT'; exit 0 }",
   "& $python -m pip --version 2>$null",
   "if ($LASTEXITCODE -ne 0) { & $python -m ensurepip --upgrade; if ($LASTEXITCODE -ne 0) { throw 'Python pip is unavailable and ensurepip failed.' } }",
   "& $python -m pip install --disable-pip-version-check --upgrade --target $target 'code-review-graph==2.4.0'",
   "if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }",
-  "& $python -c \\"import importlib.metadata as m; assert m.version('code-review-graph') == '2.4.0'\\"",
+  '& $python -c "import importlib.metadata as m; assert m.version(''code-review-graph'') == ''2.4.0''"',
   "if ($LASTEXITCODE -ne 0) { throw 'CRG package verification failed.' }",
   "Write-Output 'AEGIS_CRG_INSTALLED'"
 ].join("\n");
@@ -39,13 +39,13 @@ const MACOS_BOOTSTRAP = [
   "if ! command -v python3 >/dev/null 2>&1; then printf '%s\\n' 'Python 3 was not found on PATH.' >&2; exit 1; fi",
   "python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' || { printf '%s\\n' 'Python 3.10 or later is required.' >&2; exit 1; }",
   "target='__TARGET__'",
-  "mkdir -p \\"$target\\"",
-  "export PYTHONPATH=\\"$target\\"",
-  "if python3 -c \\"import importlib.metadata as m; raise SystemExit(0 if m.version('code-review-graph') == '2.4.0' else 1)\\" 2>/dev/null; then printf '%s\\n' 'AEGIS_CRG_PRESENT'; exit 0; fi",
+  'mkdir -p "$target"',
+  'export PYTHONPATH="$target"',
+  'if python3 -c "import importlib.metadata as m; raise SystemExit(0 if m.version('\''code-review-graph'\'') == '\''2.4.0'\'' else 1)" 2>/dev/null; then printf "%s\\n" "AEGIS_CRG_PRESENT"; exit 0; fi',
   "python3 -m pip --version >/dev/null 2>&1 || python3 -m ensurepip --upgrade",
-  "python3 -m pip install --disable-pip-version-check --upgrade --target \\"$target\\" 'code-review-graph==2.4.0'",
-  "python3 -c \\"import importlib.metadata as m; assert m.version('code-review-graph') == '2.4.0'\\"",
-  "printf '%s\\n' 'AEGIS_CRG_INSTALLED'"
+  'python3 -m pip install --disable-pip-version-check --upgrade --target "$target" "code-review-graph==2.4.0"',
+  'python3 -c "import importlib.metadata as m; assert m.version('\''code-review-graph'\'') == '\''2.4.0'\''"',
+  'printf "%s\\n" "AEGIS_CRG_INSTALLED"'
 ].join("\n");
 
 function quotePowerShell(value) {
