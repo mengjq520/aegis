@@ -1,30 +1,80 @@
 ---
 name: graph-query
 description: >-
-  Query the project's existing Graphify knowledge graph for architecture,
-  callers, callees, dependencies, data flow, related concepts, and change
-  impact. Use when graph context can help understand or investigate the codebase.
-  适用于代码架构理解、调用链追踪、模块依赖、数据流和影响范围分析。
+  Explore the current repository's code knowledge graph with code-review-graph
+  when architecture, symbol relationships, callers, callees, tests, data flow,
+  debugging, review, or change impact can benefit from structural evidence.
+  Use on demand; do not query or build a graph for every task.
 ---
 
 # Graph Query
 
-Use the existing Graphify graph when it can help answer the current task. Graphify is a local CLI and graph artifact, not an MCP dependency.
+Use `code-review-graph` as a local structural index that helps decide what source code to inspect. It complements source reading; it does not replace it or establish business truth.
 
-Start from the question, not from a fixed workflow. If the project has a usable graph at `graphify-out/graph.json`, query it with the Graphify CLI:
+## Decide whether to use it
+
+Use graph exploration when it can materially narrow or deepen the current task, for example:
+- locating a symbol by meaning rather than exact name;
+- tracing callers, callees, imports, inheritance, event handlers, or execution paths;
+- understanding module boundaries and architecture;
+- assessing the likely impact of a change or finding related tests;
+- investigating a bug whose behavior crosses files or modules.
+
+Skip it when the task is trivial, confined to an obvious single location, or graph context is unlikely to improve the answer. The agent chooses the tool and exploration depth from the task; there is no mandatory query sequence.
+
+## MCP first
+
+When the `code-review-graph` MCP server is present in the current tool inventory, prefer its structured tools. Discover the tools and read their current input schemas; never assume a tool is available merely because it is named here.
+
+Useful tool families include:
+- `get_minimal_context_tool` or `list_graph_stats_tool` for a compact, read-only health/context check when graph readiness is relevant;
+- `semantic_search_nodes_tool` to find symbols and code entities;
+- `query_graph_tool` to inspect callers, callees, imports, tests, inheritance, and paths;
+- `traverse_graph_tool` to follow relationships when a focused query reveals a useful next question;
+- `get_impact_radius_tool`, `get_affected_flows_tool`, and `detect_changes_tool` for change impact and review context;
+- `get_architecture_overview_tool`, flow, and community tools when broader structure matters.
+
+Resolve the repository root (for example, with `git rev-parse --show-toplevel`) and pass it as `repo_root` when the tool accepts that argument. A health check is useful on the first relevant graph task or when freshness is uncertain; do not poll graph status on every turn. Select only the tools that answer the question.
+
+## Graph readiness and maintenance
+
+A running MCP server does not mean a graph exists or is current. Treat a graph as unavailable when its database is missing or empty, and as potentially stale when its indexed commit does not match the current repository state.
+
+Graph creation and maintenance are writes. Do not call `build_or_update_graph_tool`, `run_postprocess_tool`, `embed_graph_tool`, or start watch mode merely because the MCP is connected, the graph is missing, or a task would benefit from graph data. Build or update only when the user explicitly asks for graph creation/refresh or has clearly authorized that maintenance for the current task. The request to install or connect this MCP alone is not authorization to build the repository graph.
+
+If the graph is missing, empty, stale, or unavailable and maintenance has not been authorized, report that limitation once and continue with source search, file reading, tests, Git history, or other available evidence. Do not let graph availability block useful work.
+
+## Evidence discipline
+
+- Graph edges are navigation leads, not verified behavior or business rules.
+- Distinguish extracted, inferred, ambiguous, and unresolved relationships when the result exposes them.
+- Check important relationships against current source code, configuration, tests, logs, or runtime behavior.
+- If graph and source disagree, trust the current source/runtime and report the discrepancy.
+- Keep results focused: cite repository-relative paths, symbols, relationship type, and relevant call-site locations where available.
+- Never claim CRG was used if its MCP tools and CLI fallback both failed.
+
+## CLI fallback
+
+If MCP is not exposed or cannot connect, use the installed CRG CLI for read-only inspection. Resolve the repository root first:
 
 ```bash
-graphify query "<question>"
+repo_root="$(git rev-parse --show-toplevel)"
+uvx --from code-review-graph==2.4.0 code-review-graph status --repo "$repo_root"
 ```
 
-Use a focused natural-language question. When a specific relationship or path needs tracing, use the CLI's supported query/path/explain capabilities described by the installed `graphify --help` and the `graphify` Skill. Do not assume MCP tools or invoke tools that are not configured in the environment.
+Then choose a read-only command that fits the question:
 
-Choose the exploration depth from what the result reveals. Follow useful relationships, ask a more specific follow-up query when it helps, and stop when further traversal is unlikely to change the understanding. Do not run every query mode for every task.
+```bash
+uvx --from code-review-graph==2.4.0 code-review-graph search "payment settlement" --repo "$repo_root"
+uvx --from code-review-graph==2.4.0 code-review-graph query callers_of "TargetSymbol" --repo "$repo_root"
+uvx --from code-review-graph==2.4.0 code-review-graph impact --repo "$repo_root"
+uvx --from code-review-graph==2.4.0 code-review-graph architecture --detail-level minimal --repo "$repo_root"
+```
 
-If the graph does not exist, is stale, or the CLI is unavailable, decide whether building/updating it is useful. Use `graphify` for graph construction or refresh when appropriate; otherwise continue with source search, file reading, tests, Git history, or other available evidence. Graph unavailability must not block useful work.
+Do not use `serve` as a one-shot query. Do not use mutating CLI commands such as `build`, `update`, `postprocess`, `embed`, `watch`, or refactor-apply operations without explicit user authorization.
 
-Treat graph results as navigational evidence, not ground truth. Verify consequential findings against current source code, tests, configuration, or runtime behavior. Distinguish extracted relationships from inferred relationships when the graph exposes that distinction. Mention likely staleness or contradictions rather than inventing relationships.
+## Boundaries
 
-This Skill only queries and explores an existing graph. It does not build or refresh the graph unless that is separately requested or clearly needed and delegated to `graphify`; it does not modify application code.
+This Skill queries and reasons over the code graph. It does not install MCP servers, modify MCP configuration, build or refresh the graph without authorization, or modify application code. Graph construction and maintenance are available through CRG when explicitly requested; Graphify remains the separate general code/document graph capability.
 
-Return relevant symbols, paths, relationships, and evidence concisely.
+Return concise findings with their source paths and evidence, and state whether the evidence came from CRG MCP or CLI fallback.
