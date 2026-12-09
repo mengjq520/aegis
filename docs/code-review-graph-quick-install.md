@@ -29,8 +29,8 @@ The MCP entry runs `python3 -m code_review_graph serve`. Its `PYTHONPATH` points
 
 - CRG package version is pinned to 2.4.0.
 - Python itself is not installed or upgraded by Aegis.
-- Aegis does not install uv/uvx or modify the user's global Python environment.
-- Package installation is idempotent: if the expected CRG version is already available in the plugin data directory, no installation is performed.
+- Aegis does not install uv/uvx. CRG and its dependencies are installed into the plugin data directory, not the global Python package environment. If pip is missing, Aegis may use Python's built-in ensurepip to make pip available.
+- Package installation is idempotent: if CRG 2.4.0 is already importable by the selected Python interpreter (including the plugin data directory), no installation is performed.
 - If installation fails, the session continues and reports the error; the MCP can connect after the issue is corrected and Claude Code is restarted.
 
 ## Scope
