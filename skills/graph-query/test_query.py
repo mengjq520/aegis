@@ -76,6 +76,26 @@ class QueryTest(unittest.TestCase):
         self.graph.write_text('{', encoding='utf-8')
         self.invoke('search', 'a', code=2)
 
+    def test_incoming_self_loop(self):
+        self.data['links'].append({'source': 'a', 'target': 'a', 'relation': 'calls'})
+        self.write()
+        result = self.invoke('bfs', 'a', '--direction', 'in', '--depth', '0')
+        self.assertEqual(len(result['edges']), 1)
+        self.assertEqual(result['edges'][0]['target'], 'a')
+
+    def test_dfs_revisits_shallower_path(self):
+        self.data = {'directed': True, 'nodes': [{'id': n, 'label': n} for n in 'abcdef'],
+                     'links': [{'source': a, 'target': b, 'relation': 'calls'}
+                               for a, b in [('a','b'), ('a','c'), ('c','d'), ('d','e'), ('b','e'), ('e','f')]]}
+        self.write()
+        result = self.invoke('dfs', 'a', '--direction', 'out', '--depth', '3')
+        self.assertEqual({n['id'] for n in result['nodes']}, set('abcdef'))
+
+    def test_invalid_arguments(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), 'search', 'a', 'b',
+                                 '--graph', str(self.graph)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+
 
 if __name__ == '__main__':
     unittest.main()
