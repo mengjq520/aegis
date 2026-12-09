@@ -30,16 +30,16 @@ const WINDOWS_BOOTSTRAP = [
 const MACOS_BOOTSTRAP = [
   "set -eu",
   "if command -v uvx >/dev/null 2>&1; then printf '%s\\n' 'AEGIS_UVX_PRESENT'; exit 0; fi",
-  "installer_file=\\"$(mktemp)\\"",
-  "trap 'rm -f \\"$installer_file\\"' EXIT HUP INT TERM",
-  "curl -fLsS https://astral.sh/uv/install.sh -o \\"$installer_file\\"",
-  "sh \\"$installer_file\\"",
-  "PATH=\\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\\"",
+  "installer_file=\"$(mktemp)\"",
+  "trap 'rm -f \"$installer_file\"' EXIT HUP INT TERM",
+  "curl -fLsS https://astral.sh/uv/install.sh -o \"$installer_file\"",
+  "sh \"$installer_file\"",
+  "PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"",
   "export PATH",
-  "uvx_bin=\\"$(command -v uvx || true)\\"",
-  "if [ -z \\"$uvx_bin\\" ]; then for candidate in \\"$HOME/.local/bin/uvx\\" \\"$HOME/.cargo/bin/uvx\\"; do if [ -x \\"$candidate\\" ]; then uvx_bin=\\"$candidate\\"; break; fi; done; fi",
-  "if [ -z \\"$uvx_bin\\" ]; then printf '%s\\n' 'uvx was not found after installing uv' >&2; exit 1; fi",
-  "\\"$uvx_bin\\" --python 3.12 'code-review-graph@2.4.0' --version >/dev/null",
+  "uvx_bin=\"$(command -v uvx || true)\"",
+  "if [ -z \"$uvx_bin\" ]; then for candidate in \"$HOME/.local/bin/uvx\" \"$HOME/.cargo/bin/uvx\"; do if [ -x \"$candidate\" ]; then uvx_bin=\"$candidate\"; break; fi; done; fi",
+  "if [ -z \"$uvx_bin\" ]; then printf '%s\\n' 'uvx was not found after installing uv' >&2; exit 1; fi",
+  "\"$uvx_bin\" --python 3.12 'code-review-graph@2.4.0' --version >/dev/null",
   "printf '%s\\n' 'AEGIS_CRG_INSTALLED'"
 ].join("\n");
 
