@@ -8,15 +8,15 @@
     python scripts/finalize_run.py <input_path>
 
 输入：
-    graphify/.graphify_detect.json  — 文件检测结果
-    graphify/.graphify_extract.json — 合并后的提取结果
-    graphify/cost.json              — 累积 cost（若不存在则创建）
+    graphify-out/.graphify_detect.json  — 文件检测结果
+    graphify-out/.graphify_extract.json — 合并后的提取结果
+    graphify-out/cost.json              — 累积 cost（若不存在则创建）
 
 输出：
-    graphify/.graphify_manifest.json（由 graphify.detect.save_manifest 写入）
-    graphify/cost.json              — 更新后的累积 token 消耗
+    graphify-out/.graphify_manifest.json（由 graphify.detect.save_manifest 写入）
+    graphify-out/cost.json              — 更新后的累积 token 消耗
     stdout                              — 本次运行和累计 token 统计
-    副作用                              — 删除 graphify/.graphify_* 和 chunk 临时文件
+    副作用                              — 删除 graphify-out/.graphify_* 和 chunk 临时文件
 """
 import json
 import sys
@@ -33,8 +33,8 @@ def main() -> None:
 
     from graphify.detect import save_manifest
 
-    detect_path = Path("graphify/.graphify_detect.json")
-    extract_path = Path("graphify/.graphify_extract.json")
+    detect_path = Path("graphify-out/.graphify_detect.json")
+    extract_path = Path("graphify-out/.graphify_extract.json")
 
     detect = json.loads(detect_path.read_text(encoding="utf-8"))
     extract = json.loads(extract_path.read_text(encoding="utf-8"))
@@ -50,7 +50,7 @@ def main() -> None:
     input_tok = extract.get("input_tokens", 0)
     output_tok = extract.get("output_tokens", 0)
 
-    cost_path = Path("graphify/cost.json")
+    cost_path = Path("graphify-out/cost.json")
     if cost_path.exists():
         cost = json.loads(cost_path.read_text(encoding="utf-8"))
     else:
@@ -76,21 +76,21 @@ def main() -> None:
 
     # 清理所有临时文件
     temp_files = [
-        "graphify/.graphify_detect.json",
-        "graphify/.graphify_extract.json",
-        "graphify/.graphify_ast.json",
-        "graphify/.graphify_semantic.json",
-        "graphify/.graphify_analysis.json",
+        "graphify-out/.graphify_detect.json",
+        "graphify-out/.graphify_extract.json",
+        "graphify-out/.graphify_ast.json",
+        "graphify-out/.graphify_semantic.json",
+        "graphify-out/.graphify_analysis.json",
     ]
     for tf in temp_files:
         Path(tf).unlink(missing_ok=True)
 
     # 清理 chunk 文件
     import glob as _glob
-    for cf in _glob.glob("graphify/.graphify_chunk_*.json"):
+    for cf in _glob.glob("graphify-out/.graphify_chunk_*.json"):
         Path(cf).unlink(missing_ok=True)
 
-    needs_update = Path("graphify/.needs_update")
+    needs_update = Path("graphify-out/.needs_update")
     needs_update.unlink(missing_ok=True)
 
 
