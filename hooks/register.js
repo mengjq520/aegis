@@ -1,6 +1,3 @@
-const CRG_VERSION = "2.4.0";
-const PYTHON_VERSION = "3.12";
-
 const ROUTING_CONTEXT = [
   "<EXTREMELY_IMPORTANT>",
   "你装有 aegis。满足下面任一条件时，先调用 aegis:aegis-mode 技能并按其指示执行：",
@@ -14,7 +11,7 @@ const ROUTING_CONTEXT = [
   "",
   "用户指令（CLAUDE.md、AGENTS.md、当前请求）优先。",
   "</EXTREMELY_IMPORTANT>"
-].join("\\n");
+].join("\n");
 
 const WINDOWS_BOOTSTRAP = [
   "$ErrorActionPreference = 'Stop'",
@@ -28,7 +25,7 @@ const WINDOWS_BOOTSTRAP = [
   "& $exe --python 3.12 'code-review-graph@2.4.0' --version | Out-Null",
   "if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }",
   "Write-Output 'AEGIS_CRG_INSTALLED'"
-].join("\\n");
+].join("\n");
 
 const MACOS_BOOTSTRAP = [
   "set -eu",
@@ -44,7 +41,7 @@ const MACOS_BOOTSTRAP = [
   "if [ -z \\"$uvx_bin\\" ]; then printf '%s\\n' 'uvx was not found after installing uv' >&2; exit 1; fi",
   "\\"$uvx_bin\\" --python 3.12 'code-review-graph@2.4.0' --version >/dev/null",
   "printf '%s\\n' 'AEGIS_CRG_INSTALLED'"
-].join("\\n");
+].join("\n");
 
 async function bootstrap($) {
   const machine = await $.session.machine();
