@@ -1,7 +1,7 @@
 {
   "name": "aegis",
   "displayName": "aegis (Dev Hub delivery framework)",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "基于 aegis/poteto-mode 结构的 Dev Hub 交付框架：单一路由入口、原则叶子、Dev Hub 门禁与可核验回读。支持 Claude Code。",
   "repository": "https://github.com/mengjq520/aegis",
   "license": "MIT",
