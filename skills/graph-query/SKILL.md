@@ -55,21 +55,19 @@ If the graph is missing, empty, stale, or unavailable and maintenance has not be
 
 ## CLI fallback
 
-If MCP is not exposed or cannot connect, use the installed CRG CLI for read-only inspection. Resolve the repository root first:
+If MCP is unavailable, use the same pinned CRG package and Python version as the root `.mcp.json`. Run the following commands from the active repository root in PowerShell, Command Prompt, Bash, or Zsh; no shell-specific variable assignment is needed.
 
-```bash
-repo_root="$(git rev-parse --show-toplevel)"
-uvx --from code-review-graph==2.4.0 code-review-graph status --repo "$repo_root"
+```text
+uvx --python 3.12 code-review-graph@2.4.0 status
+uvx --python 3.12 code-review-graph@2.4.0 search "payment settlement"
+uvx --python 3.12 code-review-graph@2.4.0 query callers_of "TargetSymbol"
+uvx --python 3.12 code-review-graph@2.4.0 impact
+uvx --python 3.12 code-review-graph@2.4.0 architecture --detail-level minimal
 ```
 
-Then choose a read-only command that fits the question:
+Choose only the read-only command that fits the task. If running outside the repository root, pass `--repo` with the verified absolute root as a separate argument. If `uvx` is unavailable, continue with source inspection; do not silently install system tools or change PATH.
 
-```bash
-uvx --from code-review-graph==2.4.0 code-review-graph search "payment settlement" --repo "$repo_root"
-uvx --from code-review-graph==2.4.0 code-review-graph query callers_of "TargetSymbol" --repo "$repo_root"
-uvx --from code-review-graph==2.4.0 code-review-graph impact --repo "$repo_root"
-uvx --from code-review-graph==2.4.0 code-review-graph architecture --detail-level minimal --repo "$repo_root"
-```
+Claude Code starts the stdio server through `uvx` on Windows, macOS, and Linux. The initial run obtains the pinned CRG package and a compatible Python 3.12 runtime if needed; subsequent runs can reuse the cache. The shared prerequisite is a working `uvx` executable on Claude Code's PATH. See [uv installation](https://docs.astral.sh/uv/getting-started/installation/) for platform-specific setup. If a connection fails, check `uvx --version` and `uvx --python 3.12 code-review-graph@2.4.0 --version` before changing MCP configuration. First-run downloads require an accessible, approved package source.
 
 Do not use `serve` as a one-shot query. Do not use mutating CLI commands such as `build`, `update`, `postprocess`, `embed`, `watch`, or refactor-apply operations without explicit user authorization.
 
