@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """将新提取的语义结果保存到 graphify 缓存中。
 
-读取 graphify/.graphify_semantic_new.json，调用 graphify.cache.save_semantic_cache
+读取 graphify-out/.graphify_semantic_new.json，调用 graphify.cache.save_semantic_cache
 写入持久缓存。
 
 用法：
     python scripts/save_semantic_cache.py <input_path>
 
 输入：
-    graphify/.graphify_semantic_new.json  — Step B3 合并产物
+    graphify-out/.graphify_semantic_new.json  — Step B3 合并产物
 
 输出：
     stdout  — 缓存文件数
@@ -27,7 +27,7 @@ def main() -> None:
 
     from graphify.cache import save_semantic_cache
 
-    new_path = Path("graphify/.graphify_semantic_new.json")
+    new_path = Path("graphify-out/.graphify_semantic_new.json")
     new = (
         json.loads(new_path.read_text(encoding="utf-8"))
         if new_path.exists()
