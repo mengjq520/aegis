@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """构建知识图谱：聚类、分析、生成报告并导出。
 
-读取 graphify/.graphify_extract.json 和 .graphify_detect.json，
+读取 graphify-out/.graphify_extract.json 和 .graphify_detect.json，
 依次执行 build → cluster → score → analyze → report → export。
 包含两大安全守卫：
   1. 空图守卫：若构建后节点数为 0，exit 1（不覆盖已有制品）
@@ -11,13 +11,13 @@
     python scripts/build_graph.py <input_path> [--directed]
 
 输入：
-    graphify/.graphify_extract.json  — 合并后的提取结果
-    graphify/.graphify_detect.json   — 文件检测结果
+    graphify-out/.graphify_extract.json  — 合并后的提取结果
+    graphify-out/.graphify_detect.json   — 文件检测结果
 
 输出：
-    graphify/graph.json                — 图数据（NetworkX JSON）
-    graphify/GRAPH_REPORT.md           — 审计报告
-    graphify/.graphify_analysis.json   — 分析数据（communities/cohesion/gods/surprises/questions）
+    graphify-out/graph.json                — 图数据（NetworkX JSON）
+    graphify-out/GRAPH_REPORT.md           — 审计报告
+    graphify-out/.graphify_analysis.json   — 分析数据（communities/cohesion/gods/surprises/questions）
     stdout                                 — 节点/边/社区计数
 """
 import json
@@ -39,8 +39,8 @@ def main() -> None:
     from graphify.report import generate
     from graphify.export import to_json
 
-    extraction_path = Path("graphify/.graphify_extract.json")
-    detection_path = Path("graphify/.graphify_detect.json")
+    extraction_path = Path("graphify-out/.graphify_extract.json")
+    detection_path = Path("graphify-out/.graphify_detect.json")
 
     extraction = json.loads(extraction_path.read_text(encoding="utf-8"))
     detection = json.loads(detection_path.read_text(encoding="utf-8"))
@@ -70,10 +70,10 @@ def main() -> None:
     questions = suggest_questions(G, communities, labels)
 
     # 先导出，尊重 #479 防缩容守卫：若新图更小则 to_json 返回 False，不写文件
-    wrote = to_json(G, communities, "graphify/graph.json")
+    wrote = to_json(G, communities, "graphify-out/graph.json")
     if not wrote:
         print(
-            "ERROR: refused to shrink graphify/graph.json "
+            "ERROR: refused to shrink graphify-out/graph.json "
             "(existing graph has more nodes; #479)."
         )
         print(
@@ -94,7 +94,7 @@ def main() -> None:
         input_path,
         suggested_questions=questions,
     )
-    Path("graphify/GRAPH_REPORT.md").write_text(report, encoding="utf-8")
+    Path("graphify-out/GRAPH_REPORT.md").write_text(report, encoding="utf-8")
 
     analysis = {
         "communities": {str(k): v for k, v in communities.items()},
@@ -103,7 +103,7 @@ def main() -> None:
         "surprises": surprises,
         "questions": questions,
     }
-    Path("graphify/.graphify_analysis.json").write_text(
+    Path("graphify-out/.graphify_analysis.json").write_text(
         json.dumps(analysis, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
