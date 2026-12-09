@@ -1,4 +1,3 @@
-const CRG_VERSION = "2.4.0";
 const ROUTING_CONTEXT = [
   "<EXTREMELY_IMPORTANT>",
   "你装有 aegis。满足下面任一条件时，先调用 aegis:aegis-mode 技能并按其指示执行：",
