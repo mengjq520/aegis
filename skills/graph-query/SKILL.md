@@ -8,25 +8,33 @@ description: >-
 
 # 图谱检索
 
-Agent 自主判断图谱是否能减少搜索范围或补充证据。简单修改、已知文件或直接源码搜索更合适时，跳过图谱。业务规则与设计文档需要权威来源时，使用 svn-query。
+Agent 自主判断图谱是否能缩小搜索范围。简单任务直接搜索源码；业务规则与设计文档使用 svn-query 查证。
 
-## 查询现有图谱
+## 执行
 
-1. 确认当前目标仓库和扫描根目录。只使用该仓库的 graphify-out/graph.json；如有经过来源及版本验证的团队共享压缩图谱，也可只读读取其内容，不修改制品。
-2. 检查图谱存在、非空、可解析；记录可获得的来源、版本与新鲜度。无法证明索引新鲜时标记为未知。
-3. 按问题选择已安装的 Graphify CLI：
-   - `graphify query "关键词"`：节点和邻域，默认 BFS。
-   - `graphify query "关键词" --dfs`：沿关系深度探索。
-   - `graphify path "节点A" "节点B"`：路径。
-   - `graphify explain "节点"`：节点及连接。
-4. 查询词应基于真实节点标签，必要时从图谱词汇选择中英文对应词。命令在目标仓库根目录执行，参数作为独立参数传递。
-5. CLI 不可用、失败或共享图谱尚未展开时，用已有 Python 解释器及标准库 json、gzip、collections 直接读取已核实的图谱。检查 nodes 与 links（或 edges）的实际结构；按节点 id 建索引，按 source/target 建邻接表。保留关系类型、方向、置信度、来源位置及平行边。按需执行 BFS/DFS 或最短路径；调用方查询走入边，被调用方走出边。无向图或方向未证实不得声称调用方向已确定。限制深度、结果数量与输出预算。无需安装额外包。Windows CMD/PowerShell 使用 python 或 py -3，macOS 使用 python3；不要使用 Bash 专属命令替代原生终端操作。
-6. 图谱缺失、无命中、过期或无法读取时，继续使用宿主源码搜索、文件读取、配置、测试、Git 历史或 svn-query；标明没有取得有效图谱证据。不要为普通查询自动安装、构建、更新、启动服务或 watch。
+1. 确认目标仓库及扫描根目录。默认读取该仓库的 `graphify-out/graph.json`。团队共享 `graph.json.gz` 须先核实来源、范围和版本，再显式传入路径。
+2. 优先使用本 Skill 同目录的 `query.py`，不要求 Graphify CLI 已安装。命令在目标仓库根目录执行；将 QUERY_SCRIPT 替换为实际 Skill 目录内 query.py 的绝对路径。使用参数传递而非拼接可执行代码。
+
+Windows CMD / PowerShell：
+```text
+python "QUERY_SCRIPT" search "关键词"
+python "QUERY_SCRIPT" bfs "节点ID" --depth 2
+python "QUERY_SCRIPT" dfs "节点ID" --depth 4
+python "QUERY_SCRIPT" path "节点A" "节点B"
+python "QUERY_SCRIPT" bfs "节点ID" --direction in --relation calls
+python "QUERY_SCRIPT" search "关键词" --graph "graphify/graph.json.gz"
+```
+
+Windows 若 python 不可用，试已安装的 `py -3`；macOS 使用 `python3` 替代 python。无需 Bash、额外包或服务。
+
+3. search 匹配节点标签、ID、来源路径及标签词。先用真实命中结果确定节点 ID；必要时根据图谱词汇扩展中英文关键词，禁止虚构节点。bfs/dfs 查询邻域；path 查询指定方向和范围内的最短路径；节点解释用 bfs --depth 1。
+4. 按需设置 --depth（0–20）、--limit（1–1000，默认50）、--edge-limit（1–5000，默认100）；可重复 --relation 精确筛选真实边类型。方向仅对明确 directed=true 的图有效，in/out 不等于 calls，需核对边类型和源码。结果为有界子图，不能证明全局不存在关系。
+5. 若脚本不可用且已有 Graphify CLI，可按需用 graphify query/path/explain 查询同一已核实的本地图谱；不自动安装。退出码0表示有结果，1表示范围内无命中，2表示错误；图谱缺失、过期、不可读、无命中或执行失败时，继续源码搜索、文件读取、配置、测试、Git 历史或 svn-query。不得因检索失败阻断普通任务。
 
 ## 证据与边界
 
-- 图谱仅提供导航线索；验证关键关系与当前源码、配置、测试或运行事实。
-- 区分已提取、推断、歧义和未知关系；Graphify 的影响范围不是专用静态分析器的等价替代。
-- 对图谱数据只读。不要自动回写答案、生成缓存、修改图谱或启用额外服务。
-- 用户明确要求建图、更新或导出时才交给 graphify Skill。
-- 输出相关节点、关系、文件位置、验证证据和数据限制；不要声称未执行的检索已经成功。
+- 图谱只作导航线索；以当前源码、配置、测试、运行事实和权威业务文档核实关键关系。
+- 脚本不判定索引新鲜度；结合实际版本、工作区变更和制品来源判断。无法证明时标记未知。
+- 保留节点、边、置信度、来源位置；区分已提取、推断、歧义和未知关系。影响分析并非完整静态分析。
+- 只读检索；不自动安装、构建、更新、回写答案、生成缓存或启动服务。用户明确要求建图、更新或导出时交给 graphify Skill。
+- 输出实际查询方式、相关关系、文件位置、核实证据和限制，不声称未执行的检索已经成功。
