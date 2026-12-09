@@ -7,13 +7,9 @@
       "Bash(python3 skills/scripts/*)",
       "Bash(python3 skills/*/scripts/*)",
       "Bash(python3 skills/*/script/*)",
-      "Bash(python3 workflows/scripts/*)",
       "Bash(python3 .claude/skills/scripts/*)",
       "Bash(python3 .claude/skills/*/scripts/*)",
-      "Bash(python3 .claude/skills/*/script/*)",
-      "Bash(python3 .claude/workflows/scripts/*)",
-      "Bash(bash .claude/workflows/scripts/*)",
-      "Bash(bash workflows/scripts/*)"
+      "Bash(python3 .claude/skills/*/script/*)"
     ],
     "deny": [
       "Bash(git push*)",
