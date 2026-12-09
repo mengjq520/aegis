@@ -35,8 +35,7 @@ def load_graph(path):
         if type(a) not in (str, int) or type(b) not in (str, int) or a not in index or b not in index:
             raise ValueError('dangling or invalid edge endpoint')
         adj[a].append((b, edge, 'out'))
-        if a != b:
-            adj[b].append((a, edge, 'in'))
+        adj[b].append((a, edge, 'in'))
     return index, adj, directed
 
 
@@ -78,17 +77,26 @@ def neighbors(adj, node, direction, relations):
 
 def walk(adj, start, direction, relations, depth, limit, dfs=False):
     pending = deque([(start, 0)])
-    seen = {start}
+    best_depth = {start: 0}
+    emitted = set()
     ordered = []
     while pending:
         node, level = pending.pop() if dfs else pending.popleft()
-        ordered.append(node)
+        if level != best_depth[node]:
+            continue
+        if node not in emitted:
+            emitted.add(node)
+            ordered.append(node)
         if level >= depth:
             continue
         for target, _ in neighbors(adj, node, direction, relations):
-            if target not in seen and len(seen) < limit:
-                seen.add(target)
-                pending.append((target, level + 1))
+            if target in best_depth:
+                if level + 1 >= best_depth[target]:
+                    continue
+            elif len(best_depth) >= limit:
+                continue
+            best_depth[target] = level + 1
+            pending.append((target, level + 1))
     return ordered
 
 
@@ -155,6 +163,8 @@ def main():
     parser.add_argument('--limit', type=int, default=50)
     parser.add_argument('--edge-limit', type=int, default=100)
     args = parser.parse_args()
+    if (args.mode == 'path') != (args.target is not None):
+        parser.error('only path requires a second node')
     if not 0 <= args.depth <= 20 or not 1 <= args.limit <= 1000 or not 1 <= args.edge_limit <= 5000:
         parser.error('bounds: depth 0..20, limit 1..1000, edge-limit 1..5000')
     try:
