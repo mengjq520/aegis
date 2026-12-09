@@ -66,10 +66,10 @@ crg_bootstrap() {
 # AEGIS_SESSION_HOOK=off 只关闭提示注入，不影响 MCP 运行环境准备。
 session_start() {
   crg_bootstrap
-  [ "\${AEGIS_SESSION_HOOK:-}" != off ] || return 0
+  [ "${AEGIS_SESSION_HOOK:-}" != off ] || return 0
   cat <<'AEGIS_CONTEXT'
 <EXTREMELY_IMPORTANT>
-你装有 aegis。满足下面任一条件时，先调用 \`aegis:aegis-mode\` 技能并按其指示执行：
+你装有 aegis。满足下面任一条件时，先调用 `aegis:aegis-mode` 技能并按其指示执行：
 
 - 任务带有 Dev Hub 任务号或故事号，或要求需求理解、需求编号、方案设计、REL-03、关联任务
 - 涉及多个文件，或改动了被其他文件调用的签名
@@ -84,7 +84,7 @@ AEGIS_CONTEXT
 }
 
 main() {
-  case "\${1:-}" in
+  case "${1:-}" in
     session-start)
       session_start
       ;;
@@ -94,6 +94,6 @@ main() {
   esac
 }
 
-if [[ "\${BASH_SOURCE[0]}" == "$0" ]]; then
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   main "$@"
 fi
