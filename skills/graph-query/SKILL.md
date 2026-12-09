@@ -28,6 +28,6 @@ Use the smallest useful query first. Request minimal detail where supported and 
 
 Graph evidence is navigational evidence, not ground truth. Verify consequential findings against current source code, tests, configuration, or runtime behavior. Distinguish extracted relationships from inferred relationships when the graph exposes that distinction. If the graph is missing, stale, unavailable, or unhelpful, continue with source search and other available evidence; state the limitation rather than inventing a relationship.
 
-This skill does not build or refresh the graph; use `graphify` for that. It does not modify application code. Security-focused differential reviews belong to the security review skill, not this query skill.
+This skill does not build or refresh the graph; use `graphify` for that. It does not modify application code. Security-focused differential reviews belong to `differential-review`, not this query skill.
 
 Return the relevant symbols, paths, relationships, and evidence concisely.
