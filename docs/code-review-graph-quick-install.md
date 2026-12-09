@@ -20,7 +20,7 @@ Aegis starts the pinned `code-review-graph==2.4.0` MCP server directly with Pyth
 1. Install or update Aegis as usual and enable the plugin.
 2. Start Claude Code.
 3. The Aegis SessionStart hook checks the existing Python runtime. If CRG 2.4.0 is not already available, it installs the package and its Python dependencies into the plugin's persistent data directory using `python3 -m pip --target`.
-4. MCP servers start before SessionStart hooks. After the first-time installation, close Claude Code and the current terminal, open a new CMD/PowerShell window on Windows or a new Terminal window on macOS, then start Claude Code again.
+4. MCP servers start before SessionStart hooks. After the first-time installation, restart Claude Code so the MCP server starts again with the newly installed package. No terminal or PATH refresh is needed.
 5. Run `/mcp` and confirm `code-review-graph` is connected.
 
 The MCP entry runs `python3 -m code_review_graph serve`. Its `PYTHONPATH` points to the plugin data directory, so dependencies are isolated from the user's global Python packages and survive plugin updates.

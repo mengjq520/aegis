@@ -89,7 +89,7 @@ export function register(on) {
     try {
       const status = await bootstrap($);
       if (status === "installed") {
-        $.ui.toast("Aegis 已通过现有 Python 安装 CRG 2.4.0。请关闭 Claude Code 和当前终端，重新打开终端后启动 Claude Code。");
+        $.ui.toast("Aegis 已通过现有 Python 安装 CRG 2.4.0。请重启 Claude Code，使 MCP 加载新安装的依赖。");
       } else if (status === "unsupported") {
         $.ui.log("Aegis CRG 自动安装仅支持 macOS 和 Windows。");
       }
