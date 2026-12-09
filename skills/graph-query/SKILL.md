@@ -1,33 +1,30 @@
 ---
 name: graph-query
 description: >-
-  Query the project's code knowledge graph for architecture, callers, callees,
-  dependencies, data flow, tests, and change impact. Use for code navigation,
-  understanding who calls a symbol, tracing behavior, or exploring impact.
-  适用于代码架构理解、调用链追踪、谁调用了、影响范围、变更影响和图谱查询。
-dependencies:
-  mcp:
-    - code-review-graph
+  Query the project's existing Graphify knowledge graph for architecture,
+  callers, callees, dependencies, data flow, related concepts, and change
+  impact. Use when graph context can help understand or investigate the codebase.
+  适用于代码架构理解、调用链追踪、模块依赖、数据流和影响范围分析。
 ---
 
 # Graph Query
 
-Use the `code-review-graph` MCP when graph evidence can help answer the current task.
+Use the existing Graphify graph when it can help answer the current task. Graphify is a local CLI and graph artifact, not an MCP dependency.
 
-Start from the question, not from a fixed workflow. Search for the most relevant symbol, file, module, or concept. Follow only the relationships that help resolve the question. Expand the query when the evidence reveals a useful next question; stop when additional graph traversal is unlikely to change the conclusion.
+Start from the question, not from a fixed workflow. If the project has a usable graph at `graphify-out/graph.json`, query it with the Graphify CLI:
 
-Useful tool families exposed by the graph MCP include:
-- `semantic_search_nodes_tool` to locate relevant symbols and concepts.
-- `query_graph_tool` to inspect callers, callees, imports, children, or test relationships.
-- `get_flow` to trace an execution path.
-- `get_affected_flows_tool` and `get_impact_radius_tool` to understand change impact.
-- `detect_changes_tool` to relate graph findings to recent changes.
-- Architecture and community tools when the task needs a broader structural view.
+```bash
+graphify query "<question>"
+```
 
-Use the smallest useful query first. Request minimal detail where supported and increase depth only when the initial evidence is insufficient. Do not run every tool family for every task.
+Use a focused natural-language question. When a specific relationship or path needs tracing, use the CLI's supported query/path/explain capabilities described by the installed `graphify --help` and the `graphify` Skill. Do not assume MCP tools or invoke tools that are not configured in the environment.
 
-Graph evidence is navigational evidence, not ground truth. Verify consequential findings against current source code, tests, configuration, or runtime behavior. Distinguish extracted relationships from inferred relationships when the graph exposes that distinction. If the graph is missing, stale, unavailable, or unhelpful, continue with source search and other available evidence; state the limitation rather than inventing a relationship.
+Choose the exploration depth from what the result reveals. Follow useful relationships, ask a more specific follow-up query when it helps, and stop when further traversal is unlikely to change the understanding. Do not run every query mode for every task.
 
-This skill does not build or refresh the graph; use `graphify` for that. It does not modify application code. Security-focused differential reviews belong to `differential-review`, not this query skill.
+If the graph does not exist, is stale, or the CLI is unavailable, decide whether building/updating it is useful. Use `graphify` for graph construction or refresh when appropriate; otherwise continue with source search, file reading, tests, Git history, or other available evidence. Graph unavailability must not block useful work.
 
-Return the relevant symbols, paths, relationships, and evidence concisely.
+Treat graph results as navigational evidence, not ground truth. Verify consequential findings against current source code, tests, configuration, or runtime behavior. Distinguish extracted relationships from inferred relationships when the graph exposes that distinction. Mention likely staleness or contradictions rather than inventing relationships.
+
+This Skill only queries and explores an existing graph. It does not build or refresh the graph unless that is separately requested or clearly needed and delegated to `graphify`; it does not modify application code.
+
+Return relevant symbols, paths, relationships, and evidence concisely.
