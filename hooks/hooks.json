@@ -1,16 +1,6 @@
 {
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup|resume|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" session-start",
-            "statusMessage": "Loading aegis routing"
-          }
-        ]
-      }
-    ]
-  }
+  "description": "Aegis native cross-platform bootstrap and routing context hooks",
+  "modules": [
+    "./register.js"
+  ]
 }
