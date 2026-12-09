@@ -13,7 +13,7 @@ Aegis declares the pinned `code-review-graph==2.4.0` MCP server in the repositor
 1. Install or update Aegis as usual and enable the plugin.
 2. Start Claude Code.
 3. If `uvx` is missing, the native Aegis hooks module installs Astral uv, prepares Python 3.12, and prefetches CRG 2.4.0.
-4. Claude Code starts MCP servers before the session-start hook runs. Therefore, after a first-time installation, close Claude Code and start it again so the MCP process can find the newly installed `uvx`.
+4. Claude Code starts MCP servers before the session-start hook runs. Therefore, after a first-time installation, close Claude Code and the current terminal, open a new CMD/PowerShell window on Windows or a new Terminal window on macOS, then start Claude Code again so the MCP process inherits the updated PATH.
 5. Run `/mcp` and confirm `code-review-graph` is connected.
 
 If `uvx` is already available, no bootstrap is needed: the `.mcp.json` command lets `uvx` fetch and cache the pinned CRG package automatically.
