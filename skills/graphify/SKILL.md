@@ -3,7 +3,7 @@ name: graphify
 type: skill
 description: >
   用 graphify CLI 把代码/文档建成可查询知识图谱（含增量更新、导出、watch）。
-  触发：/graphify、建图谱、更新图谱、知识图谱。代码架构问答与影响分析走 graph-navigate；多仓团队发布走 graphify-publish。
+  触发：/graphify、建图谱、更新图谱、知识图谱。代码架构问答与影响分析走 graph-query；多仓团队发布走 graphify-publish。
 version: 1.0.0
 status: stable
 responsibility: 将代码与文档构建为可查询知识图谱并支持增量更新与导出
@@ -24,7 +24,7 @@ outputs:
     description: GRAPH_REPORT.md 与图谱产物路径
 boundaries:
   - 不修改业务源码逻辑，只生成图谱产物
-  - 代码「谁调用了 / 影响范围 / 看懂架构」走 graph-navigate，不要用本 CLI 冒充导航
+  - 代码「谁调用了 / 影响范围 / 看懂架构」走 graph-query，不要用本 CLI 冒充导航
   - 多仓团队统一图谱发布走 graphify-publish
 failure_codes:
   - code: BUILD_FAILED

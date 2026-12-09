@@ -21,7 +21,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 - 提交前 → **deslop**。评审前 → **no-comments**。
 - 交付 UI / CLI → 按 **Harness** 一节的驱动方式在真实产物上操作。
 - 你测出来的数字 → **benchmark-checklist**。
-- 涉及表结构、DDL、实体、SQL、数据迁移、设计文档或业务规则 → **svn-knowledge**。
+- 涉及表结构、DDL、实体、SQL、数据迁移、设计文档或业务规则 → **svn-query**。
 - PR 状态 → 用 **Babysit** playbook。落地一串绿色 PR → 用 **Shipping** playbook。
 - 机器人评审意见 → 逐条按其实质判断。
 - 长时间或无人值守的工作 → **show-me-your-work**。
@@ -86,7 +86,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 - **Account for Workload（核算工时）**（**principle-workload-accounting**）。汇报 Dev Hub 工作之前。按本任务已完成的活动自行核算工时，扣除已登记部分，只提交正数并回读。
 - **Set the Efficiency Method（设定提效方式）**（**principle-efficiency-method**）。新建开发任务时。提效方式必须设为流程规定的值并回读。
 - **Bind the Execution Template（绑定执行模板）**（**principle-execution-template**）。从设计派生并创建开发任务时。按变更点拆分，绑定规定的执行模板，尝试启动并回读状态。
-- **Load Private Knowledge（加载私有知识）**（**svn-knowledge**）。任务涉及 svn 里的表结构、设计文档或业务规则时。按索引读取、带版本引用，找不到就标 `[未知]`，不凭印象补全。
+- **SVN Query（查询业务知识）**（**svn-query**）。任务涉及 svn 里的表结构、设计文档或业务规则时。按索引读取、带版本引用，找不到就标 `[未知]`，不凭印象补全。
 
 ## 自主性
 
