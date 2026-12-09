@@ -71,7 +71,7 @@ export function register(on) {
     try {
       const status = await bootstrap($);
       if (status === "installed") {
-        $.ui.toast("Aegis 已准备好 CRG MCP。请重启 Claude Code，使 MCP 加载新安装的 uvx。");
+        $.ui.toast("Aegis 已准备好 CRG MCP。请关闭 Claude Code，并从新打开的终端重新启动，使 MCP 加载新安装的 uvx。");
       } else if (status === "unsupported") {
         $.ui.log("Aegis CRG 自动安装仅支持 macOS 和 Windows。");
       }
