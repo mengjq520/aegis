@@ -44,6 +44,9 @@ __pycache__/
 # === 本地维护者资产 ===
 skills/openclaw-workspace/
 
+# === Graphify 本地运行目录（不提交）===
+graphify-out/
+
 # === graphify：团队统一图谱制品（架构师提交）===
 graphify/*
 !graphify/graph.json.gz
