@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """合并 AST 结构提取与语义提取结果，写入最终提取文件。
 
-读取 graphify/.graphify_ast.json 和 .graphify_semantic.json，
-按节点 ID 去重合并（AST 节点优先），写入 graphify/.graphify_extract.json。
+读取 graphify-out/.graphify_ast.json 和 .graphify_semantic.json，
+按节点 ID 去重合并（AST 节点优先），写入 graphify-out/.graphify_extract.json。
 
 用法：
     python scripts/merge_extraction.py
 
 输入：
-    graphify/.graphify_ast.json      — Part A AST 提取
-    graphify/.graphify_semantic.json — Part B 语义提取
+    graphify-out/.graphify_ast.json      — Part A AST 提取
+    graphify-out/.graphify_semantic.json — Part B 语义提取
 
 输出：
-    graphify/.graphify_extract.json  — 合并后的提取结果
+    graphify-out/.graphify_extract.json  — 合并后的提取结果
     stdout                              — 节点/边计数摘要
 """
 import json
@@ -26,8 +26,8 @@ def main() -> None:
         print("Merges .graphify_ast.json and .graphify_semantic.json into .graphify_extract.json.", file=sys.stderr)
         return
 
-    ast_path = Path("graphify/.graphify_ast.json")
-    sem_path = Path("graphify/.graphify_semantic.json")
+    ast_path = Path("graphify-out/.graphify_ast.json")
+    sem_path = Path("graphify-out/.graphify_semantic.json")
 
     ast = json.loads(ast_path.read_text(encoding="utf-8"))
     sem = json.loads(sem_path.read_text(encoding="utf-8"))
@@ -51,7 +51,7 @@ def main() -> None:
         "output_tokens": sem.get("output_tokens", 0),
     }
 
-    out_path = Path("graphify/.graphify_extract.json")
+    out_path = Path("graphify-out/.graphify_extract.json")
     out_path.write_text(
         json.dumps(merged, indent=2, ensure_ascii=False), encoding="utf-8"
     )

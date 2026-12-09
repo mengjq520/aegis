@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """合并缓存命中的结果与新提取的结果，去重后写入最终语义文件。
 
-读取 graphify/.graphify_cached.json 和 .graphify_semantic_new.json，
-按节点 ID 去重合并，写入 graphify/.graphify_semantic.json。
+读取 graphify-out/.graphify_cached.json 和 .graphify_semantic_new.json，
+按节点 ID 去重合并，写入 graphify-out/.graphify_semantic.json。
 同时清理临时文件。
 
 用法：
     python scripts/merge_semantic_cache_and_new.py
 
 输入：
-    graphify/.graphify_cached.json       — 缓存命中结果
-    graphify/.graphify_semantic_new.json — 新提取结果
+    graphify-out/.graphify_cached.json       — 缓存命中结果
+    graphify-out/.graphify_semantic_new.json — 新提取结果
 
 输出：
-    graphify/.graphify_semantic.json     — 去重合并后的最终语义文件
+    graphify-out/.graphify_semantic.json     — 去重合并后的最终语义文件
     stdout                                   — 节点/边计数摘要
 """
 import json
@@ -27,8 +27,8 @@ def main() -> None:
         print("Merges .graphify_cached.json and .graphify_semantic_new.json into .graphify_semantic.json.", file=sys.stderr)
         return
 
-    cached_path = Path("graphify/.graphify_cached.json")
-    new_path = Path("graphify/.graphify_semantic_new.json")
+    cached_path = Path("graphify-out/.graphify_cached.json")
+    new_path = Path("graphify-out/.graphify_semantic_new.json")
 
     cached = (
         json.loads(cached_path.read_text(encoding="utf-8"))
@@ -60,7 +60,7 @@ def main() -> None:
         "output_tokens": new.get("output_tokens", 0),
     }
 
-    out_path = Path("graphify/.graphify_semantic.json")
+    out_path = Path("graphify-out/.graphify_semantic.json")
     out_path.write_text(
         json.dumps(merged, indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -72,9 +72,9 @@ def main() -> None:
 
     # 清理临时文件（原 SKILL.md Step B3 末尾的 rm -f）
     for tmp in [
-        "graphify/.graphify_cached.json",
-        "graphify/.graphify_uncached.txt",
-        "graphify/.graphify_semantic_new.json",
+        "graphify-out/.graphify_cached.json",
+        "graphify-out/.graphify_uncached.txt",
+        "graphify-out/.graphify_semantic_new.json",
     ]:
         Path(tmp).unlink(missing_ok=True)
 

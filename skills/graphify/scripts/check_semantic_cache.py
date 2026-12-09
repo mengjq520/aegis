@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """检查哪些文件已有语义提取缓存。
 
-读取 graphify/.graphify_detect.json，筛选 document/paper/image 三类文件，
+读取 graphify-out/.graphify_detect.json，筛选 document/paper/image 三类文件，
 调用 graphify.cache.check_semantic_cache 检查缓存命中情况。
 
 用法：
     python scripts/check_semantic_cache.py <input_path>
 
 输入：
-    graphify/.graphify_detect.json  — Step 2 产出
+    graphify-out/.graphify_detect.json  — Step 2 产出
 
 输出：
-    graphify/.graphify_cached.json   — 命中缓存的结果（若有；无命中则删除旧文件）
-    graphify/.graphify_uncached.txt  — 未命中缓存的 absolute 文件路径（每行一个）
+    graphify-out/.graphify_cached.json   — 命中缓存的结果（若有；无命中则删除旧文件）
+    graphify-out/.graphify_uncached.txt  — 未命中缓存的 absolute 文件路径（每行一个）
     stdout                              — 缓存命中统计
 """
 import json
@@ -29,7 +29,7 @@ def main() -> None:
 
     from graphify.cache import check_semantic_cache
 
-    detect_path = Path("graphify/.graphify_detect.json")
+    detect_path = Path("graphify-out/.graphify_detect.json")
     detect = json.loads(detect_path.read_text(encoding="utf-8"))
 
     # 仅 content 文件进入语义提取；code 由 Part A（AST）覆盖，video 经 Step 2.5 转录后归入 document
@@ -44,7 +44,7 @@ def main() -> None:
     )
 
     # 始终（重）写缓存文件：有命中则写，无命中则删除旧文件（#1392）
-    cached_path = Path("graphify/.graphify_cached.json")
+    cached_path = Path("graphify-out/.graphify_cached.json")
     if cached_nodes or cached_edges or cached_hyperedges:
         cached_path.write_text(
             json.dumps(
@@ -60,7 +60,7 @@ def main() -> None:
     else:
         cached_path.unlink(missing_ok=True)
 
-    Path("graphify/.graphify_uncached.txt").write_text(
+    Path("graphify-out/.graphify_uncached.txt").write_text(
         "\n".join(uncached), encoding="utf-8"
     )
 

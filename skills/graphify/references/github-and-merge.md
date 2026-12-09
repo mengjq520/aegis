@@ -18,16 +18,16 @@ graphify clone <url2>   # → ~/.graphify/repos/<owner2>/<repo2>
 # Run /graphify on each local path to produce their graph.json files
 # Then merge:
 graphify merge-graphs \
-  ~/.graphify/repos/<owner1>/<repo1>/graphify/graph.json \
-  ~/.graphify/repos/<owner2>/<repo2>/graphify/graph.json \
-  --out graphify/cross-repo-graph.json
+  ~/.graphify/repos/<owner1>/<repo1>/graphify-out/graph.json \
+  ~/.graphify/repos/<owner2>/<repo2>/graphify-out/graph.json \
+  --out graphify-out/graph.json
 ```
 
 Graphify clones into `~/.graphify/repos/<owner>/<repo>` and reuses existing clones on repeat runs. Each node in the merged graph carries a `repo` attribute so you can filter by origin.
 
 **Multiple local subfolders (monorepo or multi-service layout):**
 
-The skill pipeline writes all intermediate and final outputs to `graphify/` in the current working directory. Running the skill on each subfolder separately will clobber the same output dir. Instead, use the CLI directly for each subfolder — it places `graphify/` *inside* the scanned path:
+The `/graphify` Skill pipeline writes its intermediate files and active graph to `graphify-out/` in the current working directory. Running the skill on each subfolder separately will clobber the same output dir. Instead, use the CLI directly for each subfolder — it places `graphify/` *inside* the scanned path:
 
 ```bash
 graphify extract ./core/     # → ./core/graphify/graph.json
@@ -40,7 +40,7 @@ graphify merge-graphs \
   ./core/graphify/graph.json \
   ./service/graphify/graph.json \
   ./platform/graphify/graph.json \
-  --out graphify/graph.json
+  --out graphify-out/graph.json
 ```
 
-Once `graphify/graph.json` exists, the fast path above takes over: any codebase question runs `graphify query` directly on the merged graph — no re-extraction, no size gate.
+Once the merged graph is written to root `graphify-out/graph.json`, the fast path above takes over: any codebase question runs `graphify query` directly on the merged graph — no re-extraction, no size gate.

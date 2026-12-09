@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """对检测到的代码文件执行 AST 结构化提取。
 
-读取 graphify/.graphify_detect.json 中的 code 文件列表，
-调用 graphify.extract 进行 AST 提取，结果写入 graphify/.graphify_ast.json。
+读取 graphify-out/.graphify_detect.json 中的 code 文件列表，
+调用 graphify.extract 进行 AST 提取，结果写入 graphify-out/.graphify_ast.json。
 
 用法：
     python scripts/extract_ast.py <input_path>
 
 输入：
-    graphify/.graphify_detect.json  — Step 2 产出
+    graphify-out/.graphify_detect.json  — Step 2 产出
 
 输出：
-    graphify/.graphify_ast.json      — AST 提取结果（nodes/edges/input_tokens/output_tokens）
+    graphify-out/.graphify_ast.json      — AST 提取结果（nodes/edges/input_tokens/output_tokens）
     stdout                              — 节点/边计数摘要
 """
 import json
@@ -28,7 +28,7 @@ def main() -> None:
 
     from graphify.extract import collect_files, extract
 
-    detect_path = Path("graphify/.graphify_detect.json")
+    detect_path = Path("graphify-out/.graphify_detect.json")
     detect = json.loads(detect_path.read_text(encoding="utf-8"))
 
     code_files = []
@@ -39,7 +39,7 @@ def main() -> None:
         else:
             code_files.append(fp)
 
-    out_path = Path("graphify/.graphify_ast.json")
+    out_path = Path("graphify-out/.graphify_ast.json")
 
     if code_files:
         result = extract(code_files, cache_root=Path(input_path))

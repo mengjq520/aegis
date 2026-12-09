@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""检测指定路径下的所有支持文件，将结果写入 graphify/.graphify_detect.json 并打印摘要。
+"""检测指定路径下的所有支持文件，将结果写入 graphify-out/.graphify_detect.json 并打印摘要。
 
 用法：
     python scripts/detect_files.py <input_path>
 
 输出：
-    graphify/.graphify_detect.json  — detect 结果（JSON）
+    graphify-out/.graphify_detect.json  — detect 结果（JSON）
     stdout                              — 打印摘要（total_files, total_words 及各分类文件数）
 """
 import json
@@ -23,7 +23,7 @@ def main() -> None:
     from graphify.detect import detect
 
     result = detect(Path(input_path))
-    out_path = Path("graphify/.graphify_detect.json")
+    out_path = Path("graphify-out/.graphify_detect.json")
     out_path.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
 
     # 打印摘要（与原有 SKILL.md 格式一致）
