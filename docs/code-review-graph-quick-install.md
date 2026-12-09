@@ -1,40 +1,47 @@
 # Aegis code-review-graph quick install
 
-Aegis uses the project-level `.mcp.json` to start the pinned `code-review-graph` MCP server. The quick-install scripts bootstrap Astral `uv` only when `uvx` is missing, then prefetch the pinned CRG package and managed Python runtime.
+Aegis starts the pinned `code-review-graph` MCP server through the project-level `.mcp.json`. No repository installer scripts are needed.
 
-This is a one-time setup per developer machine. After it succeeds, start Claude Code from the Aegis repository root; Claude Code loads `.mcp.json` and starts the MCP server. No CRG Hooks, extra Skills, automatic graph build, or watch process are installed.
+## 1. Install uv (skip if `uvx` is already available)
 
-## Windows (PowerShell)
-
-Run from the Aegis repository root:
+Windows PowerShell:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-crg.ps1
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-## macOS / Linux
-
-Run from the Aegis repository root:
+macOS / Linux:
 
 ```sh
-sh ./scripts/install-crg.sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-## Verify
+After installation, open a new terminal so the updated PATH is loaded.
 
-After the script reports success:
+## 2. Prefetch CRG and its Python runtime
 
-1. Restart Claude Code from the Aegis repository root.
-2. Run `/mcp`.
-3. Confirm `code-review-graph` is connected.
+Run the same command on Windows, macOS, and Linux:
 
-The scripts pin CRG to `2.4.0` and the managed Python runtime to `3.12`, matching the repository `.mcp.json`.
+```sh
+uvx --python 3.12 code-review-graph@2.4.0 --version
+```
 
-## Requirements and security
+This obtains the managed Python 3.12 runtime and the pinned CRG 2.4.0 package. The package is cached for subsequent MCP starts.
 
-- Internet access to the official Astral installer and the configured Python package index is required on first setup.
-- The scripts install `uv` only if `uvx` is not already on PATH; they do not replace an existing installation.
-- The official Astral installer is downloaded and executed when uv is absent. Review it at https://docs.astral.sh/uv/getting-started/installation/ before running if your organization's endpoint policy requires script inspection or internal mirroring.
-- No administrator privileges are requested by these scripts.
-- No graph database is built or updated. MCP connectivity and graph initialization are separate operations.
-- In managed corporate environments, mirror the Astral installer and PyPI package into approved internal repositories if public egress is restricted.
+## 3. Start Claude Code
+
+From the Aegis repository root:
+
+```sh
+claude
+```
+
+Run `/mcp` and confirm `code-review-graph` is connected.
+
+## Notes
+
+- `.mcp.json` remains the single MCP startup configuration for all supported platforms.
+- No extra repository scripts, Hooks, vendor Skills, or Workflow changes are required.
+- Installing the MCP does not build or update the code graph.
+- First-time setup requires access to the official Astral installer and the configured Python package index. For restricted enterprise networks, use approved internal mirrors.
+- Review the [official uv installation guide](https://docs.astral.sh/uv/getting-started/installation/) before executing installer commands if required by your organization's software supply-chain policy.
