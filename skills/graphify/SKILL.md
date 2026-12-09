@@ -3,7 +3,7 @@ name: graphify
 type: skill
 description: >
   用 graphify CLI 把代码/文档建成可查询知识图谱（含增量更新、导出、watch）。
-  触发：/graphify、建图谱、更新图谱、知识图谱。代码架构问答与影响分析走 graph-query；多仓团队发布走 graphify-publish。
+  触发：/graphify、建图谱、更新图谱、导出图谱。现有图谱问答、架构理解与影响分析走 graph-query。
 version: 1.0.0
 status: stable
 responsibility: 将代码与文档构建为可查询知识图谱并支持增量更新与导出
@@ -24,8 +24,7 @@ outputs:
     description: GRAPH_REPORT.md 与图谱产物路径
 boundaries:
   - 不修改业务源码逻辑，只生成图谱产物
-  - 代码「谁调用了 / 影响范围 / 看懂架构」走 graph-query，不要用本 CLI 冒充导航
-  - 多仓团队统一图谱发布走 graphify-publish
+  - 现有图谱只读查询统一交给 graph-query
 failure_codes:
   - code: BUILD_FAILED
     meaning: 图谱构建失败
@@ -60,7 +59,6 @@ Turn any folder of files into a navigable knowledge graph with community detecti
 /graphify <path> --neo4j-push bolt://localhost:7687   # push directly to Neo4j
 /graphify <path> --falkordb                           # generate graphify-out/cypher.txt for FalkorDB
 /graphify <path> --falkordb-push falkordb://localhost:6379   # push directly to FalkorDB
-/graphify <path> --mcp                                # start MCP stdio server for agent access
 /graphify <path> --watch                              # watch folder, auto-rebuild on code changes (no LLM needed)
 /graphify <path> --wiki                               # build agent-crawlable wiki (index.md + one article per community)
 /graphify <path> --obsidian --obsidian-dir ~/vaults/my-project  # write vault to custom path (e.g. existing vault)
@@ -82,7 +80,7 @@ Drop any folder of code, docs, papers, images, or video into graphify and get a 
 
 If the user invoked `/graphify --help` or `/graphify -h` (with no other arguments), print the contents of the `## Usage` section above verbatim and stop. Do not run any commands, do not detect files, do not default the path to `.`. Just print the Usage block and return.
 
-**Fast path — existing graph:** Before doing anything else, check whether `graphify-out/graph.json` exists. The expected location is `graphify-out/graph.json` relative to the **current working directory** (i.e. the project root where you are running commands). If it exists AND the user's request is a natural-language question about the codebase (e.g. "How does X work?", "What calls Y?", "Trace the data flow through Z") and NOT an explicit rebuild command (`--update`, `--cluster-only`, or a bare path/URL that implies fresh extraction): **skip Steps 1–5 entirely and jump straight to `## For /graphify query`.** Run `graphify query "<question>"` immediately. Do not run detect. Do not check corpus size. Do not ask the user to narrow. The graph is already built — use it.
+**Fast path — query:** For a question against an existing graph, including explicit query, path and explain requests, delegate to the sibling `../graph-query/SKILL.md` before installation, detection or building. If the graph is missing, report it and continue with source evidence; never build implicitly.
 
 If no path was given, use `.` (current directory). Do not ask the user for a path.
 
@@ -121,8 +119,7 @@ if ! "$PYTHON" -c "import graphify" 2>/dev/null; then
         _UV_PY=$(uv tool run graphifyy python -c "import sys; print(sys.executable)" 2>/dev/null)
         if [ -n "$_UV_PY" ]; then PYTHON="$_UV_PY"; fi
     else
-        "$PYTHON" -m pip install graphifyy -q 2>/dev/null \
-          || "$PYTHON" -m pip install graphifyy -q --break-system-packages 2>&1 | tail -3
+        "$PYTHON" -m pip install graphifyy -q
     fi
 fi
 # Write interpreter path for all subsequent steps (persists across invocations)
@@ -577,9 +574,9 @@ graphify export html  # auto-aggregates to community view if graph > 5000 nodes
 # or: graphify export html --no-viz
 ```
 
-### Steps 6b-8 - Wiki, Neo4j, FalkorDB, SVG, GraphML, MCP, benchmark (only on their flags)
+### Steps 6b-8 - Wiki, Neo4j, FalkorDB, SVG, GraphML, benchmark (only on their flags)
 
-These run only when their flag is present (`--wiki`, `--neo4j`/`--neo4j-push`, `--falkordb`/`--falkordb-push`, `--svg`, `--graphml`, `--mcp`) or, for the token-reduction benchmark, when `total_words` exceeds 5,000. A default run with no export flags skips all of them. See `references/exports.md` for each one. Run any `--wiki` export before Step 9 cleanup so `.graphify_labels.json` is still available.
+These run only when their flag is present (`--wiki`, `--neo4j`/`--neo4j-push`, `--falkordb`/`--falkordb-push`, `--svg`, `--graphml`) or, for the token-reduction benchmark, when `total_words` exceeds 5,000. A default run with no export flags skips all of them. See `references/exports.md` for each one. Run any `--wiki` export before Step 9 cleanup so `.graphify_labels.json` is still available.
 
 ---
 
@@ -689,15 +686,9 @@ Both are non-default subcommands. `--update` re-extracts only new or changed fil
 
 ---
 
-## For /graphify query
+## For /graphify query, path and explain
 
-When `graphify-out/graph.json` already exists and the user asks a question about the corpus, answer from the graph rather than rebuilding it:
-
-```bash
-graphify query "<question>"
-```
-
-Before traversal, expand the question against the graph's own vocabulary so a wording mismatch does not collapse the answer to noise. If the `graphify query` CLI is unavailable, fall back to an inline NetworkX traversal of `graphify-out/graph.json`. Answer using only what the graph output contains, and quote `source_location` when citing a specific fact. For that vocab-expansion step, the BFS/DFS traversal modes, the `--budget` cap, the NetworkX fallback, `save-result` feedback, and the `/graphify path` and `/graphify explain` flows, see `references/query.md`.
+Delegate to `../graph-query/SKILL.md`. Do not install, build, update or write query results automatically.
 
 ---
 

@@ -4,7 +4,7 @@ type: rule
 description: Graphify 通用知识图谱的运行目录、构建边界与制品管理约束
 version: 0.9.0
 alwaysApply: false
-paths: graphify-out/**, graphify/**, .claude/graphify/**, skills/graphify*/**, hooks/hooks.sh, hooks/hooks.json, rules/common/graphify.md
+paths: graphify-out/**, graphify/**, .claude/graphify/**, skills/graphify*/**, hooks/register.js, hooks/hooks.json, skills/graph-query/**, rules/common/graphify.md
 ---
 
 # Graphify
@@ -13,25 +13,22 @@ paths: graphify-out/**, graphify/**, .claude/graphify/**, skills/graphify*/**, h
 
 ## 目录边界
 
-Graphify 与 code-review-graph（CRG）是两套独立能力，不得混用目录或数据：
+Graphify 是统一图谱引擎，运行制品与团队共享制品应分开：
 
 | 目录 | 用途 | Git 策略 |
 |---|---|---|
 | `graphify-out/` | Graphify Skill 在当前扫描项目中使用的运行目录，包含 `graph.json`、`GRAPH_REPORT.md`、中间文件和本地缓存 | 本地运行产物，整体忽略，不提交 |
 | `graphify/` | 框架仓库中的团队共享图谱发布制品目录 | 仅允许提交 `graph.json.gz`、`team-manifest.json` |
 | `.claude/graphify/` | 业务仓库中的团队共享图谱发布制品目录 | 仅允许提交 `graph.json.gz`、`team-manifest.json` |
-| `.code-review-graph/` | CRG MCP 管理的代码结构索引 | 本地索引，忽略，不提交 |
 
 Graphify Skill 的运行目录以 `skills/graphify/SKILL.md` 及其引用文档为准，缺省为扫描项目下的 `graphify-out/`。不要通过 SessionStart Hook 将它重定向到 `.claude/graphify/`。
 
 ## 执行边界
 
-- Graphify 的安装、建图、增量更新、查询、导出由 `skills/graphify` 按用户当前任务按需执行。
+- Graphify 的安装、建图、增量更新和导出由 `skills/graphify` 按需执行；现有图谱只读检索由 `skills/graph-query` 承担。
 - 只有用户明确要求建图或更新时，才执行全量构建或 `graphify update`；不得因为 Claude Code 启动、MCP 连接或普通代码问答而自动建图。
-- Watch、Git post-commit Hook、CLAUDE.md 集成、MCP 导出等额外能力，只有用户明确要求时才启用。
-- Claude Code 生命周期 Hook 不负责安装 Graphify、解压图谱、自动查询 Graphify 或维护 Graphify 图谱。生命周期 Hook 只处理 Aegis 会话提示和 CRG MCP 所需运行环境准备。
-- 通过 Graphify Skill 直接调用已安装的 `graphify` CLI；不再提供依赖 Hook 内部函数的 `bin/graphify` 包装入口。
-- CRG 的检索优先使用 `skills/graph-query` 描述的 MCP 工具。CRG 的安装和 MCP 启动配置不等于授权构建或更新图谱。
+- Watch、Git post-commit Hook、CLAUDE.md 集成等额外能力，只有用户明确要求时才启用。
+- Claude Code 生命周期 Hook 不负责安装 Graphify、解压图谱、自动查询 Graphify 或维护 Graphify 图谱。生命周期 Hook 只处理 Aegis 会话路由提示。
 
 ## 制品与证据约束
 

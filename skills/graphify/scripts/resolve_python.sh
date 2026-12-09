@@ -43,8 +43,7 @@ if ! "$PYTHON" -c "import graphify" 2>/dev/null; then
             PYTHON="$_UV_PY"
         fi
     else
-        "$PYTHON" -m pip install graphifyy -q 2>/dev/null \
-          || "$PYTHON" -m pip install graphifyy -q --break-system-packages 2>&1 | tail -3
+        "$PYTHON" -m pip install graphifyy -q
     fi
 fi
 
