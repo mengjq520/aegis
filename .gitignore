@@ -59,8 +59,6 @@ graphify/.last_update
 graphify/.graphify_analysis.json
 graphify/converted/
 graphify/20*/
-# Added by code-review-graph
-.code-review-graph/
 .gstack/
 .aegis/runs/
 .aegis/.active-task
