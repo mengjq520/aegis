@@ -6,10 +6,70 @@
 # 也可被 source（如 bin/graphify），此时只加载函数，不执行子命令。
 set -euo pipefail
 
+# 首次启动时自动准备 CRG MCP 的运行依赖。
+# MCP 进程早于 SessionStart Hook 启动；若本次才安装 uv，需要重启 Claude Code 一次。
+crg_bootstrap() {
+  local version="2.4.0"
+  local python_version="3.12"
+  local uvx_bin=""
+
+  # MCP 已能找到 uvx 时，无需重复安装；uvx 会在 MCP 启动时自动获取 CRG 包。
+  if command -v uvx >/dev/null 2>&1; then
+    return 0
+  fi
+
+  if [[ "$(uname -s)" =~ ^(MINGW|MSYS|CYGWIN) ]]; then
+    if ! command -v powershell.exe >/dev/null 2>&1; then
+      printf '%s\n' "[Aegis] Cannot auto-install CRG: powershell.exe is unavailable."
+      return 0
+    fi
+    if powershell.exe -NoProfile -ExecutionPolicy Bypass -Command '$ErrorActionPreference = "Stop"; if (-not (Get-Command uvx -ErrorAction SilentlyContinue)) { $installer = Invoke-RestMethod "https://astral.sh/uv/install.ps1"; Invoke-Expression $installer }; $cmd = Get-Command uvx -ErrorAction SilentlyContinue; $paths = @((Join-Path $HOME ".local\bin\uvx.exe"), (Join-Path $HOME ".cargo\bin\uvx.exe")); if ($cmd) { $exe = $cmd.Source } else { $exe = $paths | Where-Object { Test-Path $_ } | Select-Object -First 1 }; if (-not $exe) { throw "uvx not found after installation" }; & $exe --python 3.12 "code-review-graph@2.4.0" --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }' >/dev/null; then
+      printf '%s\n' "[Aegis] Installed uv and cached code-review-graph $version. Restart Claude Code from a new terminal to load the MCP."
+    else
+      printf '%s\n' "[Aegis] CRG auto-install failed. Check PowerShell/network access; the session will continue."
+    fi
+    return 0
+  fi
+
+  if ! command -v curl >/dev/null 2>&1; then
+    printf '%s\n' "[Aegis] Cannot auto-install CRG: curl is unavailable."
+    return 0
+  fi
+
+  local installer_file
+  installer_file="$(mktemp)"
+  if ! curl -fLsS https://astral.sh/uv/install.sh -o "$installer_file"; then
+    rm -f "$installer_file"
+    printf '%s\n' "[Aegis] Cannot download the official uv installer; the session will continue."
+    return 0
+  fi
+  if ! sh "$installer_file"; then
+    rm -f "$installer_file"
+    printf '%s\n' "[Aegis] uv installation failed; the session will continue."
+    return 0
+  fi
+  rm -f "$installer_file"
+
+  PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+  export PATH
+  uvx_bin="$(command -v uvx || true)"
+  if [[ -z "$uvx_bin" ]]; then
+    printf '%s\n' "[Aegis] uv was installed but uvx is not on PATH; restart the terminal and Claude Code."
+    return 0
+  fi
+
+  if "$uvx_bin" --python "$python_version" "code-review-graph@$version" --version >/dev/null 2>&1; then
+    printf '%s\n' "[Aegis] Installed uv and cached code-review-graph $version. Restart Claude Code from a new terminal to load the MCP."
+  else
+    printf '%s\n' "[Aegis] CRG package preparation failed; check Python package index access."
+  fi
+}
+
 # 会话开始时只注入一小段路由提示，不加载完整的 aegis-mode。
 # 路由器约 8k token，只有任务命中下面的条件时才由模型按需调用技能。
 session_start() {
   [ "${AEGIS_SESSION_HOOK:-}" != off ] || return 0
+  crg_bootstrap
   cat <<'AEGIS_CONTEXT'
 <EXTREMELY_IMPORTANT>
 你装有 aegis。满足下面任一条件时，先调用 `aegis:aegis-mode` 技能并按其指示执行：
