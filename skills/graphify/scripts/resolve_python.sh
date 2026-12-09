@@ -7,7 +7,7 @@ set -euo pipefail
 
 INPUT_PATH="${1:-.}"
 
-mkdir -p graphify
+mkdir -p graphify-out
 
 PYTHON=""
 GRAPHIFY_BIN=$(which graphify 2>/dev/null || true)
