@@ -22,7 +22,10 @@
       "Bash(rm -r*)",
       "Bash(rm -R*)",
       "Bash(rm --recursive*)",
-      "PowerShell(git commit*)"
+      "PowerShell(git commit*)",
+      "PowerShell(git push*)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(git clean -fd*)"
     ]
   },
   "statusLine": {
