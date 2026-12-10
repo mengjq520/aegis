@@ -151,6 +151,11 @@ try:
         err("R9 settings.json 未注册 Bash(git *) PreToolUse 提交拦截")
     if not registered("PreToolUse", "block-direct-git-commit.py", "PowerShell(git *)"):
         err("R9 settings.json 未注册 PowerShell(git *) PreToolUse 提交拦截")
+    for group in hooks.get("PreToolUse", []):
+        if group.get("matcher") == "Bash|PowerShell":
+            for handler in group.get("hooks", []):
+                if handler.get("if") in ("Bash(git *)", "PowerShell(git *)") and handler.get("onFailure") != "block":
+                    err(f"R9 {handler.get('if')} 提交拦截必须设置 onFailure=block")
     deny_rules = settings.get("permissions", {}).get("deny", [])
     if "Bash(git commit*)" not in deny_rules:
         err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")
