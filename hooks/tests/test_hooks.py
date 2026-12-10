@@ -63,7 +63,7 @@ class HookProtocolTests(unittest.TestCase):
     def test_routing_hook_emits_official_user_prompt_context(self):
         result = self.run_hook(
             "aegis-routing.py",
-            json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": "inspect"}),
+            json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": "分析投资监督架构"}),
         )
         self.assertEqual(result.returncode, 0)
         output = json.loads(result.stdout)
