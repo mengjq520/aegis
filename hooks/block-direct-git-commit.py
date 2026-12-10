@@ -5,7 +5,7 @@ import re
 import sys
 
 GIT_COMMIT = re.compile(
-    r"""(?:^|[;&|]\s*)(?:[A-Za-z_][A-Za-z0-9_]*=[^\s]+\s+)*(?:command\s+)?git\s+(?:-[^\s]+\s+)*commit(?:\s|$)"""
+    r"""(?:^|[;&|]\s*)(?:[A-Za-z_][A-Za-z0-9_]*=[^\s]+\s+)*(?:command\s+)?git(?:\s+(?:-C|-c)\s+[^\s]+|\s+--[\w-]+=[^\s]+|\s+-[^\s]+)*\s+commit(?:\s|$)"""
 )
 
 
