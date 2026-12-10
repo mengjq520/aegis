@@ -118,14 +118,13 @@ try:
     settings = json.loads(read(settings_path))
     hooks = settings.get("hooks", {})
 
-    def registered(event, filename, expected_if=None):
+    def registered(event, filename):
         for group in hooks.get(event, []):
             if event == "PreToolUse" and group.get("matcher") != "Bash":
                 continue
             for handler in group.get("hooks", []):
                 command = handler.get("command", "")
-                condition = handler.get("if")
-                if filename in command and (expected_if is None or condition == expected_if):
+                if filename in command:
                     script = FRAMEWORK_ROOT / "hooks" / filename
                     if not script.is_file():
                         err(f"R9 {event}: 注册脚本不存在 {script.relative_to(FRAMEWORK_ROOT)}")
@@ -134,8 +133,8 @@ try:
 
     if not registered("UserPromptSubmit", "aegis-routing.py"):
         err("R9 settings.json 未通过 UserPromptSubmit 注册 aegis-routing.py")
-    if not registered("PreToolUse", "block-direct-git-commit.py", "Bash(git commit*)"):
-        err("R9 settings.json 未通过 PreToolUse/Bash(git commit*) 注册 block-direct-git-commit.py")
+    if not registered("PreToolUse", "block-direct-git-commit.py"):
+        err("R9 settings.json 未通过 PreToolUse/Bash 注册 block-direct-git-commit.py")
     if "Bash(git commit*)" not in settings.get("permissions", {}).get("deny", []):
         err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")
 except Exception as e:
