@@ -9,6 +9,9 @@ const ROUTING_CONTEXT = [
   "",
   "范围明确的小任务（单文件的局部改动、提问、一行修改）直接做，并在真实产物上验证。",
   "",
+  "研发任务（含直接执行的小任务）在涉及项目代码、配置、设计或业务规则时，先读取当前项目 .claude/rules/INDEX.md；若不存在，读取当前实际安装的 Aegis rules/INDEX.md（Aegis 源码仓为仓根 rules/INDEX.md）。若项目索引存在但不覆盖相关通用规则，再读取 Aegis 索引。",
+  "按 Rules 索引仅加载当前任务及目标文件相关的规则正文；普通非研发问答无需读取。索引不可定位时说明限制，不猜测安装路径，不因无关规则缺失阻塞任务。",
+  "",
   "用户指令（CLAUDE.md、AGENTS.md、当前请求）优先。",
   "</EXTREMELY_IMPORTANT>"
 ].join("\n");
