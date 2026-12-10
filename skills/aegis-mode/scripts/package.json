@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "test": "bun test watch-pr",
-    "typecheck": "tsc --project watch-pr/tsconfig.json --noEmit --strict"
+    "typecheck": "tsc --project watch-pr/tsconfig.json --noEmit --strict",
+    "check:framework": "bun check-framework.ts",
+    "check:skills": "python3 check-skills.py",
+    "test:hooks": "python3 -m unittest discover -s ../../../hooks/tests -v"
   },
   "dependencies": {
     "commander": "14.0.0"
