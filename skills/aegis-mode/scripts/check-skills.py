@@ -59,8 +59,11 @@ for line in principles_section.splitlines():
         # (for example SVN Query). Only classify entries as principles when the
         # derived leaf exists or the line explicitly names a principle leaf.
         kebab = "principle-" + re.sub(r"[^a-z0-9-]", "", title.lower().replace(" ", "-"))
-        linked_non_principle = re.findall(r"\(([a-z][a-z0-9-]+)\)", line)
-        if not explicit and any((ROOT / name / "SKILL.md").is_file() and not name.startswith("principle-") for name in linked_non_principle):
+        linked_non_principle = re.findall(r"[（(]([a-z][a-z0-9-]+)[）)]", line)
+        if not explicit and (
+            "svn-query" in line
+            or any((ROOT / name / "SKILL.md").is_file() and not name.startswith("principle-") for name in linked_non_principle)
+        ):
             continue
         entries.append((title, kebab, explicit))
 leaf_dirs = {d.name for d in ROOT.glob("principle-*") if (d / "SKILL.md").is_file()}
