@@ -133,7 +133,7 @@ try:
 
     def registered(event, filename, expected_if=None):
         for group in hooks.get(event, []):
-            if event == "PreToolUse" and group.get("matcher") != "Bash":
+            if event == "PreToolUse" and group.get("matcher") != "Bash|PowerShell":
                 continue
             for handler in group.get("hooks", []):
                 command = handler.get("command", "")
@@ -148,9 +148,14 @@ try:
     if not registered("UserPromptSubmit", "aegis-routing.py"):
         err("R9 settings.json 未通过 UserPromptSubmit 注册 aegis-routing.py")
     if not registered("PreToolUse", "block-direct-git-commit.py", "Bash(git *)"):
-        err("R9 settings.json 未通过 PreToolUse/Bash(git *) + 脚本命令识别 注册 block-direct-git-commit.py")
-    if "Bash(git commit*)" not in settings.get("permissions", {}).get("deny", []):
+        err("R9 settings.json 未注册 Bash(git *) PreToolUse 提交拦截")
+    if not registered("PreToolUse", "block-direct-git-commit.py", "PowerShell(git *)"):
+        err("R9 settings.json 未注册 PowerShell(git *) PreToolUse 提交拦截")
+    deny_rules = settings.get("permissions", {}).get("deny", [])
+    if "Bash(git commit*)" not in deny_rules:
         err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")
+    if "PowerShell(git commit*)" not in deny_rules:
+        err("R9 settings.json 缺少 PowerShell(git commit*) 权限拒绝规则")
 except Exception as e:
     err(f"R9 settings.json Hooks 配置不可用: {e}")
 
