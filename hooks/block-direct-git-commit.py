@@ -15,7 +15,8 @@ def main() -> int:
     except (json.JSONDecodeError, OSError):
         return 0
 
-    command = payload.get("tool_input", {}).get("command", "")
+    tool_input = payload.get("tool_input")
+    command = tool_input.get("command", "") if isinstance(tool_input, dict) else ""
     if not isinstance(command, str) or not GIT_COMMIT.search(command):
         return 0
 
