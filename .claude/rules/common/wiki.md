@@ -2,7 +2,7 @@
 paths:
   - ".aegis/wiki/**"
   - "skills/wiki-maintain/**"
-  - "rules/.claude/rules/common/wiki.md"
+  - ".claude/rules/common/wiki.md"
 ---
 
 # 经验 Wiki
