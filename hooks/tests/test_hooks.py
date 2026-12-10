@@ -27,6 +27,7 @@ class GitCommitDetectionTests(unittest.TestCase):
             "cd /workspace/repo && git commit -m test",
             'echo "$(git commit -m test)"',
             "command git commit -m test",
+            "Set-Location C:\\\\repo; git -C C:\\\\repo commit -m test",
         ]
         for command in cases:
             with self.subTest(command=command):
