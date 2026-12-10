@@ -1,7 +1,7 @@
 ---
 paths:
-  - ".aegis/wiki/**"
-  - "skills/wiki-maintain/**"
+  - ".claude/.aegis/wiki/**"
+  - ".claude/skills/wiki-maintain/**"
   - ".claude/rules/common/wiki.md"
 ---
 
