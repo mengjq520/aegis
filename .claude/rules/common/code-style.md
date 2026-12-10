@@ -8,7 +8,6 @@ paths:
   - "workflows/**"
   - "hooks/**"
   - "commands/**"
-  - "rules/**"
   - ".claude/**"
 ---
 
