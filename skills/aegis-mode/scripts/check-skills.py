@@ -161,6 +161,9 @@ try:
         err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")
     if "PowerShell(git commit*)" not in deny_rules:
         err("R9 settings.json 缺少 PowerShell(git commit*) 权限拒绝规则")
+    for rule in ("PowerShell(git push*)", "PowerShell(git reset --hard*)", "PowerShell(git clean -fd*)"):
+        if rule not in deny_rules:
+            err(f"R9 settings.json 缺少 {rule} 权限拒绝规则")
 except Exception as e:
     err(f"R9 settings.json Hooks 配置不可用: {e}")
 
