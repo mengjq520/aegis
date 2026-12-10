@@ -19,6 +19,12 @@ ROUTING_CONTEXT = """<EXTREMELY_IMPORTANT>
 
 
 def main() -> int:
+    # Claude Code sends JSON over UTF-8 pipes on every platform. Windows
+    # console defaults may use a legacy code page, so pin both streams.
+    for stream in (sys.stdin, sys.stdout):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
     if os.environ.get("AEGIS_SESSION_HOOK", "").lower() == "off":
         return 0
 
