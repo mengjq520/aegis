@@ -1,7 +1,9 @@
 ---
-description: 前端性能、首屏、加载、渲染、体积、缓存、webpack
-alwaysApply: false
-paths: **/*.vue, **/*.js, **/*.css, **/*.html
+paths:
+  - "**/*.vue"
+  - "**/*.js"
+  - "**/*.css"
+  - "**/*.html"
 ---
 
 # 前端编码约束 — 性能

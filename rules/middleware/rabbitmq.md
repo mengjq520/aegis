@@ -1,7 +1,8 @@
 ---
-description: RabbitMQ、消息队列、交换机、exchange、queue、routing key、死信队列
-alwaysApply: false
-paths: **/*Rabbit*.java, **/*Amqp*.java, **/*MQ*.java
+paths:
+  - "**/*Rabbit*.java"
+  - "**/*Amqp*.java"
+  - "**/*MQ*.java"
 ---
 
 # 中间件约束 — RabbitMQ

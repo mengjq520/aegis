@@ -1,7 +1,13 @@
 ---
-description: Vue、JavaScript、CSS、HTML、template、props、样式、class 命名
-alwaysApply: false
-paths: **/*.vue, **/*.js, **/*.mjs, **/*.css, **/*.scss, **/*.less, **/*.html, **/*.htm
+paths:
+  - "**/*.vue"
+  - "**/*.js"
+  - "**/*.mjs"
+  - "**/*.css"
+  - "**/*.scss"
+  - "**/*.less"
+  - "**/*.html"
+  - "**/*.htm"
 ---
 
 # 前端编码约束

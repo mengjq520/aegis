@@ -1,7 +1,9 @@
 ---
-description: MCP、.mcp.json、任务单字段、dev-hub、任务回填
-alwaysApply: false
-paths: .mcp.json, .claude/.mcp.json, **/SKILL.md, .claude/workflows/*.yml
+paths:
+  - ".mcp.json"
+  - ".claude/.mcp.json"
+  - "**/SKILL.md"
+  - ".claude/workflows/*.yml"
 ---
 
 # API / MCP

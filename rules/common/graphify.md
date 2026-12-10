@@ -1,10 +1,13 @@
 ---
-name: graphify
-type: rule
-description: Graphify 通用知识图谱的运行目录、构建边界与制品管理约束
-version: 0.9.0
-alwaysApply: false
-paths: graphify-out/**, graphify/**, .claude/graphify/**, skills/graphify*/**, hooks/register.js, hooks/hooks.json, skills/graph-query/**, rules/common/graphify.md
+paths:
+  - "graphify-out/**"
+  - "graphify/**"
+  - ".claude/graphify/**"
+  - ".claude/skills/graphify*/**"
+  - ".claude/hooks/register.js"
+  - ".claude/hooks/hooks.json"
+  - ".claude/skills/graph-query/**"
+  - ".claude/rules/common/graphify.md"
 ---
 
 # Graphify

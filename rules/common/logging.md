@@ -1,7 +1,14 @@
 ---
-description: 日志、log、logger、SLF4J、LOG4J2、DLOG、C++ 日志、日志级别、脱敏
-alwaysApply: false
-paths: **/*.java, **/*.cpp, **/*.cc, **/*.cxx, **/*.h, **/*.hpp, **/log4j2*.xml, **/log4j2*.yml, **/logback*.xml
+paths:
+  - "**/*.java"
+  - "**/*.cpp"
+  - "**/*.cc"
+  - "**/*.cxx"
+  - "**/*.h"
+  - "**/*.hpp"
+  - "**/log4j2*.xml"
+  - "**/log4j2*.yml"
+  - "**/logback*.xml"
 ---
 
 # 日志规范

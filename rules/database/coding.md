@@ -1,7 +1,6 @@
 ---
-description: SQL、DML、建表、索引、字段命名、Oracle/MySQL 脚本模板
-alwaysApply: false
-paths: **/*.sql
+paths:
+  - "**/*.sql"
 ---
 
 # 数据库编码约束

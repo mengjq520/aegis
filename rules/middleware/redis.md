@@ -1,7 +1,8 @@
 ---
-description: Redis、缓存、键命名、过期、分布式锁、pipeline、Lua、Jedis
-alwaysApply: false
-paths: **/*Redis*.java, **/*Jedis*.java, **/redis/**
+paths:
+  - "**/*Redis*.java"
+  - "**/*Jedis*.java"
+  - "**/redis/**"
 ---
 
 # 中间件约束 — Redis

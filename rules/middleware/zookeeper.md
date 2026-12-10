@@ -1,7 +1,8 @@
 ---
-description: ZooKeeper、znode、节点、监听、选举、配置中心、注册中心、Curator
-alwaysApply: false
-paths: **/*Zk*.java, **/*Zookeeper*.java, **/*Curator*.java
+paths:
+  - "**/*Zk*.java"
+  - "**/*Zookeeper*.java"
+  - "**/*Curator*.java"
 ---
 
 # 中间件约束 — ZooKeeper

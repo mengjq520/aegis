@@ -1,7 +1,9 @@
 ---
-description: 表结构设计、DDL 变更、表字段变更、实体与表映射、svn 设计文档
-alwaysApply: false
-paths: **/*.sql, **/entity/**, **/mapper/**, **/resources/**/*Mapper.xml
+paths:
+  - "**/*.sql"
+  - "**/entity/**"
+  - "**/mapper/**"
+  - "**/resources/**/*Mapper.xml"
 ---
 
 # 表设计约束

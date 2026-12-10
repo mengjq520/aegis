@@ -1,7 +1,14 @@
 ---
-description: 框架 md/yml/sh/py/json 资产写法、Skill/Workflow/Agent/Hook 边界
-alwaysApply: false
-paths: AEGIS.md, AGENTS.md, CLAUDE.md, agents/**, skills/**, workflows/**, hooks/**, commands/**, rules/**, .claude/**
+paths:
+  - "AEGIS.md"
+  - "AGENTS.md"
+  - "CLAUDE.md"
+  - ".claude/agents/**"
+  - ".claude/skills/**"
+  - ".claude/workflows/**"
+  - ".claude/hooks/**"
+  - ".claude/commands/**"
+  - ".claude/rules/**"
 ---
 
 # 编码风格

@@ -1,7 +1,6 @@
 ---
-description: Java 源码、命名、类名、方法名、OOP、异常、集合、线程
-alwaysApply: false
-paths: **/*.java
+paths:
+  - "**/*.java"
 ---
 
 # Java 编码约束
