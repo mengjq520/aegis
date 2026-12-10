@@ -141,10 +141,15 @@ try:
 except Exception as e:
     err(f"R9 settings.json Hooks 配置不可用: {e}")
 
-# R10 不允许遗留仅适用于插件/Mod 的旧注册入口
+# R10 项目级模式不保留插件级 Hooks 注册入口
 for legacy in (FRAMEWORK_ROOT / "hooks" / "hooks.json", FRAMEWORK_ROOT / "hooks" / "register.js"):
     if legacy.exists():
-        err(f"R10 存在非当前 cp -R 项目安装模式的旧 Hooks 入口: {legacy.name}")
+        err(f"R10 项目级模式不应包含插件级 Hooks 入口: {legacy.name}")
+
+# R11 项目级模式不携带 Claude Code Plugin / Marketplace 元数据
+plugin_metadata = FRAMEWORK_ROOT / ".claude-plugin"
+if plugin_metadata.exists():
+    err("R11 项目级 Aegis 不应包含 .claude-plugin 插件元数据目录")
 
 if errors:
     print(f"发现 {len(errors)} 处违规：")
