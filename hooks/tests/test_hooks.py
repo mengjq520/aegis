@@ -9,7 +9,12 @@ from pathlib import Path
 HOOKS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HOOKS))
 
-from block_direct_git_commit import is_direct_git_commit  # noqa: E402
+spec = importlib.util.spec_from_file_location(
+    "block_direct_git_commit", HOOKS / "block-direct-git-commit.py"
+)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+is_direct_git_commit = module.is_direct_git_commit
 
 
 class GitCommitDetectionTests(unittest.TestCase):
