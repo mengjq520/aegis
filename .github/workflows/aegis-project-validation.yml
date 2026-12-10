@@ -28,7 +28,6 @@ jobs:
       - name: Check Skills and references
         working-directory: skills/aegis-mode/scripts
         run: bun run check:skills
-        working-directory: skills/aegis-mode/scripts
       - name: Type check
         working-directory: skills/aegis-mode/scripts
         run: bun run typecheck
