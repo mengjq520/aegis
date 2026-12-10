@@ -27,5 +27,31 @@
   "statusLine": {
     "type": "command",
     "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}\"; for s in \"$R/.claude/statusline\" \"$R/statusline\"; do [[ -f \"$s\" ]] && exec python3 \"$s\"; done; exit 0'"
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/aegis-routing.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py\"",
+            "timeout": 5,
+            "if": "Bash(git *)"
+          }
+        ]
+      }
+    ]
   }
 }
