@@ -7,7 +7,7 @@ paths:
   - "hooks/register.js"
   - "hooks/hooks.json"
   - "skills/graph-query/**"
-  - "rules/.claude/rules/common/graphify.md"
+  - ".claude/rules/common/graphify.md"
 ---
 
 # Graphify
