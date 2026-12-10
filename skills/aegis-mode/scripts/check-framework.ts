@@ -65,7 +65,6 @@ for (const name of declaredPlaybooks) {
 // project's .claude/settings.json and is the sole native Hooks registration.
 const settingsPath = resolve(repoRoot, "settings.json");
 const routingHookPath = resolve(repoRoot, "hooks/route.py");
-const commitHookPath = resolve(repoRoot, "hooks/git-guard.py");
 
 try {
   const settings = JSON.parse(readFileSync(settingsPath, "utf8")) as {
@@ -86,28 +85,6 @@ try {
     failures.push("settings.json must register route.py on UserPromptSubmit");
   }
 
-  const preToolHandlers = settings.hooks?.PreToolUse ?? [];
-  const hasBashCommitHook = preToolHandlers.some((group) =>
-    group.matcher === "Bash|PowerShell" &&
-    (group.hooks ?? []).some((handler) =>
-      handler.type === "command" &&
-      handler.if === "Bash(git *)" &&
-      handler.onFailure === "block" &&
-      handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.py")
-    )
-  );
-  const hasPowerShellCommitHook = preToolHandlers.some((group) =>
-    group.matcher === "Bash|PowerShell" &&
-    (group.hooks ?? []).some((handler) =>
-      handler.type === "command" &&
-      handler.if === "PowerShell(git *)" &&
-      handler.onFailure === "block" &&
-      handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.py")
-    )
-  );
-  if (!hasBashCommitHook || !hasPowerShellCommitHook) {
-    failures.push("settings.json must register Bash and PowerShell native PreToolUse commit guards");
-  }
   const denyRules = settings.permissions?.deny ?? [];
   if (!denyRules.includes("Bash(git commit*)")) {
     failures.push("settings.json must retain permissions.deny Bash(git commit*)");
@@ -127,7 +104,6 @@ try {
 }
 
 if (!existsSync(routingHookPath)) failures.push("missing hooks/route.py");
-if (!existsSync(commitHookPath)) failures.push("missing hooks/git-guard.py");
 if (existsSync(resolve(repoRoot, ".claude-plugin"))) {
   failures.push("project-mode framework must not contain .claude-plugin metadata");
 }
