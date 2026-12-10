@@ -111,32 +111,40 @@ for f in list(ROOT.glob("**/*.md")):
         if re.search(pat, text):
             err(f"R8 {f.relative_to(ROOT)}: 含 Cursor 专属内容 {pat}")
 
-# R9 插件清单与钩子：JSON 可解析，钩子脚本存在且可执行，命名空间一致
-PLUGIN_ROOT = ROOT.parent
-manifest = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
-hooks_json = PLUGIN_ROOT / "hooks" / "hooks.json"
+# R9 Claude Code 原生项目 Hooks：settings.json 注册有效，脚本路径可解析
+FRAMEWORK_ROOT = ROOT.parent
+settings_path = FRAMEWORK_ROOT / "settings.json"
 try:
-    meta = json.loads(read(manifest))
-    if not meta.get("name") or not meta.get("version"):
-        err("R9 plugin.json 缺少 name 或 version")
-    if meta.get("name") and f"{meta['name']}:aegis-agent" not in router_text:
-        err(f"R9 路由器没有写出命名空间子代理 {meta['name']}:aegis-agent")
+    settings = json.loads(read(settings_path))
+    hooks = settings.get("hooks", {})
+
+    def registered(event, filename, expected_if=None):
+        for group in hooks.get(event, []):
+            if event == "PreToolUse" and group.get("matcher") != "Bash":
+                continue
+            for handler in group.get("hooks", []):
+                command = handler.get("command", "")
+                condition = handler.get("if")
+                if filename in command and (expected_if is None or condition == expected_if):
+                    script = FRAMEWORK_ROOT / "hooks" / filename
+                    if not script.is_file():
+                        err(f"R9 {event}: 注册脚本不存在 {script.relative_to(FRAMEWORK_ROOT)}")
+                    return True
+        return False
+
+    if not registered("UserPromptSubmit", "aegis-routing.py"):
+        err("R9 settings.json 未通过 UserPromptSubmit 注册 aegis-routing.py")
+    if not registered("PreToolUse", "block-direct-git-commit.py", "Bash(git commit*)"):
+        err("R9 settings.json 未通过 PreToolUse/Bash(git commit*) 注册 block-direct-git-commit.py")
+    if "Bash(git commit*)" not in settings.get("permissions", {}).get("deny", []):
+        err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")
 except Exception as e:
-    err(f"R9 plugin.json 不可用: {e}")
-try:
-    hj = json.loads(read(hooks_json))
-    for ev, groups in hj["hooks"].items():
-        for g in groups:
-            for h in g["hooks"]:
-                m = re.search(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", h["command"])
-                if not m or not (PLUGIN_ROOT / m.group(1)).is_file():
-                    err(f"R9 hooks.json {ev}: 命令指向的脚本不存在")
-                elif not (PLUGIN_ROOT / m.group(1)).stat().st_mode & 0o111:
-                    err(f"R9 {m.group(1)}: 钩子脚本没有可执行权限")
-except Exception as e:
-    err(f"R9 hooks.json 不可用: {e}")
-if "aegis:aegis-mode" not in read(PLUGIN_ROOT / "hooks" / "hooks.sh"):
-    err("R9 hooks/hooks.sh 缺少会话路由提示（aegis:aegis-mode）")
+    err(f"R9 settings.json Hooks 配置不可用: {e}")
+
+# R10 不允许遗留仅适用于插件/Mod 的旧注册入口
+for legacy in (FRAMEWORK_ROOT / "hooks" / "hooks.json", FRAMEWORK_ROOT / "hooks" / "register.js"):
+    if legacy.exists():
+        err(f"R10 存在非当前 cp -R 项目安装模式的旧 Hooks 入口: {legacy.name}")
 
 if errors:
     print(f"发现 {len(errors)} 处违规：")
