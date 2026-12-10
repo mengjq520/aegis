@@ -134,9 +134,9 @@ try:
 
     if not registered("UserPromptSubmit", "aegis-routing.py"):
         err("R9 settings.json 未通过 UserPromptSubmit 注册 aegis-routing.py")
-    if not registered("PreToolUse", "block-direct-git-commit.py", "Bash(git commit*)"):
-        err("R9 settings.json 未通过 PreToolUse/Bash(git commit*) 注册 block-direct-git-commit.py")
-    if "Bash(git commit*)" not in settings.get("permissions", {}).get("deny", []):
+    if not registered("PreToolUse", "block-direct-git-commit.py", "Bash(git *)"):
+        err("R9 settings.json 未通过 PreToolUse/Bash(git *) + 脚本命令识别 注册 block-direct-git-commit.py")
+    if "Bash(git *)" not in settings.get("permissions", {}).get("deny", []):
         err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")
 except Exception as e:
     err(f"R9 settings.json Hooks 配置不可用: {e}")
