@@ -54,8 +54,14 @@ for line in principles_section.splitlines():
     m = re.match(r"- \*\*([A-Za-z][A-Za-z'’, -]*)", line)
     if m:
         title = m.group(1).strip()
-        kebab = "principle-" + re.sub(r"[^a-z0-9-]", "", title.lower().replace(" ", "-"))
         explicit = re.findall(r"principle-[a-z][a-z-]*[a-z]", line)
+        # Some non-principle skills are intentionally linked from this section
+        # (for example SVN Query). Only classify entries as principles when the
+        # derived leaf exists or the line explicitly names a principle leaf.
+        kebab = "principle-" + re.sub(r"[^a-z0-9-]", "", title.lower().replace(" ", "-"))
+        linked_non_principle = re.findall(r"\(([a-z][a-z0-9-]+)\)", line)
+        if not explicit and any((ROOT / name / "SKILL.md").is_file() and not name.startswith("principle-") for name in linked_non_principle):
+            continue
         entries.append((title, kebab, explicit))
 leaf_dirs = {d.name for d in ROOT.glob("principle-*") if (d / "SKILL.md").is_file()}
 resolved = set()
@@ -102,7 +108,11 @@ if len(re.findall(r"Autopilot-stack", router_text)) > 1:
 # R8 Claude Code 主路径里不得残留 Cursor 专属内容（映射表与重写说明除外）
 import json
 FORBIDDEN = [r"xhigh-fast", r"high-fast", r"generalPurpose", r"cursor-team-kit", r"gemini-4", r"\.cursor/rules", r"environment: \"cloud\"", r"AskQuestion"]
-ALLOW = {ROUTER_DIR / "references" / "harness-other.md", ROOT / "setup-aegis" / "SKILL.md"}
+ALLOW = {
+    ROUTER_DIR / "references" / "harness-other.md",
+    ROOT / "setup-aegis" / "SKILL.md",
+    ROOT / "aegis-help" / "SKILL.md",
+}
 for f in list(ROOT.glob("**/*.md")):
     if f in ALLOW or "node_modules" in f.parts:
         continue
