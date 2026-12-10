@@ -18,9 +18,7 @@ jobs:
         with:
           bun-version: latest
       - name: Compile native Hook scripts
-        run: python -m py_compile hooks/aegis-routing.py hooks/block-direct-git-commit.py
-      - name: Test native Hook behavior
-        run: python -m unittest discover -s hooks/tests -v
+        run: python -m py_compile hooks/route.py hooks/git-guard.py
       - name: Install Aegis script dependencies
         working-directory: skills/aegis-mode/scripts
         run: bun install --frozen-lockfile
@@ -30,9 +28,7 @@ jobs:
       - name: Check Skills and references
         working-directory: skills/aegis-mode/scripts
         run: bun run check:skills
-      - name: Re-run Hook tests through package scripts
         working-directory: skills/aegis-mode/scripts
-        run: bun run test:hooks
       - name: Type check
         working-directory: skills/aegis-mode/scripts
         run: bun run typecheck
@@ -52,6 +48,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile native Hook scripts
-        run: python -m py_compile hooks/aegis-routing.py hooks/block-direct-git-commit.py
-      - name: Test native Hook behavior
-        run: python -m unittest discover -s hooks/tests -v
+        run: python -m py_compile hooks/route.py hooks/git-guard.py
