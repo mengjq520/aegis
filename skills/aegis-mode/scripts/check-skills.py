@@ -145,11 +145,11 @@ try:
                     return True
         return False
 
-    if not registered("UserPromptSubmit", "aegis-routing.py"):
-        err("R9 settings.json 未通过 UserPromptSubmit 注册 aegis-routing.py")
-    if not registered("PreToolUse", "block-direct-git-commit.py", "Bash(git *)"):
+    if not registered("UserPromptSubmit", "route.py"):
+        err("R9 settings.json 未通过 UserPromptSubmit 注册 route.py")
+    if not registered("PreToolUse", "git-guard.py", "Bash(git *)"):
         err("R9 settings.json 未注册 Bash(git *) PreToolUse 提交拦截")
-    if not registered("PreToolUse", "block-direct-git-commit.py", "PowerShell(git *)"):
+    if not registered("PreToolUse", "git-guard.py", "PowerShell(git *)"):
         err("R9 settings.json 未注册 PowerShell(git *) PreToolUse 提交拦截")
     for group in hooks.get("PreToolUse", []):
         if group.get("matcher") == "Bash|PowerShell":
