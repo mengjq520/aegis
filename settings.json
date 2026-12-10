@@ -47,7 +47,8 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py\"",
-            "timeout": 5
+            "timeout": 5,
+            "if": "Bash(git commit*)"
           }
         ]
       }
