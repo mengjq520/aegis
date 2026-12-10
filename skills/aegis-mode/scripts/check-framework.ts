@@ -86,23 +86,24 @@ try {
     failures.push("settings.json must register aegis-routing.py on UserPromptSubmit");
   }
 
-  const hasCommitHook = (settings.hooks?.PreToolUse ?? []).some((group) =>
-    group.matcher === "Bash" &&
+  const preToolHandlers = settings.hooks?.PreToolUse ?? [];
+  const hasBashCommitHook = preToolHandlers.some((group) =>
+    group.matcher === "Bash|PowerShell" &&
     (group.hooks ?? []).some((handler) =>
       handler.type === "command" &&
-      (handler.if === "Bash(git *)" || handler.if === "PowerShell(git *)") &&
+      handler.if === "Bash(git *)" &&
       handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py")
     )
   );
-  const hasBashCommitHook = preToolHandlers.some((group) =>
-    group.matcher === "Bash|PowerShell" &&
-    (group.hooks ?? []).some((handler) => handler.type === "command" && handler.if === "Bash(git *)")
-  );
   const hasPowerShellCommitHook = preToolHandlers.some((group) =>
     group.matcher === "Bash|PowerShell" &&
-    (group.hooks ?? []).some((handler) => handler.type === "command" && handler.if === "PowerShell(git *)")
+    (group.hooks ?? []).some((handler) =>
+      handler.type === "command" &&
+      handler.if === "PowerShell(git *)" &&
+      handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py")
+    )
   );
-  if (!hasCommitHook || !hasBashCommitHook || !hasPowerShellCommitHook) {
+  if (!hasBashCommitHook || !hasPowerShellCommitHook) {
     failures.push("settings.json must register Bash and PowerShell native PreToolUse commit guards");
   }
   const denyRules = settings.permissions?.deny ?? [];
