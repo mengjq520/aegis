@@ -12,12 +12,13 @@ import sys
 import tempfile
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 from zipfile import BadZipFile, ZipFile
 
 
 RICH_TEXT_IMAGE_PATH = "/pm/hep-pm-server/v1/pm/image/show"
+GATEWAY_ORIGIN = "https://dev.hundsun.com"
 
 
 def evidence_directory(story_number):
@@ -151,19 +152,29 @@ def signed_url(file_path):
     return parts._replace(scheme="https").geturl()
 
 
-def download(file_path, output):
+def portal_url(file_path):
+    return f"{GATEWAY_ORIGIN}{RICH_TEXT_IMAGE_PATH}?path={quote(file_path, safe='')}"
+
+
+def open_signed(file_path):
     opener = build_opener(NoRedirect)
     for attempt in range(2):
         try:
-            response = opener.open(signed_url(file_path), timeout=30)
-            break
+            return opener.open(signed_url(file_path), timeout=30)
         except HTTPError as error:
             status = error.code
             error.close()
             if status != 403 or attempt == 1:
                 raise RuntimeError(f"附件下载失败（HTTP {status}）") from None
         except (URLError, TimeoutError):
-            raise RuntimeError("无法通过 HTTPS 连接附件储存服务") from None
+            return None
+
+
+def download(file_path, output):
+    response = open_signed(file_path)
+    if response is None:
+        # 签名地址直连不通时，改走网关：附件与富文本图片同属 hep-pm-server 的读接口
+        response = build_opener(NoRedirect).open(portal_url(file_path), timeout=30)
 
     with response, tempfile.NamedTemporaryFile(dir=output.parent) as temporary:
         content_type = response.headers.get_content_type()
