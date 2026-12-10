@@ -3,13 +3,12 @@ paths:
   - "AEGIS.md"
   - "AGENTS.md"
   - "CLAUDE.md"
-  - "agents/**"
-  - "skills/**"
-  - "workflows/**"
-  - "hooks/**"
-  - "commands/**"
-  - "rules/**"
-  - ".claude/**"
+  - ".claude/agents/**"
+  - ".claude/skills/**"
+  - ".claude/workflows/**"
+  - ".claude/hooks/**"
+  - ".claude/commands/**"
+  - ".claude/rules/**"
 ---
 
 # 编码风格
