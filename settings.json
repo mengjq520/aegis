@@ -43,27 +43,6 @@
           }
         ]
       }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.py\"",
-            "timeout": 5,
-            "if": "Bash(git *)",
-            "onFailure": "block"
-          },
-          {
-            "type": "command",
-            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.py\"",
-            "timeout": 5,
-            "if": "PowerShell(git *)",
-            "onFailure": "block"
-          }
-        ]
-      }
     ]
   }
 }
