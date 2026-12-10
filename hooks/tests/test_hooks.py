@@ -55,6 +55,7 @@ class HookProtocolTests(unittest.TestCase):
             input=payload,
             text=True,
             capture_output=True,
+            encoding="utf-8",
             env=env,
             check=False,
         )
