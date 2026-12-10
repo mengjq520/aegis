@@ -39,3 +39,19 @@ jobs:
       - name: Run existing watch-pr tests
         working-directory: skills/aegis-mode/scripts
         run: bun run test
+
+  windows-and-macos-hooks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile native Hook scripts
+        run: python -m py_compile hooks/aegis-routing.py hooks/block-direct-git-commit.py
+      - name: Test native Hook behavior
+        run: python -m unittest discover -s hooks/tests -v
