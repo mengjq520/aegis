@@ -141,10 +141,27 @@ try:
 except Exception as e:
     err(f"R9 settings.json Hooks 配置不可用: {e}")
 
-# R10 不允许遗留仅适用于插件/Mod 的旧注册入口
-for legacy in (FRAMEWORK_ROOT / "hooks" / "hooks.json", FRAMEWORK_ROOT / "hooks" / "register.js"):
-    if legacy.exists():
-        err(f"R10 存在非当前 cp -R 项目安装模式的旧 Hooks 入口: {legacy.name}")
+# R10 保留 Aegis 原有 Hooks 模块机制，并验证其清单与模块文件完整
+legacy_manifest = FRAMEWORK_ROOT / "hooks" / "hooks.json"
+legacy_register = FRAMEWORK_ROOT / "hooks" / "register.js"
+try:
+    manifest = json.loads(read(legacy_manifest))
+    modules = manifest.get("modules")
+    if not isinstance(modules, list) or not modules:
+        err("R10 hooks/hooks.json 缺少非空 modules 列表")
+    for module in modules:
+        if not isinstance(module, str) or not module.strip():
+            err("R10 hooks/hooks.json 存在无效模块路径")
+            continue
+        module_path = (legacy_manifest.parent / module).resolve()
+        if not module_path.is_file():
+            err(f"R10 Hooks 模块文件不存在: {module}")
+    if not legacy_register.is_file():
+        err("R10 Aegis 原有 hooks/register.js 不存在")
+    elif "export function register(on)" not in read(legacy_register):
+        err("R10 hooks/register.js 缺少 register(on) 导出")
+except Exception as e:
+    err(f"R10 Aegis 原有 Hooks 模块清单不可用: {e}")
 
 if errors:
     print(f"发现 {len(errors)} 处违规：")
