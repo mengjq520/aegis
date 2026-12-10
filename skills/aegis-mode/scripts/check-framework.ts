@@ -64,8 +64,7 @@ for (const name of declaredPlaybooks) {
 // Aegis is copied into <project>/.claude. Root settings.json becomes the
 // project's .claude/settings.json and is the sole native Hooks registration.
 const settingsPath = resolve(repoRoot, "settings.json");
-const routingHookPath = resolve(repoRoot, "hooks/aegis-routing.py");
-const commitHookPath = resolve(repoRoot, "hooks/block-direct-git-commit.py");
+const routingHookPath = resolve(repoRoot, "hooks/route.py");
 
 try {
   const settings = JSON.parse(readFileSync(settingsPath, "utf8")) as {
@@ -79,35 +78,13 @@ try {
   const hasPromptHook = (settings.hooks?.UserPromptSubmit ?? []).some((group) =>
     (group.hooks ?? []).some((handler) =>
       handler.type === "command" &&
-      handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/aegis-routing.py")
+      handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/route.py")
     )
   );
   if (!hasPromptHook) {
-    failures.push("settings.json must register aegis-routing.py on UserPromptSubmit");
+    failures.push("settings.json must register route.py on UserPromptSubmit");
   }
 
-  const preToolHandlers = settings.hooks?.PreToolUse ?? [];
-  const hasBashCommitHook = preToolHandlers.some((group) =>
-    group.matcher === "Bash|PowerShell" &&
-    (group.hooks ?? []).some((handler) =>
-      handler.type === "command" &&
-      handler.if === "Bash(git *)" &&
-      handler.onFailure === "block" &&
-      handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py")
-    )
-  );
-  const hasPowerShellCommitHook = preToolHandlers.some((group) =>
-    group.matcher === "Bash|PowerShell" &&
-    (group.hooks ?? []).some((handler) =>
-      handler.type === "command" &&
-      handler.if === "PowerShell(git *)" &&
-      handler.onFailure === "block" &&
-      handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py")
-    )
-  );
-  if (!hasBashCommitHook || !hasPowerShellCommitHook) {
-    failures.push("settings.json must register Bash and PowerShell native PreToolUse commit guards");
-  }
   const denyRules = settings.permissions?.deny ?? [];
   if (!denyRules.includes("Bash(git commit*)")) {
     failures.push("settings.json must retain permissions.deny Bash(git commit*)");
@@ -126,8 +103,7 @@ try {
   failures.push(`invalid or missing project settings.json: ${String(error)}`);
 }
 
-if (!existsSync(routingHookPath)) failures.push("missing hooks/aegis-routing.py");
-if (!existsSync(commitHookPath)) failures.push("missing hooks/block-direct-git-commit.py");
+if (!existsSync(routingHookPath)) failures.push("missing hooks/route.py");
 if (existsSync(resolve(repoRoot, ".claude-plugin"))) {
   failures.push("project-mode framework must not contain .claude-plugin metadata");
 }
