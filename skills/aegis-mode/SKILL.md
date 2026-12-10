@@ -21,7 +21,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 - 提交前 → **deslop**。评审前 → **no-comments**。
 - 交付 UI / CLI → 按 **Harness** 一节的驱动方式在真实产物上操作。
 - 你测出来的数字 → **benchmark-checklist**。
-- 涉及表结构、DDL、实体、SQL、数据迁移、设计文档或业务规则 → **svn-query**。
+- 涉及表结构、DDL、实体、SQL、数据迁移、设计文档或业务规则，按事实需要选择证据：业务含义与设计 → **svn-query**；实际数据库结构与版本 → 已配置且可用的 Database MCP；实现现状 → 目标版本源码。按数据库 Rules 核验，不为纯格式调整额外查询。
 - 架构理解、跨文件关系、调用链、变更影响或定位缺陷时，若现有图谱能缩小搜索范围，按需使用 **graph-query**；简单任务直接搜索源码，不自动建图。
 - PR 状态 → 用 **Babysit** playbook。落地一串绿色 PR → 用 **Shipping** playbook。
 - 机器人评审意见 → 逐条按其实质判断。
