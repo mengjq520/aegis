@@ -115,6 +115,13 @@ try {
   if (!denyRules.includes("PowerShell(git commit*)")) {
     failures.push("settings.json must retain permissions.deny PowerShell(git commit*)");
   }
+  for (const rule of [
+    "PowerShell(git push*)",
+    "PowerShell(git reset --hard*)",
+    "PowerShell(git clean -fd*)"
+  ]) {
+    if (!denyRules.includes(rule)) failures.push(`settings.json must retain permissions.deny ${rule}`);
+  }
 } catch (error) {
   failures.push(`invalid or missing project settings.json: ${String(error)}`);
 }
