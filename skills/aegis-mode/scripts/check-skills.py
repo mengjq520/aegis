@@ -54,8 +54,17 @@ for line in principles_section.splitlines():
     m = re.match(r"- \*\*([A-Za-z][A-Za-z'’, -]*)", line)
     if m:
         title = m.group(1).strip()
-        kebab = "principle-" + re.sub(r"[^a-z0-9-]", "", title.lower().replace(" ", "-"))
         explicit = re.findall(r"principle-[a-z][a-z-]*[a-z]", line)
+        # Some non-principle skills are intentionally linked from this section
+        # (for example SVN Query). Only classify entries as principles when the
+        # derived leaf exists or the line explicitly names a principle leaf.
+        kebab = "principle-" + re.sub(r"[^a-z0-9-]", "", title.lower().replace(" ", "-"))
+        linked_non_principle = re.findall(r"[（(]([a-z][a-z0-9-]+)[）)]", line)
+        if not explicit and (
+            "svn-query" in line
+            or any((ROOT / name / "SKILL.md").is_file() and not name.startswith("principle-") for name in linked_non_principle)
+        ):
+            continue
         entries.append((title, kebab, explicit))
 leaf_dirs = {d.name for d in ROOT.glob("principle-*") if (d / "SKILL.md").is_file()}
 resolved = set()
@@ -102,7 +111,11 @@ if len(re.findall(r"Autopilot-stack", router_text)) > 1:
 # R8 Claude Code 主路径里不得残留 Cursor 专属内容（映射表与重写说明除外）
 import json
 FORBIDDEN = [r"xhigh-fast", r"high-fast", r"generalPurpose", r"cursor-team-kit", r"gemini-4", r"\.cursor/rules", r"environment: \"cloud\"", r"AskQuestion"]
-ALLOW = {ROUTER_DIR / "references" / "harness-other.md", ROOT / "setup-aegis" / "SKILL.md"}
+ALLOW = {
+    ROUTER_DIR / "references" / "harness-other.md",
+    ROOT / "setup-aegis" / "SKILL.md",
+    ROOT / "aegis-help" / "SKILL.md",
+}
 for f in list(ROOT.glob("**/*.md")):
     if f in ALLOW or "node_modules" in f.parts:
         continue
@@ -120,7 +133,7 @@ try:
 
     def registered(event, filename, expected_if=None):
         for group in hooks.get(event, []):
-            if event == "PreToolUse" and group.get("matcher") != "Bash":
+            if event == "PreToolUse" and group.get("matcher") != "Bash|PowerShell":
                 continue
             for handler in group.get("hooks", []):
                 command = handler.get("command", "")
@@ -135,16 +148,34 @@ try:
     if not registered("UserPromptSubmit", "aegis-routing.py"):
         err("R9 settings.json 未通过 UserPromptSubmit 注册 aegis-routing.py")
     if not registered("PreToolUse", "block-direct-git-commit.py", "Bash(git *)"):
-        err("R9 settings.json 未通过 PreToolUse/Bash(git *) + 脚本命令识别 注册 block-direct-git-commit.py")
-    if "Bash(git commit*)" not in settings.get("permissions", {}).get("deny", []):
+        err("R9 settings.json 未注册 Bash(git *) PreToolUse 提交拦截")
+    if not registered("PreToolUse", "block-direct-git-commit.py", "PowerShell(git *)"):
+        err("R9 settings.json 未注册 PowerShell(git *) PreToolUse 提交拦截")
+    for group in hooks.get("PreToolUse", []):
+        if group.get("matcher") == "Bash|PowerShell":
+            for handler in group.get("hooks", []):
+                if handler.get("if") in ("Bash(git *)", "PowerShell(git *)") and handler.get("onFailure") != "block":
+                    err(f"R9 {handler.get('if')} 提交拦截必须设置 onFailure=block")
+    deny_rules = settings.get("permissions", {}).get("deny", [])
+    if "Bash(git commit*)" not in deny_rules:
         err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")
+    if "PowerShell(git commit*)" not in deny_rules:
+        err("R9 settings.json 缺少 PowerShell(git commit*) 权限拒绝规则")
+    for rule in ("PowerShell(git push*)", "PowerShell(git reset --hard*)", "PowerShell(git clean -fd*)"):
+        if rule not in deny_rules:
+            err(f"R9 settings.json 缺少 {rule} 权限拒绝规则")
 except Exception as e:
     err(f"R9 settings.json Hooks 配置不可用: {e}")
 
-# R10 不允许遗留仅适用于插件/Mod 的旧注册入口
+# R10 项目级模式不保留插件级 Hooks 注册入口
 for legacy in (FRAMEWORK_ROOT / "hooks" / "hooks.json", FRAMEWORK_ROOT / "hooks" / "register.js"):
     if legacy.exists():
-        err(f"R10 存在非当前 cp -R 项目安装模式的旧 Hooks 入口: {legacy.name}")
+        err(f"R10 项目级模式不应包含插件级 Hooks 入口: {legacy.name}")
+
+# R11 项目级模式不携带 Claude Code Plugin / Marketplace 元数据
+plugin_metadata = FRAMEWORK_ROOT / ".claude-plugin"
+if plugin_metadata.exists():
+    err("R11 项目级 Aegis 不应包含 .claude-plugin 插件元数据目录")
 
 if errors:
     print(f"发现 {len(errors)} 处违规：")

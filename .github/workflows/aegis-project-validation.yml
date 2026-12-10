@@ -1,0 +1,57 @@
+name: Aegis project-mode validation
+
+on:
+  pull_request:
+    branches: [20261130]
+  push:
+    branches: [20261130]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Compile native Hook scripts
+        run: python -m py_compile hooks/aegis-routing.py hooks/block-direct-git-commit.py
+      - name: Test native Hook behavior
+        run: python -m unittest discover -s hooks/tests -v
+      - name: Install Aegis script dependencies
+        working-directory: skills/aegis-mode/scripts
+        run: bun install --frozen-lockfile
+      - name: Check framework manifest and project runtime contract
+        working-directory: skills/aegis-mode/scripts
+        run: bun run check:framework
+      - name: Check Skills and references
+        working-directory: skills/aegis-mode/scripts
+        run: bun run check:skills
+      - name: Re-run Hook tests through package scripts
+        working-directory: skills/aegis-mode/scripts
+        run: bun run test:hooks
+      - name: Type check
+        working-directory: skills/aegis-mode/scripts
+        run: bun run typecheck
+      - name: Run existing watch-pr tests
+        working-directory: skills/aegis-mode/scripts
+        run: bun run test
+
+  windows-and-macos-hooks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile native Hook scripts
+        run: python -m py_compile hooks/aegis-routing.py hooks/block-direct-git-commit.py
+      - name: Test native Hook behavior
+        run: python -m unittest discover -s hooks/tests -v

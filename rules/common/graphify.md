@@ -4,8 +4,6 @@ paths:
   - "graphify/**"
   - ".claude/graphify/**"
   - ".claude/skills/graphify*/**"
-  - ".claude/hooks/register.js"
-  - ".claude/hooks/hooks.json"
   - ".claude/skills/graph-query/**"
   - ".claude/rules/common/graphify.md"
 ---
