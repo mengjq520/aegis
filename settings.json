@@ -21,7 +21,8 @@
       "Bash(chmod -R 777*)",
       "Bash(rm -r*)",
       "Bash(rm -R*)",
-      "Bash(rm --recursive*)"
+      "Bash(rm --recursive*)",
+      "PowerShell(git commit*)"
     ]
   },
   "statusLine": {
@@ -42,13 +43,19 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py\"",
             "timeout": 5,
             "if": "Bash(git *)"
+          },
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py\"",
+            "timeout": 5,
+            "if": "PowerShell(git *)"
           }
         ]
       }
