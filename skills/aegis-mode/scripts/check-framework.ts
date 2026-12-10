@@ -71,7 +71,7 @@ try {
   const settings = JSON.parse(readFileSync(settingsPath, "utf8")) as {
     hooks?: Record<string, Array<{
       matcher?: string;
-      hooks?: Array<{ type?: string; command?: string; if?: string }>;
+      hooks?: Array<{ type?: string; command?: string; if?: string; onFailure?: string }>;
     }>>;
     permissions?: { deny?: string[] };
   };
@@ -92,6 +92,7 @@ try {
     (group.hooks ?? []).some((handler) =>
       handler.type === "command" &&
       handler.if === "Bash(git *)" &&
+      handler.onFailure === "block" &&
       handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py")
     )
   );
@@ -100,6 +101,7 @@ try {
     (group.hooks ?? []).some((handler) =>
       handler.type === "command" &&
       handler.if === "PowerShell(git *)" &&
+      handler.onFailure === "block" &&
       handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py")
     )
   );
