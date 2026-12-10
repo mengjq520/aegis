@@ -1,6 +1,0 @@
-{
-  "description": "Aegis routing context hook",
-  "modules": [
-    "./register.js"
-  ]
-}
