@@ -90,15 +90,27 @@ try {
     group.matcher === "Bash" &&
     (group.hooks ?? []).some((handler) =>
       handler.type === "command" &&
-      handler.if === "Bash(git *)" &&
+      (handler.if === "Bash(git *)" || handler.if === "PowerShell(git *)") &&
       handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/block-direct-git-commit.py")
     )
   );
-  if (!hasCommitHook) {
-    failures.push("settings.json must register the native Bash(git *) PreToolUse commit guard");
+  const hasBashCommitHook = preToolHandlers.some((group) =>
+    group.matcher === "Bash|PowerShell" &&
+    (group.hooks ?? []).some((handler) => handler.type === "command" && handler.if === "Bash(git *)")
+  );
+  const hasPowerShellCommitHook = preToolHandlers.some((group) =>
+    group.matcher === "Bash|PowerShell" &&
+    (group.hooks ?? []).some((handler) => handler.type === "command" && handler.if === "PowerShell(git *)")
+  );
+  if (!hasCommitHook || !hasBashCommitHook || !hasPowerShellCommitHook) {
+    failures.push("settings.json must register Bash and PowerShell native PreToolUse commit guards");
   }
-  if (!(settings.permissions?.deny ?? []).includes("Bash(git commit*)")) {
+  const denyRules = settings.permissions?.deny ?? [];
+  if (!denyRules.includes("Bash(git commit*)")) {
     failures.push("settings.json must retain permissions.deny Bash(git commit*)");
+  }
+  if (!denyRules.includes("PowerShell(git commit*)")) {
+    failures.push("settings.json must retain permissions.deny PowerShell(git commit*)");
   }
 } catch (error) {
   failures.push(`invalid or missing project settings.json: ${String(error)}`);
