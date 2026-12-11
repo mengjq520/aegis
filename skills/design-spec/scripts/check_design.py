@@ -36,8 +36,8 @@ FORBIDDEN = [
     (r"^锚点 ", "锚点行已取消"),
     (r"\[已核实[^\]]*\]", "“已核实”标签不写入设计文档，直接写证据；仅保留 [推断]"),
     (r"流程运行|real_workload|download_attachment|OAuth|task-handoff|recovery_manifest|复跑", "运行记录不得写入设计文档"),
-    (r"^# 模板版本信息\\s*$", "模板管理元信息不属于设计交付内容"),
-    (r"^（使用 Markdown 编辑器或文档工具自动生成目录）\\s*$", "目录生成提示不属于设计交付内容"),
+    (r"^# 模板版本信息\s*$", "模板管理元信息不属于设计交付内容"),
+    (r"^（使用 Markdown 编辑器或文档工具自动生成目录）\s*$", "目录生成提示不属于设计交付内容"),
 ]
 LEAD_NUM = re.compile(r"^(\d+(?:\.\d+)*)\s")
 
@@ -301,7 +301,7 @@ def main():
         elif not has_kids and not any(s.strip() for _, s in own):
             err(f"第 {ln} 行：「{t}」内容为空")
 
-    # 7. 固定文本：说明 / 模板版本信息
+    # 7. 固定文本：说明
     def sect_lines(d, title):
         for i, (lv, t, _) in enumerate(d.heads):
             if lv == 1 and t == title:
