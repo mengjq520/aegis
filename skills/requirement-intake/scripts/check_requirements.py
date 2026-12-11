@@ -222,7 +222,7 @@ def main():
             if not line.strip().startswith("|"):
                 continue
             cells = [cell.strip() for cell in line.strip("|").split("|")]
-            if cells and re.match(r"^(102|103|106)\\b", cells[0]):
+            if cells and re.match(r"^(102|103|106)\b", cells[0]):
                 selected_rows.append(cells[0])
         if len(selected_rows) > 1:
             errors.append("设计类型建议只能填写一项")
