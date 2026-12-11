@@ -80,7 +80,9 @@ updated: 2026-11-30
 
 ## 调用边界
 
-由 `aegis-mode` 在已判定为 Dev Hub 正式交付的需求理解阶段调用。此 Skill 只处理需求分析的入场，返回 `STARTED` 后交回 Dev Hub intake Playbook 继续执行需求定稿、关闭、工时和设计建单；`STARTED` 不代表需求阶段完成。调查、咨询、原型等没有 Dev Hub 工作项的路径不得调用。本 Skill 负责核验当前任务或准备需求分析任务，
+由 `aegis-mode` 在已判定为 Dev Hub 正式交付的需求理解阶段调用。此 Skill 只处理需求分析的入场，返回 `STARTED` 后交回 Dev Hub intake Playbook 继续执行需求定稿、关闭、工时和设计建单；`STARTED` 不代表需求阶段完成。调查、咨询、原型等没有 Dev Hub 工作项的路径不得调用。本 Skill 负责核验当前任务或准备需求分析任务。需求文档结构以 `references/requirements-template.md` 为准，格式检查使用 `scripts/check_requirements.py`；需求分析内容与定稿规则由 `aegis-mode/playbooks/dev-hub-intake.md` 执行。
+
+本 Skill 负责核验当前任务或准备需求分析任务，
 不代替需求理解、任务分解、版本基线准备或后续开发 Workflow。
 
 用户只问需求含义、方案或可行性时，完成所需分析后停止，不调用写入工具。用户明确要开始处理，或
