@@ -70,13 +70,41 @@ def section_text(section):
 
 def section_content_present(section):
     body = section_text(section)
-    body = re.sub(r"^>.*$", "", body, flags=re.M)
-    body = re.sub(r"^\|.*\|\s*$", "", body, flags=re.M)
-    body = re.sub(r"^\s*[-| :]+\s*$", "", body, flags=re.M)
-    body = re.sub(r"【[^】]*】", "", body)
-    body = re.sub(r"<[^>]*>", "", body)
-    body = re.sub(r"\s+", "", body)
-    return bool(body)
+    retained = []
+    table_headers = {
+        "来源", "内容", "规则编号", "业务规则描述", "处理方式",
+        "序号", "场景", "前置条件", "操作步骤", "预期结果",
+        "功能编号", "功能名称", "功能描述", "优先级",
+        "编号", "异常场景", "预期处理方式", "结论", "证据",
+        "AC", "验收条件（可观测）", "对应",
+        "问题", "影响", "状态", "默认采用值及依据",
+        "类型", "理由", "备选"
+    }
+    for raw in body.splitlines():
+        line = raw.strip()
+        if not line or line.startswith(">"):
+            continue
+        if line.startswith("|"):
+            if re.fullmatch(r"\|[\s:|\-]+\|", line):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if cells and all(cell in table_headers for cell in cells):
+                continue
+            cleaned = []
+            for cell in cells:
+                cell = re.sub(r"【[^】]*】", "", cell)
+                cell = re.sub(r"<[^>]*>", "", cell)
+                if cell not in {"", "—", "-"}:
+                    cleaned.append(cell)
+            if cleaned:
+                retained.extend(cleaned)
+            continue
+        line = re.sub(r"【[^】]*】", "", line)
+        line = re.sub(r"<[^>]*>", "", line)
+        line = re.sub(r"\s+", "", line)
+        if line:
+            retained.append(line)
+    return bool(retained)
 
 def extract_table_ids(body, column=0):
     found = []
@@ -189,10 +217,15 @@ def main():
                         errors.append(f"待确认事项状态非法：{cells[3]}")
 
     if 13 in sections:
-        body = section_text(sections[13])
-        selected = re.findall(r"(?<!\d)(102|103|106)(?!\d)", body)
-        if selected and len(set(selected)) > 1:
-            errors.append("设计类型建议只能选择 102、103、106 中的一种")
+        selected_rows = []
+        for line in section_text(sections[13]).splitlines():
+            if not line.strip().startswith("|"):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if cells and re.match(r"^(102|103|106)\\b", cells[0]):
+                selected_rows.append(cells[0])
+        if len(selected_rows) > 1:
+            errors.append("设计类型建议只能填写一项")
 
     for number, line in enumerate(lines, 1):
         if "\ufffd" in line:
