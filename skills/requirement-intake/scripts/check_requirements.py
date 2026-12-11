@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""校验 requirements.md 的公司需求规格说明书结构和基本格式。
+"""校验 requirements.md 的基本结构和格式。
 
 用法: python3 check_requirements.py <requirements.md>
 退出码: 0 通过；1 格式错误；2 文件不可读。
-本脚本只校验文档结构和基本格式，不代替需求评审、G0 准入或业务正确性审查。
-第 1—4 章为固定结构；第 5 章仅在存在适用的非功能性需求时出现。
+本脚本只检查结构和格式，不代替业务分析、需求评审或 G0 准入。
+第 1—4 章为固定章节；第 5 章仅在存在实际非功能性要求时出现。
 """
 import re
 import sys
@@ -17,12 +17,25 @@ REQUIRED_SECTIONS = [
     (4, "接口需求"),
 ]
 OPTIONAL_SECTIONS = {5: "非功能性需求"}
-SUBSECTIONS = {
-    1: ["1.1 编写目的", "1.2 假定和约束", "1.3 术语定义", "1.4 文档编写约定", "1.5 参考资料"],
-    2: ["2.1 需求背景", "2.2 需求描述", "2.3 业务流程分析", "2.4 功能综述"],
+REQUIRED_SUBSECTIONS = {
+    2: ["2.1 需求背景", "2.2 需求描述", "2.4 业务范围与系统边界"],
 }
-HEADER_KEYS = ["项目名称", "需求编号", "产品/系统", "版本号", "客户/需求提出方", "编制部门", "编制人员", "编制日期", "文档密级"]
-PLACEHOLDERS = [(r"\{[^{}]+\}", "模板占位符"), (r"【(填写|请|待|示例)[^】]*】", "模板占位符"), (r"\bTBD\b", "TBD"), (r"待补", "待补")]
+HEADER_KEYS = [
+    "项目名称",
+    "需求编号",
+    "产品/系统",
+    "客户/需求提出方",
+    "目标版本",
+    "编制人",
+    "编制日期",
+    "文档版本",
+]
+PLACEHOLDERS = [
+    (r"\{[^{}]+\}", "模板占位符"),
+    (r"【(填写|请|待|示例)[^】]*】", "模板占位符"),
+    (r"\bTBD\b", "TBD"),
+    (r"待补", "待补"),
+]
 
 
 def parse_document(lines):
@@ -49,26 +62,25 @@ def parse_document(lines):
     return header, sections, headings
 
 
+def has_actual_content(body):
+    """排除标题、空表头、空分隔行和纯占位符后的实际内容。"""
+    for raw in body:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if re.fullmatch(r"\|[\s:|\-]+\|", line):
+            continue
+        if re.fullmatch(r"[-*_ ]+", line):
+            continue
+        if re.fullmatch(r"\{[^{}]+\}", line):
+            continue
+        return True
+    return False
+
+
 def has_nfr_content(body):
     """第 5 章必须有实际要求，不能只保留标题或空表头。"""
-    lines = [line.strip() for line in body if line.strip()]
-    prose = [
-        line for line in lines
-        if not line.startswith("#")
-        and not line.startswith("|")
-        and not re.fullmatch(r"[-*_ ]+", line)
-    ]
-    if prose:
-        return True
-
-    table_lines = [line for line in lines if line.startswith("|")]
-    for index, line in enumerate(table_lines):
-        if re.fullmatch(r"\|[\s:|\-]+\|", line):
-            return any(
-                row.startswith("|") and any(cell.strip() for cell in row.strip("|").split("|"))
-                for row in table_lines[index + 1:]
-            )
-    return False
+    return has_actual_content(body)
 
 
 def main():
@@ -84,7 +96,7 @@ def main():
     errors = []
     lines = text.splitlines()
     if not lines or not re.match(r"^# 需求规格说明书：\S+", lines[0]):
-        errors.append("首行必须为 # 需求规格说明书：<需求标题>")
+        errors.append("首行必须为 # 需求规格说明书：<需求名称>")
 
     header, sections, headings = parse_document(lines)
     for key in HEADER_KEYS:
@@ -111,16 +123,16 @@ def main():
         errors.append("一级章节顺序错误")
     for n in sorted(set(actual) - expected):
         line = next(row[0] for row in headings if row[1] == n)
-        errors.append(f"第 {line} 行：发现非公司模板一级章节 {n}；需求管理、验收、待确认和设计任务内容不得作为需求规格说明书独立章节")
+        errors.append(f"第 {line} 行：发现未定义的一级章节 {n}")
 
     for n, _ in REQUIRED_SECTIONS:
-        if n in sections and not "\n".join(sections[n]["body"]).strip():
+        if n in sections and not has_actual_content(sections[n]["body"]):
             errors.append(f"章节 {n} 内容为空")
 
     if 5 in sections and not has_nfr_content(sections[5]["body"]):
-        errors.append("第 5 章没有实际非功能性需求；没有适用的非功能要求时应删除整章，不保留空标题或“不适用”占位")
+        errors.append("第 5 章没有实际非功能性要求；没有适用要求时应删除整章")
 
-    for n, required in SUBSECTIONS.items():
+    for n, required in REQUIRED_SUBSECTIONS.items():
         body = "\n".join(sections.get(n, {}).get("body", []))
         for heading in required:
             if not re.search(r"^## " + re.escape(heading) + r"\s*$", body, re.M):
@@ -128,10 +140,10 @@ def main():
 
     if 3 in sections:
         body = "\n".join(sections[3]["body"])
-        if not re.search(r"^## 3\.1\s+.+$", body, re.M):
-            errors.append("第 3 章至少需要一个模块/子系统（如 3.1 模块或子系统 A）")
-        if not re.search(r"^### 3\.1\.1\s+.+$", body, re.M):
-            errors.append("第 3 章至少需要一个具体功能（如 3.1.1 AC-001 功能名称）")
+        if not re.search(r"^## 3\.\d+\s+.+$", body, re.M):
+            errors.append("第 3 章至少需要一个实际业务模块")
+        if not re.search(r"^### 3\.\d+\.\d+\s+AC-[A-Za-z0-9-]+\s+.+$", body, re.M):
+            errors.append("第 3 章至少需要一个带唯一 AC 编号的具体功能")
 
     for number, line in enumerate(lines, 1):
         if "\ufffd" in line:
@@ -147,8 +159,8 @@ def main():
         print(f"FAILED  {len(errors)} 个错误")
         return 1
 
-    print("OK  公司需求规格说明书结构和基本格式校验通过")
-    print("NOTE  本校验不代表需求已评审、G0 准入或业务正确性审查通过")
+    print("OK  需求文档基本结构和格式校验通过")
+    print("NOTE  本校验不代表业务分析、需求评审或 G0 准入通过")
     return 0
 
 
