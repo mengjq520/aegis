@@ -2,13 +2,13 @@
 name: design-spec
 type: skill
 description: >
-  为 Dev Hub 正式设计任务提供三套独立的设计说明书模板与格式校验：概要设计（102）、详细设计（103）、架构设计（106）。
+  为 Dev Hub 正式设计任务提供设计分析约束、三套独立的设计说明书模板与格式校验：概要设计（102）、详细设计（103）、架构设计（106）。
   按任务类型选用一套模板，成果统一为 technical-design.md。用于起草、修订或定稿设计正文；
   不负责 Dev Hub 回填、关闭任务或建单，也不用于需求分析（104）和开发任务。
 disable-model-invocation: true
 version: 1.0.0
 status: candidate
-responsibility: 按设计任务类型加载对应模板，约束设计正文结构并校验格式
+responsibility: 先完成需求追溯、现状调查和设计自检，再按任务类型加载模板并校验交付正文
 targets: [claude, codex]
 tier: core
 risk: low
@@ -25,7 +25,7 @@ inputs:
 outputs:
   - name: technical_design
     format: markdown file
-    description: 通过 check_design.py 校验的 technical-design.md 绝对路径及 SHA-256
+    description: 完成设计内容自检并通过 check_design.py 格式校验的 technical-design.md 绝对路径及 SHA-256
 boundaries:
   - 三类设计互斥，一次任务只使用一套模板，只产生对应类型的设计成果
   - 模板仅是最终交付的表达契约，不是分析步骤；先依据需求和目标版本现状完成设计分析，再映射到模板章节
@@ -53,7 +53,7 @@ tags: [design, dev-hub, template]
 updated: 2026-12-11
 ---
 
-# design-spec — 设计说明书模板与格式校验
+# design-spec — 设计分析约束、说明书模板与格式校验
 
 ## 调用边界
 
