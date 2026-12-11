@@ -1,121 +1,102 @@
 #!/usr/bin/env python3
-"""校验 requirements.md 的基本结构和格式。
+"""校验需求澄清文档的固定结构、编号和基本格式。
 
 用法: python3 check_requirements.py <requirements.md>
 退出码: 0 通过；1 格式错误；2 文件不可读。
-本脚本只检查结构、必要内容和格式，不代替业务分析、需求评审或 G0 准入。
-第 1—3 章为固定章节；第 4 章接口需求、第 5 章非功能性需求仅在有实际内容时出现。
+本脚本只检查结构和格式，不代替业务分析、证据充分性判断或 G0 门禁。
+文档必须保留第 1—13 章；第 6、7、8 章不适用时须明确写出“不涉及：<依据>”。
 """
 import re
 import sys
 from pathlib import Path
 
 REQUIRED_SECTIONS = [
-    (1, "引言"),
-    (2, "需求综述"),
-    (3, "功能需求"),
+    (1, "背景与目标"),
+    (2, "需求来源与附件核验"),
+    (3, "范围与非目标"),
+    (4, "业务需求"),
+    (5, "功能需求"),
+    (6, "数据需求"),
+    (7, "接口需求"),
+    (8, "非功能需求"),
+    (9, "异常及边界场景"),
+    (10, "现状与证据"),
+    (11, "验收标准"),
+    (12, "待确认问题与默认采用"),
+    (13, "设计类型建议"),
 ]
-OPTIONAL_SECTIONS = {
-    4: "接口需求",
-    5: "非功能性需求",
+HEADER_KEYS = ["需求编号", "需求分析任务", "目标版本", "客户", "更新时间"]
+ID_PATTERNS = {
+    "BR": re.compile(r"^BR-\d{3}$"),
+    "FR": re.compile(r"^FR-\d{3}$"),
+    "EX": re.compile(r"^EX-\d{3}$"),
+    "API": re.compile(r"^API-\d{3}$"),
+    "AC": re.compile(r"^AC-\d+$"),
+    "Q": re.compile(r"^Q-\d+$"),
 }
-REQUIRED_SUBSECTIONS = {
-    1: ["1.3 资料依据"],
-    2: ["2.1 需求背景", "2.2 需求描述", "2.4 业务范围与系统边界"],
-}
-HEADER_KEYS = [
-    "项目名称",
-    "需求编号",
-    "产品/系统",
-    "客户/需求提出方",
-    "目标版本",
-    "编制人",
-    "编制日期",
-    "文档版本",
+PLACEHOLDER_PATTERNS = [
+    (re.compile(r"【(?:填写|填写与|填写结论|各来源|推断性|名称|附件ID|依据|内容|影响|目标|范围|功能|场景|条件|操作步骤|预期结果|结论|文件:行号)[^】]*】"), "未替换的填写占位符"),
+    (re.compile(r"YYYY-MM-DD"), "未替换的日期占位符"),
+    (re.compile(r"<(?:名称|附件ID|一句依据|依据)>"), "未替换的尖括号占位符"),
+    (re.compile(r"\{[^{}]+\}"), "未替换的花括号占位符"),
 ]
-PLACEHOLDERS = [
-    (r"\{[^{}]+\}", "模板占位符"),
-    (r"【(填写|请|待|示例)[^】]*】", "模板占位符"),
-    (r"\bTBD\b", "TBD"),
-    (r"待补", "待补"),
-]
-
 
 def parse_document(lines):
     header, sections, headings = {}, {}, []
-    current, in_fence = None, False
+    current = None
+    in_fence = False
     for number, raw in enumerate(lines, 1):
-        if raw.strip().startswith(chr(96) * 3):
+        if raw.strip().startswith("```"):
             in_fence = not in_fence
             continue
         if in_fence:
             continue
-        match = re.match(r"^# ([1-9])\s+(.+?)\s*$", raw)
+        match = re.match(r"^## (\d{1,2})\.\s+(.+?)\s*$", raw)
         if match:
             current = int(match.group(1))
             headings.append((number, current, match.group(2)))
             sections.setdefault(current, {"title": match.group(2), "line": number, "body": []})
             continue
         if current is None:
-            match = re.match(r"^\*\*(.+?)：\*\*\s*(.*)$", raw)
+            match = re.match(r"^-\s+([^：:]+)[：:]\s*(.*)$", raw)
             if match:
                 header.setdefault(match.group(1).strip(), (number, match.group(2).strip()))
-        else:
+        elif current is not None:
             sections[current]["body"].append(raw)
     return header, sections, headings
 
+def section_text(section):
+    return "\n".join(section.get("body", []))
 
-def has_actual_content(body):
-    """排除标题、表格表头/分隔行、纯占位符和模板说明后的实际内容。"""
-    lines = [line.strip() for line in body]
-    for index, line in enumerate(lines):
-        if not line or line.startswith("#"):
-            continue
-        if re.fullmatch(r"[-*_ ]+", line):
-            continue
-        if line.startswith("|"):
-            if index + 1 < len(lines) and re.fullmatch(r"\|[\s:|\-]+\|", lines[index + 1]):
-                continue
-            if re.fullmatch(r"\|[\s:|\-]+\|", line):
-                continue
-            cells = [cell.strip() for cell in line.strip("|").split("|")]
-            meaningful = [
-                cell for cell in cells
-                if cell and not re.fullmatch(r"\{[^{}]+\}", cell)
-                and not re.fullmatch(r"[-*_ ]+", cell)
-            ]
-            if meaningful:
-                return True
-            continue
-        cleaned = re.sub(r"\*\*[^*]+：\*\*", "", line)
-        cleaned = re.sub(r"\{[^{}]+\}", "", cleaned)
-        cleaned = re.sub(r"\[[^\]]+\]", "", cleaned)
-        cleaned = re.sub(r"[：:；;，,。.!！?？\s]", "", cleaned)
-        if cleaned:
-            return True
-    return False
+def section_content_present(section):
+    body = section_text(section)
+    body = re.sub(r"^>.*$", "", body, flags=re.M)
+    body = re.sub(r"^\|.*\|\s*$", "", body, flags=re.M)
+    body = re.sub(r"^\s*[-| :]+\s*$", "", body, flags=re.M)
+    body = re.sub(r"【[^】]*】", "", body)
+    body = re.sub(r"<[^>]*>", "", body)
+    body = re.sub(r"\s+", "", body)
+    return bool(body)
 
-
-def has_table_data(body):
-    """判断表格是否至少包含一行真实数据，而非只有表头或占位符。"""
-    lines = [line.strip() for line in body]
-    for index, line in enumerate(lines):
+def extract_table_ids(body, column=0):
+    found = []
+    for line in body.splitlines():
+        line = line.strip()
         if not line.startswith("|"):
             continue
-        if re.fullmatch(r"\|[\s:|\-]+\|", line):
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) <= column or re.fullmatch(r"[-: ]+", cells[column]):
             continue
-        if index + 1 < len(lines) and re.fullmatch(r"\|[\s:|\-]+\|", lines[index + 1]):
+        found.append(cells[column])
+    return found
+
+def check_ids(errors, body, prefix, label):
+    pattern = ID_PATTERNS[prefix]
+    for value in extract_table_ids(body):
+        if value in {prefix, "编号", "规则编号", "功能编号", "AC"}:
             continue
-        cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if any(cell and not re.fullmatch(r"\{[^{}]+\}", cell) for cell in cells):
-            return True
-    return False
-
-
-def has_optional_table_content(body):
-    """可选章节必须包含实际数据；模板说明、表头和占位符不算内容。"""
-    return has_table_data(body)
-
+        if value.startswith(prefix + "-") and not pattern.fullmatch(value):
+            errors.append(f"{label}编号格式错误：{value}")
 
 def main():
     if len(sys.argv) != 2:
@@ -129,122 +110,108 @@ def main():
 
     errors = []
     lines = text.splitlines()
-    if not lines or not re.match(r"^# 需求规格说明书：\S+", lines[0]):
-        errors.append("首行必须为 # 需求规格说明书：<需求名称>")
+    if not lines or not re.match(r"^# 需求澄清：\S+", lines[0]):
+        errors.append("首行必须为 # 需求澄清：<需求标题>")
+    if len(re.findall(r"^# 需求澄清：", text, re.M)) != 1:
+        errors.append("文档只能有一个需求标题，标题不得附加任务编号")
 
     header, sections, headings = parse_document(lines)
     for key in HEADER_KEYS:
         if key not in header:
-            errors.append(f"文档基本信息缺少字段：{key}")
+            errors.append(f"文档头部缺少字段：{key}")
         elif not header[key][1]:
-            errors.append(f"文档基本信息字段为空：{key}")
+            errors.append(f"文档头部字段为空：{key}")
+    if "目标版本" in header and not header["目标版本"][1]:
+        errors.append("目标版本为必填项")
+    if "需求分析任务" in header and re.search(r"任务类型|状态|需求分析", header["需求分析任务"][1]):
+        errors.append("需求分析任务字段只能填写任务编号，不得填写类型或状态")
+    if "客户" in header and not header["客户"][1]:
+        errors.append("客户字段只能填写客户名称；通用需求填写“通用”")
 
-    expected = {n for n, _ in REQUIRED_SECTIONS} | set(OPTIONAL_SECTIONS)
+    expected = {n for n, _ in REQUIRED_SECTIONS}
+    actual = [n for _, n, _ in headings]
+    if actual != list(range(1, 14)):
+        errors.append("一级章节必须按 1—13 顺序各出现一次，不得缺失、重复或调整顺序")
     for n, title in REQUIRED_SECTIONS:
         if n not in sections:
-            errors.append(f"缺少章节：# {n} {title}")
+            errors.append(f"缺少章节：## {n}. {title}")
         elif sections[n]["title"] != title:
-            section = sections[n]
-            errors.append(f"第 {section['line']} 行：章节 {n} 标题应为「{title}」，当前为「{section['title']}」")
-
-    for n, title in OPTIONAL_SECTIONS.items():
-        if n in sections and sections[n]["title"] != title:
-            section = sections[n]
-            errors.append(f"第 {section['line']} 行：章节 {n} 标题应为「{title}」，当前为「{section['title']}」")
-
-    actual = [n for _, n, _ in headings]
-    if actual != sorted(actual):
-        errors.append("一级章节顺序错误")
+            sec = sections[n]
+            errors.append(f"第 {sec['line']} 行：章节 {n} 标题必须为「{title}」")
     for n in sorted(set(actual) - expected):
-        line = next(row[0] for row in headings if row[1] == n)
-        errors.append(f"第 {line} 行：发现未定义的一级章节 {n}")
+        errors.append(f"发现未定义的一级章节：{n}")
 
-    for n, _ in REQUIRED_SECTIONS:
-        if n in sections and not has_actual_content(sections[n]["body"]):
-            errors.append(f"章节 {n} 内容为空")
+    for n in (6, 7, 8):
+        if n in sections:
+            body = section_text(sections[n])
+            if not re.search(r"不涉及：[^\n。；;]+", body):
+                if not section_content_present(sections[n]):
+                    errors.append(f"第 {n} 章必须填写实际内容，或写明“不涉及：<一句依据>”")
+                elif re.search(r"不涉及\s*[。；;]?\s*$", body.strip()):
+                    errors.append(f"第 {n} 章写“不涉及”时必须补充依据")
 
-    for n, title in OPTIONAL_SECTIONS.items():
-        if n in sections and not has_optional_table_content(sections[n]["body"]):
-            errors.append(f"第 {n} 章没有实际{title}内容；没有适用要求时应删除整章")
+    for n, sec in sections.items():
+        if not section_content_present(sec):
+            errors.append(f"第 {n} 章内容为空")
 
-    for n, required in REQUIRED_SUBSECTIONS.items():
-        body = "\n".join(sections.get(n, {}).get("body", []))
-        for heading in required:
-            if not re.search(r"^## " + re.escape(heading) + r"\s*$", body, re.M):
-                errors.append(f"章节 {n} 缺少小节：## {heading}")
-
-    if 1 in sections:
-        body = sections[1]["body"]
-        evidence_start = next(
-            (i for i, line in enumerate(body) if line.strip() == "## 1.3 资料依据"),
-            None,
-        )
-        if evidence_start is not None:
-            evidence_end = next(
-                (i for i in range(evidence_start + 1, len(body)) if body[i].strip().startswith("## ")),
-                len(body),
-            )
-            if not has_table_data(body[evidence_start + 1:evidence_end]):
-                errors.append("1.3 资料依据至少需要登记一项实际读取并用于分析的来源")
-
-        pending_start = next(
-            (i for i, line in enumerate(body) if line.strip() == "## 1.4 待确认事项汇总（存在时）"),
-            None,
-        )
-        markers_used = any(marker in text for marker in ("[待确认]", "[推断]", "[来源冲突]"))
-        if markers_used and pending_start is None:
-            errors.append("正文使用了 [待确认]、[推断] 或 [来源冲突] 标记，但缺少 1.4 待确认事项汇总")
-        if pending_start is not None:
-            pending_end = next(
-                (i for i in range(pending_start + 1, len(body)) if body[i].strip().startswith("## ")),
-                len(body),
-            )
-            if not has_table_data(body[pending_start + 1:pending_end]):
-                errors.append("存在 1.4 待确认事项汇总时，必须登记实际事项；没有事项时应删除整节")
-
-    if 3 in sections:
-        body = "\n".join(sections[3]["body"])
-        if not re.search(r"^## 3\.\d+\s+.+$", body, re.M):
-            errors.append("第 3 章至少需要一个实际业务模块")
-        feature_matches = list(re.finditer(r"^### (3\.\d+\.\d+)\s+(.+)$", body, re.M))
-        if not feature_matches:
-            errors.append("第 3 章至少需要一个具体功能")
-        else:
-            feature_ids = []
-            for index, match in enumerate(feature_matches):
-                title = match.group(2)
-                feature_id = re.match(r"^(AC-[A-Za-z0-9-]+)\s+.+$", title)
-                if not feature_id:
-                    errors.append(f"功能标题缺少 AC 编号或名称：{title}")
-                else:
-                    feature_ids.append(feature_id.group(1))
-                end = feature_matches[index + 1].start() if index + 1 < len(feature_matches) else len(body)
-                feature_body = body[match.end():end]
-                for required_label in ("**需求描述：**", "**验收标准：**"):
-                    if required_label not in feature_body:
-                        errors.append(f"功能 {title} 缺少必要栏目：{required_label.strip('*：')}")
-            duplicates = sorted({item for item in feature_ids if feature_ids.count(item) > 1})
+    # 编号格式和重复性检查
+    for n, prefix, label in [(4, "BR", "业务规则"), (5, "FR", "功能"), (9, "EX", "异常"), (11, "AC", "验收"), (12, "Q", "待确认")]:
+        if n in sections:
+            ids = []
+            for value in extract_table_ids(section_text(sections[n])):
+                if value.startswith(prefix + "-"):
+                    if not ID_PATTERNS[prefix].fullmatch(value):
+                        errors.append(f"{label}编号格式错误：{value}")
+                    ids.append(value)
+            duplicates = sorted({x for x in ids if ids.count(x) > 1})
             if duplicates:
-                errors.append("功能 AC 编号重复：" + "、".join(duplicates))
+                errors.append(f"{label}编号重复：" + "、".join(duplicates))
+    if 7 in sections:
+        ids = []
+        for line in section_text(sections[7]).splitlines():
+            if line.strip().startswith("|"):
+                cells = [c.strip() for c in line.strip("|").split("|")]
+                if cells and cells[0].startswith("API-"):
+                    ids.append(cells[0])
+                    if not ID_PATTERNS["API"].fullmatch(cells[0]):
+                        errors.append(f"接口编号格式错误：{cells[0]}")
+        if len(ids) != len(set(ids)):
+            errors.append("接口编号重复")
+
+    if 12 in sections:
+        body = section_text(sections[12])
+        allowed = {"待确认（阻塞）", "已确认", "默认采用"}
+        for line in body.splitlines():
+            if line.strip().startswith("|"):
+                cells = [c.strip() for c in line.strip("|").split("|")]
+                if len(cells) >= 4 and cells[0].startswith("Q-"):
+                    if cells[3] not in allowed:
+                        errors.append(f"待确认事项状态非法：{cells[3]}")
+
+    if 13 in sections:
+        body = section_text(sections[13])
+        selected = re.findall(r"(?<!\d)(102|103|106)(?!\d)", body)
+        if selected and len(set(selected)) > 1:
+            errors.append("设计类型建议只能选择 102、103、106 中的一种")
 
     for number, line in enumerate(lines, 1):
         if "\ufffd" in line:
-            errors.append(f"第 {number} 行含乱码字符（编码损坏）")
-        for pattern, label in PLACEHOLDERS:
-            if re.search(pattern, line):
-                errors.append(f"第 {number} 行：含未替换的{label}")
+            errors.append(f"第 {number} 行含乱码字符")
+        for pattern, label in PLACEHOLDER_PATTERNS:
+            if pattern.search(line):
+                errors.append(f"第 {number} 行：{label}")
                 break
+        if "已核实" in line:
+            errors.append(f"第 {number} 行不应出现“已核实”标签，应直接提供证据")
 
     if errors:
         for error in errors:
             print("ERROR " + error)
         print(f"FAILED  {len(errors)} 个错误")
         return 1
-
-    print("OK  需求文档基本结构和格式校验通过")
-    print("NOTE  本校验不代表业务分析、需求评审或 G0 准入通过")
+    print("OK  需求澄清文档结构、编号和基本格式校验通过")
+    print("NOTE  本校验不代表业务事实、证据充分性或设计准入已通过")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
