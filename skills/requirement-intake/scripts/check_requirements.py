@@ -3,8 +3,8 @@
 
 用法: python3 check_requirements.py <requirements.md>
 退出码: 0 通过；1 格式错误；2 文件不可读。
-本脚本只检查结构和格式，不代替业务分析、需求评审或 G0 准入。
-第 1—4 章为固定章节；第 5 章仅在存在实际非功能性要求时出现。
+本脚本只检查结构、必要内容和格式，不代替业务分析、需求评审或 G0 准入。
+第 1—3 章为固定章节；第 4 章接口需求、第 5 章非功能性需求仅在有实际内容时出现。
 """
 import re
 import sys
@@ -14,11 +14,13 @@ REQUIRED_SECTIONS = [
     (1, "引言"),
     (2, "需求综述"),
     (3, "功能需求"),
-    (4, "接口需求"),
 ]
-OPTIONAL_SECTIONS = {5: "非功能性需求"}
+OPTIONAL_SECTIONS = {
+    4: "接口需求",
+    5: "非功能性需求",
+}
 REQUIRED_SUBSECTIONS = {
-    1: ["1.2 资料依据"],
+    1: ["1.3 资料依据"],
     2: ["2.1 需求背景", "2.2 需求描述", "2.4 业务范围与系统边界"],
 }
 HEADER_KEYS = [
@@ -72,7 +74,6 @@ def has_actual_content(body):
         if re.fullmatch(r"[-*_ ]+", line):
             continue
         if line.startswith("|"):
-            # Markdown 表头后紧跟分隔行；表头本身不算实际需求内容。
             if index + 1 < len(lines) and re.fullmatch(r"\|[\s:|\-]+\|", lines[index + 1]):
                 continue
             if re.fullmatch(r"\|[\s:|\-]+\|", line):
@@ -111,32 +112,9 @@ def has_table_data(body):
     return False
 
 
-def has_nfr_content(body):
-    """第 5 章必须有实际要求；模板说明、表头和占位符不算需求。"""
-    lines = [line.strip() for line in body]
-    for index, line in enumerate(lines):
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("|"):
-            if index + 1 < len(lines) and re.fullmatch(r"\|[\s:|\-]+\|", lines[index + 1]):
-                continue
-            if re.fullmatch(r"\|[\s:|\-]+\|", line):
-                continue
-            cells = [cell.strip() for cell in line.strip("|").split("|")]
-            if any(
-                cell and not re.fullmatch(r"\{[^{}]+\}", cell)
-                for cell in cells
-            ):
-                return True
-            continue
-        if line.startswith("仅记录本次明确提出或有权威依据支持的非功能性要求"):
-            continue
-        cleaned = re.sub(r"\{[^{}]+\}", "", line)
-        cleaned = re.sub(r"\[[^\]]+\]", "", cleaned)
-        cleaned = re.sub(r"[：:；;，,。.!！?？\s]", "", cleaned)
-        if cleaned:
-            return True
-    return False
+def has_optional_table_content(body):
+    """可选章节必须包含实际数据；模板说明、表头和占位符不算内容。"""
+    return has_table_data(body)
 
 
 def main():
@@ -185,8 +163,9 @@ def main():
         if n in sections and not has_actual_content(sections[n]["body"]):
             errors.append(f"章节 {n} 内容为空")
 
-    if 5 in sections and not has_nfr_content(sections[5]["body"]):
-        errors.append("第 5 章没有实际非功能性要求；没有适用要求时应删除整章")
+    for n, title in OPTIONAL_SECTIONS.items():
+        if n in sections and not has_optional_table_content(sections[n]["body"]):
+            errors.append(f"第 {n} 章没有实际{title}内容；没有适用要求时应删除整章")
 
     for n, required in REQUIRED_SUBSECTIONS.items():
         body = "\n".join(sections.get(n, {}).get("body", []))
@@ -197,7 +176,7 @@ def main():
     if 1 in sections:
         body = sections[1]["body"]
         evidence_start = next(
-            (i for i, line in enumerate(body) if line.strip() == "## 1.2 资料依据"),
+            (i for i, line in enumerate(body) if line.strip() == "## 1.3 资料依据"),
             None,
         )
         if evidence_start is not None:
@@ -206,23 +185,44 @@ def main():
                 len(body),
             )
             if not has_table_data(body[evidence_start + 1:evidence_end]):
-                errors.append("1.2 资料依据至少需要登记一项实际读取并用于分析的来源")
+                errors.append("1.3 资料依据至少需要登记一项实际读取并用于分析的来源")
+
+        pending_start = next(
+            (i for i, line in enumerate(body) if line.strip() == "## 1.4 待确认事项汇总（存在时）"),
+            None,
+        )
+        markers_used = any(marker in text for marker in ("[待确认]", "[推断]", "[来源冲突]"))
+        if markers_used and pending_start is None:
+            errors.append("正文使用了 [待确认]、[推断] 或 [来源冲突] 标记，但缺少 1.4 待确认事项汇总")
+        if pending_start is not None:
+            pending_end = next(
+                (i for i in range(pending_start + 1, len(body)) if body[i].strip().startswith("## ")),
+                len(body),
+            )
+            if not has_table_data(body[pending_start + 1:pending_end]):
+                errors.append("存在 1.4 待确认事项汇总时，必须登记实际事项；没有事项时应删除整节")
 
     if 3 in sections:
         body = "\n".join(sections[3]["body"])
         if not re.search(r"^## 3\.\d+\s+.+$", body, re.M):
             errors.append("第 3 章至少需要一个实际业务模块")
-        feature_titles = re.findall(r"^### 3\.\d+\.\d+\s+(.+)$", body, re.M)
-        if not feature_titles:
+        feature_matches = list(re.finditer(r"^### (3\.\d+\.\d+)\s+(.+)$", body, re.M))
+        if not feature_matches:
             errors.append("第 3 章至少需要一个具体功能")
         else:
             feature_ids = []
-            for title in feature_titles:
-                match = re.match(r"^(AC-[A-Za-z0-9-]+)\s+.+$", title)
-                if not match:
+            for index, match in enumerate(feature_matches):
+                title = match.group(2)
+                feature_id = re.match(r"^(AC-[A-Za-z0-9-]+)\s+.+$", title)
+                if not feature_id:
                     errors.append(f"功能标题缺少 AC 编号或名称：{title}")
                 else:
-                    feature_ids.append(match.group(1))
+                    feature_ids.append(feature_id.group(1))
+                end = feature_matches[index + 1].start() if index + 1 < len(feature_matches) else len(body)
+                feature_body = body[match.end():end]
+                for required_label in ("**需求描述：**", "**验收标准：**"):
+                    if required_label not in feature_body:
+                        errors.append(f"功能 {title} 缺少必要栏目：{required_label.strip('*：')}")
             duplicates = sorted({item for item in feature_ids if feature_ids.count(item) > 1})
             if duplicates:
                 errors.append("功能 AC 编号重复：" + "、".join(duplicates))
