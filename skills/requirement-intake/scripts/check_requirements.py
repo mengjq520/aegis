@@ -18,7 +18,7 @@ REQUIRED_SECTIONS = [
 ]
 OPTIONAL_SECTIONS = {5: "非功能性需求"}
 REQUIRED_SUBSECTIONS = {
-    1: ["1.3 资料依据"],
+    1: ["1.2 资料依据"],
     2: ["2.1 需求背景", "2.2 需求描述", "2.4 业务范围与系统边界"],
 }
 HEADER_KEYS = [
@@ -197,7 +197,7 @@ def main():
     if 1 in sections:
         body = sections[1]["body"]
         evidence_start = next(
-            (i for i, line in enumerate(body) if line.strip() == "## 1.3 资料依据"),
+            (i for i, line in enumerate(body) if line.strip() == "## 1.2 资料依据"),
             None,
         )
         if evidence_start is not None:
@@ -206,7 +206,7 @@ def main():
                 len(body),
             )
             if not has_table_data(body[evidence_start + 1:evidence_end]):
-                errors.append("1.3 资料依据至少需要登记一项实际读取并用于分析的来源")
+                errors.append("1.2 资料依据至少需要登记一项实际读取并用于分析的来源")
 
     if 3 in sections:
         body = "\n".join(sections[3]["body"])
