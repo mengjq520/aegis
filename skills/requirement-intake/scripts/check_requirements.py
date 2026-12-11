@@ -129,7 +129,7 @@ def has_nfr_content(body):
             ):
                 return True
             continue
-        if line.startswith("只记录本次需求明确提出或有权威依据支持的非功能性要求"):
+        if line.startswith("仅记录本次明确提出或有权威依据支持的非功能性要求"):
             continue
         cleaned = re.sub(r"\{[^{}]+\}", "", line)
         cleaned = re.sub(r"\[[^\]]+\]", "", cleaned)
