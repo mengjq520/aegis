@@ -35,7 +35,7 @@ ID_PATTERNS = {
     "Q": re.compile(r"^Q-\d+$"),
 }
 PLACEHOLDER_PATTERNS = [
-    (re.compile(r"【(?:填写|填写与|填写结论|各来源|推断性|名称|附件ID|依据|内容|影响|目标|范围|功能|场景|条件|操作步骤|预期结果|结论|文件:行号)[^】]*】"), "未替换的填写占位符"),
+    (re.compile(r"【(?:填写|填充|填写与|填写结论|各来源|推断性|名称|附件ID|依据|内容|影响|目标|范围|功能|场景|条件|操作步骤|预期结果|结论|文件:行号)[^】]*】"), "未替换的填写占位符"),
     (re.compile(r"YYYY-MM-DD"), "未替换的日期占位符"),
     (re.compile(r"<(?:名称|附件ID|一句依据|依据)>"), "未替换的尖括号占位符"),
     (re.compile(r"\{[^{}]+\}"), "未替换的花括号占位符"),
@@ -74,7 +74,7 @@ def section_content_present(section):
     table_headers = {
         "来源", "内容", "规则编号", "业务规则描述", "处理方式",
         "序号", "场景", "前置条件", "操作步骤", "预期结果",
-        "功能编号", "功能名称", "功能描述", "优先级",
+        "功能编号", "功能名称", "功能描述", "对应规则", "优先级",
         "编号", "异常场景", "预期处理方式", "结论", "证据位置",
         "AC", "验收条件（可观测）", "对应",
         "问题", "影响", "状态", "默认采用值及依据",
@@ -226,6 +226,11 @@ def main():
                 selected_rows.append(cells[0])
         if len(selected_rows) > 1:
             errors.append("设计类型建议只能填写一项")
+
+    if "<!--" in text or "-->" in text:
+        errors.append("定稿文档必须删除模板填充规则注释块")
+    if re.search(r"^>\\s*填充说明", text, re.M):
+        errors.append("定稿文档必须删除所有“> 填充说明”行")
 
     for number, line in enumerate(lines, 1):
         if "\ufffd" in line:
