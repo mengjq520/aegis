@@ -227,6 +227,11 @@ def main():
         if len(selected_rows) > 1:
             errors.append("设计类型建议只能填写一项")
 
+    if "<!--" in text or "-->" in text:
+        errors.append("定稿文档必须删除模板填充规则注释块")
+    if re.search(r"^>\\s*填充说明", text, re.M):
+        errors.append("定稿文档必须删除所有“> 填充说明”行")
+
     for number, line in enumerate(lines, 1):
         if "\ufffd" in line:
             errors.append(f"第 {number} 行含乱码字符")
