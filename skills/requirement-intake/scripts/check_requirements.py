@@ -172,11 +172,11 @@ def main():
     for n in (6, 7, 8):
         if n in sections:
             body = section_text(sections[n])
-            if not re.search(r"不涉及：[^\n。；;]+", body):
-                if not section_content_present(sections[n]):
-                    errors.append(f"第 {n} 章必须填写实际内容，或写明“不涉及：<一句依据>”")
-                elif re.search(r"不涉及\s*[。；;]?\s*$", body.strip()):
-                    errors.append(f"第 {n} 章写“不涉及”时必须补充依据")
+            no_scope = re.search(r"不涉及：\s*([^\n。；;]+)", body)
+            if "不涉及" in body and not no_scope:
+                errors.append(f"第 {n} 章写“不涉及”时必须在冒号后说明依据")
+            elif not no_scope and not section_content_present(sections[n]):
+                errors.append(f"第 {n} 章必须填写实际内容，或写明“不涉及：<一句依据>”")
 
     for n, sec in sections.items():
         if not section_content_present(sec):
