@@ -95,6 +95,22 @@ def has_actual_content(body):
     return False
 
 
+def has_table_data(body):
+    """判断表格是否至少包含一行真实数据，而非只有表头或占位符。"""
+    lines = [line.strip() for line in body]
+    for index, line in enumerate(lines):
+        if not line.startswith("|"):
+            continue
+        if re.fullmatch(r"\|[\s:|\-]+\|", line):
+            continue
+        if index + 1 < len(lines) and re.fullmatch(r"\|[\s:|\-]+\|", lines[index + 1]):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if any(cell and not re.fullmatch(r"\{[^{}]+\}", cell) for cell in cells):
+            return True
+    return False
+
+
 def has_nfr_content(body):
     """第 5 章必须有实际要求；模板说明、表头和占位符不算需求。"""
     lines = [line.strip() for line in body]
@@ -177,6 +193,20 @@ def main():
         for heading in required:
             if not re.search(r"^## " + re.escape(heading) + r"\s*$", body, re.M):
                 errors.append(f"章节 {n} 缺少小节：## {heading}")
+
+    if 1 in sections:
+        body = sections[1]["body"]
+        evidence_start = next(
+            (i for i, line in enumerate(body) if line.strip() == "## 1.3 资料依据"),
+            None,
+        )
+        if evidence_start is not None:
+            evidence_end = next(
+                (i for i in range(evidence_start + 1, len(body)) if body[i].strip().startswith("## ")),
+                len(body),
+            )
+            if not has_table_data(body[evidence_start + 1:evidence_end]):
+                errors.append("1.3 资料依据至少需要登记一项实际读取并用于分析的来源")
 
     if 3 in sections:
         body = "\n".join(sections[3]["body"])
