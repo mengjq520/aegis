@@ -36,6 +36,8 @@ FORBIDDEN = [
     (r"^锚点 ", "锚点行已取消"),
     (r"\[已核实[^\]]*\]", "“已核实”标签不写入设计文档，直接写证据；仅保留 [推断]"),
     (r"流程运行|real_workload|download_attachment|OAuth|task-handoff|recovery_manifest|复跑", "运行记录不得写入设计文档"),
+    (r"^# 模板版本信息\\s*$", "模板管理元信息不属于设计交付内容"),
+    (r"^（使用 Markdown 编辑器或文档工具自动生成目录）\\s*$", "目录生成提示不属于设计交付内容"),
 ]
 LEAD_NUM = re.compile(r"^(\d+(?:\.\d+)*)\s")
 
@@ -305,22 +307,10 @@ def main():
             if lv == 1 and t == title:
                 return [s.strip() for _, s in d.body(i) if s.strip()]
         return None
-    for sec in ("说明", "目录"):
+    for sec in ("说明",):
         a, b = sect_lines(doc, sec), sect_lines(tdoc, sec)
         if a is not None and a != b:
             err(f"「{sec}」章为固定文本，须与模板一致")
-    a = sect_lines(doc, "模板版本信息")
-    if a is not None:
-        want = {"模板名称": name, "模板版本": "V1.0"}
-        for k, v in want.items():
-            if f"- {k}：{v}" not in a:
-                err(f"「模板版本信息」须保留“- {k}：{v}”")
-        for k in ("编制部门", "批准日期"):
-            line = next((x for x in a if x.startswith(f"- {k}：")), None)
-            if not line or not line.split("：", 1)[1].strip():
-                err(f"「模板版本信息」缺少或清空了“{k}”")
-            elif line.endswith("：未提供"):
-                unset.add("模板" + k if k == "批准日期" else k)
 
     # 8. 表格：表头固定、至少一行数据、无空单元格
     def check_tables(owner_idx, tmpl_hdrs, label):
