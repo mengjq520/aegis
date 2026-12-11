@@ -63,18 +63,34 @@ def parse_document(lines):
 
 
 def has_actual_content(body):
-    """排除标题、空表头、空分隔行和纯占位符后的实际内容。"""
-    for raw in body:
-        line = raw.strip()
+    """排除标题、表格表头/分隔行、纯占位符和模板说明后的实际内容。"""
+    lines = [line.strip() for line in body]
+    for index, line in enumerate(lines):
         if not line or line.startswith("#"):
-            continue
-        if re.fullmatch(r"\|[\s:|\-]+\|", line):
             continue
         if re.fullmatch(r"[-*_ ]+", line):
             continue
-        if re.fullmatch(r"\{[^{}]+\}", line):
+        if line.startswith("|"):
+            # Markdown 表头后紧跟分隔行；表头本身不算实际需求内容。
+            if index + 1 < len(lines) and re.fullmatch(r"\|[\s:|\-]+\|", lines[index + 1]):
+                continue
+            if re.fullmatch(r"\|[\s:|\-]+\|", line):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            meaningful = [
+                cell for cell in cells
+                if cell and not re.fullmatch(r"\{[^{}]+\}", cell)
+                and not re.fullmatch(r"[-*_ ]+", cell)
+            ]
+            if meaningful:
+                return True
             continue
-        return True
+        cleaned = re.sub(r"\*\*[^*]+：\*\*", "", line)
+        cleaned = re.sub(r"\{[^{}]+\}", "", cleaned)
+        cleaned = re.sub(r"\[[^\]]+\]", "", cleaned)
+        cleaned = re.sub(r"[：:；;，,。.!！?？\s]", "", cleaned)
+        if cleaned:
+            return True
     return False
 
 
