@@ -29,7 +29,7 @@ def parse_document(lines):
     header, sections, headings = {}, {}, []
     current, in_fence = None, False
     for number, raw in enumerate(lines, 1):
-        if raw.strip().startswith("\`\`\`"):
+        if raw.strip().startswith(chr(96) * 3):
             in_fence = not in_fence
             continue
         if in_fence:
