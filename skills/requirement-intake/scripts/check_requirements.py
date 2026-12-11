@@ -18,6 +18,7 @@ REQUIRED_SECTIONS = [
 ]
 OPTIONAL_SECTIONS = {5: "非功能性需求"}
 REQUIRED_SUBSECTIONS = {
+    1: ["1.3 资料依据"],
     2: ["2.1 需求背景", "2.2 需求描述", "2.4 业务范围与系统边界"],
 }
 HEADER_KEYS = [
@@ -95,8 +96,31 @@ def has_actual_content(body):
 
 
 def has_nfr_content(body):
-    """第 5 章必须有实际要求，不能只保留标题或空表头。"""
-    return has_actual_content(body)
+    """第 5 章必须有实际要求；模板说明、表头和占位符不算需求。"""
+    lines = [line.strip() for line in body]
+    for index, line in enumerate(lines):
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("|"):
+            if index + 1 < len(lines) and re.fullmatch(r"\|[\s:|\-]+\|", lines[index + 1]):
+                continue
+            if re.fullmatch(r"\|[\s:|\-]+\|", line):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if any(
+                cell and not re.fullmatch(r"\{[^{}]+\}", cell)
+                for cell in cells
+            ):
+                return True
+            continue
+        if line.startswith("只记录本次需求明确提出或有权威依据支持的非功能性要求"):
+            continue
+        cleaned = re.sub(r"\{[^{}]+\}", "", line)
+        cleaned = re.sub(r"\[[^\]]+\]", "", cleaned)
+        cleaned = re.sub(r"[：:；;，,。.!！?？\s]", "", cleaned)
+        if cleaned:
+            return True
+    return False
 
 
 def main():
@@ -158,8 +182,20 @@ def main():
         body = "\n".join(sections[3]["body"])
         if not re.search(r"^## 3\.\d+\s+.+$", body, re.M):
             errors.append("第 3 章至少需要一个实际业务模块")
-        if not re.search(r"^### 3\.\d+\.\d+\s+AC-[A-Za-z0-9-]+\s+.+$", body, re.M):
-            errors.append("第 3 章至少需要一个带唯一 AC 编号的具体功能")
+        feature_titles = re.findall(r"^### 3\.\d+\.\d+\s+(.+)$", body, re.M)
+        if not feature_titles:
+            errors.append("第 3 章至少需要一个具体功能")
+        else:
+            feature_ids = []
+            for title in feature_titles:
+                match = re.match(r"^(AC-[A-Za-z0-9-]+)\s+.+$", title)
+                if not match:
+                    errors.append(f"功能标题缺少 AC 编号或名称：{title}")
+                else:
+                    feature_ids.append(match.group(1))
+            duplicates = sorted({item for item in feature_ids if feature_ids.count(item) > 1})
+            if duplicates:
+                errors.append("功能 AC 编号重复：" + "、".join(duplicates))
 
     for number, line in enumerate(lines, 1):
         if "\ufffd" in line:
