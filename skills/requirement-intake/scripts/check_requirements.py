@@ -65,7 +65,8 @@ def main():
         if n not in sections:
             errors.append(f"缺少章节：# {n} {title}")
         elif sections[n]["title"] != title:
-            errors.append(f"第 {sections[n][\"line\"]} 行：章节 {n} 标题应为「{title}」，当前为「{sections[n][\"title\"]}」")
+            section = sections[n]
+            errors.append(f"第 {section['line']} 行：章节 {n} 标题应为「{title}」，当前为「{section['title']}」")
     actual = [n for _, n, _ in headings]
     if actual != sorted(actual):
         errors.append("一级章节顺序错误")
