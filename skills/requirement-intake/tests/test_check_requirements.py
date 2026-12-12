@@ -20,8 +20,8 @@ def filled_template():
     text = text.replace("<名称>", "需求附件")
     text = text.replace("<附件ID>", "123")
     text = re.sub(
-        r"^(- \\*\\*置信度概览\\*\\*：).*?$",
-        r"\\1阻塞 0 项 / 假设 0 项 / 推断 0 项",
+        r"^(- \*\*置信度概览\*\*：).*?$",
+        r"\1阻塞 0 项 / 假设 0 项 / 推断 0 项",
         text,
         flags=re.M,
     )
