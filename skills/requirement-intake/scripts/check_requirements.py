@@ -155,7 +155,7 @@ def main():
         errors.append("需求分析任务字段只能填写任务编号，不得填写类型或状态")
     if "客户" in header and header["客户"][1] in {"通用需求", "未知", "待确认"}:
         errors.append("客户字段只填写客户名称；通用需求填写“通用”")
-    if "更新时间" in header and header["更新时间"][1] and not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", header["更新时间"][1]):
+    if "更新时间" in header and header["更新时间"][1] and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", header["更新时间"][1]):
         errors.append("更新时间必须使用 YYYY-MM-DD 格式")
 
     # 执行摘要与就绪门控
@@ -163,11 +163,11 @@ def main():
     if "**执行摘要与就绪门控**" not in text:
         errors.append("缺少「执行摘要与就绪门控」")
     for key in summary_keys:
-        if not re.search(rf"^- \\*\\*{re.escape(key)}\\*\\*：[\\s]*\\S", text, re.M):
+        if not re.search(rf"^- \*\*{re.escape(key)}\*\*：[\s]*\S", text, re.M):
             errors.append(f"执行摘要缺少或未填写：{key}")
-    if not re.search(r"^- \\*\\*置信度概览\\*\\*：阻塞\\s+\\d+\\s*项\\s*/\\s*假设\\s+\\d+\\s*项\\s*/\\s*推断\\s+\\d+\\s*项\\s*$", text, re.M):
+    if not re.search(r"^- \*\*置信度概览\*\*：阻塞\s+\d+\s*项\s*/\s*假设\s+\d+\s*项\s*/\s*推断\s+\d+\s*项\s*$", text, re.M):
         errors.append("置信度概览必须按“阻塞 X 项 / 假设 Y 项 / 推断 Z 项”填写整数")
-    gate = re.search(r"^- \\*\\*下游准入许可\\*\\*：(.*)$", text, re.M)
+    gate = re.search(r"^- \*\*下游准入许可\*\*：(.*)$", text, re.M)
     if gate and not any(value in gate.group(1) for value in ("可直接进入 102/103/106 设计", "仅可出框架草案，阻塞项闭环前禁止定稿编码")):
         errors.append("下游准入许可必须明确选择两种准入状态之一")
 
@@ -200,7 +200,7 @@ def main():
     # 所有 Markdown 表格最多五列；复杂规则与计算应移出表格。
     in_fence = False
     for number, raw in enumerate(lines, 1):
-        if raw.strip().startswith("\\x60\\x60\\x60"):
+        if raw.strip().startswith("```"):
             in_fence = not in_fence
             continue
         if in_fence or not raw.strip().startswith("|"):
@@ -255,17 +255,17 @@ def main():
             errors.append("设计类型建议只能填写一项")
 
     # 代码基线和实现锚点只能放在第 10 章。
-    outside_evidence = "\\n".join(section_text(sec) for number, sec in sections.items() if number != 10)
-    if re.search(r"代码依据基线|代码快照基线|仓库\\s*/\\s*分支\\s*/\\s*commit", outside_evidence):
+    outside_evidence = "\n".join(section_text(sec) for number, sec in sections.items() if number != 10)
+    if re.search(r"代码依据基线|代码快照基线|仓库\s*/\s*分支\s*/\s*commit", outside_evidence):
         errors.append("代码依据基线只能填写在第 10 章")
-    implementation_pattern = re.compile(r"(?:\\.java:\\d+|\\.ts:\\d+|\\.js:\\d+|\\.py:\\d+|#[A-Za-z_$][\\w$]*\\s*\\(|\\b[A-Z][A-Za-z0-9_$]*(?:Service|Controller|Mapper|Repository|Manager)\\b)")
+    implementation_pattern = re.compile(r"(?:\.java:\d+|\.ts:\d+|\.js:\d+|\.py:\d+|#[A-Za-z_$][\w$]*\s*\(|\b[A-Z][A-Za-z0-9_$]*(?:Service|Controller|Mapper|Repository|Manager)\b)")
     for number in list(range(1, 10)) + [11]:
         if number in sections and implementation_pattern.search(section_text(sections[number])):
             errors.append(f"第 {number} 章出现实现现状锚点；类/方法/行号统一放在第 10 章")
 
     if "<!--" in text or "-->" in text:
         errors.append("定稿文档必须删除模板填充规则注释块")
-    if re.search(r"^>\\s*填充说明", text, re.M):
+    if re.search(r"^>\s*填充说明", text, re.M):
         errors.append("定稿文档必须删除所有“> 填充说明”行")
 
     for number, line in enumerate(lines, 1):
