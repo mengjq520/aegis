@@ -28,6 +28,7 @@ def filled_template():
         confidence_example,
         "阻塞 0 项 / 假设 0 项 / 推断 0 项",
     )
+    text = re.sub(r"(置信度概览.*?推断 0 项)已填写", r"\1", text)
     text = text.replace(
         "- **下游准入许可**：已填写",
         "- **下游准入许可**：可直接进入 102/103/106 设计",
