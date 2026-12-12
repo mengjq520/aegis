@@ -254,6 +254,15 @@ def main():
         if len(selected_rows) != 1:
             errors.append("第 13 章必须且只能选择一种设计类型：102/103/106")
 
+    # 代码基线和实现锚点只能放在第 10 章。
+    outside_evidence = "\n".join(section_text(sec) for number, sec in sections.items() if number != 10)
+    if re.search(r"代码依据基线|代码快照基线|仓库\s*/\s*分支\s*/\s*commit", outside_evidence):
+        errors.append("代码依据基线只能填写在第 10 章")
+    implementation_pattern = re.compile(r"(?:\.java:\d+|\.ts:\d+|\.js:\d+|\.py:\d+|#[A-Za-z_$][\w$]*\s*\(|\b[A-Z][A-Za-z0-9_$]*(?:Service|Controller|Mapper|Repository|Manager)\b)")
+    for number in list(range(1, 10)) + [11]:
+        if number in sections and implementation_pattern.search(section_text(sections[number])):
+            errors.append(f"第 {number} 章出现实现现状锚点；类/方法/行号统一放在第 10 章")
+
     if "<!--" in text or "-->" in text:
         errors.append("定稿文档必须删除模板填充规则注释块")
     if re.search(r"^>\s*填充说明", text, re.M):
