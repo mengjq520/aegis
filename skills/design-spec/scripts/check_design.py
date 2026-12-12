@@ -20,13 +20,14 @@ TEMPLATES = {
     "106": ("架构设计说明书", "design-106-architecture-template.md"),
 }
 TITLE_TO_TYPE = {v[0]: k for k, v in TEMPLATES.items()}
-HEADER_KEYS = ["项目名称", "项目简称", "项目编号", "文档版本", "编制部门", "编制人员", "编制日期", "文档密级"]
-FIXED_DEFAULT_KEYS = {"编制部门", "文档密级"}      # 固定值，允许“未提供”但提示
+HEADER_KEYS = ["项目名称", "需求编号", "设计任务", "设计类型", "目标版本", "上游依据", "文档版本", "编制日期"]
+BASELINE_KEY_BY_TYPE = {"102": "代码基线", "103": "代码基线", "106": "架构基线"}
+TYPE_LABELS = {"102": "102 概要设计", "103": "103 详细设计", "106": "106 架构设计"}
 NA_BY_TITLE = ("（可选）", "（适用时）")
 NA_EXTRA = {"106": {"8.4"}}                       # 标题未标可选、但模板明示可写“不涉及”的章节
 BLOCKING = "待确认（阻塞）"
 PLACEHOLDERS = [
-    (r"【(填写|请|待|示例)[^】]*】", "占位符"),
+    (r"【[^】]*】", "未替换的填写占位符"),
     (r"\bTBD\b", "TBD"),
     (r"待补", "待补"),
     (r"^> 填写说明", "未删除的填写说明"),
@@ -199,25 +200,32 @@ def main():
                 err(f"第 {n} 行：{why}")
                 break
 
-    # 2. 头部字段
+    # 2. 头部字段：只保留任务和设计基线所需元数据
     hdr_vals = {}
     limit = doc.heads[1][2] if len(doc.heads) > 1 else len(doc.lines) + 1
+    accepted_header_keys = set(HEADER_KEYS) | set(BASELINE_KEY_BY_TYPE.values())
     for n in range(1, limit):
-        m = re.match(r"^- (项目名称|项目简称|项目编号|文档版本|编制部门|编制人员|编制日期|文档密级)：(.*)$", doc.lines[n - 1])
-        if m:
-            hdr_vals[m.group(1)] = (m.group(2).strip(), n)
-    for k in HEADER_KEYS:
+        m = re.match(r"^- ([^：:]+)[：:](.*)$", doc.lines[n - 1])
+        if m and m.group(1).strip() in accepted_header_keys:
+            key = m.group(1).strip()
+            if key in hdr_vals:
+                err(f"第 {n} 行：头部字段「{key}」重复")
+            hdr_vals[key] = (m.group(2).strip(), n)
+    required_header_keys = HEADER_KEYS + [BASELINE_KEY_BY_TYPE[dtype]]
+    for k in required_header_keys:
         if k not in hdr_vals:
             err(f"头部缺少字段「{k}」（格式：- {k}：值）")
         elif not hdr_vals[k][0]:
             err(f"第 {hdr_vals[k][1]} 行：头部字段「{k}」为空")
+    for unused_key in set(BASELINE_KEY_BY_TYPE.values()) - {BASELINE_KEY_BY_TYPE[dtype]}:
+        if unused_key in hdr_vals:
+            err(f"当前设计类型不应填写「{unused_key}」，应填写「{BASELINE_KEY_BY_TYPE[dtype]}」")
+    if "设计类型" in hdr_vals and hdr_vals["设计类型"][0] != TYPE_LABELS[dtype]:
+        err(f"头部设计类型应为「{TYPE_LABELS[dtype]}」")
     if "编制日期" in hdr_vals and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", hdr_vals["编制日期"][0]):
         err(f"第 {hdr_vals['编制日期'][1]} 行：编制日期须为 YYYY-MM-DD 的真实日期")
     if "文档版本" in hdr_vals and not re.fullmatch(r"V\d+\.\d+", hdr_vals["文档版本"][0]):
         err(f"第 {hdr_vals['文档版本'][1]} 行：文档版本须形如 V1.0")
-    for k in FIXED_DEFAULT_KEYS:
-        if k in hdr_vals and hdr_vals[k][0] == "未提供":
-            unset.add(k)
 
     # 3. H1 序列固定
     doc_h1 = [t for lv, t, _ in doc.heads if lv == 1]
@@ -383,8 +391,6 @@ def main():
         if not tb or not tb[0][1]:
             err("「文档修改记录」至少需要一行修订记录")
 
-    if unset:
-        warns.append("提示：" + "、".join(sorted(unset)) + "仍为“未提供”，请在模板中统一维护这些固定值")
     if errors:
         print(f"{name}（{dtype}）格式校验未通过，共 {len(errors)} 处：")
         for e in errors:
