@@ -8,25 +8,26 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 CHECK = ROOT / "scripts/check_design.py"
 REFS = ROOT / "references"
-OUTLINE, DETAILED, ARCH = (
-    "design-102-outline-template.md",
-    "design-103-detailed-template.md",
-    "design-106-architecture-template.md",
-)
+OUTLINE = "design-102-outline-template.md"
+DETAILED = "design-103-detailed-template.md"
+ARCH = "design-106-architecture-template.md"
 
 
 def fill(name):
-    """把模板自动填成“定稿”：删填写说明、替换占位符与日期。"""
-    text = "\n".join(l for l in (REFS / name).read_text(encoding="utf-8").split("\n") if not l.startswith("> 填写说明"))
-    text = re.sub(r"### (\d\.\d\.\d) 【填写：[^】]*】", r"### \1 订单处理流程", text)
-    text = text.replace("（模块编号：【填写】）", "（模块编号：M-001）")
-    text = re.sub(r"【[^】]*】", "测试内容", text).replace("YYYY-MM-DD", "2026-12-07")
-    return text.replace("\n\n\n", "\n\n")
+    """把模板填成可校验样例，不改变章节和表头。"""
+    text = (REFS / name).read_text(encoding="utf-8")
+    text = re.sub(r"【[^】]*】", "测试内容", text)
+    text = text.replace("YYYY-MM-DD", "2026-12-12")
+    text = text.replace("（模块编号：测试内容）", "（模块编号：M-001）")
+    return text
 
 
-def two_modules(t):
-    m = re.search(r"## 2\.1 .*?(?=\n# 3)", t, re.S).group(0)
-    return t.replace(m, m + "\n" + m.replace("2.1", "2.2"))
+def two_modules(text):
+    module = re.search(r"## 2\.1 .*?(?=\n# 3)", text, re.S).group(0)
+    second = module.replace("2.1", "2.2").replace("M-001", "M-002")
+    for prefix in ("CHG", "ADR", "TC", "Q"):
+        second = second.replace(f"{prefix}-001", f"{prefix}-002")
+    return text.replace(module, module + "\n\n" + second)
 
 
 class CheckDesignTests(unittest.TestCase):
@@ -35,79 +36,205 @@ class CheckDesignTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
 
     def run_check(self, text, *extra):
-        p = Path(self.tmp.name) / "technical-design.md"
-        p.write_text(text, encoding="utf-8")
-        r = subprocess.run([sys.executable, str(CHECK), str(p), *extra], capture_output=True, text=True)
-        return r.returncode, r.stdout
+        path = Path(self.tmp.name) / "technical-design.md"
+        path.write_text(text, encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(CHECK), str(path), *extra],
+            capture_output=True, text=True
+        )
+        return result.returncode, result.stdout + result.stderr
 
-    def assertFails(self, name, mutate, code=1, sub=None):
-        rc, out = self.run_check(mutate(fill(name)))
-        self.assertEqual(rc, code, out)
-        if sub:
-            self.assertIn(sub, out)
+    def assertFails(self, name, mutate, code=1, contains=None):
+        result, output = self.run_check(mutate(fill(name)))
+        self.assertEqual(result, code, output)
+        if contains:
+            self.assertIn(contains, output)
 
-    def test_filled_templates_pass(self):
-        for n in (OUTLINE, DETAILED, ARCH):
-            self.assertEqual(self.run_check(fill(n))[0], 0, n)
+    def test_filled_three_templates_pass(self):
+        for name in (OUTLINE, DETAILED, ARCH):
+            code, output = self.run_check(fill(name))
+            self.assertEqual(code, 0, f"{name}\n{output}")
 
     def test_raw_templates_rejected(self):
-        for n in (OUTLINE, DETAILED, ARCH):
-            self.assertEqual(self.run_check((REFS / n).read_text(encoding="utf-8"))[0], 1, n)
+        for name in (OUTLINE, DETAILED, ARCH):
+            raw = (REFS / name).read_text(encoding="utf-8")
+            self.assertEqual(self.run_check(raw)[0], 1, name)
 
-    def test_structure_drift_rejected(self):
-        self.assertFails(ARCH, lambda t: re.sub(r"## 7\.3 .*?(?=\n# 8)", "", t, flags=re.S), sub="7.3")
-        self.assertFails(ARCH, lambda t: t.replace("## 6.2 技术选型", "## 6.2 技术选择"), sub="6.2")
-        self.assertFails(ARCH, lambda t: t.replace("| 序号 | 目标类别 | 目标描述 |", "| 序号 | 类别 | 描述 |"), sub="缺少模板表格")
-        self.assertFails(ARCH, lambda t: t.replace("| 1 | 业务目标 | 测试内容 |", "| 1 | 业务目标 |  |"), sub="空单元格")
-        self.assertFails(ARCH, lambda t: t.replace("- 模板版本：V1.0", "- 模板版本：V2.0"), sub="模板版本")
-
-    def test_forbidden_content_rejected(self):
-        body = "## 2.2 架构设计范围\n\n测试内容"
-        self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "[已核实] 见 a.java:1")), sub="已核实")
-        self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "recovery_manifest")), sub="运行记录")
-        self.assertFails(ARCH, lambda t: t.replace("## 2.2 架构设计范围", "## 2.2 架构设计范围\n\n> 填写说明：x"), sub="填写说明")
-
-    def test_not_applicable_rules(self):
-        body = "## 2.2 架构设计范围\n\n测试内容"
-        self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "不涉及：没有")), sub="不得写")
-        rc, _ = self.run_check(re.sub(r"(## 8\.4 .*?\n\n)测试内容", r"\1不涉及：本项目无多中心要求", fill(ARCH), flags=re.S))
-        self.assertEqual(rc, 0)
-
-    def test_header_rules(self):
-        self.assertFails(ARCH, lambda t: t.replace("- 编制日期：2026-12-07", "- 编制日期：2026/12/07"), sub="编制日期")
-        self.assertFails(ARCH, lambda t: t.replace("- 项目编号：测试内容\n", ""), sub="项目编号")
-        self.assertFails(ARCH, lambda t: t.replace("# 架构设计说明书", "# 其他说明书", 1), code=2)
-
-    def test_type_mismatch(self):
-        rc, _ = self.run_check(fill(ARCH), "--type", "102")
-        self.assertEqual(rc, 1)
-
-    def test_blocking_question_exit_3(self):
+    def test_type_specific_template_and_header(self):
         self.assertFails(
             ARCH,
-            lambda t: t.replace("| Q001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |", "| Q001 | 事项 | 范围 | 责任方 | 待确认（阻塞） |"),
-            code=3,
+            lambda text: text.replace(
+                "- 设计类型：106 架构设计",
+                "- 设计类型：103 详细设计"
+            ),
+            contains="头部设计类型"
+        )
+        self.assertFails(
+            ARCH,
+            lambda text: text.replace(
+                "- 架构基线：测试内容",
+                "- 代码基线：测试内容"
+            ),
+            contains="架构基线"
+        )
+        self.assertFails(
+            OUTLINE,
+            lambda text: text.replace("- 需求编号：测试内容\n", ""),
+            contains="需求编号"
+        )
+        self.assertFails(
+            ARCH,
+            lambda text: text.replace("- 编制日期：2026-12-12", "- 编制日期：2026/12/12"),
+            contains="编制日期"
         )
 
-    def test_outline_repeatable_sections(self):
-        self.assertFails(OUTLINE, lambda t: t.replace("### 4.1.1", "### 4.1.3"), sub="4.1")
-        self.assertFails(OUTLINE, lambda t: re.sub(r"### 3\.2\.1.*?(?=\n## 3\.3)", "", t, flags=re.S))
-        rc, _ = self.run_check(re.sub(r"## 4\.3 .*?(?=\n# 5)", "## 4.3 状态与流转设计（适用时）\n\n不涉及：无状态流转\n", fill(OUTLINE), flags=re.S))
-        self.assertEqual(rc, 0)
+    def test_cli_type_mismatch(self):
+        code, output = self.run_check(fill(ARCH), "--type", "102")
+        self.assertEqual(code, 1)
+        self.assertIn("类型不符", output)
 
-    def test_detailed_modules(self):
+    def test_structure_and_heading_drift_rejected(self):
+        self.assertFails(
+            ARCH,
+            lambda text: text.replace("## 6.2 技术栈与组件选型", "## 6.2 技术选择"),
+            contains="6.2"
+        )
+        self.assertFails(
+            OUTLINE,
+            lambda text: text.replace("## 2.4 模块与需求对应表", "## 2.4 模块与功能对应表"),
+            contains="2.4"
+        )
+        self.assertFails(
+            DETAILED,
+            lambda text: text.replace("### 2.1.4 逻辑控制", "### 2.1.4 处理逻辑"),
+            contains="2.1.4"
+        )
+
+    def test_table_headers_and_empty_cells(self):
+        self.assertFails(
+            OUTLINE,
+            lambda text: text.replace(
+                "| 模块编号 | 模块/子系统 | 子模块 | 关联需求编号 | 变更类型 | 本次设计响应/变化 |",
+                "| 模块编号 | 模块/子系统 | 子模块 | 需求编号 | 变更类型 | 本次设计响应/变化 |"
+            ),
+            contains="缺少模板表格"
+        )
+        self.assertFails(
+            DETAILED,
+            lambda text: text.replace(
+                "| 修改编号 | 修改动作 | 修改对象（文件/类/方法/接口/SQL/配置） | 当前行为及代码依据 | 目标行为/具体修改 | 保留不变的行为 | 关联需求编号 |",
+                "| 修改编号 | 修改动作 | 修改对象 | 当前行为及代码依据 | 目标行为/具体修改 | 保留不变的行为 | 关联需求编号 |"
+            ),
+            contains="缺少模板表格"
+        )
+        self.assertFails(
+            ARCH,
+            lambda text: text.replace(
+                "| ADR-001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |",
+                "| ADR-001 | 测试内容 |  | 测试内容 | 测试内容 | 测试内容 |"
+            ),
+            contains="空单元格"
+        )
+
+    def test_optional_sections_and_required_sections(self):
+        text = fill(DETAILED)
+        text = re.sub(r"### 2\.1\.6 .*?(?=\n### 2\.1\.7)", "", text, flags=re.S)
+        self.assertEqual(self.run_check(text)[0], 0)
+
+        self.assertFails(
+            DETAILED,
+            lambda text: re.sub(r"### 2\.1\.3 .*?(?=\n### 2\.1\.4)", "", text, flags=re.S),
+            contains="2.1.3"
+        )
+
+    def test_detailed_module_numbering_and_multiple_modules(self):
         self.assertEqual(self.run_check(two_modules(fill(DETAILED)))[0], 0)
-        self.assertFails(DETAILED, lambda t: two_modules(t).replace("## 2.2", "## 2.3").replace("### 2.2.", "### 2.3."), sub="连续")
-        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.3 .*?(?=\n### 2\.1\.4)", "", t, flags=re.S), sub="2.1.3")
-        self.assertFails(DETAILED, lambda t: t.replace("| 序号 | 输入名称 | 标识 |", "| 序号 | 名称 | 标识 |"), sub="2.1.3")
-        rc, _ = self.run_check(re.sub(r"### 2\.1\.6 .*?(?=\n### 2\.1\.7)", "", fill(DETAILED), flags=re.S))
-        self.assertEqual(rc, 0)
-        rc, _ = self.run_check(re.sub(r"### 2\.1\.8 .*?(?=\n### 2\.1\.9)", "### 2.1.8 性能（可选）\n\n不涉及：无专门性能要求\n\n", fill(DETAILED), flags=re.S))
-        self.assertEqual(rc, 0)
+        self.assertFails(
+            DETAILED,
+            lambda text: two_modules(text).replace("## 2.2", "## 2.3").replace("### 2.2.", "### 2.3."),
+            contains="连续"
+        )
 
-    def test_mermaid_braces_not_flagged(self):
-        t = fill(ARCH).replace("## 3.3 业务流程架构\n\n测试内容", "## 3.3 业务流程架构\n\n```mermaid\nflowchart TD\n  A{判断} --> B\n```\n\n如图")
-        self.assertEqual(self.run_check(t)[0], 0)
+    def test_design_identifiers_are_valid_and_unique(self):
+        self.assertFails(
+            DETAILED,
+            lambda text: text.replace("CHG-001", "CHG-01"),
+            contains="编号格式错误"
+        )
+        duplicated = two_modules(fill(DETAILED)).replace("CHG-002", "CHG-001")
+        code, output = self.run_check(duplicated)
+        self.assertEqual(code, 1, output)
+        self.assertIn("编号重复", output)
+
+    def test_architecture_optional_scope_and_blocking_question(self):
+        text = fill(ARCH)
+        text = re.sub(
+            r"(## 8\.4 .*?\n\n).*?(?=\n# 9)",
+            r"\1不涉及：本次不调整多中心或容灾部署，沿用现有部署基线。\n",
+            text,
+            flags=re.S
+        )
+        self.assertEqual(self.run_check(text)[0], 0)
+
+        blocked = fill(ARCH).replace(
+            "| Q-001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |",
+            "| Q-001 | 数据归属未确认 | 影响数据架构 | 产品方 | 待确认（阻塞） |"
+        )
+        code, output = self.run_check(blocked)
+        self.assertEqual(code, 3, output)
+        self.assertIn("待确认（阻塞）", output)
+
+    def test_required_chapter_cannot_be_marked_not_applicable(self):
+        self.assertFails(
+            ARCH,
+            lambda text: text.replace(
+                "## 4.1 应用架构总体视图\n\n给出应用架构图",
+                "## 4.1 应用架构总体视图\n\n不涉及：无"
+            ),
+            contains="不得写"
+        )
+
+    def test_forbidden_content_and_template_placeholders(self):
+        self.assertFails(
+            OUTLINE,
+            lambda text: text.replace(
+                "## 2.2 系统分析",
+                "## 2.2 系统分析\n\n> 填写说明：不得保留"
+            ),
+            contains="填写说明"
+        )
+        self.assertFails(
+            ARCH,
+            lambda text: text.replace(
+                "## 2.1 架构设计目标",
+                "## 2.1 架构设计目标\n\n[已核实] 见当前代码"
+            ),
+            contains="已核实"
+        )
+        self.assertFails(
+            OUTLINE,
+            lambda text: text.replace(
+                "## 2.2 系统分析",
+                "## 2.2 系统分析\n\nrecovery_manifest"
+            ),
+            contains="运行记录"
+        )
+
+    def test_mermaid_braces_are_not_placeholders(self):
+        text = fill(ARCH).replace(
+            "## 3.3 业务架构视图\n\n给出本次涉及的业务域",
+            "## 3.3 业务架构视图\n\nflowchart TD\n  A{业务判断} --> B[目标处理]\n\n给出本次涉及的业务域"
+        )
+        self.assertEqual(self.run_check(text)[0], 0)
+
+    def test_document_change_record_required(self):
+        text = fill(OUTLINE).replace(
+            "| V1.0 | 测试内容 | 初稿 | 测试内容 | 2026-12-12 |",
+            ""
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("文档修改记录", output)
 
 
 if __name__ == "__main__":
