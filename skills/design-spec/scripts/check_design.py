@@ -384,7 +384,33 @@ def main():
                 if i is not None and not is_na(doc.body(i)):
                     check_tables(i, hdrs, f"「{t3}」")
 
-    # 9. 修改记录至少一行
+    # 9. 设计编号格式与唯一性
+    id_patterns = {
+        "ADR": re.compile(r"^ADR-\d{3}$"),
+        "CHG": re.compile(r"^CHG-\d{3}$"),
+        "EX": re.compile(r"^EX-\d{3}$"),
+        "TC": re.compile(r"^TC-\d{3}$"),
+        "AT": re.compile(r"^AT-\d{3}$"),
+        "Q": re.compile(r"^Q-\d{3}$"),
+        "RISK": re.compile(r"^RISK-\d{3}$"),
+    }
+    seen_ids = set()
+    for n, raw in enumerate(doc.lines, 1):
+        if n in doc.fenced or not raw.strip().startswith("|") or is_sep(raw):
+            continue
+        cells = split_row(raw)
+        if not cells:
+            continue
+        value = cells[0]
+        prefix = next((p for p in id_patterns if value.startswith(p + "-")), None)
+        if prefix:
+            if not id_patterns[prefix].fullmatch(value):
+                err(f"第 {n} 行：编号格式错误「{value}」，应为 {prefix}-001")
+            elif value in seen_ids:
+                err(f"编号重复：{value}")
+            seen_ids.add(value)
+
+    # 10. 修改记录至少一行
     rec = d_by_title.get((1, "文档修改记录"))
     if rec is not None:
         tb = doc.tables(doc.body(rec))
@@ -398,7 +424,7 @@ def main():
         for w in warns:
             print("  ·", w)
         return 1
-    # 10. 阻塞待确认
+    # 11. 阻塞待确认
     blocked = []
     for n, raw in enumerate(doc.lines, 1):
         if n in doc.fenced:
