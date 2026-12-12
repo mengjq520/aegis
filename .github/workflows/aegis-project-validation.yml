@@ -19,6 +19,8 @@ jobs:
           bun-version: latest
       - name: Compile native Hook scripts
         run: python -m py_compile hooks/route.py
+      - name: Run design specification template tests
+        run: python -m unittest discover -s skills/design-spec/tests -v
       - name: Install Aegis script dependencies
         working-directory: skills/aegis-mode/scripts
         run: bun install --frozen-lockfile
