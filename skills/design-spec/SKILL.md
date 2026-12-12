@@ -8,7 +8,7 @@ description: >
 disable-model-invocation: true
 version: 1.0.0
 status: candidate
-responsibility: 先完成需求追溯、现状调查和设计自检，再按任务类型加载模板并校验交付正文
+responsibility: 先完成需求追溯、现状调查和设计自检，再使用统一模板并按设计类型适配粒度和校验交付正文
 targets: [claude, codex]
 tier: core
 risk: low
