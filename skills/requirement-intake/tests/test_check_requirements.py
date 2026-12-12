@@ -12,23 +12,19 @@ CHECKER = ROOT / "scripts/check_requirements.py"
 
 def filled_template():
     text = TEMPLATE.read_text(encoding="utf-8")
-    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S).lstrip()
     text = re.sub(r"^> 填充说明.*$", "", text, flags=re.M)
     text = re.sub(r"【[^】]*】", "已填写", text)
     text = text.replace("{需求标题}", "示例需求")
     text = text.replace("YYYY-MM-DD", "2026-12-12")
     text = text.replace("<名称>", "需求附件")
     text = text.replace("<附件ID>", "123")
-    tick = chr(96)
-    confidence_example = (
-        "阻塞 " + tick + "X" + tick + " 项 / 假设 " + tick + "Y" + tick
-        + " 项 / 推断 " + tick + "Z" + tick + " 项"
+    text = re.sub(
+        r"^(- \\*\\*置信度概览\\*\\*：).*?$",
+        r"\\1阻塞 0 项 / 假设 0 项 / 推断 0 项",
+        text,
+        flags=re.M,
     )
-    text = text.replace(
-        confidence_example,
-        "阻塞 0 项 / 假设 0 项 / 推断 0 项",
-    )
-    text = re.sub(r"(置信度概览.*?推断 0 项)已填写", r"\1", text)
     text = text.replace(
         "- **下游准入许可**：已填写",
         "- **下游准入许可**：可直接进入 102/103/106 设计",
