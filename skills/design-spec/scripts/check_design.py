@@ -188,7 +188,7 @@ def main():
     name, fname = TEMPLATES[dtype]
     tdoc = Doc((REFS / fname).read_text(encoding="utf-8"))
     contract = build_contract(tdoc, dtype)
-    errors, warns, unset = [], [], set()
+    errors, warns = [], []
     err = errors.append
 
     # 1. 占位符 / 禁写内容（围栏外）
