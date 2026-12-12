@@ -7,26 +7,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 CHECK = ROOT / "scripts/check_design.py"
-REFS = ROOT / "references"
-OUTLINE, DETAILED, ARCH = (
-    "design-102-outline-template.md",
-    "design-103-detailed-template.md",
-    "design-106-architecture-template.md",
-)
+TEMPLATE = ROOT / "references/design-solution-template.md"
 
 
-def fill(name):
-    """把模板自动填成“定稿”：删填写说明、替换占位符与日期。"""
-    text = "\n".join(l for l in (REFS / name).read_text(encoding="utf-8").split("\n") if not l.startswith("> 填写说明"))
-    text = re.sub(r"### (\d\.\d\.\d) 【填写：[^】]*】", r"### \1 订单处理流程", text)
-    text = text.replace("（模块编号：【填写】）", "（模块编号：M-001）")
-    text = re.sub(r"【[^】]*】", "测试内容", text).replace("YYYY-MM-DD", "2026-12-07")
-    return text.replace("\n\n\n", "\n\n")
-
-
-def two_modules(t):
-    m = re.search(r"## 2\.1 .*?(?=\n# 3)", t, re.S).group(0)
-    return t.replace(m, m + "\n" + m.replace("2.1", "2.2"))
+def fill(dtype="103"):
+    text = TEMPLATE.read_text(encoding="utf-8")
+    text = re.sub(r"<!--.*?-->\s*", "", text, flags=re.S)
+    text = "\n".join(line for line in text.splitlines() if not line.startswith("> 填充说明"))
+    text = text.replace("{设计标题}", "订单清算改造")
+    text = text.replace("{变更项标题}", "新增规则校验")
+    text = re.sub(r"【[^】]*】", "测试内容", text)
+    text = text.replace("YYYY-MM-DD", "2026-12-12")
+    text = text.replace("- 设计类型：测试内容", f"- 设计类型：{dtype} " + {
+        "102": "概要设计", "103": "详细设计", "106": "架构设计"
+    }[dtype])
+    text = text.replace(
+        "| Q-1 | 测试内容 | 测试内容 | 测试内容 |",
+        "| Q-1 | 上游问题 | 已确认 | 按权威需求采用 |"
+    )
+    return text
 
 
 class CheckDesignTests(unittest.TestCase):
@@ -35,79 +34,150 @@ class CheckDesignTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
 
     def run_check(self, text, *extra):
-        p = Path(self.tmp.name) / "technical-design.md"
-        p.write_text(text, encoding="utf-8")
-        r = subprocess.run([sys.executable, str(CHECK), str(p), *extra], capture_output=True, text=True)
-        return r.returncode, r.stdout
-
-    def assertFails(self, name, mutate, code=1, sub=None):
-        rc, out = self.run_check(mutate(fill(name)))
-        self.assertEqual(rc, code, out)
-        if sub:
-            self.assertIn(sub, out)
-
-    def test_filled_templates_pass(self):
-        for n in (OUTLINE, DETAILED, ARCH):
-            self.assertEqual(self.run_check(fill(n))[0], 0, n)
-
-    def test_raw_templates_rejected(self):
-        for n in (OUTLINE, DETAILED, ARCH):
-            self.assertEqual(self.run_check((REFS / n).read_text(encoding="utf-8"))[0], 1, n)
-
-    def test_structure_drift_rejected(self):
-        self.assertFails(ARCH, lambda t: re.sub(r"## 7\.3 .*?(?=\n# 8)", "", t, flags=re.S), sub="7.3")
-        self.assertFails(ARCH, lambda t: t.replace("## 6.2 技术选型", "## 6.2 技术选择"), sub="6.2")
-        self.assertFails(ARCH, lambda t: t.replace("| 序号 | 目标类别 | 目标描述 |", "| 序号 | 类别 | 描述 |"), sub="缺少模板表格")
-        self.assertFails(ARCH, lambda t: t.replace("| 1 | 业务目标 | 测试内容 |", "| 1 | 业务目标 |  |"), sub="空单元格")
-        self.assertFails(ARCH, lambda t: t.replace("- 模板版本：V1.0", "- 模板版本：V2.0"), sub="模板版本")
-
-    def test_forbidden_content_rejected(self):
-        body = "## 2.2 架构设计范围\n\n测试内容"
-        self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "[已核实] 见 a.java:1")), sub="已核实")
-        self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "recovery_manifest")), sub="运行记录")
-        self.assertFails(ARCH, lambda t: t.replace("## 2.2 架构设计范围", "## 2.2 架构设计范围\n\n> 填写说明：x"), sub="填写说明")
-
-    def test_not_applicable_rules(self):
-        body = "## 2.2 架构设计范围\n\n测试内容"
-        self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "不涉及：没有")), sub="不得写")
-        rc, _ = self.run_check(re.sub(r"(## 8\.4 .*?\n\n)测试内容", r"\1不涉及：本项目无多中心要求", fill(ARCH), flags=re.S))
-        self.assertEqual(rc, 0)
-
-    def test_header_rules(self):
-        self.assertFails(ARCH, lambda t: t.replace("- 编制日期：2026-12-07", "- 编制日期：2026/12/07"), sub="编制日期")
-        self.assertFails(ARCH, lambda t: t.replace("- 项目编号：测试内容\n", ""), sub="项目编号")
-        self.assertFails(ARCH, lambda t: t.replace("# 架构设计说明书", "# 其他说明书", 1), code=2)
-
-    def test_type_mismatch(self):
-        rc, _ = self.run_check(fill(ARCH), "--type", "102")
-        self.assertEqual(rc, 1)
-
-    def test_blocking_question_exit_3(self):
-        self.assertFails(
-            ARCH,
-            lambda t: t.replace("| Q001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |", "| Q001 | 事项 | 范围 | 责任方 | 待确认（阻塞） |"),
-            code=3,
+        path = Path(self.tmp.name) / "technical-design.md"
+        path.write_text(text, encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(CHECK), str(path), *extra],
+            capture_output=True, text=True
         )
+        return result.returncode, result.stdout
 
-    def test_outline_repeatable_sections(self):
-        self.assertFails(OUTLINE, lambda t: t.replace("### 4.1.1", "### 4.1.3"), sub="4.1")
-        self.assertFails(OUTLINE, lambda t: re.sub(r"### 3\.2\.1.*?(?=\n## 3\.3)", "", t, flags=re.S))
-        rc, _ = self.run_check(re.sub(r"## 4\.3 .*?(?=\n# 5)", "## 4.3 状态与流转设计（适用时）\n\n不涉及：无状态流转\n", fill(OUTLINE), flags=re.S))
-        self.assertEqual(rc, 0)
+    def test_unified_template_passes_for_all_types(self):
+        for dtype in ("102", "103", "106"):
+            code, output = self.run_check(fill(dtype))
+            self.assertEqual(code, 0, output)
 
-    def test_detailed_modules(self):
-        self.assertEqual(self.run_check(two_modules(fill(DETAILED)))[0], 0)
-        self.assertFails(DETAILED, lambda t: two_modules(t).replace("## 2.2", "## 2.3").replace("### 2.2.", "### 2.3."), sub="连续")
-        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.3 .*?(?=\n### 2\.1\.4)", "", t, flags=re.S), sub="2.1.3")
-        self.assertFails(DETAILED, lambda t: t.replace("| 序号 | 输入名称 | 标识 |", "| 序号 | 名称 | 标识 |"), sub="2.1.3")
-        rc, _ = self.run_check(re.sub(r"### 2\.1\.6 .*?(?=\n### 2\.1\.7)", "", fill(DETAILED), flags=re.S))
-        self.assertEqual(rc, 0)
-        rc, _ = self.run_check(re.sub(r"### 2\.1\.8 .*?(?=\n### 2\.1\.9)", "### 2.1.8 性能（可选）\n\n不涉及：无专门性能要求\n\n", fill(DETAILED), flags=re.S))
-        self.assertEqual(rc, 0)
+    def test_raw_template_rejected(self):
+        code, output = self.run_check(TEMPLATE.read_text(encoding="utf-8"))
+        self.assertEqual(code, 1, output)
 
-    def test_mermaid_braces_not_flagged(self):
-        t = fill(ARCH).replace("## 3.3 业务流程架构\n\n测试内容", "## 3.3 业务流程架构\n\n```mermaid\nflowchart TD\n  A{判断} --> B\n```\n\n如图")
-        self.assertEqual(self.run_check(t)[0], 0)
+    def test_fixed_chapter_structure(self):
+        text = fill("102")
+        changed = text.replace(
+            "## 6. 接口与契约设计", "## 6. 接口契约设计"
+        )
+        code, output = self.run_check(changed)
+        self.assertEqual(code, 1)
+        self.assertIn("第 1—11 章", output)
+
+    def test_subsection_structure(self):
+        text = fill("102").replace(
+            "### 2.2 关键设计决策与取舍",
+            "### 2.2 设计决策"
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1)
+        self.assertIn("三级标题", output)
+
+    def test_required_table_header_and_empty_cells(self):
+        text = fill("102").replace(
+            "| 需求/规则编号 | 需求摘要 | 本方案实现方式（代码/配置/脚本） | 对应变更项 | 对应验收 |",
+            "| 需求编号 | 需求摘要 | 本方案实现方式（代码/配置/脚本） | 对应变更项 | 对应验收 |"
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1)
+        self.assertIn("缺少模板表格", output)
+
+        text = fill("102").replace(
+            "| FR-001 / BR-001 | 测试内容 | 测试内容 | CHG-001 | AC-1 |",
+            "| FR-001 / BR-001 | 测试内容 |  | CHG-001 | AC-1 |"
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1)
+        self.assertIn("空单元格", output)
+
+    def test_header_and_type_validation(self):
+        text = fill("106").replace(
+            "- 设计类型：106 架构设计",
+            "- 设计类型：103 详细设计"
+        )
+        code, output = self.run_check(text, "--type", "106")
+        self.assertEqual(code, 1)
+        self.assertIn("设计类型不匹配", output)
+
+        text = fill("102").replace(
+            "- 更新时间：2026-12-12",
+            "- 更新时间：2026/12/12"
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1)
+        self.assertIn("更新时间", output)
+
+    def test_only_chapters_4_5_6_8_can_be_not_applicable(self):
+        text = fill("106").replace(
+            "测试内容",
+            "不涉及：本次设计不包含计算逻辑",
+            1
+        )
+        # 第一处测试内容位于文档修改记录，因此在第 4 章直接替换。
+        text = fill("106").replace(
+            "## 4. 核心算法与口径实现\n\n测试内容",
+            "## 4. 核心算法与口径实现\n\n不涉及：本次仅调整数据展示，无计算公式"
+        )
+        self.assertEqual(self.run_check(text)[0], 0)
+
+        text = fill("106").replace(
+            "## 2. 方案综述与关键决策\n\n### 2.1 整体思路与核心流程\n\n测试内容",
+            "## 2. 方案综述与关键决策\n\n不涉及：无"
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1)
+        self.assertIn("不允许填写", output)
+
+    def test_blocking_upstream_question(self):
+        text = fill("102").replace(
+            "| Q-1 | 上游问题 | 已确认 | 按权威需求采用 |",
+            "| Q-1 | 上游问题 | 仍阻塞 | 影响设计范围，尚未裁定 |"
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 3, output)
+        self.assertIn("仍阻塞", output)
+
+    def test_detailed_design_requires_change_detail(self):
+        text = fill("103")
+        text = re.sub(
+            r"#### CHG-001：新增规则校验.*?(?=\n## 4\.)",
+            "",
+            text,
+            flags=re.S
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1)
+        self.assertIn("至少需要一个 CHG", output)
+
+    def test_summary_and_architecture_can_use_higher_level_detail(self):
+        text = fill("102")
+        text = re.sub(
+            r"#### CHG-001：新增规则校验.*?(?=\n## 4\.)",
+            "模块职责、核心流程和接口边界说明。",
+            text,
+            flags=re.S
+        )
+        self.assertEqual(self.run_check(text)[0], 0)
+
+        text = fill("106")
+        text = re.sub(
+            r"#### CHG-001：新增规则校验.*?(?=\n## 4\.)",
+            "架构层变更摘要。",
+            text,
+            flags=re.S
+        )
+        self.assertEqual(self.run_check(text)[0], 0)
+
+    def test_template_notes_must_be_removed(self):
+        text = fill("102").replace(
+            "### 2.1 整体思路与核心流程",
+            "### 2.1 整体思路与核心流程\n\n> 填充说明：定稿前删除"
+        )
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1)
+        self.assertIn("填充说明", output)
+
+    def test_document_change_record_must_remain(self):
+        text = fill("102").replace("# 文档修改记录", "# 修改记录")
+        code, output = self.run_check(text)
+        self.assertEqual(code, 1)
+        self.assertIn("文档修改记录", output)
 
 
 if __name__ == "__main__":
