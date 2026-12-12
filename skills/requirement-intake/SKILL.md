@@ -73,14 +73,14 @@ gates:
   - execution-intent
   - read-after-write
 tags: [requirement, dev-hub, task-intake]
-updated: 2026-11-30
+updated: 2026-12-12
 ---
 
 # requirement-intake — 建立并启动需求分析任务
 
 ## 调用边界
 
-由 `aegis-mode` 在已判定为 Dev Hub 正式交付的需求理解阶段调用。此 Skill 只处理需求分析的入场，返回 `STARTED` 后交回 Dev Hub intake Playbook 继续执行需求定稿、关闭、工时和设计建单；`STARTED` 不代表需求阶段完成。调查、咨询、原型等没有 Dev Hub 工作项的路径不得调用。本 Skill 负责核验当前任务或准备需求分析任务，不代替需求理解、任务分解、版本基线准备或后续开发 Workflow。需求文档结构以 `references/requirements-template.md` 为准，格式检查使用 `scripts/check_requirements.py`；需求分析内容与定稿规则由 `aegis-mode/playbooks/dev-hub-intake.md` 执行。
+由 `aegis-mode` 在已判定为 Dev Hub 正式交付的需求理解阶段调用。此 Skill 只处理需求分析的入场，返回 `STARTED` 后交回 Dev Hub intake Playbook 继续执行需求定稿、关闭、工时和设计建单；`STARTED` 不代表需求阶段完成。调查、咨询、原型等没有 Dev Hub 工作项的路径不得调用。本 Skill 负责核验当前任务或准备需求分析任务，不代替需求理解、任务分解、版本基线准备或后续开发 Workflow。需求文档结构以 `references/requirements-template.md` 为唯一模板，格式检查使用 `scripts/check_requirements.py`；需求分析内容与定稿规则由 `aegis-mode/playbooks/dev-hub-intake.md` 执行。模板固定为执行摘要与就绪门控加 1—13 章：第 1—9、11 章只写业务语义、规则、数据契约和外部可见行为；现状代码、类/方法/行号及代码基线只写第 10 章。跨章引用使用“编号(3~6字短名)”，置信度在结论出现处标注 `[推断]`、`[假设:Q-x(短名)]` 或 `[阻塞:Q-x(短名)]`；权威事实附简短来源，高危精确值必须有出处。表格最多 5 列，复杂规则与公式移出表格；不复制需求单口语原文、不编造缺失事实。第 6、7、8 章不涉及时保留章节并说明依据。
 
 用户只问需求含义、方案或可行性时，完成所需分析后停止，不调用写入工具。用户明确要开始处理，或
 当前全流程已进入正式交付阶段时，继续建立或启动任务。把“建立任务”和“启动任务”视为两个不同的
