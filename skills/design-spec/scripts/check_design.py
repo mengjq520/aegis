@@ -280,18 +280,31 @@ def main():
             errors.append(f"「{chapter}」内容不能为空")
 
     change_headings = []
+    change_heading_ids = []
     parent_chapter = None
-    for level, heading, line in doc.headings:
+    parent_subsection = None
+    for index, (level, heading, line) in enumerate(doc.headings):
         if level == 2:
             parent_chapter = heading
+            parent_subsection = None
+        elif level == 3:
+            parent_subsection = heading
         elif level == 4:
-            if parent_chapter != CHAPTERS[2] or not heading.startswith("CHG-"):
+            if parent_chapter != CHAPTERS[2] or parent_subsection != "3.2 详细实现逻辑":
                 errors.append(f"第 {line} 行：四级标题只允许在第 3.2 节使用 CHG 编号")
             match = re.match(r"^CHG-(\d{3})：\S.+$", heading)
             if not match:
                 errors.append(f"第 {line} 行：变更项标题格式应为「CHG-001：变更项标题」")
             else:
                 change_headings.append(int(match.group(1)))
+                change_heading_ids.append(heading.split("：", 1)[0])
+                if design_type == "103":
+                    body_text = "\n".join(raw for _, raw in doc.body(index))
+                    for required_label in ("定位", "输入与前置", "处理逻辑", "输出与副作用"):
+                        if required_label not in body_text:
+                            errors.append(f"第 {line} 行：103 详细设计的 {heading.split('：', 1)[0]} 缺少「{required_label}」")
+        elif level > 4:
+            errors.append(f"第 {line} 行：统一模板不使用五级及更深标题")
     if change_headings and change_headings != list(range(1, len(change_headings) + 1)):
         errors.append("3.2 节 CHG 编号须从 CHG-001 起连续递增")
     if design_type == "103" and not change_headings:
