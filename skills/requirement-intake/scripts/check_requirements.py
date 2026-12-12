@@ -35,7 +35,7 @@ ID_PATTERNS = {
     "Q": re.compile(r"^Q-\d+$"),
 }
 PLACEHOLDER_PATTERNS = [
-    (re.compile(r"【(?:填写|填充|填写与|填写结论|各来源|推断性|名称|附件ID|依据|内容|影响|目标|范围|功能|场景|条件|操作步骤|预期结果|结论|文件:行号)[^】]*】"), "未替换的填写占位符"),
+    (re.compile(r"【[^】]*】"), "未替换的填写占位符"),
     (re.compile(r"YYYY-MM-DD"), "未替换的日期占位符"),
     (re.compile(r"<(?:名称|附件ID|一句依据|依据)>"), "未替换的尖括号占位符"),
     (re.compile(r"\{[^{}]+\}"), "未替换的花括号占位符"),
@@ -72,13 +72,13 @@ def section_content_present(section):
     body = section_text(section)
     retained = []
     table_headers = {
-        "来源", "内容", "规则编号", "业务规则描述", "处理方式",
+        "来源", "内容", "提炼要点", "状态（已获取/缺失）", "规则编号", "业务规则描述", "处理方式", "依据/状态",
         "序号", "场景", "前置条件", "操作步骤", "预期结果",
-        "功能编号", "功能名称", "功能描述", "对应规则", "优先级",
-        "编号", "异常场景", "预期处理方式", "结论", "证据位置",
-        "AC", "验收条件（可观测）", "对应",
+        "功能编号", "功能名称", "功能描述", "对应规则", "优先级", "关联规则与验收", "受阻/假设项",
+        "编号", "异常场景", "异常/边界场景", "预期处理方式", "结论", "证据位置", "现状结论", "语义符号（类#方法 / 表.字段）", "物理坐标（路径:行号）", "链路职责",
+        "AC", "验收条件（可观测）", "验收条件（可观测、可量化）", "对应", "确定性状态",
         "问题", "影响", "状态", "默认采用值及依据",
-        "类型", "理由", "备选"
+        "类型", "理由", "理由（依据目标版本代码现状与阻塞情况）", "备选", "业务概念", "系统编码/枚举/表字段", "本需求精确口径（含排除项）", "影响范围（关联 FR/AC）"
     }
     for raw in body.splitlines():
         line = raw.strip()
@@ -153,8 +153,23 @@ def main():
         errors.append("目标版本为必填项")
     if "需求分析任务" in header and re.search(r"任务类型|状态|需求分析", header["需求分析任务"][1]):
         errors.append("需求分析任务字段只能填写任务编号，不得填写类型或状态")
-    if "客户" in header and not header["客户"][1]:
-        errors.append("客户字段只能填写客户名称；通用需求填写“通用”")
+    if "客户" in header and header["客户"][1] in {"通用需求", "未知", "待确认"}:
+        errors.append("客户字段只填写客户名称；通用需求填写“通用”")
+    if "更新时间" in header and header["更新时间"][1] and not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", header["更新时间"][1]):
+        errors.append("更新时间必须使用 YYYY-MM-DD 格式")
+
+    # 执行摘要与就绪门控
+    summary_keys = ["一句话目标", "变更硬边界", "置信度概览", "下游准入许可", "关键阻塞索引"]
+    if "**执行摘要与就绪门控**" not in text:
+        errors.append("缺少「执行摘要与就绪门控」")
+    for key in summary_keys:
+        if not re.search(rf"^- \\*\\*{re.escape(key)}\\*\\*：[\\s]*\\S", text, re.M):
+            errors.append(f"执行摘要缺少或未填写：{key}")
+    if not re.search(r"^- \\*\\*置信度概览\\*\\*：阻塞\\s+\\d+\\s*项\\s*/\\s*假设\\s+\\d+\\s*项\\s*/\\s*推断\\s+\\d+\\s*项\\s*$", text, re.M):
+        errors.append("置信度概览必须按“阻塞 X 项 / 假设 Y 项 / 推断 Z 项”填写整数")
+    gate = re.search(r"^- \\*\\*下游准入许可\\*\\*：(.*)$", text, re.M)
+    if gate and not any(value in gate.group(1) for value in ("可直接进入 102/103/106 设计", "仅可出框架草案，阻塞项闭环前禁止定稿编码")):
+        errors.append("下游准入许可必须明确选择两种准入状态之一")
 
     expected = {n for n, _ in REQUIRED_SECTIONS}
     actual = [n for _, n, _ in headings]
@@ -181,6 +196,18 @@ def main():
     for n, sec in sections.items():
         if not section_content_present(sec):
             errors.append(f"第 {n} 章内容为空")
+
+    # 所有 Markdown 表格最多五列；复杂规则与计算应移出表格。
+    in_fence = False
+    for number, raw in enumerate(lines, 1):
+        if raw.strip().startswith("\\x60\\x60\\x60"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not raw.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in raw.strip().strip("|").split("|")]
+        if len(cells) > 5:
+            errors.append(f"第 {number} 行表格有 {len(cells)} 列，最多允许 5 列")
 
     # 编号格式和重复性检查
     for n, prefix, label in [(4, "BR", "业务规则"), (5, "FR", "功能"), (9, "EX", "异常"), (11, "AC", "验收"), (12, "Q", "待确认")]:
@@ -226,6 +253,15 @@ def main():
                 selected_rows.append(cells[0])
         if len(selected_rows) > 1:
             errors.append("设计类型建议只能填写一项")
+
+    # 代码基线和实现锚点只能放在第 10 章。
+    outside_evidence = "\\n".join(section_text(sec) for number, sec in sections.items() if number != 10)
+    if re.search(r"代码依据基线|代码快照基线|仓库\\s*/\\s*分支\\s*/\\s*commit", outside_evidence):
+        errors.append("代码依据基线只能填写在第 10 章")
+    implementation_pattern = re.compile(r"(?:\\.java:\\d+|\\.ts:\\d+|\\.js:\\d+|\\.py:\\d+|#[A-Za-z_$][\\w$]*\\s*\\(|\\b[A-Z][A-Za-z0-9_$]*(?:Service|Controller|Mapper|Repository|Manager)\\b)")
+    for number in list(range(1, 10)) + [11]:
+        if number in sections and implementation_pattern.search(section_text(sections[number])):
+            errors.append(f"第 {number} 章出现实现现状锚点；类/方法/行号统一放在第 10 章")
 
     if "<!--" in text or "-->" in text:
         errors.append("定稿文档必须删除模板填充规则注释块")
