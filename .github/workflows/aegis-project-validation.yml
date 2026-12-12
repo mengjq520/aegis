@@ -2,7 +2,7 @@ name: Aegis project-mode validation
 
 on:
   pull_request:
-    branches: [20261130]
+    branches: [20261130, refactor/refine-three-design-templates]
   push:
     branches: [20261130]
 
@@ -21,6 +21,8 @@ jobs:
         run: python -m py_compile hooks/route.py
       - name: Run design specification template tests
         run: python -m unittest discover -s skills/design-spec/tests -v
+      - name: Run requirement clarification template tests
+        run: python -m unittest discover -s skills/requirement-intake/tests -v
       - name: Install Aegis script dependencies
         working-directory: skills/aegis-mode/scripts
         run: bun install --frozen-lockfile
