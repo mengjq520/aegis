@@ -311,6 +311,14 @@ def main():
         errors.append("103 详细设计至少需要一个 CHG 变更项，并展开到模块/类/方法/配置/脚本粒度")
 
     actual_tables = doc.tables()
+    change_table_header = ("变更编号", "仓库/模块", "文件路径（新增/修改）", "类/方法或配置项", "变更摘要")
+    listed_changes = {
+        row[0] for _, rows, _ in matching_tables(actual_tables, change_table_header)
+        for row in rows if row and row[0].startswith("CHG-")
+    }
+    for change_id in change_heading_ids:
+        if change_id not in listed_changes:
+            errors.append(f"3.2 节变更项 {change_id} 未在 3.1 变更清单中登记")
     for expected in TABLE_HEADERS:
         matches = matching_tables(actual_tables, expected)
         if not matches:
