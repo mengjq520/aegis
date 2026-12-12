@@ -1,422 +1,368 @@
 #!/usr/bin/env python3
-"""校验 technical-design.md 是否符合固定设计模板（以 references/ 下的模板为唯一契约）。
+"""校验 technical-design.md 是否符合统一设计方案模板。
 
 用法: python3 check_design.py <technical-design.md> [--type 102|103|106]
-  不带 --type 时按文档标题自动识别：概要设计说明书=102、详细设计说明书=103、架构设计说明书=106。
-退出码:
-  0 通过
-  1 格式错误（按输出逐条修正后重跑）
-  2 文件不可读或设计类型无法识别
-  3 格式通过，但待确认表中存在“待确认（阻塞）”，设计待确认，不得回填或建单
+设计类型从文档头部读取；--type 用于与 Dev Hub 任务类型交叉校验。
+退出码：0 通过；1 格式错误；2 文件或设计类型无效；3 上游待确认项仍阻塞。
 """
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 REFS = Path(__file__).resolve().parent.parent / "references"
-TEMPLATES = {
-    "102": ("概要设计说明书", "design-102-outline-template.md"),
-    "103": ("详细设计说明书", "design-103-detailed-template.md"),
-    "106": ("架构设计说明书", "design-106-architecture-template.md"),
+TEMPLATE = REFS / "design-solution-template.md"
+TYPE_LABELS = {"102": "102 概要设计", "103": "103 详细设计", "106": "106 架构设计"}
+HEADER = ["需求编号", "设计任务", "设计类型", "目标版本", "代码基线", "客户", "上游依据", "更新时间"]
+CHAPTERS = [
+    "1. 设计目标与需求映射", "2. 方案综述与关键决策", "3. 模块与代码变更设计",
+    "4. 核心算法与口径实现", "5. 数据与配置设计", "6. 接口与契约设计",
+    "7. 异常、边界与兼容性设计", "8. 非功能与性能评估",
+    "9. 验证与回归方案", "10. 上线依赖、风险与回滚方案", "11. 现状代码依据",
+]
+SUBSECTIONS = {
+    CHAPTERS[0]: ["1.1 需求承接映射", "1.2 上游待确认项落定口径"],
+    CHAPTERS[1]: ["2.1 整体思路与核心流程", "2.2 关键设计决策与取舍"],
+    CHAPTERS[2]: ["3.1 变更清单", "3.2 详细实现逻辑"],
+    CHAPTERS[6]: ["7.1 异常与边界处理", "7.2 兼容性与个性化隔离"],
+    CHAPTERS[9]: ["10.1 上下游依赖与发布顺序", "10.2 风险与回滚方案"],
 }
-TITLE_TO_TYPE = {v[0]: k for k, v in TEMPLATES.items()}
-HEADER_KEYS = ["项目名称", "项目简称", "项目编号", "文档版本", "编制部门", "编制人员", "编制日期", "文档密级"]
-FIXED_DEFAULT_KEYS = {"编制部门", "文档密级"}      # 固定值，允许“未提供”但提示
-NA_BY_TITLE = ("（可选）", "（适用时）")
-NA_EXTRA = {"106": {"8.4"}}                       # 标题未标可选、但模板明示可写“不涉及”的章节
-BLOCKING = "待确认（阻塞）"
+NA_CHAPTERS = {CHAPTERS[3], CHAPTERS[4], CHAPTERS[5], CHAPTERS[7]}
+TABLE_HEADERS = [
+    ("版本", "修订人", "修订说明", "批准人", "发布日期"),
+    ("需求/规则编号", "需求摘要", "本方案实现方式（代码/配置/脚本）", "对应变更项", "对应验收"),
+    ("上游编号", "问题摘要", "当前状态（已确认/默认采用/仍阻塞）", "设计采用口径及依据"),
+    ("决策编号", "决策主题", "采用方案", "备选方案及放弃理由", "影响范围"),
+    ("变更编号", "仓库/模块", "文件路径（新增/修改）", "类/方法或配置项", "变更摘要"),
+    ("异常编号", "异常/边界场景", "处理策略", "日志/告警与可观测点"),
+    ("用例编号", "对应 AC", "验证类型（单测/集成/回归）", "测试数据与前置条件", "预期结果（可量化）"),
+    ("风险编号", "风险描述", "缓解/降级措施", "回滚步骤"),
+    ("结论", "证据"),
+]
+ID_PATTERNS = {
+    "ADR": re.compile(r"^ADR-\d{3}$"), "CHG": re.compile(r"^CHG-\d{3}$"),
+    "EX": re.compile(r"^EX-\d{3}$"), "TC": re.compile(r"^TC-\d{3}$"),
+    "RISK": re.compile(r"^RISK-\d{3}$"),
+}
 PLACEHOLDERS = [
-    (r"【(填写|请|待|示例)[^】]*】", "占位符"),
-    (r"\bTBD\b", "TBD"),
-    (r"待补", "待补"),
-    (r"^> 填写说明", "未删除的填写说明"),
-    (r"YYYY-MM-DD", "未替换的日期占位"),
+    (r"【[^】]*】", "未替换的填写占位符"),
+    (r"\{设计标题\}|\{变更项标题\}", "未替换的标题占位符"),
+    (r"YYYY-MM-DD", "未替换的日期占位符"),
+    (r"^> 填充说明", "未删除的填充说明"),
+    (r"<!--|-->", "定稿文档不得保留模板注释块"),
+    (r"\bTBD\b|待补", "未完成的占位内容"),
 ]
 FORBIDDEN = [
-    (r"^锚点 ", "锚点行已取消"),
-    (r"\[已核实[^\]]*\]", "“已核实”标签不写入设计文档，直接写证据；仅保留 [推断]"),
+    (r"^锚点\s", "锚点行不得写入设计文档"),
+    (r"\[已核实[^\]]*\]", "不写“已核实”标签，直接给出证据"),
     (r"流程运行|real_workload|download_attachment|OAuth|task-handoff|recovery_manifest|复跑", "运行记录不得写入设计文档"),
     (r"^# 模板版本信息\s*$", "模板管理元信息不属于设计交付内容"),
     (r"^（使用 Markdown 编辑器或文档工具自动生成目录）\s*$", "目录生成提示不属于设计交付内容"),
 ]
-LEAD_NUM = re.compile(r"^(\d+(?:\.\d+)*)\s")
 
 
 def split_row(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
 
 
-def is_sep(line):
+def is_separator(line):
     return re.fullmatch(r"\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?", line.strip()) is not None
 
 
-class Doc:
-    """把 Markdown 解析成标题树；忽略代码围栏内的内容。"""
-
+class Document:
     def __init__(self, text):
-        self.lines = text.split("\n")
-        self.heads = []          # (level, title, line_no, start_idx)
-        self.fenced = set()      # 围栏内的行号（1 起）
+        self.lines = text.splitlines()
+        self.headings = []
+        self.fenced = set()
         fence = False
-        for i, raw in enumerate(self.lines, 1):
-            if raw.strip().startswith("```"):
+        for number, raw in enumerate(self.lines, 1):
+            if raw.strip().startswith(chr(96) * 3):
                 fence = not fence
-                self.fenced.add(i)
-                continue
-            if fence:
-                self.fenced.add(i)
-                continue
-            m = re.match(r"^(#{1,3}) (.+?)\s*$", raw)
-            if m:
-                self.heads.append((len(m.group(1)), m.group(2), i))
+                self.fenced.add(number)
+            elif fence:
+                self.fenced.add(number)
+            else:
+                match = re.match(r"^(#{1,6})\s+(.+?)\s*$", raw)
+                if match:
+                    self.headings.append((len(match.group(1)), match.group(2), number))
 
-    def span(self, idx, include_children=False):
-        """第 idx 个标题的正文行区间 [a, b)（行号 1 起，a 为标题下一行）。"""
-        level, _, ln = self.heads[idx]
+    def body(self, index):
+        level, _, line = self.headings[index]
         end = len(self.lines) + 1
-        for lv, _, l2 in self.heads[idx + 1:]:
-            if include_children and lv > level:
-                continue
-            end = l2
-            break
-        return ln + 1, end
-
-    def body(self, idx, include_children=False):
-        a, b = self.span(idx, include_children)
-        return [(n, self.lines[n - 1]) for n in range(a, b)]
-
-    def children(self, idx):
-        level = self.heads[idx][0]
-        out = []
-        for j in range(idx + 1, len(self.heads)):
-            if self.heads[j][0] <= level:
+        for next_level, _, next_line in self.headings[index + 1:]:
+            if next_level <= level:
+                end = next_line
                 break
-            if self.heads[j][0] == level + 1:
-                out.append(j)
-        return out
+        return [(n, self.lines[n - 1]) for n in range(line + 1, end)]
 
-    def tables(self, rows):
-        """rows: [(行号, 文本)]；返回 [(表头单元格元组, [数据行单元格列表], 起始行号)]。围栏内跳过。"""
-        out, cur = [], []
-        for n, s in rows + [(0, "")]:
-            if n in self.fenced:
+    def children(self, index):
+        level = self.headings[index][0]
+        result = []
+        for i in range(index + 1, len(self.headings)):
+            child_level = self.headings[i][0]
+            if child_level <= level:
+                break
+            if child_level == level + 1:
+                result.append(i)
+        return result
+
+    def tables(self, rows=None):
+        rows = rows if rows is not None else list(enumerate(self.lines, 1))
+        result, current = [], []
+        for number, raw in rows + [(0, "")]:
+            if number in self.fenced:
                 continue
-            if s.strip().startswith("|"):
-                cur.append((n, s))
-                continue
-            if cur:
-                hdr = split_row(cur[0][1])
-                data = [split_row(t) for _, t in cur[1:] if not is_sep(t)]
-                out.append((tuple(hdr), data, cur[0][0]))
-                cur = []
-        return out
+            if raw.strip().startswith("|"):
+                current.append((number, raw))
+            elif current:
+                header = tuple(split_row(current[0][1]))
+                data = [split_row(line) for _, line in current[1:] if not is_separator(line)]
+                result.append((header, data, current[0][0]))
+                current = []
+        return result
 
 
-def norm_mod(title):
-    """详细设计模块号归一：2.k.x → 2.k.x，便于跨模块比对。"""
-    return re.sub(r"^2\.\d+", "2.k", title)
+def find_heading(doc, level, title):
+    for index, (heading_level, heading, _) in enumerate(doc.headings):
+        if heading_level == level and heading == title:
+            return index
+    return None
 
 
-def is_na(rows):
-    for _, s in rows:
-        if s.strip():
-            return s.strip().startswith("不涉及")
+def section_is_na(rows):
+    for _, raw in rows:
+        value = raw.strip()
+        if value and not value.startswith(">"):
+            return value.startswith("不涉及")
     return False
 
 
-def na_reason(rows):
-    for _, s in rows:
-        if s.strip():
-            return s.strip()[len("不涉及："):].strip() if s.strip().startswith("不涉及：") else ""
+def section_na_reason(rows):
+    for _, raw in rows:
+        value = raw.strip()
+        if value and not value.startswith(">"):
+            return value[len("不涉及："):].strip() if value.startswith("不涉及：") else ""
     return ""
 
 
-def na_allowed(title, dtype):
-    num = (LEAD_NUM.match(title) or [None, ""])[1]
-    return any(t in title for t in NA_BY_TITLE) or num in NA_EXTRA.get(dtype, set())
+def has_content(rows):
+    return any(raw.strip() and not raw.strip().startswith(">") and not is_separator(raw.strip())
+               for _, raw in rows)
 
 
-def build_contract(tdoc, dtype):
-    """从模板抽出契约：H1/H2/H3 标题序列及每个标题下的表头。"""
-    c = {"h1": [], "h2": [], "h3": {}, "tables": []}
-    cur_h1 = cur_h2 = None
-    for i, (lv, t, _) in enumerate(tdoc.heads):
-        if lv == 1:
-            c["h1"].append(t)
-            cur_h1, cur_h2 = t, None
-        elif lv == 2:
-            cur_h2 = t
-            c["h2"].append(t)
-            c["h3"][t] = []
-        elif lv == 3 and cur_h2:
-            c["h3"][cur_h2].append(t)
-    # 表头（按“最近的 H3 或 H2 或 H1”归属）
-    for i, (lv, t, _) in enumerate(tdoc.heads):
-        for hdr, _data, _ln in tdoc.tables(tdoc.body(i)):
-            c["tables"].append((i, hdr))
-    return c
+def matching_tables(tables, header):
+    return [table for table in tables if table[0] == tuple(header)]
+
+
+def check_ids(errors, tables, header, prefix, label):
+    pattern = ID_PATTERNS[prefix]
+    seen = set()
+    for _, rows, line in matching_tables(tables, header):
+        for row in rows:
+            value = row[0] if row else ""
+            if value in {"", "无", "—", "-"} or not value.startswith(prefix + "-"):
+                continue
+            if not pattern.fullmatch(value):
+                errors.append(f"第 {line} 行：{label}编号格式错误「{value}」")
+            elif value in seen:
+                errors.append(f"{label}编号重复：{value}")
+            seen.add(value)
 
 
 def main():
     args = sys.argv[1:]
-    dtype_arg = None
+    type_arg = None
     if "--type" in args:
-        k = args.index("--type")
-        dtype_arg = args[k + 1] if k + 1 < len(args) else None
-        del args[k:k + 2]
+        index = args.index("--type")
+        if index + 1 >= len(args):
+            print("--type 后必须提供 102、103 或 106")
+            return 2
+        type_arg = args[index + 1]
+        del args[index:index + 2]
     if len(args) != 1:
         print(__doc__)
         return 2
+    if type_arg and type_arg not in TYPE_LABELS:
+        print(f"不支持的设计类型：{type_arg}")
+        return 2
     try:
         text = Path(args[0]).read_text(encoding="utf-8")
-    except Exception as e:
-        print(f"无法读取文件: {e}")
+        template_text = TEMPLATE.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"文件不可读：{exc}")
         return 2
-    doc = Doc(text)
-    if not doc.heads or doc.heads[0][0] != 1:
-        print("文件首个标题必须是 H1（设计说明书名称）")
-        return 2
-    dtype = TITLE_TO_TYPE.get(doc.heads[0][1])
-    if dtype_arg and dtype and dtype_arg != dtype:
-        print(f"类型不符：--type {dtype_arg}，文档标题「{doc.heads[0][1]}」对应 {dtype}")
-        return 1
-    dtype = dtype_arg or dtype
-    if dtype not in TEMPLATES:
-        print("无法识别设计类型：文档标题必须是 概要设计说明书 / 详细设计说明书 / 架构设计说明书，或用 --type 指定 102/103/106")
-        return 2
-    name, fname = TEMPLATES[dtype]
-    tdoc = Doc((REFS / fname).read_text(encoding="utf-8"))
-    contract = build_contract(tdoc, dtype)
-    errors, warns, unset = [], [], set()
-    err = errors.append
 
-    # 1. 占位符 / 禁写内容（围栏外）
-    for n, raw in enumerate(doc.lines, 1):
-        if n in doc.fenced:
+    doc, template = Document(text), Document(template_text)
+    if not doc.headings or doc.headings[0][0] != 1:
+        print("文档首个标题必须为 H1：# 设计方案：<设计标题>")
+        return 2
+    title = doc.headings[0][1]
+    if not title.startswith("设计方案：") or not title[len("设计方案："):].strip():
+        print("文档标题必须为「设计方案：<设计标题>」")
+        return 2
+
+    errors = []
+    record_index = find_heading(doc, 1, "文档修改记录")
+    header_end = doc.headings[record_index][2] - 1 if record_index is not None else len(doc.lines)
+    header_values = {}
+    for number, raw in enumerate(doc.lines[:header_end], 1):
+        match = re.match(r"^- ([^：:]+)[：:](.*)$", raw)
+        if match:
+            key, value = match.group(1).strip(), match.group(2).strip()
+            if key in HEADER:
+                header_values.setdefault(key, []).append((value, number))
+    for key in HEADER:
+        values = header_values.get(key, [])
+        if not values:
+            errors.append(f"文档头部缺少字段「{key}」")
+        elif len(values) > 1:
+            errors.append(f"文档头部字段「{key}」重复")
+        elif not values[0][0]:
+            errors.append(f"第 {values[0][1]} 行：头部字段「{key}」不能为空")
+
+    design_type = None
+    type_values = header_values.get("设计类型", [])
+    if type_values:
+        design_type = next((code for code, label in TYPE_LABELS.items()
+                             if type_values[0][0] == label), None)
+        if design_type is None:
+            errors.append("设计类型必须填写「102 概要设计」「103 详细设计」或「106 架构设计」")
+    if type_arg and design_type and type_arg != design_type:
+        errors.append(f"设计类型不匹配：头部为 {design_type}，任务类型为 {type_arg}")
+    if type_arg and not design_type:
+        design_type = type_arg
+    if not design_type and not type_arg:
+        errors.append("无法识别设计类型，请在头部填写 102、103 或 106")
+
+    for key, values in header_values.items():
+        if not values:
             continue
-        for pat, why in PLACEHOLDERS + FORBIDDEN:
-            if re.search(pat, raw):
-                err(f"第 {n} 行：{why}")
+        value, line = values[0]
+        if key == "设计任务" and ("类型" in value or "状态" in value):
+            errors.append("设计任务字段只填写任务编号，不填写类型或状态")
+        if key == "更新时间":
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                errors.append(f"第 {line} 行：更新时间必须是有效的 YYYY-MM-DD 日期")
+
+    for number, raw in enumerate(doc.lines, 1):
+        if number in doc.fenced:
+            continue
+        for pattern, message in PLACEHOLDERS + FORBIDDEN:
+            if re.search(pattern, raw):
+                errors.append(f"第 {number} 行：{message}")
                 break
 
-    # 2. 头部字段
-    hdr_vals = {}
-    limit = doc.heads[1][2] if len(doc.heads) > 1 else len(doc.lines) + 1
-    for n in range(1, limit):
-        m = re.match(r"^- (项目名称|项目简称|项目编号|文档版本|编制部门|编制人员|编制日期|文档密级)：(.*)$", doc.lines[n - 1])
-        if m:
-            hdr_vals[m.group(1)] = (m.group(2).strip(), n)
-    for k in HEADER_KEYS:
-        if k not in hdr_vals:
-            err(f"头部缺少字段「{k}」（格式：- {k}：值）")
-        elif not hdr_vals[k][0]:
-            err(f"第 {hdr_vals[k][1]} 行：头部字段「{k}」为空")
-    if "编制日期" in hdr_vals and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", hdr_vals["编制日期"][0]):
-        err(f"第 {hdr_vals['编制日期'][1]} 行：编制日期须为 YYYY-MM-DD 的真实日期")
-    if "文档版本" in hdr_vals and not re.fullmatch(r"V\d+\.\d+", hdr_vals["文档版本"][0]):
-        err(f"第 {hdr_vals['文档版本'][1]} 行：文档版本须形如 V1.0")
-    for k in FIXED_DEFAULT_KEYS:
-        if k in hdr_vals and hdr_vals[k][0] == "未提供":
-            unset.add(k)
+    h1 = [heading for level, heading, _ in doc.headings if level == 1]
+    if h1 != [title, "文档修改记录"]:
+        errors.append("一级标题必须依次为设计标题和「文档修改记录」")
+    h2 = [heading for level, heading, _ in doc.headings if level == 2]
+    if h2 != CHAPTERS:
+        errors.append("二级章节必须严格按统一模板保留第 1—11 章，标题、编号和顺序不得调整")
+    for chapter, expected in SUBSECTIONS.items():
+        index = find_heading(doc, 2, chapter)
+        actual = [doc.headings[i][1] for i in doc.children(index)] if index is not None else []
+        if actual != expected:
+            errors.append(f"「{chapter}」的三级标题必须为：" + "、".join(expected))
 
-    # 3. H1 序列固定
-    doc_h1 = [t for lv, t, _ in doc.heads if lv == 1]
-    if doc_h1 != contract["h1"]:
-        missing = [t for t in contract["h1"] if t not in doc_h1]
-        extra = [t for t in doc_h1 if t not in contract["h1"]]
-        if missing:
-            err("缺少一级章节：" + "、".join(missing))
-        if extra:
-            err("非模板一级章节：" + "、".join(extra))
-        if not missing and not extra:
-            err("一级章节顺序与模板不一致")
+    for chapter in CHAPTERS:
+        index = find_heading(doc, 2, chapter)
+        if index is None:
+            continue
+        body = doc.body(index)
+        if section_is_na(body):
+            if chapter not in NA_CHAPTERS:
+                errors.append(f"「{chapter}」不允许填写“不涉及”")
+            elif len(section_na_reason(body)) < 2:
+                errors.append(f"「{chapter}」写“不涉及”时必须补充一句依据")
+        elif not has_content(body):
+            errors.append(f"「{chapter}」内容不能为空")
 
-    # 4. H2 序列
-    mod_re = re.compile(r"^2\.(\d+) .+（模块编号：.+）$")
-    t_h2 = list(contract["h2"])
-    d_h2 = [(i, t) for i, (lv, t, _) in enumerate(doc.heads) if lv == 2]
-    modules = []
-    if dtype == "103":
-        t_mod = next(t for t in t_h2 if t.startswith("2.1 "))
-        t_h2_rest = [t for t in t_h2 if t != t_mod]
-        d_rest = []
-        for i, t in d_h2:
-            m = mod_re.match(t)
-            if m:
-                modules.append((i, t, int(m.group(1))))
+    change_headings = []
+    parent_chapter = None
+    for level, heading, line in doc.headings:
+        if level == 2:
+            parent_chapter = heading
+        elif level == 4:
+            if parent_chapter != CHAPTERS[2] or not heading.startswith("CHG-"):
+                errors.append(f"第 {line} 行：四级标题只允许在第 3.2 节使用 CHG 编号")
+            match = re.match(r"^CHG-(\d{3})：\S.+$", heading)
+            if not match:
+                errors.append(f"第 {line} 行：变更项标题格式应为「CHG-001：变更项标题」")
             else:
-                d_rest.append(t)
-        if not modules:
-            err("第 2 章至少需要一个形如“## 2.1 <模块名>设计说明（模块编号：<编号>）”的模块小节")
-        elif [m[2] for m in modules] != list(range(1, len(modules) + 1)):
-            err("第 2 章模块小节编号须从 2.1 起连续递增")
-        # 模块小节必须出现在第 3 章之前
-        if d_rest != t_h2_rest:
-            _cmp_titles(err, t_h2_rest, d_rest, "二级章节")
-        t_mod_h3 = contract["h3"][t_mod]
+                change_headings.append(int(match.group(1)))
+    if change_headings and change_headings != list(range(1, len(change_headings) + 1)):
+        errors.append("3.2 节 CHG 编号须从 CHG-001 起连续递增")
+    if design_type == "103" and not change_headings:
+        errors.append("103 详细设计至少需要一个 CHG 变更项，并展开到模块/类/方法/配置/脚本粒度")
+
+    actual_tables = doc.tables()
+    for expected in TABLE_HEADERS:
+        matches = matching_tables(actual_tables, expected)
+        if not matches:
+            errors.append("缺少模板表格或表头不一致：「" + " | ".join(expected) + "」")
+            continue
+        for _, rows, line in matches:
+            if not rows:
+                errors.append(f"第 {line} 行：表格没有数据行；无内容写一行“无”")
+            for row in rows:
+                if len(row) != len(expected):
+                    errors.append(f"第 {line} 行：表格「{' | '.join(expected)}」列数不正确")
+                    break
+                if any(cell == "" for cell in row):
+                    errors.append(f"第 {line} 行：表格「{' | '.join(expected)}」存在空单元格")
+                    break
+    for _, rows, line in actual_tables:
+        for row in rows:
+            if any(cell == "" for cell in row):
+                errors.append(f"第 {line} 行：表格存在空单元格（无内容写“无”）")
+                break
+
+    check_ids(errors, actual_tables,
+              ("决策编号", "决策主题", "采用方案", "备选方案及放弃理由", "影响范围"),
+              "ADR", "关键决策")
+    check_ids(errors, actual_tables,
+              ("变更编号", "仓库/模块", "文件路径（新增/修改）", "类/方法或配置项", "变更摘要"),
+              "CHG", "变更项")
+    check_ids(errors, actual_tables,
+              ("异常编号", "异常/边界场景", "处理策略", "日志/告警与可观测点"),
+              "EX", "异常")
+    check_ids(errors, actual_tables,
+              ("用例编号", "对应 AC", "验证类型（单测/集成/回归）", "测试数据与前置条件", "预期结果（可量化）"),
+              "TC", "验证用例")
+    check_ids(errors, actual_tables,
+              ("风险编号", "风险描述", "缓解/降级措施", "回滚步骤"),
+              "RISK", "风险")
+
+    q_header = ("上游编号", "问题摘要", "当前状态（已确认/默认采用/仍阻塞）", "设计采用口径及依据")
+    blocked = False
+    for _, rows, line in matching_tables(actual_tables, q_header):
+        for row in rows:
+            if len(row) < 3 or row[0] == "无":
+                continue
+            if row[2] not in {"已确认", "默认采用", "仍阻塞"}:
+                errors.append(f"第 {line} 行：上游待确认项状态只能是“已确认”“默认采用”或“仍阻塞”")
+            if row[2] == "仍阻塞":
+                blocked = True
+
+    if record_index is None:
+        errors.append("必须保留「文档修改记录」章节")
     else:
-        d_rest = [t for _, t in d_h2]
-        if d_rest != t_h2:
-            _cmp_titles(err, t_h2, d_rest, "二级章节")
+        record_tables = doc.tables(doc.body(record_index))
+        if not record_tables or not record_tables[0][1]:
+            errors.append("「文档修改记录」至少需要一行修订记录")
 
-    # 5. H3 规则
-    idx_of_h2 = {t: i for i, t in d_h2}
-    for i, t in d_h2:
-        kids = [doc.heads[j][1] for j in doc.children(i)]
-        if dtype == "103" and mod_re.match(t):
-            k = int(mod_re.match(t).group(1))
-            want = [re.sub(r"^2\.1\.", f"2.{k}.", x) for x in t_mod_h3]
-            it = iter(want)
-            if not all(x in it for x in kids):
-                err(f"「{t}」：小节须按模板顺序且标题固定（2.{k}.1～2.{k}.11），不得改名或乱序")
-            for x in want:
-                if "（可选）" not in x and x not in kids:
-                    err(f"「{t}」：缺少必备小节「{x}」")
-            continue
-        tmpl_kids = contract["h3"].get(t)
-        if tmpl_kids is None:
-            continue
-        if any("【" in x for x in tmpl_kids):      # 可重复的小节（模块 / 流程）
-            sec = (LEAD_NUM.match(t) or [None, ""])[1]
-            if not kids:
-                err(f"「{t}」：至少需要一个 {sec}.1 起的小节")
-            else:
-                nums = [(LEAD_NUM.match(x) or [None, ""])[1] for x in kids]
-                if nums != [f"{sec}.{n}" for n in range(1, len(kids) + 1)]:
-                    err(f"「{t}」：小节编号须为 {sec}.1 起连续递增，且标题以编号开头")
-        elif kids != tmpl_kids:
-            _cmp_titles(err, tmpl_kids, kids, f"「{t}」的三级章节")
-
-    # 6. “不涉及”权限、空章节
-    for i, (lv, t, ln) in enumerate(doc.heads):
-        if lv not in (2, 3):
-            continue
-        own = doc.body(i)
-        has_kids = bool(doc.children(i))
-        if is_na(own):
-            if not na_allowed(t, dtype):
-                err(f"第 {ln} 行：「{t}」不属于可选章节，不得写“不涉及”")
-            elif len(na_reason(own)) < 2:
-                err(f"第 {ln} 行：“不涉及”须写成“不涉及：<依据>”，依据不得为空")
-        elif not has_kids and not any(s.strip() for _, s in own):
-            err(f"第 {ln} 行：「{t}」内容为空")
-
-    # 7. 固定文本：说明
-    def sect_lines(d, title):
-        for i, (lv, t, _) in enumerate(d.heads):
-            if lv == 1 and t == title:
-                return [s.strip() for _, s in d.body(i) if s.strip()]
-        return None
-    for sec in ("说明",):
-        a, b = sect_lines(doc, sec), sect_lines(tdoc, sec)
-        if a is not None and a != b:
-            err(f"「{sec}」章为固定文本，须与模板一致")
-
-    # 8. 表格：表头固定、至少一行数据、无空单元格
-    def check_tables(owner_idx, tmpl_hdrs, label):
-        own_all = doc.tables(doc.body(owner_idx, include_children=True))
-        have = {h: (data, ln) for h, data, ln in own_all}
-        for h in tmpl_hdrs:
-            if h not in have:
-                err(f"{label}：缺少模板表格（表头：{' | '.join(h)}）；表头不得增删或改名")
-        for h, data, ln in own_all:
-            if h in tmpl_hdrs:
-                if not data:
-                    err(f"第 {ln} 行：表格「{' | '.join(h)}」没有数据行（无内容写一行“无”）")
-                for r in data:
-                    if len(r) != len(h):
-                        err(f"第 {ln} 行：表格「{' | '.join(h)}」存在列数不符的行")
-                        break
-                    if any(c == "" for c in r):
-                        err(f"第 {ln} 行：表格「{' | '.join(h)}」存在空单元格（无内容写“无”或“不涉及”）")
-                        break
-
-    # 模板表头按归属标题归并（H3 优先；可重复小节及 H2 直属表归到所在 H2）
-    t_owner = {}
-    cur_h2 = None
-    for i, (lv, t, _) in enumerate(tdoc.heads):
-        if lv == 1:
-            cur_h2 = None
-            owner = ("H1", t)
-        elif lv == 2:
-            cur_h2 = t
-            owner = ("H2", t)
-        else:
-            owner = ("H3", cur_h2, t) if "【" not in t else ("H2", cur_h2)
-        for hdr, _d, _ln in tdoc.tables(tdoc.body(i)):
-            t_owner.setdefault(owner, []).append(hdr)
-
-    d_by_title = {}
-    for i, (lv, t, _) in enumerate(doc.heads):
-        d_by_title.setdefault((lv, t), i)
-    for owner, hdrs in t_owner.items():
-        if owner[0] == "H1":
-            i = d_by_title.get((1, owner[1]))
-            if i is not None:
-                check_tables(i, hdrs, f"「{owner[1]}」")
-        elif owner[0] == "H2":
-            t_title = owner[1]
-            if dtype == "103" and t_title.startswith("2.1 "):
-                targets = [(i, t) for i, t, _ in modules]
-            else:
-                targets = [(d_by_title[(2, t_title)], t_title)] if (2, t_title) in d_by_title else []
-            for i, t in targets:
-                if not is_na(doc.body(i)):
-                    check_tables(i, hdrs, f"「{t}」")
-        else:
-            _, t2, t3 = owner
-            if dtype == "103" and t2.startswith("2.1 "):
-                for mi, mt, k in modules:
-                    want = re.sub(r"^2\.1\.", f"2.{k}.", t3)
-                    for j in doc.children(mi):
-                        if doc.heads[j][1] == want and not is_na(doc.body(j)):
-                            check_tables(j, hdrs, f"「{want}」")
-            else:
-                i = d_by_title.get((3, t3))
-                if i is not None and not is_na(doc.body(i)):
-                    check_tables(i, hdrs, f"「{t3}」")
-
-    # 9. 修改记录至少一行
-    rec = d_by_title.get((1, "文档修改记录"))
-    if rec is not None:
-        tb = doc.tables(doc.body(rec))
-        if not tb or not tb[0][1]:
-            err("「文档修改记录」至少需要一行修订记录")
-
-    if unset:
-        warns.append("提示：" + "、".join(sorted(unset)) + "仍为“未提供”，请在模板中统一维护这些固定值")
     if errors:
-        print(f"{name}（{dtype}）格式校验未通过，共 {len(errors)} 处：")
-        for e in errors:
-            print("  -", e)
-        for w in warns:
-            print("  ·", w)
+        print(f"设计方案（{design_type or '类型未知'}）格式校验未通过，共 {len(errors)} 处：")
+        for error in errors:
+            print("  -", error)
         return 1
-    # 10. 阻塞待确认
-    blocked = []
-    for n, raw in enumerate(doc.lines, 1):
-        if n in doc.fenced:
-            continue
-        if raw.strip().startswith("|") and BLOCKING in split_row(raw):
-            blocked.append(n)
-    for w in warns:
-        print(w)
     if blocked:
-        print(f"{name}（{dtype}）格式通过，但第 {', '.join(map(str, blocked))} 行存在“{BLOCKING}”，设计待确认，不得回填或建单")
+        print(f"设计方案（{design_type}）格式通过，但第 1.2 节存在“仍阻塞”的上游待确认项，不得回填或建单")
         return 3
-    print(f"{name}（{dtype}）格式校验通过")
+    print(f"设计方案（{design_type}）格式校验通过")
     return 0
-
-
-def _cmp_titles(err, want, got, label):
-    missing = [t for t in want if t not in got]
-    extra = [t for t in got if t not in want]
-    if missing:
-        err(f"{label}缺少：" + "、".join(missing))
-    if extra:
-        err(f"{label}非模板章节（章节不得增删、改名）：" + "、".join(extra))
-    if not missing and not extra:
-        err(f"{label}顺序与模板不一致")
 
 
 if __name__ == "__main__":
