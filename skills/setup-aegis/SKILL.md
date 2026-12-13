@@ -1,6 +1,6 @@
 ---
 name: setup-aegis
-description: 配置 aegis 各角色使用的模型及其推理预算。检测当前可用模型，并写入一条始终生效的规则以覆盖技能默认配置。适用于 /aegis-mode setup-aegis、"configure aegis models"、"aegis budget" 或更改模型选择。
+description: 配置 aegis 各角色使用的模型及其推理预算。检测当前可用模型，并写入一条始终生效的规则以覆盖技能默认配置。适用于 /setup-aegis、"configure aegis models"、"aegis budget" 或更改模型选择。
 ---
 
 # 配置模型

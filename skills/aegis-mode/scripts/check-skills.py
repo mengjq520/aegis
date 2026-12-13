@@ -30,18 +30,11 @@ def frontmatter(text):
 
 router_text = read(ROUTER)
 
-# Aegis 内部能力由路由按路径读取，避免自动触发或单独注册命令。
-overrides = json.loads(read(ROOT.parent / "settings.json")).get("skillOverrides", {})
-if overrides.get("aegis-mode", "on") != "on":
-    err("R1 aegis-mode 必须保持可调用")
-
 # R1 每个技能：frontmatter 的 name 等于目录名；禁用模型自动调用的必须有 Codex 策略文件
 for d in sorted(p for p in ROOT.iterdir() if p.is_dir()):
     skill = d / "SKILL.md"
     if not skill.is_file():
         continue
-    if d != ROUTER_DIR and overrides.get(d.name) != "off":
-        err(f"R1 {d.name}: 内部技能需要在项目 skillOverrides 中关闭独立调用")
     fm = frontmatter(read(skill))
     if fm is None:
         err(f"R1 {d.name}: SKILL.md 缺少 frontmatter")

@@ -5,6 +5,7 @@ paths:
   - "CLAUDE.md"
   - ".claude/agents/**"
   - ".claude/skills/**"
+  - ".claude/workflows/**"
   - ".claude/hooks/**"
   - ".claude/commands/**"
   - ".claude/rules/**"
