@@ -57,6 +57,7 @@
   "devhub": {
     "principles": [
       "authority-order",
+      "design-depth",
       "ground-before-act",
       "one-source",
       "verify-around-writes"

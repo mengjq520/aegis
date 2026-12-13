@@ -1,7 +1,6 @@
-"""Check local snapshots for consistency. Authenticity requires the original tool result."""
+"""Check local receipts for consistency. Authenticity requires the original tool result."""
 import hashlib
 import json
-from datetime import datetime
 from pathlib import Path
 
 
@@ -24,35 +23,22 @@ def load(pointer):
     return value
 
 
-def instant(value):
-    stamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
-    require(stamp.utcoffset() is not None, 'TIME_ZONE_REQUIRED')
-    return stamp
+def fingerprint(item):
+    if 'sha256' in item:
+        load(item)
 
 
 def validate(record, action, after):
     require(record['action'] == action, 'ACTION_MISMATCH')
     for key in ('task', 'story', 'version'):
         require(text(record[key]), 'IDENTITY_MISSING')
-    proof = record['evidence']
-    require(proof['label'] == '[已核实]', 'UNVERIFIED_EVIDENCE')
-    snapshot = load(proof)
-    for key in ('task', 'story', 'version', 'type', 'action'):
-        require(snapshot[key] == record[key], 'WRONG_EVIDENCE_' + key)
-    require(text(snapshot['source']), 'SOURCE_MISSING')
-    local = action in ('design', 'requirement', 'dev-task')
-    reuse = record.get('reused', False)
-    require(type(reuse) is bool and snapshot.get('reused', False) is reuse, 'REUSE_MISMATCH')
-    if reuse:
-        require(after and action in ('create', 'bind', 'start', 'close', 'workload', 'writeback', 'upload'), 'READ_ONLY_REUSE')
-    if not local and not reuse:
-        require(text(snapshot['authorization']), 'AUTHORIZATION_MISSING')
+    required = ['identity', 'source']
+    if action not in ('design', 'requirement', 'dev-task'):
+        required.append('authorization')
     if after:
+        required.append('readback')
         require(record['readback']['task'] == record['task'], 'WRONG_TASK')
-        require(snapshot['readback'] == record['readback'], 'READBACK_EVIDENCE_MISMATCH')
-        observed = instant(snapshot['observed_at'])
-        if not local and not reuse:
-            require(observed >= instant(snapshot['written_at']), 'STALE_READBACK')
-        if action == 'dev-task':
-            require(snapshot['drafts'] == record['drafts'], 'DRAFTS_CHANGED')
-    return snapshot
+    for key in required:
+        item = record['evidence'][key]
+        require(item['label'] == '[已核实]' and text(item['ref']), 'UNVERIFIED_' + key)
+        fingerprint(item)

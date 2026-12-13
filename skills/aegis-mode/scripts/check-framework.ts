@@ -44,7 +44,7 @@ function checkLayer(name: string, layer: Layer, expectedSkills: number, expected
 }
 
 checkLayer("upstream", manifest.upstream, 24, 22);
-checkLayer("devhub", manifest.devhub, 4, 7);
+checkLayer("devhub", manifest.devhub, 5, 7);
 if (read("rules/common/api.md").includes(".claude/skills/aegis-mode/**"))
   failures.push("domain rules must not load through the base router");
 for (const script of ["check_handoff", "check_gate", "manifest", "fields", "evidence", "workload"])
@@ -111,4 +111,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("Aegis integrity OK: 24 + 4 principles, 22 + 7 playbooks, project SessionStart.");
+console.log("Aegis integrity OK: 24 + 5 principles, 22 + 7 playbooks, project SessionStart.");

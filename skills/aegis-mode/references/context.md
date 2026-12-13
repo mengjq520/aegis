@@ -9,6 +9,7 @@
 应用前读对应叶子。
 
 - **Authority Order**（principle-authority-order）缺字段或来源冲突时裁决。
+- **Design Depth**（principle-design-depth）选择后继设计类型时确定深度。
 - **Ground Before Act**（principle-ground-before-act）采信任务、版本、文件前核实。
 - **One Source**（principle-one-source）恢复需求或设计时确定有效来源。
 - **Verify Around Writes**（principle-verify-around-writes）写入和节点放行前后核验。
