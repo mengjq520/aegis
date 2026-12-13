@@ -113,19 +113,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 **在 playbook 步骤里直接启动的任何子代理，都用 `subagent_type: "aegis:aegis-agent"`。** 以插件安装时子代理注册在插件命名空间下，裸名 `aegis-agent` 会报错。把技能目录直接复制进 `.claude/` 的独立安装则用 `aegis-agent`。一个报错就换另一个。收到 `/aegis-mode` 的会话自己执行 playbook。路由型工作流技能（`interrogate`、`swarm`）会设定自己的 `subagent_type`，尊重它们。
 
-**每次 `Agent` 调用的默认值。** `run_in_background: true`、不选会剥掉 MCP 工具的 `subagent_type`、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-aegis` 写模型设置文件 `~/.claude/rules/aegis-models.md`，Claude Code 每次新会话自动加载。其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型，没写行的角色保留默认值。角色值可带推理档位后缀，如 `opus @xhigh`，档位作为 `Agent` 调用的 `effort`。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model`。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。
-
-- 代码、散文与判断：`opus`。
-- 琐碎的机械性编辑：`opus @high`。
-- 多样化评审与设计评审组：分别跑在 `opus`、`fable`、`sonnet` 上。
-
-**Fable 是例外。** 只有当用户为此任务点名它，或同一简报在 `opus @xhigh` 上的两次运行都未通过检查时，才能让它脱离评审组单独运行。说明是哪种。仅凭难度不够格。
-
-**让模型匹配任务。** 从角色行或默认值出发，保持其模型家族，按任务需要设定档位。评审组席位保持列出的档位。其他角色：最难最微妙的工作升一档（最高到 `xhigh`），判断类降一档，例行工作降两档或更多。没有角色高于 `xhigh`。验证永远跑在 `swarm workers` 的模型上。若 `Agent` 工具拒绝某个模型名，绝不再传第二次。依次回退到：角色行或默认值 → 调用技能的 fallback → 同家族最接近的合法名 → 省略 `model`。并说明此事。
-
-每个子代理的工作都归你负责。审 diff，自己写总结。第二意见就是在另一个模型家族上跑同一个提示词。
-
-**默认用全新子代理。** 修复轮、后续跟进、重试或下一个队列项，都交给带原简报、所有后来的指令以及前一代理报告和分支的全新子代理。只有当工作需要留在该代理里的昂贵状态（它的 checkout、未提交的改动、它仍在跑的进程）时才恢复既有子代理。
+实际需要委派时，先读取 `references/delegation.md` 的模型配置、调用默认值及复核规则。
 
 **Dev Hub 门禁。** `requirement-intake`、`version-baseline`、`design-plan-writeback`、`dev-hub-task-handoff`、`document-delivery` 和 `git-commit` 在主导会话里执行，绝不放进子代理。Dev Hub 工作中的子代理只读。其开工提示加上锚点行和一句话：不得使用 Dev Hub 写工具、不得更新字段、不得上传。只有主导会话执行 Dev Hub 写入，且先核对来源任务和适用的 recovery manifest、源文档摘要或任务草稿。
 
