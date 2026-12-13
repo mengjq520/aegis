@@ -62,6 +62,12 @@
       "one-source",
       "verify-around-writes"
     ],
-    "playbooks": []
+    "playbooks": [
+      "requirement",
+      "design",
+      "handoff",
+      "release",
+      "delivery-full"
+    ]
   }
 }

@@ -32,13 +32,21 @@ function checkLayer(name: string, layer: Layer, expectedSkills: number, expected
     const file = `${title}.md`;
     const book = read(`${base}/playbooks/${file}`);
     if (name === "upstream" && /dev[ -]?hub|recovery_manifest|REL-03/i.test(book)) failures.push(file);
+    if (name === "devhub") {
+      const lines = book.split("\n");
+      ["输入", "输出", "授权范围", "完成条件"].forEach((field, i) => {
+        if (!lines[i]?.startsWith(`**${field}** `) || !lines[i].slice(field.length + 5).trim())
+          failures.push(`${file} missing ${field}`);
+      });
+      if (!/^1\. /m.test(book)) failures.push(`${file} missing steps`);
+    }
   }
 }
 
 checkLayer("upstream", manifest.upstream, 24, 22);
-checkLayer("devhub", manifest.devhub, 5, 0);
-if (manifest.devhub.playbooks.length || /Dev Hub|playbooks\/(?:requirement|design|writeback|handoff|dev-task|release|delivery-full)\.md/i.test(router))
-  failures.push("domain dispatch must not be registered in the base router");
+checkLayer("devhub", manifest.devhub, 5, 5);
+if (/Dev Hub|playbooks\/(?:requirement|design|writeback|handoff|dev-task|release|delivery-full)\.md|references\/context\.md/i.test(router))
+  failures.push("domain dispatch or mandatory context must not be embedded in the base router");
 if (read("rules/common/api.md").includes(".claude/skills/aegis-mode/**"))
   failures.push("domain rules must not load through the base router");
 for (const script of ["check_handoff", "check_gate", "manifest", "fields", "evidence", "workload"])
@@ -105,4 +113,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("Aegis integrity OK: 24 + 5 principles, 22 upstream playbooks, project SessionStart.");
+console.log("Aegis integrity OK: 24 + 5 principles, 22 upstream + 5 domain playbooks, project SessionStart.");

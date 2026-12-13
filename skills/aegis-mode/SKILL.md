@@ -103,3 +103,5 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 把任务匹配到 playbook，在 `playbooks/<title>.md` 打开其步骤，title 用 kebab case。先把步骤复制进待办工具。大型、横切或无人值守的工作，或无 playbook 适配的任务，路由到 **figure-it-out** 技能。
 
 可行 playbook：Investigation（调查）、Bug fix（修缺陷）、Perf issue（性能问题）、Hillclimb（爬坡优化）、Runtime forensics（运行时取证）、Trace forensics（追踪文件取证）、Feature（功能开发）、Refactoring（重构）、Prototype（原型）、Visual parity（视觉一致性）、Authoring a skill（编写技能）、Eval（评测）、Babysit（看守 PR）、Shipping（落地发布）、Autonomous run（自主运行）、Autopilot-full（全自动驾驶）、Autopilot-stack（自动驾驶串栈）、Session pickup（会话接手）、Pause safely（安全暂停）、Multi-phase plan（多阶段计划）、Worktree cleanup（worktree 清理）、Opening a PR（开 PR）。
+
+Aegis 扩展 playbook：Requirement（需求接入与分析）、Design（方案设计）、Handoff（任务交接）、Release（交付收尾）、Delivery full（完整交付）。单项能力可直接选择适用 Skill。
