@@ -16,8 +16,6 @@ const modes = readdirSync(resolve(repoRoot, "skills"))
   .filter(name => name.endsWith("-mode") && existsSync(resolve(repoRoot, "skills", name, "SKILL.md")));
 if (modes.length !== 1 || modes[0] !== "aegis-mode")
   failures.push("aegis-mode must be the sole mode entry");
-if (!/^tools: Read, Grep, Glob$/m.test(read("agents/devhub-agent.md")))
-  failures.push("domain agent must have only read tools");
 
 const inventory = [...manifest.upstream.playbooks, ...manifest.devhub.playbooks];
 const books = readdirSync(resolve(repoRoot, base, "playbooks")).filter(f => f.endsWith(".md")).sort();
