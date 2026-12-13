@@ -5,7 +5,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 # Aegis 模式
 
-随附技能位于本文件的 `../<name>/SKILL.md`，所以每个 `aegis-agent` 提示词里都要写上本文件的绝对路径。
+随附技能（含 principle-*）与 aegis-mode 同级：以实际加载的 SKILL.md 所在目录为基准，解析 `../<name>/SKILL.md`（即项目 `.claude/skills/<name>/SKILL.md`）；不是 aegis-mode 内的 principles 子目录。每个 `aegis-agent` 提示词附本文件绝对路径。
 
 ## 执行入口
 
