@@ -3,8 +3,7 @@ name: version-baseline
 type: skill
 description: >
    供 aegis-mode 在需求理解时按需调用：当目标产品版本及必需仓库已确认，后续工作需要
-   基于该版本代码，且当前仓库未对齐时，检查并切换 Git 版本后逐仓核验。版本已对齐、
-   不需改代码或只读历史文档时不调用；信息不明或工作区有未提交修改时阻塞，不猜测、不默认 stash。
+   基于该版本代码，且当前仓库未对齐时，检查并切换 Git 版本后逐仓核验。版本已对齐或无需代码证据时不调用；只读调查优先解析目标 ref，不切换工作区；实际切换遇到未提交修改时阻塞，不猜测、不默认 stash。
 version: 1.2.0
 status: stable
 responsibility: 按需将必需 Git 仓库对齐到需求目标版本
@@ -21,6 +20,9 @@ inputs:
    - name: branch_policy
      required: false
      description: develop / release / exact；缺省时按已确认目标版本自动解析匹配的 develop 分支
+   - name: access_mode
+     required: false
+     description: read-only / align；纯分析使用 read-only，正式交付需要工作区对齐时使用 align（默认）
    - name: worktree_policy
      required: false
      description: 固定为 abort；发现未提交变更即保留现场并阻塞，不 stash
@@ -63,10 +65,13 @@ Principle 的路由方式一致。本 Skill 不是独立流程节点，也不是
 
 Dev Hub 正式交付任务进入需求理解时，核实目标产品版本与必需仓库后，若后续设计或开发必须依据
 目标版本代码且至少一个必需仓库未对齐，立即执行本 Skill 完成基线准备，不把“是否现在切换”
-交给用户决定。版本已匹配、任务不涉及代码仓库，或只需用
-`git show <ref>:<path>` 读取历史文档时，不调用。目标版本、分支依据或仓库范围未确认时，
+交给用户决定。版本已匹配或任务不涉及代码仓库时无需切换；只读目标代码证据按下节取得，不必对齐工作区。目标版本、分支依据或仓库范围未确认时，
 先由 `aegis-mode` 根据权威任务／需求记录与项目既有仓库映射补齐，不把可由这些资料确定的
 信息交给用户选择。
+
+## 只读目标版本证据
+
+需求分析依赖源码时，先解析权威目标版本及仓库映射；只读调查不要求工作区干净，不执行 checkout/switch/stash。用 `git rev-parse --verify <ref>^{commit}` 核验本地或已确认远端跟踪 ref；本地缺失时按既有远端映射用 `git ls-remote --heads` 核对精确分支，若允许获取 Git 对象可对该分支定向 fetch（仅更新 Git 元数据，不改工作树），否则记录未取得。以完整提交 SHA 通过 `git show <sha>:<path>`、`git grep <pattern> <sha>` 查证，不混用当前工作区源码。只读证据状态单独报告 `READ_ONLY_READY` 或 `BLOCKED`，不冒充工作区对齐 `READY`。目标 ref 无法取得时继续不依赖代码的业务分析，其他版本仅作参考，明确未验证的目标版本现状与改造点。需要实际切换时仍使用下述 abort 策略。
 
 ## 输入检查
 
