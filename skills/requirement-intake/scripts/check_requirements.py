@@ -255,6 +255,40 @@ def main():
                     errors.append(f"待确认事项状态非法：{cells[3]}")
                 if cells[3] == "待确认（阻塞）":
                     blocked_ids.add(cells[0])
+        # Check only explicit declared dependencies, not inferred business semantics.
+        def id_rows(section_number, prefix, width):
+            result = {}
+            for raw in section_text(sections.get(section_number, {})).splitlines():
+                if not raw.strip().startswith("|"):
+                    continue
+                cells = [c.strip() for c in raw.strip().strip("|").split("|")]
+                if len(cells) == width and ID_PATTERNS[prefix].fullmatch(cells[0]):
+                    result[cells[0]] = cells
+            return result
+
+        functions = id_rows(5, "FR", 5)
+        acceptances = id_rows(11, "AC", 4)
+        questions = id_rows(12, "Q", 5)
+        for qid, cells in questions.items():
+            if qid not in blocked_ids:
+                continue
+            for fid in set(re.findall(r"(?<![A-Za-z0-9])FR-\d{3}(?!\d)", cells[2])):
+                if fid not in functions:
+                    errors.append(f"{qid} 引用不存在的功能 {fid}")
+                elif qid not in re.findall(r"(?<![A-Za-z0-9])Q-\d+(?!\d)", functions[fid][4]):
+                    errors.append(f"{qid} 阻塞未传播到 {fid} 的受阻/假设项")
+            for aid in set(re.findall(r"(?<![A-Za-z0-9])AC-\d+(?!\d)", cells[2])):
+                if aid not in acceptances:
+                    errors.append(f"{qid} 引用不存在的验收 {aid}")
+                elif qid not in re.findall(r"\[阻塞:(Q-\d+)(?:[（(][^)\]）]*[）)])?\]", acceptances[aid][3]):
+                    errors.append(f"{qid} 阻塞未传播到 {aid} 的确定性状态")
+        for aid, cells in acceptances.items():
+            for qid in re.findall(r"\[阻塞:(Q-\d+)(?:[（(][^)\]）]*[）)])?\]", cells[3]):
+                if qid not in blocked_ids:
+                    errors.append(f"{aid} 引用未登记为阻塞的 {qid}")
+            for qid in re.findall(r"\[假设:(Q-\d+)(?:[（(][^)\]）]*[）)])?\]", cells[3]):
+                if qid in blocked_ids:
+                    errors.append(f"{aid} 不得将阻塞项 {qid} 标为假设")
         summary = re.search(r"^- \*\*置信度概览\*\*：阻塞\s+(\d+)\s*项", text, re.M)
         if summary and int(summary.group(1)) != len(blocked_ids):
             errors.append("执行摘要阻塞数量与第 12 章阻塞事项不一致")
