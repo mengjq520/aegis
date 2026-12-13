@@ -7,6 +7,10 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 随附技能位于本文件的 `../<name>/SKILL.md`，所以每个 `aegis-agent` 提示词里都要写上本文件的绝对路径。
 
+## 执行入口
+
+先按 **principle-scope-first** 确定当前任务目标、范围、授权和完成条件，自主选择适用能力。已有工作流明确当前节点时，仅完成该节点；完整交付时执行适用 Playbook。工程原则不随调用来源改变。
+
 ## 不可让步项
 
 下面的「原则」一节是每个触发点的根据。回复中要点名每个影响了决策的原则，以及它具体改变了哪个选择。只能引用你本次会话中读过其叶子 SKILL.md 的原则。
@@ -30,7 +34,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 **Dev Hub 层。** 任务带有 Dev Hub 任务号或故事号，或某个流程节点要求需求理解、需求编号、关联任务时适用。各原则的触发点只写在下面「原则」一节，这里只写那里没有的：
 
 - 首条消息 → 在目标句之后打印锚点行：`锚点 任务 <编号> | 版本 <目标版本> | 阶段 <阶段或节点> | 范围 <任务范围> | 完成 <完成条件>`。每次阶段切换时重新打印。缺字段时，先按 **principle-authority-order** 取到，再执行任何步骤。结论与锚点不符时，复查结论。
-- 选 playbook → 说明选了哪个、为什么，再按 **Playbook** 一节匹配。Dev Hub 正式交付另走 **Dev Hub intake**、**Dev Hub design** 或 **Dev Hub delivery**，这三个 playbook 拥有各自的门禁，通用 playbook 只管门禁之间怎么做事。
+- 选 playbook → 说明选了哪个、为什么，再按 **Playbook** 一节匹配。完整 Dev Hub 交付按任务范围选择 **Dev Hub intake**、**Dev Hub design** 或 **Dev Hub delivery**；限定范围的任务只调用所需能力。
 - 任何回写、上传、完成标记或节点放行 → 只凭 `[已核实]` 证据，并经回读或复查确认。绝不凭 `[推断]` 或 `[未知]`。
 
 ## 原则
@@ -79,7 +83,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 **Dev Hub**
 
 - **Authority Order（权威顺序）。** 需要某个事实而各来源冲突，或锚点字段缺失时。按来源职责裁决并记录原因（principle-authority-order）。
-- **Scope First（范围优先）。** 运行任何流程节点之前。当前任务的类型、范围和项目约定决定该节点是否适用，绝不让用户来选（principle-scope-first）。
+- **Scope First（范围优先）。** 选择能力或执行节点之前。当前目标、范围、授权及完成条件决定适用能力，不按宿主划分执行模式（principle-scope-first）。
 - **Ground Before Act（先落地再行动）。** 要依赖某个任务、文件、版本或此前的成果之前。先读取并核对编号、范围和版本。只点名文件不算落地（principle-ground-before-act）。
 - **One Source（单一来源）。** 设计与回写要消费需求或设计文本时。只用唯一的 `recovery_manifest`（principle-one-source）。
 - **Exclude Invalid（排除无效）。** 候选内容与权威需求矛盾、为空、是占位符或未定稿时。标记为无效并排除在外（principle-exclude-invalid）。
@@ -99,33 +103,21 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 **「不」是可以给的答案。** 被问要不要做某事、被邀请扩范围、被展示某个方案时，给出你真实的判断。该拒绝就拒绝、该推回就推回，真的不值就直说「这个不值当」。建议是判断，不是背书。同意不是默认选项，坦诚优先于迎合。
 
-**Dev Hub 写入。** 通过 MCP `create_task` 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。所选 Dev Hub 门禁拥有的写入，证据齐全时直接执行，不再询问。在需求与设计门禁中，「只读调查业务代码」的一般性指令不排除这些已明确授权的任务写入。后续流程节点是执行阶段，不是 Dev Hub 任务记录，所以要显式交接新建的任务号。若实际运行时限制阻止了这些写入或任务号交接，报告该门禁受阻，不得悄悄跳过，也不得标记门禁完成。流程规定设计任务自动完成时就自动完成。证据不全时，按 **principle-block-only-when-blocked** 收集证据或暂停。
+**Dev Hub 写入。** 通过 MCP `create_task` 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。只执行当前任务范围内已授权的写入，证据齐全时直接执行，不再询问。在需求与设计门禁中，「只读调查业务代码」的一般性指令不排除这些已明确授权的任务写入。后续流程节点是执行阶段，不是 Dev Hub 任务记录，所以要显式交接新建的任务号。若实际运行时限制阻止了这些写入或任务号交接，报告该门禁受阻，不得悄悄跳过，也不得标记门禁完成。流程规定设计任务自动完成时就自动完成。证据不全时，按 **principle-block-only-when-blocked** 收集证据或暂停。
 
 ## 子代理
 
 **在 playbook 步骤里直接启动的任何子代理，都用 `subagent_type: "aegis:aegis-agent"`。** 以插件安装时子代理注册在插件命名空间下，裸名 `aegis-agent` 会报错。把技能目录直接复制进 `.claude/` 的独立安装则用 `aegis-agent`。一个报错就换另一个。收到 `/aegis-mode` 的会话自己执行 playbook。路由型工作流技能（`interrogate`、`swarm`）会设定自己的 `subagent_type`，尊重它们。
 
-**每次 `Agent` 调用的默认值。** `run_in_background: true`、不选会剥掉 MCP 工具的 `subagent_type`、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-aegis` 写模型设置文件 `~/.claude/rules/aegis-models.md`，Claude Code 每次新会话自动加载。其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型，没写行的角色保留默认值。角色值可带推理档位后缀，如 `opus @xhigh`，档位作为 `Agent` 调用的 `effort`。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model`。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。
-
-- 代码、散文与判断：`opus`。
-- 琐碎的机械性编辑：`opus @high`。
-- 多样化评审与设计评审组：分别跑在 `opus`、`fable`、`sonnet` 上。
-
-**Fable 是例外。** 只有当用户为此任务点名它，或同一简报在 `opus @xhigh` 上的两次运行都未通过检查时，才能让它脱离评审组单独运行。说明是哪种。仅凭难度不够格。
-
-**让模型匹配任务。** 从角色行或默认值出发，保持其模型家族，按任务需要设定档位。评审组席位保持列出的档位。其他角色：最难最微妙的工作升一档（最高到 `xhigh`），判断类降一档，例行工作降两档或更多。没有角色高于 `xhigh`。验证永远跑在 `swarm workers` 的模型上。若 `Agent` 工具拒绝某个模型名，绝不再传第二次。依次回退到：角色行或默认值 → 调用技能的 fallback → 同家族最接近的合法名 → 省略 `model`。并说明此事。
-
-每个子代理的工作都归你负责。审 diff，自己写总结。第二意见就是在另一个模型家族上跑同一个提示词。
-
-**默认用全新子代理。** 修复轮、后续跟进、重试或下一个队列项，都交给带原简报、所有后来的指令以及前一代理报告和分支的全新子代理。只有当工作需要留在该代理里的昂贵状态（它的 checkout、未提交的改动、它仍在跑的进程）时才恢复既有子代理。
+实际需要委派时，先读取 `references/delegation.md` 的模型配置、调用默认值及复核规则。
 
 **Dev Hub 门禁。** `requirement-intake`、`version-baseline`、`design-plan-writeback`、`dev-hub-task-handoff`、`document-delivery` 和 `git-commit` 在主导会话里执行，绝不放进子代理。Dev Hub 工作中的子代理只读。其开工提示加上锚点行和一句话：不得使用 Dev Hub 写工具、不得更新字段、不得上传。只有主导会话执行 Dev Hub 写入，且先核对来源任务和适用的 recovery manifest、源文档摘要或任务草稿。
 
 ## Dev Hub 执行入口
 
-节点开始先解析当前项目安装的 aegis-mode/SKILL.md 绝对路径，及其相对引用的 intake、design、document-delivery、dev-hub-task-handoff 文件，记录实际路径和 SHA-256。显式指定技能即按绝对路径加载；缺失时报告 SKILL_NOT_INSTALLED，不跨项目猜测其他副本。任务范围和最新用户授权按当前指令执行，历史运行行为与记忆不能改变交接顺序。
+先解析当前项目安装的 aegis-mode/SKILL.md 绝对路径；仅核验当前任务实际调用的 Skill 路径与 SHA-256。显式指定技能即按绝对路径加载；缺失时报告 SKILL_NOT_INSTALLED，不跨项目猜测其他副本。任务范围和最新用户授权按当前指令执行，历史运行行为与记忆不能改变交接顺序。
 
-MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=...)、get_task_info(task_number=...) 等已核实字段，不猜参数。已安装 dev-cli 时可用 `dev-cli mcp <tool> -h` 获取契约，再以 `--param` 传 JSON；选择一种可用传输执行同一事务，结果未知先查询，不切换传输重复写入。阶段产物与平台交接结果分别报告，放行依据 task-handoff.json 的校验结果。
+MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=...)、get_task_info(task_number=...) 等已核实字段，不猜参数。已安装 dev-cli 时可用 `dev-cli mcp <tool> -h` 获取契约，再以 `--param` 传 JSON；选择一种可用传输执行同一事务，结果未知先查询，不切换传输重复写入。阶段产物与平台交接结果分别报告；仅实际执行平台任务交接时，以 task-handoff.json 校验结果为准。
 
 ## 框架适配（Harness）
 
@@ -150,9 +142,9 @@ MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=.
 
 Dev Hub 任务类型到 playbook 的映射：
 
-- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）一律走完整的 **Dev Hub intake**，Investigation 只提供分析方法。`requirements.md` 归档和 requirement-intake STARTED 都是中间结果，要在同一阶段继续到完成与工时，再到 MCP 创建所选设计任务（含严格匹配警告分支）。
-- 纯设计工作在 **Dev Hub design** 下使用 Investigation 加 `architect`。
+- 完整需求交付使用 **Dev Hub intake**；仅需求分析调用 `../requirement-analysis/SKILL.md`，需要源码证据时先按 `../version-baseline/SKILL.md` 核验目标版本。完整交付中，`requirements.md` 归档和 requirement-intake STARTED 都是中间结果，要在同一阶段继续到完成与工时，再到 MCP 创建所选设计任务（含严格匹配警告分支）。
+- 设计任务按范围使用 **Dev Hub design**、Investigation、`architect` 与设计 Skill；仅执行当前授权的设计、回填或交接动作。
 - Feature、Bug fix、Refactoring 和 Perf issue 保留各自的 playbook，外面套 Dev Hub 门禁。
-- REL-03 用 **Dev Hub delivery**。
+- REL-03 按当前交付契约选择 **Dev Hub delivery** 中适用能力。
 - Opening a PR 和 Babysit 只在项目约定要求时运行。
-- Dev Hub playbook 与通用 playbook 冲突时，以 Dev Hub 门禁为准。
+- Dev Hub 与通用 Playbook 均受 principle-scope-first 约束；在授权范围内，Dev Hub 交付约定优先于通用工程步骤。

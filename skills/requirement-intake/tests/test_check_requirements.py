@@ -165,6 +165,40 @@ class RequirementTemplateTests(unittest.TestCase):
         code, output = self.run_checker(text)
         self.assertEqual(code, 0, output)
 
+    def blocked_dependency_draft(self):
+        text = filled_template().replace("| 已确认 | 已填写 |", "| 待确认（阻塞） | — |")
+        text = text.replace("阻塞 0 项", "阻塞 1 项")
+        text = text.replace("可直接进入 102/103/106 设计", "仅可出框架草案，阻塞项闭环前禁止定稿编码")
+        text = text.replace("关键阻塞索引**：无", "关键阻塞索引**：Q-1(口径待定)")
+        text = text.replace("| Q-1 | 已填写 | 已填写 |", "| Q-1 | 已填写 | FR-001、AC-1 |")
+        return text
+
+    def test_blocked_dependency_requires_fr_and_ac_propagation(self):
+        code, output = self.run_checker(self.blocked_dependency_draft())
+        self.assertEqual(code, 1, output)
+        self.assertIn("Q-1 阻塞未传播到 FR-001", output)
+        self.assertIn("Q-1 阻塞未传播到 AC-1", output)
+
+    def test_explicit_blocked_dependency_is_valid(self):
+        text = self.blocked_dependency_draft()
+        text = text.replace("| BR-001(短名) / AC-1(短名) | 无 |", "| BR-001(短名) / AC-1(短名) | Q-1(口径待定) |")
+        text = text.replace("| BR-001(短名) / FR-001(短名) | 已确定 |", "| BR-001(短名) / FR-001(短名) | [阻塞:Q-1(口径待定)] |")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 0, output)
+
+    def test_blocked_dependency_must_reference_existing_ids(self):
+        text = self.blocked_dependency_draft().replace("| FR-001、AC-1 |", "| FR-999、AC-99 |")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("Q-1 引用不存在的功能 FR-999", output)
+        self.assertIn("Q-1 引用不存在的验收 AC-99", output)
+
+    def test_acceptance_cannot_claim_nonexistent_blocker(self):
+        self.assert_rejected(
+            lambda text: text.replace("| BR-001(短名) / FR-001(短名) | 已确定 |", "| BR-001(短名) / FR-001(短名) | [阻塞:Q-99] |"),
+            "AC-1 引用未登记为阻塞的 Q-99",
+        )
+
     def test_design_type_must_select_exactly_one(self):
         self.assert_rejected(
             lambda text: text.replace(

@@ -1,11 +1,15 @@
 ---
 name: principle-scope-first
-description: "Apply before running any Dev Hub flow node, to decide whether it applies to this task."
+description: "Apply before selecting capabilities or running any flow node; establish the current task scope and authorized completion conditions."
 disable-model-invocation: true
 ---
 
 # Scope First
 
-每个节点执行前，以当前任务详情的类型、范围和项目约定判断节点是否适用。节点要求超出当前任务范围时，自行按任务范围处理，不把选择交给用户。例如设计任务明确只交付设计时，DEV-03 编码实施不适用：记录任务类型、范围和跳过原因，将该节点标记为不适用并继续设计交付；不得虚报已编码或修改业务代码。后续开发按项目约定另行处理，不自动扩展当前任务。若宿主不支持将节点标记为不适用或继续后续节点，保留设计成果和阻塞证据，报告流程限制，不能把该节点伪装为已完成。任务范围无法从权威资料判定时，继续独立工作并说明缺失证据。
+以当前任务目标、权威任务详情、明确的执行范围、授权及完成条件选择适用的 Principle、Skill 和 Playbook，不以调用来源、任务编号或历史流程推定额外授权。
 
-aegis 的 Feature 等 playbook 默认包含实现、PR、babysit。范围只含设计时，这些步骤一律按本原则处理。
+已有工作流明确当前执行节点及输入输出时，仅完成该节点，不重复编排、提前执行后继节点或扩大写入范围。已有任务编号不等于授权启动、关闭、登记工时或建单。只读分析不得进行平台写入；源码调查不需要工作区对齐时，优先获取目标版本只读证据。复用已核验输入，按实际业务任务编号查询，不以数字 task_id 代替 task_number。
+
+完整交付属于当前任务范围时，自主执行适用 Playbook 的完整交付及授权写入；无需用户另选执行模式。仅需求分析时直接使用 requirement-analysis，其他限定范围的任务同样选择对应能力。节点产物、业务就绪、版本基线及平台交接分别判断，不能以未获授权的后继动作作为本节点的完成条件。
+
+范围不适用的步骤不执行。例如设计任务不执行 DEV-03 编码；按宿主支持的方式记录不适用或返回当前节点结果，不擅自推进未授权的后继节点。缺少关键证据时继续独立工作，只暂停实际依赖缺口的动作；不虚报完成。Feature 等 Playbook 的实现、PR、babysit 同样受当前范围约束。
