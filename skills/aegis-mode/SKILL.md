@@ -80,7 +80,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 ## 子代理
 
-领域任务的委派遵循已加载的只读约束。通用任务在 playbook 中直接委派使用 `subagent_type: "aegis-agent"`。主会话执行清单，路由技能可自行指定子代理。
+在 playbook 中直接委派使用 `subagent_type: "aegis-agent"`。主会话执行清单，路由技能可自行指定子代理。
 
 实际需要委派时，先读取 `references/delegation.md` 的模型配置、调用默认值及复核规则。
 

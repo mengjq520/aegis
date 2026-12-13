@@ -5,11 +5,11 @@ description: 根据有效需求和目标版本分析、编写或修订概要（1
 
 # 设计说明书
 
-根据任务详情回读的类型，只加载一份模板。仅修订格式时不重做未受影响的设计。
+先核实任务类型。类型不明或不在下表时返回 DESIGN_TYPE_UNKNOWN。仅修订格式时直接使用对应模板，不重做未受影响的设计。
 
-需要开展设计分析时，先核实有效需求定稿和目标版本；缺定稿按需使用 [artifact-recovery](../artifact-recovery/SKILL.md)，源码基线按需用 [version-baseline](../version-baseline/SKILL.md) 的只读契约。缺关键证据仅暂停依赖结论。Dev Hub 设计定稿的 before/after design 按 [动作回执](../dev-hub-task-handoff/references/gates.md) 核对需求及设计清单，不因格式通过认定业务结论成立。
+需要开展设计分析时，先核实有效需求定稿和目标版本；缺定稿按需使用 [artifact-recovery](../artifact-recovery/SKILL.md)，源码基线按需用 [version-baseline](../version-baseline/SKILL.md) 的只读契约。缺关键证据仅暂停依赖结论。Dev Hub 设计定稿按 [动作回执](../dev-hub-task-handoff/references/gates.md) 在分析前核验需求清单、定稿校验后核验设计清单，不因格式通过认定业务结论成立。
 
-围绕需求编号追踪调用链、接口、数据和配置，记录目标版本现状证据。按实际疑点选择 Knowledge、SVN、图谱或实际数据库元数据；跨边界设计按需使用 architect。明确差距、修改对象、依据、保留范围、依赖及可验证断言；按影响核对异常、事务、并发、幂等、性能、安全、兼容和部署。关键冲突先补证。结论确定后再加载对应模板；定稿按 [唯一来源](../principle-one-source/SKILL.md) 登记。类型不明或不在下表时返回 DESIGN_TYPE_UNKNOWN。
+围绕需求编号追踪调用链、接口、数据和配置，记录目标版本现状证据。按实际疑点选择 Knowledge、SVN、图谱或实际数据库元数据；跨边界设计按需使用 architect。明确差距、修改对象、依据、保留范围、依赖及可验证断言；按影响核对异常、事务、并发、幂等、性能、安全、兼容和部署。关键冲突先补证。结论确定后再加载对应模板；定稿按 [唯一来源](../principle-one-source/SKILL.md) 登记。
 
 | 类型 | 模板 |
 | --- | --- |
