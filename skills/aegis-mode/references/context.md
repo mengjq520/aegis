@@ -15,8 +15,8 @@
 
 ## 执行
 
-主会话先读取 MCP input schema。使用 get_task_info(task_number=...)、get_story_info(story_num=...)。可以用 dev-cli mcp <tool> -h 确认参数，选定一种传输，未知结果先回查。按需读取 同目录的 `sources.md`。业务证据标 [已核实]、[推断] 或 [未知]。
+主会话先读取 MCP input schema。使用 get_task_info(task_number=...)、get_story_info(story_num=...)。可以用 dev-cli mcp <tool> -h 确认参数，选定一种传输，未知结果先回查。按需读取同目录的 `sources.md`。业务证据标 [已核实]、[推断] 或 [未知]。
 
 所有平台动作、版本操作、文件写入和提交均在主会话执行。委派只允许 devhub-agent，首行要求先读 aegis-mode/worker.md，附锚点及证据指针。通用技能不得改派可写代理。没有适用代理时主会话自检。
 
-首次使用门禁读 同目录的 `gates.md`。下文 gate 指项目安装根下的 scripts/gate/check.py。每项写入前执行 `python3 "<安装根>/scripts/gate/check.py" before <动作> <回执.json>`，回读后以 after 重跑。非零退出停止依赖步骤，只有 handoff 明确列出的平台拒绝可凭独立核验走警告分支。未执行不得报告通过。每次操作重新核对目标，保留成功部分和具体阻塞。
+首次使用门禁读同目录的 `gates.md`。下文 gate 指项目安装根下的 scripts/gate/check.py。每项写入前执行 `python3 "<安装根>/scripts/gate/check.py" before <动作> <回执.json>`，回读后以 after 重跑。非零退出停止依赖步骤，只有 handoff 明确列出的平台拒绝可凭独立核验走警告分支。未执行不得报告通过。每次操作重新核对目标，保留成功部分和具体阻塞。

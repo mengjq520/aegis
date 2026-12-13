@@ -49,4 +49,4 @@ requirement、design、dev-task、writeback、upload、close、create 和非开�
 
 workload 以任务和日期分组，示例为 `{"date":"2026-01-01","basis":"activity_estimate","activities":[{"description":"核对规则","hours":1.5}],"ledger_ref":"本日台账位置","registered_hours":1,"real_workload":0.5}`。有有效计时用 measured_active_time，否则按已完成活动以半小时估算并标 [推断]。写前 registered_hours 是当天同范围已登记值，写后是重新查询的当日累计。零差额跳过登记。
 
-关闭或启动明确拒绝时 after 不会返回成功。仅 [交接回执](../../../dev-hub-task-handoff/references/receipt.md) 规定的例外可记录原始拒绝，核实独立工时后走警告分支。其他未通过的门禁不允许降级。
+关闭或启动明确拒绝时 after 不会返回成功。仅 [交接回执](../../dev-hub-task-handoff/references/receipt.md) 规定的例外可记录原始拒绝，核实独立工时后走警告分支。其他未通过的门禁不允许降级。

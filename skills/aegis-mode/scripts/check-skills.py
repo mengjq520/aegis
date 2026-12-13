@@ -49,7 +49,7 @@ for d in sorted(p for p in ROOT.iterdir() if p.is_dir()):
 
 # R2 统一路由和按需加载的领域索引分别对照清单，两组原则互斥。
 manifest = json.loads(read(ROOT.parent / "aegis-alignment.json"))
-indexes = {"upstream": ROUTER, "devhub": ROUTER_DIR / "references/devhub/context.md"}
+indexes = {"upstream": ROUTER, "devhub": ROUTER_DIR / "references/context.md"}
 claimed = set()
 for layer, source in indexes.items():
     index = read(source).split("## 原则", 1)[1].split("\n## ", 1)[0]
@@ -68,7 +68,7 @@ if actual != claimed:
     err(f"R2 原则目录差异 {actual ^ claimed}")
 
 # R3 所有技能与 playbook 里出现的 principle-<name> 引用都必须有目录
-for f in list(ROOT.glob("*/SKILL.md")) + list(ROOT.glob("*/playbooks/**/*.md")) + list(ROOT.glob("*/references/*.md")) + list(ROUTER_DIR.glob("references/devhub/*.md")):
+for f in list(ROOT.glob("*/SKILL.md")) + list(ROOT.glob("*/playbooks/**/*.md")) + list(ROOT.glob("*/references/*.md")):
     for name in set(re.findall(r"principle-[a-z][a-z-]*[a-z]", read(f))):
         if not (ROOT / name).is_dir():
             err(f"R3 {f.relative_to(ROOT)}: 引用了不存在的 {name}")
