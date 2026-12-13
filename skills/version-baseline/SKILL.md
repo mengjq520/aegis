@@ -1,7 +1,6 @@
 ---
 name: version-baseline
-description: 核实目标版本证据或在授权下对齐工作区。
-disable-model-invocation: true
+description: 核实目标版本、ref 和提交证据；只有明确授权才对齐工作区。
 ---
 
 # version-baseline

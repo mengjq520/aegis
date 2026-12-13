@@ -7,18 +7,6 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 随附技能位于本文件的 `../<name>/SKILL.md`，所以每个 `aegis-agent` 提示词里都要写上本文件的绝对路径。
 
-任务带 Dev Hub 任务号或故事号时，由本路由按下表直接选择一份内部清单。先读 `references/context.md` 核对授权和证据，再把选定的步骤复制进待办。只有编号时先查详情，不默认完整交付。明确要求编码、修复、性能优化或重构时，按同一授权范围选用下文通用工程清单。其他任务跳过本表。
-
-| 请求范围 | 读取 |
-| --- | --- |
-| 仅接入、需求分析或澄清 | playbooks/requirement.md |
-| 仅设计或修订说明书 | playbooks/design.md |
-| 仅回填设计与上传 | playbooks/writeback.md |
-| 关闭、工时、创建或启动后继任务 | playbooks/handoff.md |
-| 仅按设计拆开发任务 | playbooks/dev-task.md |
-| REL-03 | playbooks/release.md |
-| 明确要求完整交付 | playbooks/delivery-full.md |
-
 ## 不可让步项
 
 下面的「原则」一节是每个触发点的根据。回复中要点名每个影响了决策的原则，以及它具体改变了哪个选择。只能引用你本次会话中读过其叶子 SKILL.md 的原则。

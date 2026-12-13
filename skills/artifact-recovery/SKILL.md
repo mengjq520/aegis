@@ -1,7 +1,6 @@
 ---
 name: artifact-recovery
-description: 设计、回填或交接缺少有效上游快照时，恢复需求或设计定稿。
-disable-model-invocation: true
+description: 设计、回填或交接缺少有效上游快照时，恢复需求或设计定稿；只读取证，不写平台。
 ---
 
 # 恢复交付物

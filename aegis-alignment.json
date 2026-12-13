@@ -62,14 +62,6 @@
       "one-source",
       "verify-around-writes"
     ],
-    "playbooks": [
-      "requirement",
-      "design",
-      "writeback",
-      "handoff",
-      "dev-task",
-      "release",
-      "delivery-full"
-    ]
+    "playbooks": []
   }
 }

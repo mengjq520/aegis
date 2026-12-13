@@ -1,6 +1,6 @@
 # 交接回执与校验
 
-本契约只拥有阶段之间的平台证据与放行结果。设计类型选择见 [设计深度](../../principle-design-depth/SKILL.md)，开发拆分见 dev-task，收尾见 handoff；这里不复制业务步骤。
+本契约只拥有阶段之间的平台证据与放行结果。设计类型选择见 [设计深度](../../principle-design-depth/SKILL.md)，开发拆分见 [后继任务](../SKILL.md)，收尾见 [任务收尾](../../document-delivery/SKILL.md)；这里不复制业务步骤。
 
 主 Agent 从当前工具回读整理 `task-handoff.json`，放在当前任务的产物目录。字段形状：
 

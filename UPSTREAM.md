@@ -18,6 +18,6 @@
 | 24 条原则、22 项步骤清单 | 名称集合逐项对应，见根目录 aegis-alignment.json。阻塞边界并入通用的人工确认原则 |
 | 子代理、模型、外部动作 | Claude Code 项目级代理名，按需读 delegation.md，外部动作受当前授权限制 |
 | 启动与工具 | SessionStart 引导基础入口，允许模型加载路由。浏览器、终端和提交前检查采用项目已有能力 |
-| 领域扩展 | 唯一入口为 `/aegis-mode`。7 份领域清单与 22 份通用清单平铺于 `playbooks/`。领域上下文索引 5 条原则，具体操作和契约归所属技能。本地只读取证按需使用原生 `Explore` |
+| 领域扩展 | 唯一入口为 `/aegis-mode`。22 份原有通用清单保持不变。领域能力由已有 Skill 的描述按需发现和组合，不在入口登记业务路由。领域上下文按需索引 5 条原则，具体操作及契约归所属技能。本地只读取证按需使用原生 `Explore` |
 
 更新自有清单后在 skills/aegis-mode/scripts 执行 `bun run check:framework` 和 `bun run check:skills`，并运行工作流中的回归检查。

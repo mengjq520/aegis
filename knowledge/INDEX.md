@@ -7,7 +7,7 @@
 ## 加载
 
 - 按任务需要读取本索引及命中条目，不扫描整个目录，不在会话启动时加载。
-- Dev Hub 需求分析的触发与阻塞判断见 `../skills/aegis-mode/playbooks/requirement.md`。
+- Dev Hub 需求分析的触发与阻塞判断见 `../skills/requirement-analysis/SKILL.md`。
 - SVN 文档由 `svn-query` 负责查询，索引见 `../skills/svn-query/references/svn-index.md`。不在此重复登记 SVN 文档目录或复制原文。
 
 ## 知识目录索引
