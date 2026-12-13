@@ -7,7 +7,17 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 随附技能位于本文件的 `../<name>/SKILL.md`，所以每个 `aegis-agent` 提示词里都要写上本文件的绝对路径。
 
-任务带 Dev Hub 任务号或故事号时，读取 `../devhub-mode/SKILL.md` 并交由它选择节点。
+任务带 Dev Hub 任务号或故事号时，由本路由按下表直接选择一份内部清单。先读 `references/devhub/context.md` 核对授权和证据，再把选定的步骤复制进待办。只有编号时先查详情，不默认完整交付。明确要求编码、修复、性能优化或重构时，按同一授权范围选用下文通用工程清单。其他任务跳过本表。
+
+| 请求范围 | 读取 |
+| --- | --- |
+| 仅接入、需求分析或澄清 | playbooks/devhub/requirement.md |
+| 仅设计或修订说明书 | playbooks/devhub/design.md |
+| 仅回填设计与上传 | playbooks/devhub/writeback.md |
+| 关闭、工时、创建或启动后继任务 | playbooks/devhub/handoff.md |
+| 仅按设计拆开发任务 | playbooks/devhub/dev-task.md |
+| REL-03 | playbooks/devhub/release.md |
+| 明确要求完整交付 | playbooks/devhub/delivery-full.md |
 
 ## 不可让步项
 
@@ -82,7 +92,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 ## 子代理
 
-在 playbook 中直接委派使用 `subagent_type: "aegis-agent"`。主会话执行清单，路由技能可自行指定子代理。
+领域任务的委派遵循已加载的只读约束。通用任务在 playbook 中直接委派使用 `subagent_type: "aegis-agent"`。主会话执行清单，路由技能可自行指定子代理。
 
 实际需要委派时，先读取 `references/delegation.md` 的模型配置、调用默认值及复核规则。
 

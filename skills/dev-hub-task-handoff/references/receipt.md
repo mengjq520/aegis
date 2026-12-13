@@ -1,6 +1,6 @@
 # 交接回执与校验
 
-本契约只拥有阶段之间的平台证据与放行结果。设计类型选择见 sources.md，开发拆分见 dev-task，收尾见 handoff；这里不复制业务步骤。
+本契约只拥有阶段之间的平台证据与放行结果。设计类型选择见 [来源契约](../../aegis-mode/references/devhub/sources.md)，开发拆分见 dev-task，收尾见 handoff；这里不复制业务步骤。
 
 主 Agent 从当前工具回读整理 `task-handoff.json`，放在当前任务的产物目录。字段形状：
 

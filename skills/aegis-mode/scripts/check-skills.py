@@ -47,12 +47,12 @@ for d in sorted(p for p in ROOT.iterdir() if p.is_dir()):
         if not y.is_file() or "allow_implicit_invocation: false" not in read(y):
             err(f"R1 {d.name}: 已禁用模型自动调用，但缺少 agents/openai.yaml 或策略不是 false")
 
-# R2 每个路由的索引必须和自己的清单一致，两个集合互斥。
+# R2 统一路由和按需加载的领域索引分别对照清单，两组原则互斥。
 manifest = json.loads(read(ROOT.parent / "aegis-alignment.json"))
-modes = {"upstream": ROUTER_DIR, "devhub": ROOT / "devhub-mode"}
+indexes = {"upstream": ROUTER, "devhub": ROUTER_DIR / "references/devhub/context.md"}
 claimed = set()
-for layer, directory in modes.items():
-    index = read(directory / "SKILL.md").split("## 原则", 1)[1].split("\n## ", 1)[0]
+for layer, source in indexes.items():
+    index = read(source).split("## 原则", 1)[1].split("\n## ", 1)[0]
     entries = []
     for line in index.splitlines():
         title = re.match(r"- \*\*([A-Za-z][A-Za-z'’, -]*)", line)
@@ -68,21 +68,21 @@ if actual != claimed:
     err(f"R2 原则目录差异 {actual ^ claimed}")
 
 # R3 所有技能与 playbook 里出现的 principle-<name> 引用都必须有目录
-for f in list(ROOT.glob("*/SKILL.md")) + list(ROOT.glob("*/playbooks/*.md")) + list(ROOT.glob("*/references/*.md")):
+for f in list(ROOT.glob("*/SKILL.md")) + list(ROOT.glob("*/playbooks/**/*.md")) + list(ROOT.glob("*/references/*.md")) + list(ROUTER_DIR.glob("references/devhub/*.md")):
     for name in set(re.findall(r"principle-[a-z][a-z-]*[a-z]", read(f))):
         if not (ROOT / name).is_dir():
             err(f"R3 {f.relative_to(ROOT)}: 引用了不存在的 {name}")
 
 # R4 相对路径链接可解析
-for f in list(ROOT.glob("*/playbooks/*.md")) + list(ROOT.glob("*/SKILL.md")):
+for f in list(ROOT.glob("*/playbooks/**/*.md")) + list(ROOT.glob("*/SKILL.md")):
     for rel in set(re.findall(r"`((?:\.\./)+[\w./-]+\.md)`", read(f))):
         if not (f.parent / rel).resolve().is_file():
             err(f"R4 {f.relative_to(ROOT)}: 链接 {rel} 不存在")
 
 # R5 playbook 文件不得以 frontmatter 分隔线开头，且每个 playbook 都登记在路由器中
 norm = lambda s: re.sub(r"[-\s]+", " ", s.lower())
-for f in sorted(ROOT.glob("*/playbooks/*.md")):
-    router_norm = norm(read(f.parents[1] / "SKILL.md"))
+for f in sorted(ROOT.glob("*/playbooks/**/*.md")):
+    router_norm = norm(read(ROOT / f.relative_to(ROOT).parts[0] / "SKILL.md"))
     if read(f).lstrip().startswith("---"):
         err(f"R5 {f.name}: 以 --- 开头，playbook 不是带 frontmatter 的技能")
     if any(l.strip() == "---" for l in read(f).split("\n")):

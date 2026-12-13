@@ -7,23 +7,30 @@ const read = (path: string) => readFileSync(resolve(repoRoot, path), "utf8");
 const manifest: { upstream: Layer; devhub: Layer } = JSON.parse(read("aegis-alignment.json"));
 const failures: string[] = [];
 
-function checkMode(name: string, layer: Layer, expectedSkills: number, expectedBooks: number) {
-  const base = `skills/${name}-mode`;
-  const router = read(`${base}/SKILL.md`);
-  read(`${base}/worker.md`);
-  const agent = read(`agents/${name}-agent.md`);
-  if (name === "devhub" && !/^tools: Read, Grep, Glob$/m.test(agent))
-    failures.push("domain agent must have only read tools");
+const base = "skills/aegis-mode";
+const router = read(`${base}/SKILL.md`);
+read(`${base}/worker.md`);
+read("agents/aegis-agent.md");
+read(`${base}/references/devhub/context.md`);
+const modes = readdirSync(resolve(repoRoot, "skills"))
+  .filter(name => name.endsWith("-mode") && existsSync(resolve(repoRoot, "skills", name, "SKILL.md")));
+if (modes.length !== 1 || modes[0] !== "aegis-mode")
+  failures.push("aegis-mode must be the sole mode entry");
+if (!/^tools: Read, Grep, Glob$/m.test(read("agents/devhub-agent.md")))
+  failures.push("domain agent must have only read tools");
+
+function checkLayer(folder: string, layer: Layer, expectedSkills: number, expectedBooks: number) {
   if (new Set(layer.principles).size !== expectedSkills || layer.principles.length !== expectedSkills)
-    failures.push(`${name}: invalid principle inventory`);
+    failures.push(`${folder}: invalid principle inventory`);
   for (const leaf of layer.principles) read(`skills/principle-${leaf}/SKILL.md`);
-  const books = readdirSync(resolve(repoRoot, base, "playbooks")).filter(f => f.endsWith(".md")).sort();
+  const books = readdirSync(resolve(repoRoot, base, folder)).filter(f => f.endsWith(".md")).sort();
   if (books.length !== expectedBooks ||
       books.join() !== layer.playbooks.map(n => n + ".md").sort().join())
-    failures.push(`${name}: unexpected playbook inventory`);
+    failures.push(`${folder}: unexpected playbook inventory`);
   for (const file of books) {
-    const book = read(`${base}/playbooks/${file}`);
-    if (name === "devhub") {
+    const book = read(`${base}/${folder}/${file}`);
+    if (folder === "playbooks/devhub") {
+      if (!router.includes(`${folder}/${file}`)) failures.push(`unrouted node: ${file}`);
       const lines = book.split("\n");
       ["输入", "输出", "授权范围", "完成条件"].forEach((field, i) => {
         if (!lines[i]?.startsWith(`**${field}** `) || !lines[i].slice(field.length + 5).trim())
@@ -32,16 +39,11 @@ function checkMode(name: string, layer: Layer, expectedSkills: number, expectedB
       if (!/^1\. /m.test(book)) failures.push(`${file} missing steps`);
     } else if (/dev[ -]?hub|recovery_manifest|REL-03/i.test(book)) failures.push(file);
   }
-  if (name === "aegis") {
-    const extensions = router.split("\n").filter(line => /dev[ -]?hub|recovery_manifest|REL-03/i.test(line));
-    if (extensions.length !== 1 || !extensions[0].includes("../devhub-mode/SKILL.md"))
-      failures.push("expected one domain dispatch");
-  }
 }
 
-checkMode("aegis", manifest.upstream, 24, 22);
-checkMode("devhub", manifest.devhub, 4, 7);
-if (read("rules/common/api.md").includes(".claude/skills/aegis-mode/"))
+checkLayer("playbooks", manifest.upstream, 24, 22);
+checkLayer("playbooks/devhub", manifest.devhub, 4, 7);
+if (read("rules/common/api.md").includes(".claude/skills/aegis-mode/**"))
   failures.push("domain rules must not load through the base router");
 for (const script of ["check", "manifest", "fields", "evidence", "workload"])
   read(`scripts/gate/${script}.py`);
