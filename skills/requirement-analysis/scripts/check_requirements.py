@@ -278,8 +278,6 @@ def main():
                     blocked_ids.add(cells[0])
                 elif cells[3] == "默认采用":
                     assumed_ids.add(cells[0])
-                    if not re.search(r"非实质[：:]\s*\S.*[；;]\s*依据[：:]\s*\S", cells[4]):
-                        errors.append(f"{cells[0]} 默认采用须说明非实质理由及依据位置")
         # Check only explicit declared dependencies, not inferred business semantics.
         def id_rows(section_number, prefix, width):
             result = {}

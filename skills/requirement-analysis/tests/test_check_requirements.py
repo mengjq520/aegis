@@ -80,15 +80,18 @@ class RequirementTemplateTests(unittest.TestCase):
             "代码依据基线必须明确且唯一声明",
         )
 
-    def test_assumption_needs_non_material_reason_and_source(self):
-        text = filled_template().replace("| 已确认 | 已填写 |", "| 默认采用 | 沿用旧方案 |")
+    def test_assumption_format_does_not_require_fixed_semantic_phrase(self):
+        text = filled_template().replace("| 已确认 | 已填写 |", "| 默认采用 | 文案顺序可调整，业务输出不变（需求单描述） |")
         text = text.replace("假设 0 项", "假设 1 项")
         code, output = self.run_checker(text)
-        self.assertEqual(code, 1, output)
-        self.assertIn("默认采用须说明非实质理由及依据位置", output)
-        text = text.replace("沿用旧方案", "非实质：仅文案顺序可逆；依据：需求单描述")
-        code, output = self.run_checker(text)
         self.assertEqual(code, 0, output)
+        self.assertIn("不证明", output)
+
+    def test_assumption_count_still_matches_question_rows(self):
+        text = filled_template().replace("| 已确认 | 已填写 |", "| 默认采用 | 文案顺序可调整，业务输出不变（需求单描述） |")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("执行摘要假设数量与第 12 章默认采用事项不一致", output)
 
     def test_unfilled_template_is_rejected(self):
         code, output = self.run_checker(TEMPLATE.read_text(encoding="utf-8"))
