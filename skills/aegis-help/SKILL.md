@@ -35,17 +35,13 @@ disable-model-invocation: true
 
 ## 完成初始配置
 
-1. 在对话中输入 `/add-plugin aegis` 安装，或从侧边栏的 Customize 安装。在 Cursor 之外，运行 `npx skills add backnotprop/aegis` 并选择需要的 skills。
+1. 将 [Aegis](https://github.com/mengjq520/aegis) 的运行文件安装到项目 `.claude/`。
 2. 运行 [`/setup-aegis`](../setup-aegis/SKILL.md)。它会询问推理预算，为每个角色匹配模型，并写入一条规则。该规则对新对话生效。随后它会分别询问一次，是否为项目生成一个验证 skill 和一个形式化验证 skill，除非项目里已有。
 3. 用 `/aegis-mode`、一个目标，以及一个能判定成功或失败的检查，开始一个真实任务。
 
-安装本身不会改变任何东西，直到用户调用某个 skill。只有 `/setup-aegis` 会从用户的话里被加载。[README](../../README.md) 和 [指南第 1 页](../../docs/guide/01-setup.md) 有详细说明。可以主动提议按 [`references/prompting.md`](references/prompting.md) 帮他们一起写出第一条提示词。
+会话启动时加载基础路由提示。来源和同步边界见 [UPSTREAM.md](../../UPSTREAM.md)。
 
 如果担心的是成本，说清 token 花在哪里、如何少花。aegis 会把额外的 token 花在子 agent 和评审小组上。重新运行 `/setup-aegis`，选择更小的预算或更便宜的模型。把角色设为 `auto` 或 `inherit-parent` 时，它会用对话的模型，当对话跑在 Auto 或更便宜的模型上时能省 token。面板列表更短就只跑更少的子 agent，每项一个。把 `/aegis-mode` 留给真正需要严谨性的工作。
-
-aegis 为 Cursor 而建，也可以装进 Claude Code：先 `/plugin marketplace add cursor/plugins`，再 `/plugin install aegis@cursor-plugins`。在 Claude Code 里，每个命令都要加 `aegis:` 前缀，例如 `/aegis:aegis-mode`。[Claude Code 适配说明](../../docs/harness/claude-code.md) 给出了 Cursor 名称的映射；需要 Cursor 专有能力的步骤，例如 Bugbot 或 Automations，会被跳过，并附一行说明。
-
-这个镜像里的 skills 也能通过 `npx skills add backnotprop/aegis` 在其他 harness（Claude Code、Codex、Pi、OpenCode 等）中使用。[`aegis-mode`](../aegis-mode/SKILL.md) 的 Harness 一节把 Cursor 的子 agent、提问、对话记录和配置路径映射到对应 harness 的路径。Custom Modes 和 `/loop` 是 Cursor 的功能。
 
 ## 用 `/aegis-mode` 开始一个任务
 

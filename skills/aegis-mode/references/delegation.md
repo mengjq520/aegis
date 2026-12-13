@@ -4,9 +4,9 @@
 
 **每次 `Agent` 调用的默认值。** `run_in_background: true`、不选会剥掉 MCP 工具的 `subagent_type`、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-aegis` 写模型设置文件 `~/.claude/rules/aegis-models.md`，Claude Code 每次新会话自动加载。其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型，没写行的角色保留默认值。角色值可带推理档位后缀，如 `opus @xhigh`，档位作为 `Agent` 调用的 `effort`。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model`。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。
 
-- 代码、散文与判断：`opus`。
+- 代码、散文与判断用 `opus @xhigh`。仅使用 setup-aegis 认可且宿主可用的家族或继承父模型。
 - 琐碎的机械性编辑：`opus @high`。
-- 多样化评审与设计评审组：分别跑在 `opus`、`fable`、`sonnet` 上。
+- 多样化评审与设计评审组：使用 `opus @high`、`fable @high`、`sonnet @high`，交叉评审默认只用前两席。
 
 **Fable 是例外。** 只有当用户为此任务点名它，或同一简报在 `opus @xhigh` 上的两次运行都未通过检查时，才能让它脱离评审组单独运行。说明是哪种。仅凭难度不够格。
 
