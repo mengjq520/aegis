@@ -10,7 +10,7 @@ GATE = Path(__file__).resolve().parents[1] / 'scripts/check_gate.py'
 ROOT = GATE.parents[3]
 
 
-class Gates(unittest.TestCase):
+class Receipts:
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -22,7 +22,10 @@ class Gates(unittest.TestCase):
 
     def doc_digest(self, name):
         path = self.home / name
-        path.write_text('# ' + name + '\n示例定稿', encoding='utf-8')
+        body = '# ' + name + '\n示例定稿'
+        if name == 'technical-design.md':
+            body = '# 详细设计说明书\n- 设计类型：103 详细设计\n- 设计任务：T1\n- 需求编号：S1\n- 目标版本：v1\n'
+        path.write_text(body, encoding='utf-8')
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
     def make(self, action, kind=103):
@@ -32,13 +35,33 @@ class Gates(unittest.TestCase):
             path = self.home / name
             manifest[name] = dict(path=str(path), story='S1', version='v1', source_task='T1',
                                   final=True, basis='review', sha256=hashlib.sha256(path.read_bytes()).hexdigest())
-        proof = {key: dict(label='[已核实]', ref=key) for key in ('identity', 'source', 'authorization', 'readback')}
+        proof = dict(label='[已核实]')
         return dict(identity, action=action, type=kind, evidence=proof, recovery_manifest=manifest,
                     sha256=self.design, field_sha256=self.design, attachment_sha256=self.design,
                     current_sha256='', status=0, readback=dict(task='T1', status=1, sha256=self.design,
                     name=self.doc.name, file_id='01'))
 
-    def run_gate(self, op, phase='before', code=0):
+    def archive(self, data):
+        raw = json.dumps(data).encode()
+        digest = hashlib.sha256(raw).hexdigest()
+        path = self.home / (digest + '.json')
+        path.write_bytes(raw)
+        return dict(ref=str(path), sha256=digest)
+
+    def seal(self, op, after=True):
+        snap = {k: op[k] for k in ('action', 'task', 'type', 'story', 'version', 'readback', 'drafts', 'reused')
+                if k in op}
+        design = op['type'] in (102, 103, 106) and (op['action'] != 'design' or after)
+        key = 'technical-design.md' if design else 'requirements.md'
+        snap['document_sha256'] = op['recovery_manifest'][key]['sha256']
+        snap.update(source='detail', authorization='request', observed_at='2026-01-01T08:01:00Z',
+                    written_at='2026-01-01T08:00:00Z')
+        op['evidence'].update(self.archive(snap))
+        return self.archive(op)
+
+    def run_gate(self, op, phase='before', code=0, seal=True):
+        if seal:
+            self.seal(op, phase == 'after')
         self.path.write_text(json.dumps(op), encoding='utf-8')
         result = subprocess.run([sys.executable, str(GATE), phase, op['action'], str(self.path)], capture_output=True)
         self.assertEqual(result.returncode, code, (result.stdout, result.stderr))
@@ -48,6 +71,13 @@ class Gates(unittest.TestCase):
         self.run_gate(op)
         self.run_gate(op, 'after')
 
+    def hours(self, op):
+        op['workload'] = dict(date='2026-01-01', activities=[dict(hours=1.5, description='review')],
+                              basis='activity_estimate', ledger_ref='log', registered_hours=1, real_workload=.5)
+        op['readback'].update(registered_hours=1.5, date='2026-01-01', status=2)
+
+
+class Gates(Receipts, unittest.TestCase):
     def test_business_block_precedes_close(self):
         op = self.make('requirement', 104)
         self.run_gate(op)
@@ -58,7 +88,7 @@ class Gates(unittest.TestCase):
         self.run_gate(op, code=2)
 
     def test_status_options_in_template_header_do_not_block(self):
-        self.doc.write_text('| 当前状态（已确认/默认采用/待确认（阻塞）） | 影响 |', encoding='utf-8')
+        self.doc.write_text(self.doc.read_text(encoding='utf-8') + '| 当前状态（已确认/默认采用/待确认（阻塞）） | 影响 |', encoding='utf-8')
         self.both(self.make('design'))
 
     def test_intake(self):
@@ -91,7 +121,7 @@ class Gates(unittest.TestCase):
         self.run_gate(op, code=2)
         op['current_sha256'] = ''
         for label in ('[未知]', '[推断]'):
-            op['evidence']['source']['label'] = label
+            op['evidence']['label'] = label
             self.run_gate(op, code=2)
         op = self.make('upload')
         op['readback']['sha256'] = 'different'
@@ -100,10 +130,15 @@ class Gates(unittest.TestCase):
         op['readback']['task'] = 'other'
         self.run_gate(op, 'after', 2)
 
-    def hours(self, op):
-        op['workload'] = dict(date='2026-01-01', activities=[dict(hours=1.5, description='review')],
-                              basis='activity_estimate', ledger_ref='log', registered_hours=1, real_workload=.5)
-        op['readback'].update(registered_hours=1.5, date='2026-01-01', status=2)
+    def test_evidence_and_design_identity(self):
+        op = self.make('start')
+        self.seal(op)
+        op['readback']['status'] = 4
+        self.run_gate(op, 'after', 2, seal=False)
+        op['evidence']['sha256'] = 'bad'
+        self.run_gate(op, code=2, seal=False)
+        for kind in (102, 106):
+            self.run_gate(self.make('design', kind), 'after', 2)
 
     def test_workload_replay(self):
         op = self.make('workload')

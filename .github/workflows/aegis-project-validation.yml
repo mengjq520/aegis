@@ -22,7 +22,7 @@ jobs:
       - name: Run design specification template tests
         run: python -m unittest discover -s skills/design-spec/tests -v
       - name: Run requirement clarification template tests
-        run: python -m unittest discover -s skills/requirement-intake/tests -v
+        run: python -m unittest discover -s skills/requirement-analysis/tests -v
       - name: Check delivery gates and handoff receipts
         run: python -m unittest discover -s skills/dev-hub-task-handoff/tests -v
       - name: Install Aegis script dependencies

@@ -13,12 +13,15 @@ ACTIONS = ('requirement', 'intake', 'design', 'dev-task', 'writeback', 'upload',
 
 
 def validate(record, action, after=False):
-    evidence.validate(record, action, after)
+    snapshot = evidence.validate(record, action, after)
+    if after:
+        evidence.require(not record['readback'].get('error'), 'ACTION_ERROR')
     digest = None
     if action in ('requirement', 'design', 'dev-task', 'writeback', 'upload', 'close', 'create') or (
             action == 'workload' and record['type'] != 2):
         needs_design = record['type'] in fields.DESIGN and (action != 'design' or after)
         digest = manifest.validate(record, needs_design)
+        evidence.require(snapshot['document_sha256'] == digest, 'EVIDENCE_DOCUMENT_MISMATCH')
     fields.validate(record, action, after, digest)
     if action in ('close', 'finish', 'workload'):
         workload.validate(record, after)

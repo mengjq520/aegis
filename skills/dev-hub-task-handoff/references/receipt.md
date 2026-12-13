@@ -1,45 +1,44 @@
-# 交接回执与校验
+# 整批交接回执
 
-本契约只拥有阶段之间的平台证据与放行结果。设计类型选择见 [来源契约](../../aegis-mode/references/sources.md)，开发拆分见 dev-task，收尾见 handoff；这里不复制业务步骤。
+同一来源任务只维护一份 task-handoff.json。每个动作指向通过 [动作门禁](../../aegis-mode/references/gates.md) 的完整 JSON，包含原始预期、证据引用与实际回读。引用统一用绝对路径 ref 和原始字节 sha256。不能用检查器输出、READY 字符串或手填的任务状态替代。旧版单目标回执仅用于定位，先查现状再补证，禁止为生成回执重做平台写入。
 
-主 Agent 从当前工具回读整理 `task-handoff.json`，放在当前任务的产物目录。字段形状：
+以下是 104 转设计的建单前结构。占位值必须替换。
 
 ```json
 {
-  "source": {"number": "T-source", "type": 104, "status": 2, "story_number": "S", "product_no": "P"},
-  "target": {"type": 103, "name": "设计目标", "description": "范围与验收明细"},
-  "document": {"path": "/absolute/requirements.md", "sha256": "实际摘要"},
-  "workload": {
-    "basis": "activity_estimate",
-    "activities": [{"description": "需求澄清与验收整理", "hours": 1.5}],
-    "registered_hours": 1.5
+  "source": {"number":"T1","type":104,"status":2,"story_number":"S1","product_no":"P","version":"v1"},
+  "document": {"path":"/run/requirements.md","sha256":"定稿摘要"},
+  "design_reason":"模块边界已定，需要确定方法与异常处理",
+  "actions": {
+    "requirement":{"ref":"/run/requirement.json","sha256":"动作摘要"},
+    "close":{"ref":"/run/close.json","sha256":"动作摘要"}
   },
-  "evidence": {
-    "source_readback": "当前 get_task_info 回执路径或记录定位",
-    "workload_readback": "当前工时明细回执路径或记录定位"
-  }
+  "targets":[{"type":103,"name":"设计目标","description":"理由、范围与验收明细"}]
 }
 ```
 
-- `basis` 只接受 `activity_estimate` 或 `measured_active_time`；预估任务工时只作对照，不能直接当活动工时。`registered_hours` 是当前阶段范围内已入账合计，不是整单所有历史投入。
-- 设计转开发使用来源类型 102/103/106、目标类型 2、`technical-design.md`，并补 `evidence.design_writeback="READY"`。
-- 关闭接口拒绝严格匹配时继续工时与建单，写 `evidence.completion_error="STRICT_MATCH_UNSUPPORTED"`。来源设计因前置任务未完成而被拒绝关闭时，只有字段和附件均 READY、正数工时已单独登记并回读、任务身份与来源摘要一致，才可继续建单并写 `evidence.completion_error="PREDECESSOR_NOT_COMPLETED"`。其他拒绝、未知结果或工时不确定不得映射到这两个分支。由平台受支持路径完成并重新回读成功后，才可移除此错误；保留原失败回执供追溯。
-- 所有 evidence 定位必须指向当前真实工具回执，不得用 Agent 自述替代。校验器验证数据一致性，不自行证明输入真实性，也不调用 API。
+- 104 只派生一个 102、103 或 106。选择依据见 [来源契约](../../aegis-mode/references/sources.md)。设计转开发时，document 改为 technical-design.md，去掉 design_reason 和 requirement，actions 加入 design、writeback、upload、dev-task，保留 close。把已归档 drafts 的每项 change、name、description 原样复制到 targets，类型均为 2。
+- close 回读须含 product_no、状态及当日工时。跨日时顶层 history 列出每个历史日期对应的 workload 动作引用。同一日只保留最后核平的累计结果。
+- 执行 `python3 scripts/check_handoff.py <task-handoff.json>`。核实整批草稿和来源后逐项查重，每次建单前重核当前批次和实际入参。只处理未完成项。
 
-建单前执行：
+每个目标回读后在该项内补齐以下值。create 以来源为 task，bind 和 start 以目标为 task。bind 回读含 product_no 和 flowCode。context_handoff 指向下游实际收到的上下文 JSON，含 task、story、version、sha256（来源文档摘要）、status。
 
-```sh
-python3 <skill-dir>/scripts/check_handoff.py <task-handoff.json> --output <before-create-result.json>
+```json
+{
+  "number":"T2","status":1,
+  "actions":{
+    "create":{"ref":"/run/T2-create.json","sha256":"动作摘要"},
+    "bind":{"ref":"/run/T2-bind.json","sha256":"动作摘要"},
+    "start":{"ref":"/run/T2-start.json","sha256":"动作摘要"}
+  },
+  "context_handoff":{"ref":"/run/T2-input.json","sha256":"输入摘要"}
+}
 ```
 
-退出码 0（READY 或 CONTINUE_WITH_WARNINGS）继续查重并执行 create 的字段和证据门禁。创建、启动回读后补齐 `target.number/status/pre_task_number/story_number/product_no` 与 `evidence.target_readback`。下一节点确认接收新业务编号后，写入 `evidence.context_handoff` 的真实输入记录定位，再执行：
+执行 `python3 scripts/check_handoff.py <task-handoff.json> --release`。逐个复核原动作、建单字段与提效、绑定模板、启动状态及上下文，整批业务号唯一且覆盖全部草稿才可交接。退出 2 代表 BLOCKED，已成功项保留。退出 0 时仍须区分 READY 和 CONTINUE_WITH_WARNINGS。两次检查均可加 --output 保存结果。脚本不调用平台，宿主需要按退出码与状态控制下游。
 
-```sh
-python3 <skill-dir>/scripts/check_handoff.py <task-handoff.json> --release --output <release-result.json>
-```
+## 明确拒绝
 
-退出码 2 表示 `BLOCKED`，禁止把阶段报告为 READY 或放行下游。文档、关闭、工时、创建、启动分别保留成功证据；重新回读实际状态后恢复。相同回执重复校验没有平台副作用。
+仅严格匹配不受支持（STRICT_MATCH_UNSUPPORTED），或设计因前置未完成（PREDECESSOR_NOT_COMPLETED）被拒绝关闭，才可记录顶层 completion_error。保留 close 原动作，回读需含相同 error、真实状态 1 和 product_no，另附 actions.workload 核平同日同范围工时。未确认结果不得映射成拒绝。
 
-宿主必须在调用建单工具之前和节点放行之前执行这两项检查；仅在 Markdown 写下命令不能强制约束宿主。当前仓库不包含外部流程引擎源码，部署时需要将退出码检查接入实际节点执行器。未接入前只能报告“本地校验已通过”，不能报告宿主门禁已生效。
-
-来源关闭因严格匹配或设计任务的前置任务未完成而被拒绝时，仅在规定的身份、设计回填、来源摘要及正数工时证据齐备后，校验器返回 CONTINUE_WITH_WARNINGS、退出码 0。后续仍尝试 start_task；若平台明确拒绝启动，记录 evidence.start_error="PREDECESSOR_NOT_COMPLETED"，回读实际待启动状态并保留任务。不能用这些分支处理身份未知、其他接口错误或工时不一致，不能把警告解释为任务关闭／启动成功。
+仅上述情形下，启动又被前置未完成明确拒绝时，目标项记录 start_error 为 PREDECESSOR_NOT_COMPLETED，start 回读附同值 error 和真实状态 0。保留待启动任务，禁止按已启动执行。拒绝动作只复核写前门禁、拒绝证据与当前状态，不能记作成功。恢复后重新查询，再更新受影响的引用。

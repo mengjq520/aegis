@@ -28,13 +28,15 @@ def validate(record, action, after, digest):
         require(kind in DESIGN, 'NOT_DESIGN')
     if action == 'dev-task' and after:
         drafts = record['drafts']
-        require(drafts and len({d['change'] for d in drafts}) == len(drafts), 'DUPLICATE_CHANGE')
+        require(isinstance(drafts, list) and drafts and len({d['change'] for d in drafts}) == len(drafts), 'DUPLICATE_CHANGE')
         for draft in drafts:
             require(all(text(draft[k]) for k in ('change', 'name', 'description', 'acceptance')), 'EMPTY_DRAFT')
     if action in ('writeback', 'upload'):
         require(record['sha256'] == digest, 'SNAPSHOT_MISMATCH')
         if action == 'writeback':
             current = record['current_sha256']
+            if record.get('reused'):
+                require(current == digest, 'NOT_REUSABLE')
             require(isinstance(current, str) and (current in ('', digest) or text(record.get('overwrite_ref'))),
                     'OVERWRITE_UNKNOWN')
         else:
@@ -89,6 +91,9 @@ def validate(record, action, after, digest):
         if after:
             require(result['flowCode'] == template['flowCode'], 'WRONG_BINDING')
     if action == 'start':
-        require(type(record['status']) is int and record['status'] == 0, 'NOT_PENDING')
+        if record.get('reused'):
+            require(record['status'] == result['status'], 'REUSED_STATUS')
+        else:
+            require(type(record['status']) is int and record['status'] == 0, 'NOT_PENDING')
         if after:
             require(type(result['status']) is int and result['status'] in (1, 4), 'NOT_ACTIVE')

@@ -17,7 +17,7 @@ RequirementTaskContext = {
 必要资料缺失、候选不唯一、并发 intake 或工具结果未知时转为 `BLOCKED`，保留已有证据，不重复执行不确定的写入。
 ## 身份与并发
 
-有当前任务先核对关联，必须传完整任务详情及描述来源，不强制改为 104。关联不符报 CURRENT_TASK_MISMATCH。缺当前任务才分页找唯一 104，候选不唯一或查不全均阻塞。单写者在创建前再次查重，不能保证原子去重。结果未知回查详情，无法确认报 CREATE_RESULT_UNKNOWN。
+有当前任务先核对关联，必须传完整任务详情及描述来源，纯分析可沿用其他任务作为只读上下文。正式接入、关闭需求分析及派生设计任务限 104。显式提供的非 104 任务不得替换、重启或另建，报告类型不符。关联不符报 CURRENT_TASK_MISMATCH。缺当前任务才分页找唯一 104，候选不唯一或查不全均阻塞。单写者在创建前再次查重，不能保证原子去重。结果未知回查详情，无法确认报 CREATE_RESULT_UNKNOWN。
 
 create_task 使用 task_type=104、task_source=需求、story_num、product_no、assignee_id、priority_name、task_name、task_description。描述含范围和验收条件。状态 0 可启动，1 或 4 复用，2 只恢复，作废不启动。任务历史与实际描述须区分本次摘要派生内容。
 ## MCP 操作

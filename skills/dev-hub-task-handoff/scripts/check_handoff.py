@@ -1,86 +1,119 @@
 #!/usr/bin/env python3
-"""Validate read-back evidence before task creation or stage release. No API writes."""
+"""Recheck the source and the whole successor batch. No API writes."""
 import argparse
-import hashlib
 import json
-import math
 import os
+import sys
 from pathlib import Path
 
-TRANSITIONS = {104: {102, 103, 106}, 102: {2}, 103: {2}, 106: {2}}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_gate
+import fields
+from evidence import load, require, text, validate as verify_evidence
+
+
+def action(links, name, owner, source, document=None, rejected=None):
+    op = load(links[name])
+    fields.subset(dict(task=owner['number'], type=owner['type'], version=source['version'],
+                       story=source['story_number']), op)
+    if rejected:
+        # A rejected write is never a successful after gate.
+        check_gate.validate(op, name)
+        verify_evidence(op, name, True)
+        fields.subset(dict(error=rejected, status=owner['status']), op['readback'])
+    else:
+        check_gate.validate(op, name, True)
+    if document is not None:
+        key = 'requirements.md' if source['type'] == 104 else 'technical-design.md'
+        doc = op['recovery_manifest'][key]
+        fields.subset(dict(sha256=document['sha256'], path=document['path'],
+                           source_task=source['number']), doc)
+    return op
+
+
+def verify_source(record, warnings):
+    src, links, doc = record['source'], record['actions'], record['document']
+    require(text(src['product_no']), 'SOURCE_IDENTITY_MISSING')
+    drafts = None
+    if src['type'] == 104:
+        action(links, 'requirement', src, src, doc)
+        require(text(record['design_reason']), 'DESIGN_REASON_MISSING')
+    else:
+        require(src['type'] in fields.DESIGN, 'TASK_TRANSITION_INVALID')
+        for name in ('design', 'writeback', 'upload'):
+            action(links, name, src, src, doc)
+        drafts = action(links, 'dev-task', src, src, doc)['drafts']
+
+    error = record.get('completion_error')
+    if error:
+        require(type(src['status']) is int and src['status'] == 1 and (error == 'STRICT_MATCH_UNSUPPORTED' or (
+            src['type'] in fields.DESIGN and error == 'PREDECESSOR_NOT_COMPLETED')), 'SOURCE_NOT_CLOSED')
+        warnings.append(error)
+    else:
+        require(type(src['status']) is int and src['status'] == 2, 'SOURCE_NOT_CLOSED')
+    close = action(links, 'close', src, src, doc, error)
+    fields.subset(dict(status=src['status'], product_no=src['product_no']), close['readback'])
+    ledger = action(links, 'workload', src, src, doc) if error else close
+    if error:
+        fields.subset({k: close['workload'][k] for k in ('date', 'activities', 'basis')}, ledger['workload'])
+    dates = {ledger['workload']['date']}
+    for item in record.get('history', []):
+        earlier = action({'workload': item}, 'workload', src, src, doc)
+        day = earlier['workload']['date']
+        require(day not in dates and day < ledger['workload']['date'], 'DUPLICATE_OR_FUTURE_LEDGER')
+        dates.add(day)
+    return drafts
+
+
+def verify_target(record, target, warnings):
+    src, doc, links = record['source'], record['document'], target['actions']
+    number = target['number']
+    require(type(target['status']) is int, 'BAD_TARGET_STATUS')
+    create = action(links, 'create', src, src, doc)
+    fields.subset(dict(number=number), create['readback'])
+    fields.subset(dict(product_no=src['product_no'], task_type=target['type'],
+                       task_name=target['name'], task_description=target['description']), create['fields'])
+    bind = action(links, 'bind', target, src)
+    fields.subset(dict(product_no=src['product_no']), bind['readback'])
+    error = target.get('start_error')
+    if error:
+        require(record.get('completion_error') and error == 'PREDECESSOR_NOT_COMPLETED'
+                and target['status'] == 0, 'TARGET_NOT_ACTIVE')
+        warnings.append('TARGET_PENDING_PREDECESSOR')
+    start = action(links, 'start', target, src, rejected=error)
+    fields.subset(dict(status=target['status']), start['readback'])
+    fields.subset(dict(task=number, version=src['version'], story=src['story_number'],
+                       sha256=doc['sha256'], status=target['status']), load(target['context_handoff']))
 
 
 def check(record, release=False):
-    errors = []
-    warnings = []
-    source = record.get('source', {})
-    target = record.get('target', {})
-    evidence = record.get('evidence', {})
-    if not all(isinstance(x, dict) for x in (source, target, evidence)):
-        return {'outcome': 'BLOCKED', 'errors': ['INVALID_RECEIPT']}
-    if target.get('type') not in TRANSITIONS.get(source.get('type'), set()):
-        errors.append('TASK_TRANSITION_INVALID')
-    if not source.get('number') or not source.get('story_number') or not source.get('product_no'):
-        errors.append('SOURCE_IDENTITY_MISSING')
-    completion_error = evidence.get('completion_error')
-    predecessor_close_block = (completion_error == 'PREDECESSOR_NOT_COMPLETED'
-                               and source.get('type') in (102, 103, 106))
-    continue_after_close_rejection = completion_error in (
-        'STRICT_MATCH_UNSUPPORTED', 'PREDECESSOR_NOT_COMPLETED')
-    if completion_error == 'PREDECESSOR_NOT_COMPLETED' and not predecessor_close_block:
-        continue_after_close_rejection = False
-    if continue_after_close_rejection:
-        warnings.append(completion_error)
-    if (source.get('status') != 2 and not (continue_after_close_rejection and source.get('status') == 1)) or not evidence.get('source_readback'):
-        errors.append('SOURCE_NOT_CLOSED')
-    workload = record.get('workload', {})
-    activities = workload.get('activities', [])
+    warnings, errors, numbers = [], [], []
     try:
-        hours = [float(x['hours']) for x in activities]
-        if not activities or any(not x.get('description') for x in activities) or any(not 0 < h <= 24 for h in hours):
-            raise ValueError()
-        total = sum(hours)
-        registered = float(workload['registered_hours'])
-        if not math.isfinite(total) or not math.isfinite(registered) or not 0 <= registered <= total or abs(total - registered) > 0.001:
-            errors.append('WORKLOAD_NOT_RECONCILED')
-        if workload.get('basis') not in ('measured_active_time', 'activity_estimate'):
-            errors.append('WORKLOAD_BASIS_INVALID')
-    except (KeyError, TypeError, ValueError, OverflowError, AttributeError):
-        errors.append('WORKLOAD_INPUT_INVALID')
-    if not evidence.get('workload_readback'):
-        errors.append('WORKLOAD_READBACK_MISSING')
-    document = record.get('document', {})
-    try:
-        path = Path(document['path'])
-        expected_name = 'requirements.md' if source.get('type') == 104 else 'technical-design.md'
-        if not path.is_absolute() or path.name != expected_name or not path.is_file():
-            raise ValueError()
-        content = path.read_bytes()
-        if not content.strip() or hashlib.sha256(content).hexdigest() != document['sha256']:
-            raise ValueError()
-    except (KeyError, TypeError, ValueError, OSError):
-        errors.append('SOURCE_DOCUMENT_MISMATCH')
-    if source.get('type') != 104 and evidence.get('design_writeback') != 'READY':
-        errors.append('DESIGN_WRITEBACK_NOT_READY')
-    if not target.get('name') or not target.get('description'):
-        errors.append('TASK_DRAFT_MISSING')
-    if release:
-        pending_predecessor = (continue_after_close_rejection and target.get('status') == 0
-                               and evidence.get('start_error') == 'PREDECESSOR_NOT_COMPLETED')
-        if pending_predecessor:
-            warnings.append('TARGET_PENDING_PREDECESSOR')
-        if not target.get('number') or (target.get('status') not in (1, 4) and not pending_predecessor):
-            errors.append('TARGET_NOT_ACTIVE')
-        if target.get('pre_task_number') != source.get('number'):
-            errors.append('PREDECESSOR_MISMATCH')
-        if target.get('story_number') != source.get('story_number') or target.get('product_no') != source.get('product_no'):
-            errors.append('TARGET_IDENTITY_MISMATCH')
-        if not evidence.get('target_readback') or not evidence.get('context_handoff'):
-            errors.append('TARGET_HANDOFF_UNCONFIRMED')
+        drafts = verify_source(record, warnings)
+        targets = record['targets']
+        require(isinstance(targets, list) and targets, 'TARGETS_MISSING')
+        if drafts is None:
+            require(len(targets) == 1 and targets[0]['type'] in fields.DESIGN, 'TASK_TRANSITION_INVALID')
+        else:
+            expected = {draft['change']: draft for draft in drafts}
+            require(len(expected) == len(targets) and set(expected) == {t['change'] for t in targets},
+                    'INCOMPLETE_OR_DUPLICATE_BATCH')
+        for target in targets:
+            require(text(target['name']) and text(target['description']), 'TASK_DRAFT_MISSING')
+            if drafts is not None:
+                draft = expected[target['change']]
+                fields.subset(dict(type=2, name=draft['name'], description=draft['description']), target)
+            if release:
+                require(target['number'] not in numbers, 'DUPLICATE_TASK')
+                verify_target(record, target, warnings)
+                numbers.append(target['number'])
+    except (KeyError, ValueError, TypeError, OSError, AttributeError, OverflowError, RuntimeError) as exc:
+        errors.append(str(exc))
     return {'phase': 'release' if release else 'before_create',
             'outcome': 'BLOCKED' if errors else ('CONTINUE_WITH_WARNINGS' if warnings else 'READY'),
-            'errors': list(dict.fromkeys(errors)), 'warnings': warnings,
-            'source_task_number': source.get('number'), 'target_task_number': target.get('number')}
+            'errors': errors, 'warnings': list(dict.fromkeys(warnings)),
+            'source_task_number': record.get('source', {}).get('number'),
+            'target_task_numbers': numbers}
 
 
 def main():
@@ -90,14 +123,14 @@ def main():
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     try:
-        record = json.loads(args.receipt.read_text())
+        record = json.loads(args.receipt.read_text(encoding='utf-8-sig'))
         result = check(record, args.release)
     except (OSError, ValueError, TypeError, AttributeError):
         result = {'outcome': 'BLOCKED', 'errors': ['INVALID_RECEIPT']}
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         temporary = args.output.with_name(args.output.name + f'.{os.getpid()}.tmp')
-        temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+        temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         temporary.replace(args.output)
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['outcome'] in ('READY', 'CONTINUE_WITH_WARNINGS') else 2

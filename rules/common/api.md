@@ -18,7 +18,6 @@ paths:
   - ".claude/skills/requirement-intake/**"
   - ".claude/skills/design-plan-writeback/**"
   - ".claude/skills/dev-hub-task-handoff/**"
-  - ".claude/workflows/*.yml"
 ---
 
 # API / MCP

@@ -1,6 +1,6 @@
 # Aegis 基础层同步
 
-沿用仓库已有的顶层目录。新增能力和配套脚本归入对应 Skill，禁止新增顶层目录。
+仅开放 /aegis-mode。项目 settings.json 的 skillOverrides 关闭内部技能独立调用，主路由按路径读取正文。沿用仓库已有的顶层目录。新增能力和配套脚本归入对应 Skill，禁止新增顶层目录。
 
 本次对照 [cursor/plugins 的 pstack](https://github.com/cursor/plugins/tree/main/pstack) 0.15.51 安装包的 `skills/poteto-mode/SKILL.md`。版本号标识路由对照基线。SYNC-LOG.md 保留历史镜像记录，不能据此推断全部叶子文件已同步。
 

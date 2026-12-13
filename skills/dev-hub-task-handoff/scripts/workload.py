@@ -25,7 +25,10 @@ def validate(record, after):
     if work['basis'] == 'activity_estimate':
         require(total % Decimal('0.5') == 0, 'ESTIMATE_STEP')
     delta = total - hours(work['registered_hours'])
-    require(delta > 0 and hours(work['real_workload']) == delta, 'WORKLOAD_DELTA')
+    if after and record.get('reused'):
+        require(delta == 0 and hours(work['real_workload']) == 0, 'UNRECONCILED_REUSE')
+    else:
+        require(delta > 0 and hours(work['real_workload']) == delta, 'WORKLOAD_DELTA')
     if after:
         result = record['readback']
         require(result['date'] == work['date'] and hours(result['registered_hours']) == total,
