@@ -36,6 +36,7 @@ def filled_template():
     text = text.replace("| 附件「需求附件」（ID 123） | 已填写 |", "| 附件「需求附件」（ID 123） | 已填写 [原件:docs/需求附件.pdf] |")
     text = text.replace("**代码依据基线**：已填写", "**代码依据基线**：repo / develop / abc1234；目标版本未核验")
     text = text.replace("[源/码/Q-x]", "[源:需求单]")
+    text = text.replace("| E-01 | 已填写 | 已填写 | 已填写 | 已填写 |", "| E-01 | 现状示例 | 代码 OrderService#find | src/OrderService.java:42 | 参考版本 |")
     text = text.replace("已确定 / [假设:Q-x] / [阻塞:Q-x]", "已确定")
     text = text.replace(
         "102 概要设计 / 103 详细设计 / 106 架构设计（选一）",
@@ -92,6 +93,52 @@ class RequirementTemplateTests(unittest.TestCase):
         code, output = self.run_checker(text)
         self.assertEqual(code, 1, output)
         self.assertIn("执行摘要假设数量与第 12 章默认采用事项不一致", output)
+
+    def test_evidence_reference_resolves_to_chapter_ten(self):
+        text = filled_template().replace("## 4. 业务需求", "## 4. 业务需求\n\n按规则处理 [E-01]")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 0, output)
+
+    def test_unknown_evidence_reference_is_rejected(self):
+        self.assert_rejected(
+            lambda text: text.replace("## 4. 业务需求", "## 4. 业务需求\n\n按规则处理 [E-99]"),
+            "引用未登记证据 E-99",
+        )
+
+    def test_duplicate_evidence_id_is_rejected(self):
+        self.assert_rejected(
+            lambda text: text.replace("| E-01 | 现状示例", "| E-01 | 现状示例 | 原件 | 路径 | 限制 |\n| E-01 | 现状示例"),
+            "证据编号重复",
+        )
+
+    def test_missing_task_description_row_is_rejected(self):
+        self.assert_rejected(
+            lambda text: re.sub(r"^\| 当前任务描述 .*\n", "", text, flags=re.M),
+            "独立登记当前任务描述",
+        )
+
+    def test_code_source_must_move_to_evidence_not_be_relabelled(self):
+        self.assert_rejected(
+            lambda text: text.replace("## 4. 业务需求", "## 4. 业务需求\n\n按规则处理 [码:Constants.MAP]"),
+            "不得改成设计或业务出处",
+        )
+
+    def test_assumption_tag_anywhere_cannot_refer_to_blocker(self):
+        text = filled_template().replace("| 已确认 | 已填写 |", "| 待确认（阻塞） | — |")
+        text = text.replace("阻塞 0 项", "阻塞 1 项")
+        text = text.replace("可直接进入 102/103/106 设计", "仅可出框架草案，阻塞项闭环前禁止定稿编码")
+        text = text.replace("关键阻塞索引**：无", "关键阻塞索引**：Q-1(口径待定)")
+        text = text.replace("## 4. 业务需求", "## 4. 业务需求\n\n```text\n[假设:Q-1(口径待定)]\n```")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("不得将阻塞项 Q-1 标为假设", output)
+
+    def test_bold_no_scope_cannot_hide_other_requirements(self):
+        def mutate(text):
+            start = text.index("## 8. 非功能需求") + len("## 8. 非功能需求")
+            end = text.index("## 9. 异常及边界场景")
+            return text[:start] + "\n\n**不涉及：无新增要求**\n\n- 兼容性要求\n\n" + text[end:]
+        self.assert_rejected(mutate, "不得同时填写实际需求")
 
     def test_unfilled_template_is_rejected(self):
         code, output = self.run_checker(TEMPLATE.read_text(encoding="utf-8"))

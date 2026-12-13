@@ -33,6 +33,7 @@ ID_PATTERNS = {
     "API": re.compile(r"^API-\d{3}$"),
     "AC": re.compile(r"^AC-\d+$"),
     "Q": re.compile(r"^Q-\d+$"),
+    "E": re.compile(r"^E-\d{2,}$"),
 }
 PLACEHOLDER_PATTERNS = [
     (re.compile(r"【[^】]*】"), "未替换的填写占位符"),
@@ -75,7 +76,7 @@ def section_content_present(section):
         "来源", "内容", "提炼要点", "状态（已获取/缺失）", "规则编号", "业务规则描述", "处理方式", "依据/状态",
         "序号", "场景", "前置条件", "操作步骤", "预期结果",
         "功能编号", "功能名称", "功能描述", "对应规则", "优先级", "关联规则与验收", "受阻/假设项",
-        "编号", "异常场景", "异常/边界场景", "预期处理方式", "结论", "证据位置", "现状结论", "语义符号（类#方法 / 表.字段）", "物理坐标（路径:行号）", "链路职责",
+        "编号", "异常场景", "异常/边界场景", "预期处理方式", "结论", "证据位置", "现状结论", "语义符号（类#方法 / 表.字段）", "物理坐标（路径:行号）", "链路职责", "证据编号", "来源性质与语义符号", "实际位置与版本", "适用范围与限制",
         "AC", "验收条件（可观测）", "验收条件（可观测、可量化）", "对应", "确定性状态",
         "问题", "影响", "状态", "默认采用值及依据",
         "类型", "理由", "理由（依据目标版本代码现状与阻塞情况）", "备选", "业务概念", "系统编码/枚举/表字段", "本需求精确口径（含排除项）", "影响范围（关联 FR/AC）"
@@ -187,14 +188,20 @@ def main():
     for n in (6, 7, 8):
         if n in sections:
             body = section_text(sections[n])
-            no_scope = re.search(r"不涉及：\s*([^\n。；;]+)", body)
-            if "不涉及" in body and not no_scope:
-                errors.append(f"第 {n} 章写“不涉及”时必须在冒号后说明依据")
-            elif no_scope and re.search(r"^\s*不涉及：", body, re.M):
-                meaningful = [line.strip() for line in body.splitlines() if line.strip()]
-                if len(meaningful) != 1 or not meaningful[0].startswith("不涉及："):
+            start = sections[n]["line"]
+            end = next((line - 1 for line, number, _ in headings if number > n), len(lines))
+            meaningful = [line.strip() for line in lines[start:end] if line.strip()]
+            declarations = [re.match(r"^(?:[-*]\s+)?(?:\*\*)?不涉及[:：]\s*(.*)$", line)
+                            for line in meaningful]
+            declarations = [match for match in declarations if match]
+            if declarations:
+                if len(meaningful) != 1:
                     errors.append(f"第 {n} 章声明“不涉及”时只能保留一行依据，不得同时填写实际需求")
-            elif not no_scope and not section_content_present(sections[n]):
+                if not declarations[0].group(1).strip(" *"):
+                    errors.append(f"第 {n} 章写“不涉及”时必须在冒号后说明依据")
+            elif any(line.strip("* ") == "不涉及" for line in meaningful):
+                errors.append(f"第 {n} 章写“不涉及”时必须在冒号后说明依据")
+            elif not section_content_present(sections[n]):
                 errors.append(f"第 {n} 章必须填写实际内容，或写明“不涉及：<一句依据>”")
 
     for n, sec in sections.items():
@@ -237,7 +244,8 @@ def main():
         if len(ids) != len(set(ids)):
             errors.append("接口编号重复")
 
-    # Existing source and baseline slots: check declarations, not whether an Agent actually read an image.
+    # Existing source and baseline slots: check declarations, not source truth.
+    task_rows = []
     for raw in section_text(sections.get(2, {})).splitlines():
         if not raw.strip().startswith("|"):
             continue
@@ -245,11 +253,38 @@ def main():
         if len(cells) != 3:
             continue
         source, finding, status = cells
+        if source.startswith("当前任务描述"):
+            task_rows.append((finding, status))
         original = re.search(r"附图|图片|截图|附件", source)
         empty = source == "附件" and re.search(r"无附件|files\s*为空", finding)
         if original and not empty and status.startswith("已获取"):
             if not re.search(r"\[原件:[^\]\s][^\]]*\]", finding):
                 errors.append(f"第 2 章 {source} 声明已获取但缺少原件位置 [原件:...]")
+    task_id = header.get("需求分析任务", (0, ""))[1]
+    if task_id and task_id not in {"无", "不适用"}:
+        if len(task_rows) != 1 or not task_rows[0][0] or task_rows[0][1] not in {"已获取", "缺失"}:
+            errors.append("第 2 章须独立登记当前任务描述及实际获取状态")
+
+    # Resolve evidence IDs in the existing chapter 10 table; no claim of authenticity.
+    evidence_ids = set()
+    for raw in section_text(sections.get(10, {})).splitlines():
+        if not raw.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in raw.strip().strip("|").split("|")]
+        if not cells or not cells[0].startswith("E-"):
+            continue
+        eid = cells[0]
+        if not ID_PATTERNS["E"].fullmatch(eid) or len(cells) != 5 or not all(cells):
+            errors.append(f"第 10 章证据编号或登记字段不完整：{eid}")
+            continue
+        if eid in evidence_ids:
+            errors.append(f"第 10 章证据编号重复：{eid}")
+        evidence_ids.add(eid)
+    for line_no, raw in enumerate(lines, 1):
+        for eid in re.findall(r"\[(E-\d+)\]", raw):
+            if eid not in evidence_ids:
+                errors.append(f"第 {line_no} 行引用未登记证据 {eid}；在第 10 章登记实际来源，不替换证据性质")
+
     for raw in section_text(sections.get(10, {})).splitlines():
         if re.match(r"^-\s+\*\*代码依据基线\*\*：", raw):
             verified = "目标版本已核验" in raw
@@ -303,17 +338,32 @@ def main():
             for aid in set(re.findall(r"(?<![A-Za-z0-9])AC-\d+(?!\d)", cells[2])):
                 if aid not in acceptances:
                     errors.append(f"{qid} 引用不存在的验收 {aid}")
-                elif qid not in re.findall(r"\[阻塞:(Q-\d+)(?:[（(][^)\]）]*[）)])?\]", acceptances[aid][3]):
+                elif qid not in re.findall(r"\[阻塞[:：](Q-\d+)(?:[（(][^)\]）]*[）)])?\]", acceptances[aid][3]):
                     errors.append(f"{qid} 阻塞未传播到 {aid} 的确定性状态")
+        # Scan explicit status tags throughout the document, including formula blocks.
+        status_tags = re.compile(r"\[(假设|阻塞)[:：](Q-\d+)(?:[（(][^)\]）]*[）)])?\]")
+        for number, raw in enumerate(lines, 1):
+            row_id = re.match(r"^\s*\|\s*(AC-\d+)\s*\|", raw)
+            label = row_id.group(1) if row_id else f"第 {number} 行"
+            for kind, qid in set(status_tags.findall(raw)):
+                if kind == "阻塞" and qid not in blocked_ids:
+                    errors.append(f"{label} 引用未登记为阻塞的 {qid}")
+                elif kind == "假设" and qid in blocked_ids:
+                    errors.append(f"{label} 不得将阻塞项 {qid} 标为假设")
+                elif kind == "假设" and qid not in assumed_ids:
+                    errors.append(f"{label} 引用未登记为默认采用的 {qid}")
+        for fid, cells in functions.items():
+            for qid in set(re.findall(r"(?<![A-Za-z0-9])Q-\d+(?!\d)", cells[4])):
+                if qid not in blocked_ids | assumed_ids:
+                    errors.append(f"{fid} 受阻/假设项引用无效状态的 {qid}")
         for aid, cells in acceptances.items():
-            for qid in re.findall(r"\[阻塞:(Q-\d+)(?:[（(][^)\]）]*[）)])?\]", cells[3]):
-                if qid not in blocked_ids:
-                    errors.append(f"{aid} 引用未登记为阻塞的 {qid}")
-            for qid in re.findall(r"\[假设:(Q-\d+)(?:[（(][^)\]）]*[）)])?\]", cells[3]):
-                if qid in blocked_ids:
-                    errors.append(f"{aid} 不得将阻塞项 {qid} 标为假设")
-                elif qid not in assumed_ids:
-                    errors.append(f"{aid} 引用未登记为默认采用的 {qid}")
+            # An explicitly referenced unresolved Q must be reflected in the status cell.
+            tags = set(status_tags.findall(cells[3]))
+            for qid in set(re.findall(r"(?<![A-Za-z0-9])Q-\d+(?!\d)", " ".join(cells[1:]))):
+                if qid in blocked_ids and ("阻塞", qid) not in tags:
+                    errors.append(f"{aid} 显式依赖阻塞 {qid}，确定性状态未标注")
+                elif qid in assumed_ids and ("假设", qid) not in tags:
+                    errors.append(f"{aid} 显式依赖假设 {qid}，确定性状态未标注")
         summary = re.search(r"^- \*\*置信度概览\*\*：阻塞\s+(\d+)\s*项", text, re.M)
         if summary and int(summary.group(1)) != len(blocked_ids):
             errors.append("执行摘要阻塞数量与第 12 章阻塞事项不一致")
@@ -344,9 +394,12 @@ def main():
     if re.search(r"代码依据基线|代码快照基线|仓库\s*/\s*分支\s*/\s*commit", outside_evidence):
         errors.append("代码依据基线只能填写在第 10 章")
     implementation_pattern = re.compile(r"(?:\.java:\d+|\.ts:\d+|\.js:\d+|\.py:\d+|#[A-Za-z_$][\w$]*\s*\(|\b[A-Z][A-Za-z0-9_$]*(?:Service|Controller|Mapper|Repository|Manager)\b)")
-    for number in list(range(1, 10)) + [11]:
-        if number in sections and implementation_pattern.search(section_text(sections[number])):
-            errors.append(f"第 {number} 章出现实现现状锚点；类/方法/行号统一放在第 10 章")
+    for number in list(range(1, 10)) + [11, 12, 13]:
+        if number not in sections:
+            continue
+        body = section_text(sections[number])
+        if implementation_pattern.search(body) or re.search(r"\[码[:：]", body):
+            errors.append(f"第 {number} 章出现实现现状锚点；实际代码证据迁入第 10 章并引用 [E-01] 等真实编号，不得改成设计或业务出处")
 
     if "<!--" in text or "-->" in text:
         errors.append("定稿文档必须删除模板填充规则注释块")
