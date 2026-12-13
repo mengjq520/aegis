@@ -244,6 +244,7 @@ def main():
         rows = [[c.strip() for c in line.strip().strip("|").split("|")]
                 for line in body.splitlines() if line.strip().startswith("|")]
         blocked_ids = set()
+        assumed_ids = set()
         if rows and rows[0] != expected_header:
             errors.append("第 12 章表头及列顺序必须与模板一致")
         for cells in rows:
@@ -255,6 +256,8 @@ def main():
                     errors.append(f"待确认事项状态非法：{cells[3]}")
                 if cells[3] == "待确认（阻塞）":
                     blocked_ids.add(cells[0])
+                elif cells[3] == "默认采用":
+                    assumed_ids.add(cells[0])
         # Check only explicit declared dependencies, not inferred business semantics.
         def id_rows(section_number, prefix, width):
             result = {}
@@ -289,9 +292,14 @@ def main():
             for qid in re.findall(r"\[假设:(Q-\d+)(?:[（(][^)\]）]*[）)])?\]", cells[3]):
                 if qid in blocked_ids:
                     errors.append(f"{aid} 不得将阻塞项 {qid} 标为假设")
+                elif qid not in assumed_ids:
+                    errors.append(f"{aid} 引用未登记为默认采用的 {qid}")
         summary = re.search(r"^- \*\*置信度概览\*\*：阻塞\s+(\d+)\s*项", text, re.M)
         if summary and int(summary.group(1)) != len(blocked_ids):
             errors.append("执行摘要阻塞数量与第 12 章阻塞事项不一致")
+        assumption_summary = re.search(r"^- \*\*置信度概览\*\*：阻塞\s+\d+\s*项\s*/\s*假设\s+(\d+)\s*项", text, re.M)
+        if assumption_summary and int(assumption_summary.group(1)) != len(assumed_ids):
+            errors.append("执行摘要假设数量与第 12 章默认采用事项不一致")
         if blocked_ids and gate and "可直接进入 102/103/106 设计" in gate.group(1):
             errors.append("存在阻塞事项时不得声明可直接进入设计")
         index = re.search(r"^- \*\*关键阻塞索引\*\*：(.*)$", text, re.M)
