@@ -36,7 +36,7 @@ inputs:
 outputs:
   - name: intake_result
     format: inline report
-    description: 需求编号、复用或新建的任务编号、任务状态、MCP 回执与回读证据，或阻塞原因
+    description: 需求编号、复用或新建的任务编号、任务状态、完整任务详情（含原始任务描述及来源）、MCP 回执与回读证据，或阻塞原因
 boundaries:
   - 只为已存在且可读取的 Dev Hub 需求建立需求分析任务，不创建新的需求单
   - 纯咨询或未表达正式执行意图时只完成需求理解，不写入 Dev Hub
@@ -95,7 +95,7 @@ RequirementTaskContext = {
   requirement: { number, product_no, tproduct_id, project_no?, summary, acceptance_criteria },
   intent: "consult" | "execute",
   assignment: { assignee_id, priority_name },
-  linked_task: { number?, type?, status?, source: "current_workflow" | "requirement_analysis" },
+  linked_task: { number?, type?, status?, source: "current_workflow" | "requirement_analysis", detail?, description_origin? },
   evidence: { query_receipt?, create_receipt?, start_receipt?, readback? },
   outcome: "UNDERSTOOD" | "READY_TO_CREATE" | "READY_TO_START" | "STARTED" | "BLOCKED"
 }
@@ -112,7 +112,7 @@ RequirementTaskContext = {
    `product_no`、查询列表用的技术产品编号 `tproduct_id`、项目（如有）、标题／描述及处理人／优先级等可用字段。
    两种产品编号用途不同，不可互相替代。无法确认需求存在或归属时停止。
 3. **优先核验当前流程任务。** 若调用方提供 `current_task_number`，先用 `get_task_info` 读取该任务，并确认任务编号、
-   关联需求与实际状态。关联一致时将它标为 `current_workflow` 任务，不要求它必须是类型 `104`，也不另建需求分析任务。
+   关联需求与实际状态，并保留完整回包及任务描述正文（以实际字段为准）。关联一致时将它标为 `current_workflow` 任务，不要求它必须是类型 `104`，也不另建需求分析任务。
    关联不一致或无法确认时以 `CURRENT_TASK_MISMATCH` 阻塞，不得静默改用其他任务。
 4. **没有当前流程任务时查找可复用需求分析任务。** 使用 `get_task_list` 以 `req_num`、技术产品编号 `tproduct_id`、`types: "104"`、
    `page_num: 1`、`page_size: 60` 查询关联任务。若结果显示多页，逐页取完再判断候选；若无法查全，停止创建并报告阻塞。
@@ -134,7 +134,7 @@ RequirementTaskContext = {
    回读状态。若任务已进行中（状态码 `1`）或开发中（状态码 `4`），不重复启动并按当前活动状态继续。已完成、已作废或
    其他不可安全判定的状态不重启，回报阻塞并保留任务编号。
 8. **交接后续流程。** 只有任务编号及任务详情已核对、状态已回读为活动（状态码 `1` 进行中或 `4` 开发中）时，才输出
-   `STARTED` 并交给 `aegis-mode` 选择的 Playbook 继续。之后若需要目标代码基线，由调用方把需求编号、任务编号和目标版本
+   `STARTED` 并交给 `aegis-mode` 选择的 Playbook 继续。交接完整任务详情及描述来源，区分既有描述与本次建单时从需求摘要生成的描述；不得只传任务编号或摘要。之后若需要目标代码基线，由调用方把需求编号、任务编号和目标版本
    交给 `version-baseline`；本 Skill 不切换 Git 仓库。
 
 ## MCP 操作
