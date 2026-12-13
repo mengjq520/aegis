@@ -2,64 +2,49 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dir, "../../..");
-const manifestPath = resolve(repoRoot, "skills/aegis-mode/references/aegis-alignment.json");
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
-  upstream: { principles: string[]; playbooks: string[] };
-  aegis: { additionalPlaybooks: string[]; additionalPrinciples: string[] };
-};
-
+type Layer = { principles: string[]; playbooks: string[] };
+const read = (path: string) => readFileSync(resolve(repoRoot, path), "utf8");
+const manifest: { upstream: Layer; devhub: Layer } = JSON.parse(read("aegis-alignment.json"));
 const failures: string[] = [];
-const modePath = resolve(repoRoot, "skills/aegis-mode/SKILL.md");
-const mode = readFileSync(modePath, "utf8");
 
-function requireFile(path: string): void {
-  try {
-    readFileSync(resolve(repoRoot, path), "utf8");
-  } catch {
-    failures.push(`missing required file: ${path}`);
+function checkMode(name: string, layer: Layer, expectedSkills: number, expectedBooks: number) {
+  const base = `skills/${name}-mode`;
+  const router = read(`${base}/SKILL.md`);
+  read(`${base}/worker.md`);
+  const agent = read(`agents/${name}-agent.md`);
+  if (name === "devhub" && !/^tools: Read, Grep, Glob$/m.test(agent))
+    failures.push("domain agent must have only read tools");
+  if (new Set(layer.principles).size !== expectedSkills || layer.principles.length !== expectedSkills)
+    failures.push(`${name}: invalid principle inventory`);
+  for (const leaf of layer.principles) read(`skills/principle-${leaf}/SKILL.md`);
+  const books = readdirSync(resolve(repoRoot, base, "playbooks")).filter(f => f.endsWith(".md")).sort();
+  if (books.length !== expectedBooks ||
+      books.join() !== layer.playbooks.map(n => n + ".md").sort().join())
+    failures.push(`${name}: unexpected playbook inventory`);
+  for (const file of books) {
+    const book = read(`${base}/playbooks/${file}`);
+    if (name === "devhub") {
+      const lines = book.split("\n");
+      ["输入", "输出", "授权范围", "完成条件"].forEach((field, i) => {
+        if (!lines[i]?.startsWith(`**${field}** `) || !lines[i].slice(field.length + 5).trim())
+          failures.push(`${file} missing ${field}`);
+      });
+      if (!/^1\. /m.test(book)) failures.push(`${file} missing steps`);
+    } else if (/dev[ -]?hub|recovery_manifest|REL-03/i.test(book)) failures.push(file);
+  }
+  if (name === "aegis") {
+    const extensions = router.split("\n").filter(line => /dev[ -]?hub|recovery_manifest|REL-03/i.test(line));
+    if (extensions.length !== 1 || !extensions[0].includes("../devhub-mode/SKILL.md"))
+      failures.push("expected one domain dispatch");
   }
 }
 
-for (const name of manifest.upstream.principles) {
-  requireFile(`skills/principle-${name}/SKILL.md`);
-}
-for (const name of manifest.aegis.additionalPrinciples) {
-  requireFile(`skills/principle-${name}/SKILL.md`);
-}
-for (const name of manifest.upstream.playbooks) {
-  requireFile(`skills/aegis-mode/playbooks/${name}.md`);
-}
-for (const name of manifest.aegis.additionalPlaybooks) {
-  requireFile(`skills/aegis-mode/playbooks/${name}.md`);
-}
-
-const referencedPrinciples = new Set(
-  [...mode.matchAll(/principle-([a-z0-9-]+)/g)].map((match) => match[1])
-);
-for (const name of referencedPrinciples) {
-  requireFile(`skills/principle-${name}/SKILL.md`);
-}
-
-const playbookDirectory = resolve(repoRoot, "skills/aegis-mode/playbooks");
-const actualPlaybooks = readdirSync(playbookDirectory)
-  .filter((name) => name.endsWith(".md"))
-  .map((name) => name.slice(0, -3))
-  .sort();
-const declaredPlaybooks = [
-  ...manifest.upstream.playbooks,
-  ...manifest.aegis.additionalPlaybooks
-].sort();
-
-for (const name of actualPlaybooks) {
-  if (!declaredPlaybooks.includes(name)) {
-    failures.push(`unclassified playbook: ${name}.md`);
-  }
-}
-for (const name of declaredPlaybooks) {
-  if (!actualPlaybooks.includes(name)) {
-    failures.push(`manifest playbook missing from directory: ${name}.md`);
-  }
-}
+checkMode("aegis", manifest.upstream, 24, 22);
+checkMode("devhub", manifest.devhub, 4, 7);
+if (read("rules/common/api.md").includes(".claude/skills/aegis-mode/"))
+  failures.push("domain rules must not load through the base router");
+for (const script of ["check", "manifest", "fields", "evidence", "workload"])
+  read(`scripts/gate/${script}.py`);
 
 // Aegis is copied into <project>/.claude. Root settings.json becomes the
 // project's .claude/settings.json and is the sole native Hooks registration.
@@ -72,17 +57,19 @@ try {
       matcher?: string;
       hooks?: Array<{ type?: string; command?: string; if?: string; onFailure?: string }>;
     }>>;
-    permissions?: { deny?: string[] };
+    permissions?: { defaultMode?: string; deny?: string[] };
   };
 
-  const hasPromptHook = (settings.hooks?.UserPromptSubmit ?? []).some((group) =>
+  const hasSessionHook = (settings.hooks?.SessionStart ?? []).some((group) =>
     (group.hooks ?? []).some((handler) =>
       handler.type === "command" &&
       handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/route.py")
     )
   );
-  if (!hasPromptHook) {
-    failures.push("settings.json must register route.py on UserPromptSubmit");
+  if (settings.permissions?.defaultMode !== "default" || settings.hooks?.UserPromptSubmit)
+    failures.push("require default permissions and session routing only");
+  if (!hasSessionHook) {
+    failures.push("settings.json must register route.py on SessionStart");
   }
 
   const denyRules = settings.permissions?.deny ?? [];
@@ -120,6 +107,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-process.stdout.write(
-  `Aegis framework integrity check passed: ${manifest.upstream.principles.length} upstream principles, ${manifest.aegis.additionalPrinciples.length} Aegis principles, ${declaredPlaybooks.length} playbooks, project-native Hooks registration, and project-only metadata.\n`
-);
+console.log("Aegis integrity OK: 24 + 4 principles, 22 + 7 playbooks, project SessionStart.");

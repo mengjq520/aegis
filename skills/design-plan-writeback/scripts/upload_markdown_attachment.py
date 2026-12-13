@@ -112,12 +112,24 @@ def response_payload(raw: bytes) -> dict:
     return {"file_id": file_id, "file_name": file_name, "file_path": file_path}
 
 
-def upload(path: Path, task_number: str, project_dir: Path) -> dict:
+def upload(path: Path, task_number: str, project_dir: Path, receipt: Path) -> dict:
     if not task_number.strip() or any(c in task_number for c in "\r\n"):
         raise UploadError("必须提供有效 Dev Hub 任务编号")
     if path.suffix.lower() != ".md" or not path.is_file():
         raise UploadError("附件必须是存在的 .md 文件")
-    content = path.read_bytes()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/gate"))
+    from check import validate
+    try:
+        record = json.loads(receipt.read_text(encoding="utf-8"))
+        validate(record, "upload")
+        design = record["recovery_manifest"]["technical-design.md"]
+        if record["task"] != task_number or Path(design["path"]).resolve() != path:
+            raise UploadError("附件目标与清单不一致")
+        content = path.read_bytes()
+        if hashlib.sha256(content).hexdigest() != design["sha256"]:
+            raise UploadError("附件内容发生变化")
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError, OverflowError) as exc:
+        raise UploadError("附件门禁未通过") from exc
     try:
         content.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
@@ -163,9 +175,10 @@ def main() -> int:
     parser.add_argument("--project-dir", type=Path, default=Path.cwd())
     parser.add_argument("--task-number", required=True)
     parser.add_argument("--file", type=Path, required=True)
+    parser.add_argument("--receipt", type=Path, required=True)
     args = parser.parse_args()
     try:
-        result = upload(args.file.resolve(), args.task_number, args.project_dir)
+        result = upload(args.file.resolve(), args.task_number, args.project_dir, args.receipt)
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except UploadError as exc:

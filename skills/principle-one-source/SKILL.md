@@ -1,15 +1,11 @@
 ---
 name: principle-one-source
-description: "Apply when design or write-back is about to consume requirement or design text."
+description: 设计、恢复或回写需要选取有效正文时使用。
 disable-model-invocation: true
 ---
 
 # One Source
 
-设计与回填写入只能消费唯一的 `recovery_manifest`。
+每个交付链只消费一份 recovery_manifest 指定的有效快照。先按权威需求核对归属、版本、范围和验收条件。空白、占位、矛盾、未定稿或被取代的候选必须排除并记录原因，包括当前运行生成的文件。
 
-清单至少记录：当前运行，目标 Dev Hub 任务，关联需求，被排除的无效产物，采用的来源任务或运行，`requirements.md` 与 `technical-design.md` 的绝对路径，目标版本，有效性依据，文件 SHA-256。
-
-- 多候选时，选同一交付链中最近且有效、未被后续有效版本取代的产物。
-- 不得要求用户在可判定的候选间选择。
-- 用 **arena** 得到的多个设计只是草稿，选定并定稿后才可登记进清单。
+同一链内优先采信正式定稿及明确的替代关系，条件相同时再取最近有效定稿。文件时间、标题和运行编号后缀不能证明有效性。能自行裁定就直接选择。没有有效来源或关键冲突无法裁定，暂停依赖正文的动作。
