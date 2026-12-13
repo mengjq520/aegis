@@ -31,6 +31,7 @@ def filled_template():
     )
     text = text.replace("- **关键阻塞索引**：已填写", "- **关键阻塞索引**：无")
     text = text.replace("无 或 Q-1(短名)", "无")
+    text = text.replace("| 待确认（阻塞） | — |", "| 已确认 | 已填写 |")
     text = text.replace("已获取 / 缺失", "已获取")
     text = text.replace("[源/码/Q-x]", "[源:需求单]")
     text = text.replace("已确定 / [假设:Q-x] / [阻塞:Q-x]", "已确定")
@@ -134,6 +135,35 @@ class RequirementTemplateTests(unittest.TestCase):
             text = text[:start] + "\n\n" + text[end:]
             code, output = self.run_checker(text)
             self.assertEqual(code, 1, f"{heading}\n{output}")
+
+    def test_question_header_order_is_validated(self):
+        self.assert_rejected(
+            lambda text: text.replace("| 状态 | 默认采用值及依据 |", "| 默认采用值及依据 | 状态 |"),
+            "表头及列顺序",
+        )
+
+    def test_no_scope_cannot_contain_actual_requirements(self):
+        def mutate(text):
+            start = text.index("## 6. 数据需求") + len("## 6. 数据需求")
+            end = text.index("## 7. 接口需求")
+            return text[:start] + "\n\n不涉及：不改表结构\n\n| 载体 | 用途 |\n|---|---|\n| 持仓 | 读取 |\n\n" + text[end:]
+        self.assert_rejected(mutate, "不得同时填写实际需求")
+
+    def test_blocked_question_cannot_have_ready_summary(self):
+        text = filled_template().replace("| 已确认 | 已填写 |", "| 待确认（阻塞） | — |")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("阻塞数量与第 12 章", output)
+        self.assertIn("不得声明可直接进入设计", output)
+        self.assertIn("关键阻塞索引与第 12 章", output)
+
+    def test_consistent_blocked_draft_passes_format(self):
+        text = filled_template().replace("| 已确认 | 已填写 |", "| 待确认（阻塞） | — |")
+        text = text.replace("阻塞 0 项", "阻塞 1 项")
+        text = text.replace("可直接进入 102/103/106 设计", "仅可出框架草案，阻塞项闭环前禁止定稿编码")
+        text = text.replace("关键阻塞索引**：无", "关键阻塞索引**：Q-1(口径待定)")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 0, output)
 
     def test_design_type_must_select_exactly_one(self):
         self.assert_rejected(
