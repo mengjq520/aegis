@@ -190,6 +190,10 @@ def main():
             no_scope = re.search(r"不涉及：\s*([^\n。；;]+)", body)
             if "不涉及" in body and not no_scope:
                 errors.append(f"第 {n} 章写“不涉及”时必须在冒号后说明依据")
+            elif no_scope and re.search(r"^\s*不涉及：", body, re.M):
+                meaningful = [line.strip() for line in body.splitlines() if line.strip()]
+                if len(meaningful) != 1 or not meaningful[0].startswith("不涉及："):
+                    errors.append(f"第 {n} 章声明“不涉及”时只能保留一行依据，不得同时填写实际需求")
             elif not no_scope and not section_content_present(sections[n]):
                 errors.append(f"第 {n} 章必须填写实际内容，或写明“不涉及：<一句依据>”")
 
@@ -236,12 +240,31 @@ def main():
     if 12 in sections:
         body = section_text(sections[12])
         allowed = {"待确认（阻塞）", "已确认", "默认采用"}
-        for line in body.splitlines():
-            if line.strip().startswith("|"):
-                cells = [c.strip() for c in line.strip("|").split("|")]
-                if len(cells) >= 4 and cells[0].startswith("Q-"):
-                    if cells[3] not in allowed:
-                        errors.append(f"待确认事项状态非法：{cells[3]}")
+        expected_header = ["编号", "问题", "影响范围（关联 FR/AC）", "状态", "默认采用值及依据"]
+        rows = [[c.strip() for c in line.strip().strip("|").split("|")]
+                for line in body.splitlines() if line.strip().startswith("|")]
+        blocked_ids = set()
+        if rows and rows[0] != expected_header:
+            errors.append("第 12 章表头及列顺序必须与模板一致")
+        for cells in rows:
+            if cells and cells[0].startswith("Q-"):
+                if len(cells) != 5:
+                    errors.append(f"待确认事项必须为 5 列：{cells[0]}")
+                    continue
+                if cells[3] not in allowed:
+                    errors.append(f"待确认事项状态非法：{cells[3]}")
+                if cells[3] == "待确认（阻塞）":
+                    blocked_ids.add(cells[0])
+        summary = re.search(r"^- \*\*置信度概览\*\*：阻塞\s+(\d+)\s*项", text, re.M)
+        if summary and int(summary.group(1)) != len(blocked_ids):
+            errors.append("执行摘要阻塞数量与第 12 章阻塞事项不一致")
+        if blocked_ids and gate and "可直接进入 102/103/106 设计" in gate.group(1):
+            errors.append("存在阻塞事项时不得声明可直接进入设计")
+        index = re.search(r"^- \*\*关键阻塞索引\*\*：(.*)$", text, re.M)
+        if index and set(re.findall(r"Q-\d+", index.group(1))) != blocked_ids:
+            errors.append("关键阻塞索引与第 12 章阻塞事项不一致")
+        if not rows and body.strip() != "无":
+            errors.append("第 12 章无待确认事项时必须整章写“无”")
 
     if 13 in sections:
         selected_rows = []
