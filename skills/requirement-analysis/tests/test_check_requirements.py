@@ -33,6 +33,8 @@ def filled_template():
     text = text.replace("无 或 Q-1(短名)", "无")
     text = text.replace("| 待确认（阻塞） | — |", "| 已确认 | 已填写 |")
     text = text.replace("已获取 / 缺失", "已获取")
+    text = text.replace("| 附件「需求附件」（ID 123） | 已填写 |", "| 附件「需求附件」（ID 123） | 已填写 [原件:docs/需求附件.pdf] |")
+    text = text.replace("**代码依据基线**：已填写", "**代码依据基线**：repo / develop / abc1234；目标版本未核验")
     text = text.replace("[源/码/Q-x]", "[源:需求单]")
     text = text.replace("已确定 / [假设:Q-x] / [阻塞:Q-x]", "已确定")
     text = text.replace(
@@ -64,6 +66,28 @@ class RequirementTemplateTests(unittest.TestCase):
 
     def test_filled_template_passes(self):
         code, output = self.run_checker(filled_template())
+        self.assertEqual(code, 0, output)
+
+    def test_image_claim_needs_original_locator(self):
+        self.assert_rejected(
+            lambda text: text.replace("[原件:docs/需求附件.pdf]", ""),
+            "声明已获取但缺少原件位置",
+        )
+
+    def test_baseline_needs_explicit_target_status(self):
+        self.assert_rejected(
+            lambda text: text.replace("；目标版本未核验", ""),
+            "代码依据基线必须明确且唯一声明",
+        )
+
+    def test_assumption_needs_non_material_reason_and_source(self):
+        text = filled_template().replace("| 已确认 | 已填写 |", "| 默认采用 | 沿用旧方案 |")
+        text = text.replace("假设 0 项", "假设 1 项")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("默认采用须说明非实质理由及依据位置", output)
+        text = text.replace("沿用旧方案", "非实质：仅文案顺序可逆；依据：需求单描述")
+        code, output = self.run_checker(text)
         self.assertEqual(code, 0, output)
 
     def test_unfilled_template_is_rejected(self):

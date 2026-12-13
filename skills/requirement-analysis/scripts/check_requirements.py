@@ -237,6 +237,26 @@ def main():
         if len(ids) != len(set(ids)):
             errors.append("接口编号重复")
 
+    # Existing source and baseline slots: check declarations, not whether an Agent actually read an image.
+    for raw in section_text(sections.get(2, {})).splitlines():
+        if not raw.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in raw.strip().strip("|").split("|")]
+        if len(cells) != 3:
+            continue
+        source, finding, status = cells
+        original = re.search(r"附图|图片|截图|附件", source)
+        empty = source == "附件" and re.search(r"无附件|files\s*为空", finding)
+        if original and not empty and status.startswith("已获取"):
+            if not re.search(r"\[原件:[^\]\s][^\]]*\]", finding):
+                errors.append(f"第 2 章 {source} 声明已获取但缺少原件位置 [原件:...]")
+    for raw in section_text(sections.get(10, {})).splitlines():
+        if re.match(r"^-\s+\*\*代码依据基线\*\*：", raw):
+            verified = "目标版本已核验" in raw
+            unverified = "目标版本未核验" in raw
+            if verified == unverified:
+                errors.append("第 10 章代码依据基线必须明确且唯一声明目标版本已核验或目标版本未核验")
+
     if 12 in sections:
         body = section_text(sections[12])
         allowed = {"待确认（阻塞）", "已确认", "默认采用"}
@@ -258,6 +278,8 @@ def main():
                     blocked_ids.add(cells[0])
                 elif cells[3] == "默认采用":
                     assumed_ids.add(cells[0])
+                    if not re.search(r"非实质[：:]\s*\S.*[；;]\s*依据[：:]\s*\S", cells[4]):
+                        errors.append(f"{cells[0]} 默认采用须说明非实质理由及依据位置")
         # Check only explicit declared dependencies, not inferred business semantics.
         def id_rows(section_number, prefix, width):
             result = {}
@@ -349,7 +371,7 @@ def main():
         print(f"FAILED  {len(errors)} 个错误")
         return 1
     print("OK  需求澄清文档结构、编号和基本格式校验通过")
-    print("NOTE  本校验不代表业务事实、证据充分性或设计准入已通过")
+    print("NOTE  本校验仅检查文档声明与结构一致性，不证明原件已阅读、目标版本真实或默认采用语义合理")
     return 0
 
 if __name__ == "__main__":
