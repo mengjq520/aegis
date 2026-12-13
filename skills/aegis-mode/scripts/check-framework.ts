@@ -47,8 +47,8 @@ checkLayer("upstream", manifest.upstream, 24, 22);
 checkLayer("devhub", manifest.devhub, 4, 7);
 if (read("rules/common/api.md").includes(".claude/skills/aegis-mode/**"))
   failures.push("domain rules must not load through the base router");
-for (const script of ["check", "manifest", "fields", "evidence", "workload"])
-  read(`scripts/gate/${script}.py`);
+for (const script of ["check_handoff", "check_gate", "manifest", "fields", "evidence", "workload"])
+  read(`skills/dev-hub-task-handoff/scripts/${script}.py`);
 
 // Aegis is copied into <project>/.claude. Root settings.json becomes the
 // project's .claude/settings.json and is the sole native Hooks registration.

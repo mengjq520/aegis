@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-GATE = Path(__file__).resolve().parents[1] / 'check.py'
-ROOT = GATE.parents[2]
+GATE = Path(__file__).resolve().parents[1] / 'scripts/check_gate.py'
+ROOT = GATE.parents[3]
 
 
 class Gates(unittest.TestCase):

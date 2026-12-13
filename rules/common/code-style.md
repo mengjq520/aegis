@@ -7,7 +7,6 @@ paths:
   - ".claude/skills/**"
   - ".claude/workflows/**"
   - ".claude/hooks/**"
-  - ".claude/scripts/**"
   - ".claude/commands/**"
   - ".claude/rules/**"
 ---

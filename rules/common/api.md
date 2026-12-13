@@ -15,7 +15,6 @@ paths:
   - ".claude/skills/aegis-mode/references/sources.md"
   - ".claude/skills/requirement-analysis/**"
   - ".claude/skills/document-delivery/**"
-  - ".claude/scripts/gate/**"
   - ".claude/skills/requirement-intake/**"
   - ".claude/skills/design-plan-writeback/**"
   - ".claude/skills/dev-hub-task-handoff/**"

@@ -1,6 +1,6 @@
 # 动作回执
 
-在项目的本次运行目录中保存每项动作的 JSON，避免提交到版本库。安装根是业务项目的 .claude。先从当前查询结果填入真实值，写前执行 `python3 "<安装根>/scripts/gate/check.py" before <动作> <回执.json>`。写后保持原始预期值，增加 readback 与 evidence.readback，以 after 重跑。退出 0 仅表示本地数据一致，退出 2 则停止依赖动作。检查器不访问平台，不证明来源真实性，也不拦截宿主直接调用的 MCP。主会话必须核实证据原件。
+在项目的本次运行目录中保存每项动作的 JSON，避免提交到版本库。安装根是业务项目的 .claude。先从当前查询结果填入真实值，写前执行 `python3 "<安装根>/skills/dev-hub-task-handoff/scripts/check_gate.py" before <动作> <回执.json>`。写后保持原始预期值，增加 readback 与 evidence.readback，以 after 重跑。退出 0 仅表示本地数据一致，退出 2 则停止依赖动作。检查器不访问平台，不证明来源真实性，也不拦截宿主直接调用的 MCP。主会话必须核实证据原件。
 
 以下是写前数据形状，示例值不能用作证据。只读分析不需要写授权。task 是当前操作的任务号，intake 建单前使用故事号，create 使用来源任务号。回读中的 task 沿用当前操作的关联号，新增任务的实际业务号另填 number。切换到 bind、start 时 task 与 type 换成目标任务的值。
 

@@ -117,8 +117,8 @@ def upload(path: Path, task_number: str, project_dir: Path, receipt: Path) -> di
         raise UploadError("必须提供有效 Dev Hub 任务编号")
     if path.suffix.lower() != ".md" or not path.is_file():
         raise UploadError("附件必须是存在的 .md 文件")
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/gate"))
-    from check import validate
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "dev-hub-task-handoff/scripts"))
+    from check_gate import validate
     try:
         record = json.loads(receipt.read_text(encoding="utf-8"))
         validate(record, "upload")
