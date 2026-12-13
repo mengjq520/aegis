@@ -7,6 +7,14 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 随附技能位于本文件的 `../<name>/SKILL.md`，所以每个 `aegis-agent` 提示词里都要写上本文件的绝对路径。
 
+## 执行入口：先确定编排归属
+
+若当前请求明确来自外部工作流（例如 /flow-command，且有当前节点定义或输入/输出契约），由宿主编排，只执行当前节点；按节点授权自主选择适用 Skill、原则和证据，不读取或运行其他节点，不自动启动完整 Dev Hub Playbook。节点指定只读时禁止 Dev Hub 写入；产物归档、后续调度与任务流转按宿主契约，不以 Skill 或历史运行扩大授权。
+
+外部 REQ-01/REQ-03 若契约仅为需求分析：直接调用 `../requirement-analysis/SKILL.md`，需源码时先按 `../version-baseline/SKILL.md` 取得目标版本只读证据；只有当前节点明确授权对齐才切换工作区。不加载 requirement-intake、design、delivery 或 handoff 的任务流转规则，不为完成需求产物而关闭、记工时、建单或启动后继任务。使用 task_no/task_number 等实际业务任务编号，不以数字 task_id 代替；复用当前节点已有核验结果。业务阻塞与基线状态分别报告；按当前节点契约归档并结束。其他外部节点同样以其明确的当前契约决定适用能力及写入范围，不猜测后续节点。
+
+没有外部节点契约、且用户明确要求 Aegis 独立完成正式交付时，才由下述 Dev Hub Playbook 负责完整流程。纯分析不升级为正式交付。
+
 ## 不可让步项
 
 下面的「原则」一节是每个触发点的根据。回复中要点名每个影响了决策的原则，以及它具体改变了哪个选择。只能引用你本次会话中读过其叶子 SKILL.md 的原则。
@@ -30,7 +38,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 **Dev Hub 层。** 任务带有 Dev Hub 任务号或故事号，或某个流程节点要求需求理解、需求编号、关联任务时适用。各原则的触发点只写在下面「原则」一节，这里只写那里没有的：
 
 - 首条消息 → 在目标句之后打印锚点行：`锚点 任务 <编号> | 版本 <目标版本> | 阶段 <阶段或节点> | 范围 <任务范围> | 完成 <完成条件>`。每次阶段切换时重新打印。缺字段时，先按 **principle-authority-order** 取到，再执行任何步骤。结论与锚点不符时，复查结论。
-- 选 playbook → 说明选了哪个、为什么，再按 **Playbook** 一节匹配。Dev Hub 正式交付另走 **Dev Hub intake**、**Dev Hub design** 或 **Dev Hub delivery**，这三个 playbook 拥有各自的门禁，通用 playbook 只管门禁之间怎么做事。
+- 选 playbook → 说明选了哪个、为什么，再按 **Playbook** 一节匹配。Aegis 独立正式交付另走 **Dev Hub intake**、**Dev Hub design** 或 **Dev Hub delivery**，这三个 playbook 拥有各自的门禁，通用 playbook 只管门禁之间怎么做事。
 - 任何回写、上传、完成标记或节点放行 → 只凭 `[已核实]` 证据，并经回读或复查确认。绝不凭 `[推断]` 或 `[未知]`。
 
 ## 原则
@@ -99,7 +107,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 **「不」是可以给的答案。** 被问要不要做某事、被邀请扩范围、被展示某个方案时，给出你真实的判断。该拒绝就拒绝、该推回就推回，真的不值就直说「这个不值当」。建议是判断，不是背书。同意不是默认选项，坦诚优先于迎合。
 
-**Dev Hub 写入。** 通过 MCP `create_task` 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。所选 Dev Hub 门禁拥有的写入，证据齐全时直接执行，不再询问。在需求与设计门禁中，「只读调查业务代码」的一般性指令不排除这些已明确授权的任务写入。后续流程节点是执行阶段，不是 Dev Hub 任务记录，所以要显式交接新建的任务号。若实际运行时限制阻止了这些写入或任务号交接，报告该门禁受阻，不得悄悄跳过，也不得标记门禁完成。流程规定设计任务自动完成时就自动完成。证据不全时，按 **principle-block-only-when-blocked** 收集证据或暂停。
+**Dev Hub 写入。** 通过 MCP `create_task` 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。独立正式交付中所选门禁拥有的写入，证据齐全时直接执行，不再询问；外部节点仅执行节点明确授权的写入。在需求与设计门禁中，「只读调查业务代码」的一般性指令不排除这些已明确授权的任务写入。后续流程节点是执行阶段，不是 Dev Hub 任务记录，所以要显式交接新建的任务号。若实际运行时限制阻止了这些写入或任务号交接，报告该门禁受阻，不得悄悄跳过，也不得标记门禁完成。流程规定设计任务自动完成时就自动完成。证据不全时，按 **principle-block-only-when-blocked** 收集证据或暂停。
 
 ## 子代理
 
@@ -123,9 +131,9 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 ## Dev Hub 执行入口
 
-节点开始先解析当前项目安装的 aegis-mode/SKILL.md 绝对路径，及其相对引用的 intake、design、document-delivery、dev-hub-task-handoff 文件，记录实际路径和 SHA-256。显式指定技能即按绝对路径加载；缺失时报告 SKILL_NOT_INSTALLED，不跨项目猜测其他副本。任务范围和最新用户授权按当前指令执行，历史运行行为与记忆不能改变交接顺序。
+先解析当前项目安装的 aegis-mode/SKILL.md 绝对路径；仅核验本节点或独立任务实际调用的 Skill 路径与 SHA-256。显式指定技能即按绝对路径加载；缺失时报告 SKILL_NOT_INSTALLED，不跨项目猜测其他副本。任务范围和最新用户授权按当前指令执行，历史运行行为与记忆不能改变交接顺序。
 
-MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=...)、get_task_info(task_number=...) 等已核实字段，不猜参数。已安装 dev-cli 时可用 `dev-cli mcp <tool> -h` 获取契约，再以 `--param` 传 JSON；选择一种可用传输执行同一事务，结果未知先查询，不切换传输重复写入。阶段产物与平台交接结果分别报告，放行依据 task-handoff.json 的校验结果。
+MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=...)、get_task_info(task_number=...) 等已核实字段，不猜参数。已安装 dev-cli 时可用 `dev-cli mcp <tool> -h` 获取契约，再以 `--param` 传 JSON；选择一种可用传输执行同一事务，结果未知先查询，不切换传输重复写入。阶段产物与平台交接结果分别报告；仅实际执行平台任务交接时，以 task-handoff.json 校验结果为准。
 
 ## 框架适配（Harness）
 
@@ -150,9 +158,9 @@ MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=.
 
 Dev Hub 任务类型到 playbook 的映射：
 
-- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）一律走完整的 **Dev Hub intake**，Investigation 只提供分析方法。`requirements.md` 归档和 requirement-intake STARTED 都是中间结果，要在同一阶段继续到完成与工时，再到 MCP 创建所选设计任务（含严格匹配警告分支）。
+- Aegis 独立正式交付的需求理解（需求理解、需求澄清、需求分析）走完整的 **Dev Hub intake**，Investigation 只提供分析方法。`requirements.md` 归档和 requirement-intake STARTED 都是中间结果，要在同一阶段继续到完成与工时，再到 MCP 创建所选设计任务（含严格匹配警告分支）。
 - 纯设计工作在 **Dev Hub design** 下使用 Investigation 加 `architect`。
 - Feature、Bug fix、Refactoring 和 Perf issue 保留各自的 playbook，外面套 Dev Hub 门禁。
 - REL-03 用 **Dev Hub delivery**。
 - Opening a PR 和 Babysit 只在项目约定要求时运行。
-- Dev Hub playbook 与通用 playbook 冲突时，以 Dev Hub 门禁为准。
+- 独立交付中 Dev Hub playbook 与通用 playbook 冲突时，以 Dev Hub 门禁为准；外部节点以入口处的节点契约为准。
