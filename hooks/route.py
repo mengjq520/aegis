@@ -21,8 +21,13 @@ def main() -> int:
 
     try:
         payload = json.load(sys.stdin)
-    except (json.JSONDecodeError, OSError):
-        return 0
+    except (ValueError, OSError) as exc:
+        print(f"Aegis routing skipped: {type(exc).__name__}", file=sys.stderr)
+        return 1
+
+    if not isinstance(payload, dict):
+        print("Aegis routing skipped: expected a JSON object", file=sys.stderr)
+        return 1
 
     if payload.get("hook_event_name") != "UserPromptSubmit":
         return 0

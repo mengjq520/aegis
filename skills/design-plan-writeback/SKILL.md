@@ -47,4 +47,4 @@ python3 "${SKILL_DIR}/scripts/upload_markdown_attachment.py" \
 
 ## 门禁
 
-写入前运行 `python3 <repo>/scripts/gate/check_manifest.py <recovery_manifest.json> --require-design`，并对将要回填的正文运行 `check_evidence.py <正文文件> --for-write`。退出码非 0 不写入。写入后回读字段并回查附件，见 **principle-verify-around-writes**。
+写入前运行 `python3 <repo>/scripts/gate/check_manifest.py <recovery_manifest.json> --require-design`，并对将要回填的正文运行 `check_evidence.py <正文文件> --for-write --evidence <当前证据清单>`。证据清单须对应当前任务、已裁决的设计及冻结快照；脚本仅校验形式，调用方核实真实来源。退出码非 0 不写入。写入后回读字段并回查附件，见 **principle-verify-around-writes**。

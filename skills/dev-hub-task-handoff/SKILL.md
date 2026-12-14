@@ -25,8 +25,8 @@ disable-model-invocation: true
 
 1. **核验转换与来源。** `get_task_info` 确认来源任务编号、需求关联、产品、类型、状态、负责人与优先级，只接受上表组合，并按 `references/verdicts.md` 的“放行条件”核对来源已关闭、工时已回读及所需回执。任务名称与明细须非空且已定稿；读取 `source_document_path` 核对 SHA-256，设计来源还须与 `recovery_manifest` 的目标任务、`technical-design.md` 路径与摘要一致，104 来源用 `requirements.md`。
 2. **读取关联任务。** `get_story_info` 核对需求与 `product_no`，再以需求编号和来源 `tproduct_id` 调 `get_task_list`，不传类型过滤，读完全部分页，逐项读详情。
-3. **核对现有任务。** 按 `references/verdicts.md` 的“复用判定”筛选候选。唯一精确匹配则恢复，不重复建单；没有则由单一写入者进入第 4 步。
-4. **创建任务。** 无已创建的精确匹配时调用 `create_task`：`task_type`、`task_source="需求"`、权威 `product_no`、`story_num`、`pre_task_number=source_task_number`、调用方的 `task_name` 与 `task_description`。
+3. **核对现有任务。** 按 `references/verdicts.md` 的“复用判定”筛选候选。唯一精确匹配则恢复，不重复建单；没有则由单一写入者进入第 4 步。跨独立会话的原子去重需要平台幂等键或唯一约束；未核实平台支持时，不声称 exactly-once，同一来源同一目标的并发建单不得由多个会话同时发起。
+4. **创建任务。** 创建前再次核实候选与单一写入者边界；平台提供已核实的原子去重能力时使用它，不猜参数。无已创建的精确匹配时调用 `create_task`：`task_type`、`task_source="需求"`、权威 `product_no`、`story_num`、`pre_task_number=source_task_number`、调用方的 `task_name` 与 `task_description`。
    - 处理人与优先级取值按 `references/verdicts.md` 的“字段取值”。
    - 设计与开发任务的固定字段、提效方式和执行模板见 `references/task-fields.md`，创建后运行 `scripts/gate/check_fields.py`。
    - 执行模板用 `get_flow_template_list` 查实际 `flowCode`，先回查既有绑定，一致则复用，再 `bind_ai_flow`。结果未知先回查，不重复绑定；查询接口不可用时不因 404 重复写入，记录绑定回执与读取限制。查无模板、同名多条或不支持目标类型时，保留已建任务并报告未完成，不换模板、不改类型。

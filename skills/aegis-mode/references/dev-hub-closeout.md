@@ -14,7 +14,7 @@
 平台写入与阶段放行前运行对应校验器，退出码非 0 不写入、不放行。
 
 - `scripts/gate/check_manifest.py` 校验 `recovery_manifest`，方案回写前加 `--require-design`。
-- `scripts/gate/check_evidence.py --for-write` 校验待写回正文的证据标签与定位。
+- `scripts/gate/check_evidence.py <正文文件> --for-write --evidence <当前证据清单>` 校验正文与独立证据清单的表达形式；清单至少包含一条实际核实的依据，正文不必嵌入证据标签。
 - `scripts/gate/check_fields.py` 在建单后校验任务字段、提效方式与模板绑定。
 - `skills/dev-hub-task-handoff/scripts/check_handoff.py` 在建单前校验来源回执，创建并启动后加 `--release` 校验放行，回执契约见 `../../dev-hub-task-handoff/references/receipt.md`。
 
