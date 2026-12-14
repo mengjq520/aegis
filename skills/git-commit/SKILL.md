@@ -6,110 +6,46 @@ disable-model-invocation: true
 
 # Git 提交工作流
 
-## AI 执行指令
+只提交，不推送，不建 PR。
 
-**禁止**：使用 Read 工具读取 `script/` 目录下的脚本文件。
-**允许**：使用 Shell 工具直接执行 `sh script/xxx.sh` 命令。
+## 规则
 
-原因：脚本仅在本地执行，读取源码会浪费 token。下方步骤已包含所有必要信息。
-例外：仅当用户明确要求「修改脚本」或「查看脚本源码」时才读取。
+- 必须用公司模板 `template/commit-template.txt` 提交，禁止 `git commit -m`。Git Hook 会拒绝不匹配模板的提交，修正后仍经本 Skill 脚本提交，不绕过 Hook。
+- 先定位本 Skill 的目录记为 `SKILL_DIR`，不要假设当前目录下有 `script/` 或 `template/`。脚本只执行，不读取源码，除非用户明确要求修改或查看脚本。
+- 用 `git add <file>` 精确暂存，不用 `git add .`；`.DS_Store`、`.idea/`、`__pycache__/`、`*.pyc` 等非项目文件不提交。
+- `git pull` 出现合并冲突时，提示用户手动解决后再继续。
 
-**提交方式**：所有提交必须使用公司模板 `template/commit-template.txt`，禁止使用 `git commit -m` 简单提交。
-执行脚本与读取模板时，不要假设当前工作目录就是 skill 目录；必须先定位当前 skill 的 base directory，再基于该目录拼接 `script/` 与 `template/` 下的文件绝对路径后执行。
+## 授权与版本
 
-**提交前必须排除以下文件**：
+- 授权来源：用户在当前请求中直接要求提交，或 `authorization_source` 指向用户明确批准的上层工作流提交步骤。仅凭任务已完成、流程走到末尾或自行判断，不构成授权。授权满足后不再询问。
+- 版本：`deploy.xml` 或发布包版本未定稿，本身不阻塞提交。项目规范说明版本由分支或构建推导时，核实分支与规则后继续，不把构建输出中的版本当作须手改的源文件值。只有待提交的受控源文件确实要求人工决定版本，且规范与分支都给不出权威值时才阻塞，并写明具体文件与所缺决策。
 
-- `.DS_Store`、`.idea/`、`__pycache__/`、`*.pyc` 等非项目文件
-- 使用 `git add <file>` 精确添加，避免 `git add .` 误提交
+## 步骤
 
-**冲突处理**：若 `git pull` 出现合并冲突，立即提示用户手动解决后再继续。
+1. `sh "$SKILL_DIR/script/git-update.sh"` 更新代码。
+2. `sh "$SKILL_DIR/script/git-status.sh"` 看变更，`git branch --show-current` 确认分支，逐文件 `git diff` 检查。
+3. 调用 `dev-hub/get_task_info` 取字段值（见下）。
+4. 精确暂存。
+5. 复制模板并填写后提交：
 
-## 提交清单
+   ```bash
+   COMMIT_MSG="$(mktemp "${TMPDIR:-/tmp}/aegis-commit-XXXXXX")"
+   cp "$SKILL_DIR/template/commit-template.txt" "$COMMIT_MSG"
+   # 只填各字段冒号后的值，保留标签名
+   sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"
+   ```
 
-当执行 Git 提交时，先确认授权来源：用户在当前请求中直接要求提交，或 `authorization_source` 指向用户明确批准的上层工作流提交步骤，均满足 `commit-confirm`。仅凭开发任务已完成、工作流走到末尾或 Agent 自行判断，不构成提交授权；授权满足后无需再次询问是否提交。
+   提交前自检：五个字段各出现一次且顺序正确，`[修改单编号]`、`[任务编号]`、`[修改补充说明]` 有值。模板放在系统临时目录，不在仓库里建文件。
+6. `git log --oneline -10` 确认提交信息清晰。
 
-提交前检查当前分支、变更清单与项目版本规则。`deploy.xml` 或发布包版本尚未定稿，不单独构成源代码提交阻塞：若项目规范说明版本由当前 Git 分支或构建流程推导，核实当前分支与规则后继续提交，不等待人工填写派生值。只有本次待提交的受控源文件确实要求人工决定版本，且项目规范／当前分支无法提供权威值时，才因该文件阻塞提交，并明确具体文件及所缺决策。不得把构建输出中的 `deploy.xml` 版本当作提交前必须手工修改的源文件值。
+## 模板字段
 
-授权与版本检查通过后，按以下步骤进行：
+必须生成完整字段行，如 `[任务编号]:T202603204282-5`，不能替换标签名本身。
 
-1. **更新代码**：调用 `sh script/git-update.sh` 将代码更新到最新版本（执行 `git pull`）
-   - 若出现合并冲突，提示用户手动解决冲突后再继续后续步骤
-
-2. **查看更改状态**：调用 `sh script/git-status.sh` 查看当前更改状态，确保了解哪些文件被修改、添加或删除
-
-3. **确认分支**：使用 `git branch --show-current` 确认当前所在分支，避免误提交到错误分支
-
-4. **查看具体更改**：对于每个修改的文件，使用 `git diff <file>` 查看工作区的更改，或使用 `git diff --cached <file>` 查看暂存区的更改
-
-5. **准备提交信息**：调用 `mcp dev-hub/get_task_info` 获取任务相关信息，然后准备模板所需的字段值：
-   - `[修改单编号]`：优先从 MCP 返回结果中获取其值并填写到 `[修改单编号]:` 后面；若未获取到修改单编号且已获取到任务编号，则将任务编号填写到 `[修改单编号]:` 后面
-   - `[缺陷编号]`：从 MCP 返回结果中获取其值（如有），只填写到 `[缺陷编号]:` 后面
-   - `[任务编号]`：从 MCP 返回结果中获取其值（如有），只填写到 `[任务编号]:` 后面
-   - `[需求编号]`：从 MCP 返回结果中获取其值（如有），只填写到 `[需求编号]:` 后面
-   - `[修改补充说明]`：根据代码更改内容生成其值，只填写到 `[修改补充说明]:` 后面
-   - 若 Dev Hub 任务详情或本次用户输入中出现缺陷编号，必须填写到 `[缺陷编号]:` 字段；不可只在补充说明里提及。补充说明包含 GVE／CVE 编号时，系统 Hook 会要求该编号同时出现在缺陷编号字段
-   - 严禁替换 `[修改单编号]`、`[缺陷编号]`、`[任务编号]`、`[需求编号]`、`[修改补充说明]` 这些标签名本身
-   - 必须按完整字段行生成最终结果，例如 `[任务编号]:T202603204282-5`，不能生成 `T202603204282-5:` 这类标签名被覆盖的格式
-
-6. **暂存更改**：使用 `git add <file>` 将更改添加到暂存区
-   - 优先使用 `git add <file>` 精确添加，避免 `git add .` 误提交 .DS_Store、.idea/ 等文件
-   - 如确需添加全部更改，先用 `git status` 确认无多余文件后再执行 `git add .`
-
-7. **提交更改**（必须使用模板）：
-   1. 先定位当前 skill 的 base directory，记为 `SKILL_DIR`；不要假设当前工作目录下存在 `script/` 或 `template/`
-   2. 在系统临时目录复制模板，不要在仓库里建 `.aegis/tmp`：`COMMIT_MSG="$(mktemp "${TMPDIR:-/tmp}/aegis-commit-XXXXXX")" && cp "$SKILL_DIR/template/commit-template.txt" "$COMMIT_MSG"`
-   3. 将步骤 5 中准备好的字段值写入 `$COMMIT_MSG` 对应字段行的冒号后面；只能重建完整字段行，或仅替换冒号后的值，不能替换标签名本身
-   4. 提交前先自检五个字段各出现一次且顺序正确；`[修改单编号]`、`[任务编号]` 和 `[修改补充说明]` 必须有值。若提交信息没有完整匹配模板，系统 Git Hook 会拒绝提交；修正后仍须经本 Skill 脚本提交，禁止绕过 Hook
-   5. 使用绝对路径执行提交脚本：`sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"`
-
-8. **推送更改**（可选）：如果需要，将提交推送到远程仓库：`git push origin <branch>`
-
-9. **创建 Pull Request**（可选）：如果需要，创建一个 Pull Request 以便进行代码审查
-
-10. **验证提交**：在提交后，使用 `git log --oneline -10` 查看最近的提交历史，确保提交信息清晰且有意义
-
-## 脚本摘要
-
-| 脚本                   | 用法                                                 | 功能                       |
-| ---------------------- | ---------------------------------------------------- | -------------------------- |
-| `script/git-update.sh` | `sh "$SKILL_DIR/script/git-update.sh"`               | 执行 `git pull` 更新代码   |
-| `script/git-status.sh` | `sh "$SKILL_DIR/script/git-status.sh"`               | 执行 `git status` 查看状态 |
-| `script/git-commit.sh` | `sh "$SKILL_DIR/script/git-commit.sh" -f <模板文件>` | 使用模板文件提交           |
-
-## 使用示例
-
-```bash
-# 0. 先定位当前 skill 目录
-SKILL_DIR="/path/to/repo/.claude/skills/git-commit"
-
-# 1. 更新代码
-sh "$SKILL_DIR/script/git-update.sh"
-
-# 2. 查看状态
-sh "$SKILL_DIR/script/git-status.sh"
-
-# 3. 确认分支
-git branch --show-current
-
-# 4. 查看更改
-git diff src/module_a.py
-
-# 5. 精确暂存更改（避免误提交）
-git add src/module_a.py src/module_b.py
-
-# 6. 复制模板并填充内容（系统临时文件，不进仓库）
-COMMIT_MSG="$(mktemp "${TMPDIR:-/tmp}/aegis-commit-XXXXXX")"
-cp "$SKILL_DIR/template/commit-template.txt" "$COMMIT_MSG"
-# 编辑 $COMMIT_MSG，只填写每个字段冒号后面的值，保留标签名不变：
-# [修改单编号]:TF202601064868-10
-# [缺陷编号]:
-# [任务编号]:TASK-123
-# [需求编号]:REQ-456
-# [修改补充说明]:新增信息披露XBRL项目的skill技能
-
-# 7. 使用填充后的模板提交
-sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"
-
-# 8. 推送到远程
-git push origin develop
-```
+| 字段 | 取值 |
+| --- | --- |
+| `[修改单编号]` | 优先取 MCP 返回值；没有且有任务编号时填任务编号 |
+| `[缺陷编号]` | MCP 返回值或本次用户输入里的缺陷编号（如有）。出现缺陷编号必须填在此字段，不能只写在补充说明里；补充说明含 GVE／CVE 编号时 Hook 要求它同时出现在此字段 |
+| `[任务编号]` | MCP 返回值（如有） |
+| `[需求编号]` | MCP 返回值（如有） |
+| `[修改补充说明]` | 根据代码更改生成 |

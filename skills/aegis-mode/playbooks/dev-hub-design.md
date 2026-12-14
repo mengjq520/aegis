@@ -11,4 +11,4 @@
 5. 重试前先复查再写，同一正文快照不重复上传（**principle-make-operations-idempotent**）。
 6. 退出条件：`design-plan-writeback` 返回 `READY`，字段回读与附件回查通过，工时已核验且无重复登记；设计任务已确认关闭，开发任务已启动。关闭或启动被拒的受阻分支见 `../references/dev-hub-closeout.md`。其他未核实状态在保留本地成果与任务证据的前提下暂停（见路由的 Dev Hub 写入一节）。
 
-**Reply:** the manifest (excluded artifacts, adopted source, SHA-256), the design, the write-back evidence, the MCP `create_task` result and active-state read-back for the development task, labeled `[已核实]`, `[推断]` or `[未知]`.
+**回复：** 清单（被排除的产物、采用的来源、SHA-256）、设计、回写证据、开发任务的 `create_task` 结果与启动回读，并标注 `[已核实]`、`[推断]` 或 `[未知]`。
