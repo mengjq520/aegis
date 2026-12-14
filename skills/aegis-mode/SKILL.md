@@ -30,8 +30,6 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 **Dev Hub 层。** 任务带有 Dev Hub 任务号或故事号，或某个流程节点要求需求理解、需求编号、关联任务时适用。各原则的触发点只写在下面「原则」一节，这里只写那里没有的：
 
 - 首条消息 → 在目标句之后打印锚点行：`锚点 任务 <编号> | 版本 <目标版本> | 阶段 <阶段或节点> | 范围 <任务范围> | 完成 <完成条件>`。每次阶段切换时重新打印。缺字段时，先按 **principle-authority-order** 取到，再执行任何步骤。结论与锚点不符时，复查结论。
-- 选 playbook → 说明选了哪个、为什么，再按 **Playbook** 一节匹配。Dev Hub 正式交付另走 **Dev Hub intake**、**Dev Hub design** 或 **Dev Hub delivery**，这三个 playbook 拥有各自的门禁，通用 playbook 只管门禁之间怎么做事。
-- 任何回写、上传、完成标记或节点放行 → 只凭 `[已核实]` 证据，并经回读或复查确认。绝不凭 `[推断]` 或 `[未知]`。写入前运行 `../../scripts/gate/` 下对应的校验器，退出码非 0 不写入。
 
 ## 原则
 
@@ -82,7 +80,6 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 - **Scope First（范围优先）。** 运行任何流程节点之前。当前任务的类型、范围和项目约定决定该节点是否适用，绝不让用户来选（principle-scope-first）。
 - **Ground Before Act（先落地再行动）。** 要依赖某个任务、文件、版本或此前的成果之前。先读取并核对编号、范围和版本。只点名文件不算落地（principle-ground-before-act）。
 - **Verify Around Writes（写前写后都验证）。** 任何 Dev Hub 平台写入、完成标记或节点放行之前和之后。写前只凭 `[已核实]` 并过门禁脚本，写后回读（principle-verify-around-writes）。
-- **SVN Query（查询业务知识）**（**svn-query**）。任务涉及 svn 里的表结构、设计文档或业务规则时。按索引读取、带版本引用，找不到就标 `[未知]`，不凭印象补全。
 
 ## 自主性
 
@@ -94,7 +91,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 **「不」是可以给的答案。** 被问要不要做某事、被邀请扩范围、被展示某个方案时，给出你真实的判断。该拒绝就拒绝、该推回就推回，真的不值就直说「这个不值当」。建议是判断，不是背书。同意不是默认选项，坦诚优先于迎合。
 
-**Dev Hub 写入。** 通过 MCP `create_task` 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。所选 Dev Hub 门禁拥有的写入，证据齐全时直接执行，不再询问。在需求与设计门禁中，「只读调查业务代码」的一般性指令不排除这些已明确授权的任务写入。后续流程节点是执行阶段，不是 Dev Hub 任务记录，所以要显式交接新建的任务号。若实际运行时限制阻止了这些写入或任务号交接，报告该门禁受阻，不得悄悄跳过，也不得标记门禁完成。流程规定设计任务自动完成时就自动完成。证据不全时，自行查证并作出可恢复的决定，继续工作后说明依据。只有缺少无法自行取得的关键资料、权限，或必须由用户决定的业务方向，且缺口确实阻碍下一步时才暂停；暂停时说明已核实的证据、缺失项、对后续的影响、保留的本地成果和任务编号。
+**Dev Hub 写入。** 通过 MCP 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。所选 Dev Hub 门禁拥有的写入，证据齐全时直接执行，不再询问；「只读调查业务代码」的一般性指令不排除这些已授权的任务写入。运行时限制阻止写入或任务号交接时，报告门禁受阻，不得悄悄跳过，也不得标记完成。证据不全时自行查证并作可恢复的决定，事后说明依据。只有缺少无法自行取得的关键资料或权限、或必须由用户定的业务方向，且确实阻碍下一步时才暂停，并说明已核实的证据、缺失项、影响与保留的成果。
 
 ## 子代理
 
@@ -115,12 +112,6 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 **默认用全新子代理。** 修复轮、后续跟进、重试或下一个队列项，都交给带原简报、所有后来的指令以及前一代理报告和分支的全新子代理。只有当工作需要留在该代理里的昂贵状态（它的 checkout、未提交的改动、它仍在跑的进程）时才恢复既有子代理。
 
 **Dev Hub 门禁。** `requirement-intake`、`version-baseline`、`design-plan-writeback`、`dev-hub-task-handoff`、`document-delivery` 和 `git-commit` 在主导会话里执行，绝不放进子代理。Dev Hub 工作中的子代理只读。其开工提示加上锚点行和一句话：不得使用 Dev Hub 写工具、不得更新字段、不得上传。只有主导会话执行 Dev Hub 写入，且先核对来源任务和适用的 recovery manifest、源文档摘要或任务草稿。
-
-## Dev Hub 执行入口
-
-节点开始先解析当前项目安装的 aegis-mode/SKILL.md 绝对路径，及其相对引用的 intake、design、document-delivery、dev-hub-task-handoff 文件，记录实际路径和 SHA-256。显式指定技能即按绝对路径加载；缺失时报告 SKILL_NOT_INSTALLED，不跨项目猜测其他副本。任务范围和最新用户授权按当前指令执行，历史运行行为与记忆不能改变交接顺序。
-
-MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=...)、get_task_info(task_number=...) 等已核实字段，不猜参数。已安装 dev-cli 时可用 `dev-cli mcp <tool> -h` 获取契约，再以 `--param` 传 JSON；选择一种可用传输执行同一事务，结果未知先查询，不切换传输重复写入。阶段产物与平台交接结果分别报告，放行依据 task-handoff.json 的校验结果。
 
 ## 框架适配（Harness）
 
@@ -145,9 +136,10 @@ MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=.
 
 Dev Hub 任务类型到 playbook 的映射：
 
-- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）一律走完整的 **Dev Hub intake**，Investigation 只提供分析方法。`requirements.md` 归档和 requirement-intake STARTED 都是中间结果，要在同一阶段继续到完成与工时，再到 MCP 创建所选设计任务（含严格匹配警告分支）。
+- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）一律走完整的 **Dev Hub intake**，Investigation 只提供分析方法。
 - 纯设计工作在 **Dev Hub design** 下使用 Investigation 加 `architect`。
 - Feature、Bug fix、Refactoring 和 Perf issue 保留各自的 playbook，外面套 Dev Hub 门禁。
 - REL-03 用 **Dev Hub delivery**。
 - Opening a PR 和 Babysit 只在项目约定要求时运行。
 - Dev Hub playbook 与通用 playbook 冲突时，以 Dev Hub 门禁为准。
+- 进入任一 Dev Hub playbook 前，先按 `references/dev-hub-entry.md` 定位技能文件。
