@@ -79,6 +79,8 @@ def parse(lines):
         other = None if in_fence else re.match(r"^## (?!\d+\. )(.+)$", raw)
         if m:
             current = int(m.group(1))
+            if current in sections:
+                unknown.append((i, f"重复章节 {current}"))
             sections.setdefault(current, {"title": m.group(2), "line": i, "body": []})
         elif other:
             unknown.append((i, other.group(1)))
@@ -169,11 +171,16 @@ def main():
                 errors.append(f"章节 10：表格行缺少证据：{row[0][:40] if row else ''}")
 
     for n in ID_SECTIONS & set(sections):
+        seen_ids = set()
         for row in table_rows(body_of(n)):
             first = row[0] if row else ""
             pm = re.match(r"^([A-Z]+)-", first)
             if pm and pm.group(1) in ID_FORMATS and not re.fullmatch(ID_FORMATS[pm.group(1)], first):
                 errors.append(f"章节 {n}：编号格式不合规：{first}（应为 {ID_FORMATS[pm.group(1)]}）")
+            if pm and pm.group(1) in ID_FORMATS:
+                if first in seen_ids:
+                    errors.append(f"章节 {n}：编号重复：{first}")
+                seen_ids.add(first)
 
     if 11 in sections:
         defined = {r[0] for n in ID_SECTIONS for r in table_rows(body_of(n))
@@ -182,6 +189,8 @@ def main():
             if len(row) < 3:
                 errors.append("章节 11：验收条件缺少对应编号列")
                 continue
+            if not row[1] or not row[2]:
+                errors.append(f"章节 11：{row[0]} 缺少验收条件或对应编号")
             for ref in re.findall(r"\b(?:BR|FR|EX|API)-\d+\b", row[2]):
                 if ref not in defined:
                     errors.append(f"章节 11：{row[0]} 引用了不存在的编号 {ref}")
@@ -200,7 +209,7 @@ def main():
             errors.append("章节 12：没有问题时整章写“无”，有问题须使用表格")
         qids = []
         for r in rows:
-            if len(r) < 5:
+            if len(r) != 5:
                 errors.append(f"章节 12：表格须为 5 列（编号｜问题｜影响｜状态｜默认采用值及依据），行：{r[0] if r else ''}")
                 continue
             qids.append(r[0])
@@ -210,8 +219,8 @@ def main():
                 errors.append(f"章节 12：{r[0]} 状态「{r[3]}」不在允许集合 {sorted(Q_STATUS)}")
             elif r[3] == "待确认（阻塞）":
                 blocked.append(f"{r[0]} {r[1][:40]}")
-            elif r[3] == "默认采用" and (not r[4] or r[4] in {"—", "-"}):
-                errors.append(f"章节 12：{r[0]} 为默认采用，必须填写默认值及依据")
+            elif r[3] in {"已确认", "默认采用"} and (not r[4] or r[4] in {"—", "-", "无"}):
+                errors.append(f"章节 12：{r[0]} 为{r[3]}，必须填写裁决依据")
         if len(qids) != len(set(qids)):
             errors.append("章节 12：问题编号重复")
 
