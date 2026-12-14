@@ -6,7 +6,7 @@
 
 ## 证据
 
-- 来源冲突时通读 **principle-authority-order**。按需以需求编号和技术产品核对关联任务、版本、状态、审批、`design_description` 与 `design_task_numbers`；未完成设计只作线索，设计标题、审批状态和历史结论不代替业务原件。
+- 来源冲突时通读 **principle-authority-order**。按需以需求编号和技术产品核对关联任务、版本、状态、审批、`design_description` 与 `design_task_numbers`；未完成设计只作线索，与已完成设计实质冲突时仍须核实；设计标题、审批状态和历史结论不代替业务原件。
 - 业务问题查可裁决的原件、正式评审、[Knowledge](../../../knowledge/INDEX.md) 或 **svn-query**；数据契约查正式规范。实际字段值或映射须由获授权的行数据只读查询核验，记录数据源、条件及时间；仅有结构元数据或代码映射不能证明实际取值。
 - 实现差距用 **version-baseline** 的只读目标提交核验；复杂关系按需用 **graph-query** 或委派调查。非目标版本源码仅作参考。停止不能改变裁决的重复调查；某来源缺失、无命中或不可读分别记录，按实际影响裁决。
 - 附件和富文本图片按 [取证](dev-hub-attachments.md) 核对，知识补证不能代替原件。
