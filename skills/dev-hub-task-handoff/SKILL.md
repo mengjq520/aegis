@@ -1,104 +1,9 @@
 ---
 name: dev-hub-task-handoff
-type: skill
 description: >
   根据调用方已确定的目标任务类型与任务草稿，调用 Dev Hub MCP create_task 创建任务单并启动、回读状态。
   支持需求分析转设计任务，以及设计任务转开发任务；不负责需求分类、设计拆解或代码实现。
 disable-model-invocation: true
-version: 1.0.0
-status: candidate
-responsibility: 按允许的任务类型转换调用 Dev Hub MCP 创建子任务并确认其处于活动状态
-targets: [claude, codex]
-tier: core
-risk: high
-triggers:
-  - 需求分析成果定稿后，调用方已选择设计任务类型并准备任务草稿
-  - 设计方案写回并核验后，调用方已按技术方案准备开发任务草稿
-dependencies:
-  mcp:
-    - dev-hub
-inputs:
-  - name: source_task_number
-    required: true
-    description: 当前需求分析或设计来源任务编号
-  - name: source_task_type
-    required: true
-    description: 来源任务类型；104、102、103 或 106
-  - name: target_task_type
-    required: true
-    description: 目标任务类型；104 来源选 102/103/106，设计来源选 2
-  - name: task_name
-    required: true
-    description: 调用方根据权威需求或技术方案准备的目标任务名称
-  - name: task_description
-    required: true
-    description: 调用方根据权威来源拆解的目标任务明细
-  - name: source_document_path
-    required: true
-    description: 已定稿来源文档绝对路径；104 来源为 requirements.md，设计来源为 technical-design.md
-  - name: source_document_sha256
-    required: true
-    description: 来源文档已核验的 SHA-256
-  - name: recovery_manifest
-    required: false
-    description: 设计来源交接时必需；须与 technical-design.md 路径及摘要一致
-  - name: requirement_completion_result
-    required: false
-    description: 104 转设计时必需；document-delivery 返回 READY，包含需求分析任务关闭及工时入账回读证据
-  - name: design_completion_result
-    required: false
-    description: 设计转开发时必需；document-delivery 返回 READY，或因前置任务未完成拒绝关闭时返回 CONTINUE_WITH_WARNINGS，且设计字段、附件和正数工时已回读
-  - name: design_type_rationale
-    required: false
-    description: 104 转设计任务时，调用方选择 102/103/106 的依据
-outputs:
-  - name: handoff_result
-    format: inline report
-    description: 来源任务、目标类型、复用或新建任务、字段回读、启动状态及 READY / BLOCKED
-boundaries:
-  - 仅允许任务转换 104→102/103/106 及 102/103/106→2
-  - 调用方负责判断设计类型与拆解任务明细；本 Skill 只处理 Dev Hub 任务事务
-  - 104 来源使用定稿 requirements.md；设计来源使用 recovery_manifest 指定的 technical-design.md
-  - 不执行 AI 编码、代码测试、版本准备、设计字段回填或来源任务完成
-  - 没有有效的精确匹配子任务时调用 `create_task` 创建目标任务单；`story_num` 与 `pre_task_number` 是新任务字段，不以关联既有需求或任务代替建单
-  - 恢复时复用唯一、类型和明细完全匹配的有效子任务；已作废任务不参与复用；多个候选或详情不一致时停止
-  - 创建前查询完整关联任务列表；Dev Hub 无原子去重键，必须由单一写入者执行
-  - 创建结果未知时先回查，不盲目重试
-  - 启动前回读任务身份与明细；待启动时启动，活动任务不重复启动
-  - 来源摘要不匹配、草稿明细与既有任务不一致或必填资料无法确认时停止，不覆盖既有任务内容
-  - 来源设计任务因前置任务未完成而无法关闭时，仅在设计字段与 technical-design.md 附件已回读为 READY、正数工时已独立登记并回读、任务身份及来源摘要一致时，接受 CONTINUE_WITH_WARNINGS 并继续建单；回执使用 completion_error=PREDECESSOR_NOT_COMPLETED，其他关闭失败不走此例外
-failure_codes:
-  - code: TASK_TRANSITION_INVALID
-    meaning: 来源任务类型与目标任务类型不符合允许的转换
-  - code: SOURCE_TASK_INVALID
-    meaning: 来源任务不存在或需求／产品关联无法确认
-  - code: SOURCE_DOCUMENT_MISMATCH
-    meaning: 来源文档路径、摘要或 recovery_manifest 不一致
-  - code: TASK_DRAFT_INCOMPLETE
-    meaning: 目标任务名称或明细为空、未定稿或不具可执行性
-  - code: TASK_MATCH_AMBIGUOUS
-    meaning: 存在多个前置任务关联匹配的目标任务
-  - code: TASK_DETAILS_DIVERGED
-    meaning: 唯一既有目标任务的明细与本次核验草稿不同
-  - code: TASK_INPUT_INCOMPLETE
-    meaning: 产品、处理人或优先级等必填字段无法从权威资料确认
-  - code: CONCURRENT_HANDOFF
-    meaning: 另一执行者可能正在为同一来源任务建单
-  - code: CREATE_RESULT_UNKNOWN
-    meaning: 创建结果未知且回查无法确认
-  - code: TASK_STATE_NOT_STARTABLE
-    meaning: 目标任务已完成、已作废或状态不允许启动
-  - code: START_RESULT_UNKNOWN
-    meaning: 启动结果回读仍无法确认
-  - code: MCP_UNAVAILABLE
-    meaning: Dev Hub 查询或写入工具不可用
-gates:
-  - task-transition-confirmed
-  - source-and-draft-confirmed
-  - predecessor-idempotency
-  - read-after-write
-tags: [dev-hub, task-handoff]
-updated: 2026-12-02
 ---
 
 # dev-hub-task-handoff — 调用 MCP 创建并启动任务
@@ -140,3 +45,7 @@ updated: 2026-12-02
 ## 严格匹配拒绝后的继续执行
 
 设计来源关闭被严格匹配或未完成前置任务拒绝时，按已核实的 CONTINUE_WITH_WARNINGS 分支继续工时与 create_task。开发任务统一填写 AIGC-开发辅助【其他工具】，并绑定 Aegis ·【开发】常规需求开发。随后调用 start_task；若前置条件仍阻止启动，回读待启动状态并保留已创建任务，传递新任务编号和启动限制，不重复建单、不伪报启动。其他身份、来源、回填或工时错误不使用此例外。
+
+## 参考
+
+开发任务的提效方式、执行模板与拆分粒度见 `references/task-fields.md`，建单后用 `scripts/gate/check_fields.py` 校验。

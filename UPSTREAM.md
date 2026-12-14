@@ -1,0 +1,23 @@
+# 上游对齐记录
+
+上游：<https://github.com/backnotprop/pstack>（入口 `skills/poteto-mode`）。对齐规则见 `skills/aegis-mode/references/aegis-alignment.md`，清单见同目录 `aegis-alignment.json`。
+
+## 当前对齐
+
+| 项 | 值 |
+|---|---|
+| 上游提交 | `a1940ee2ebf6759bf801878b114f895d40dd0e50` |
+| aegis 基线 | `554ca3a`（20261130 分支） |
+| 上游原则 | 24 条，全部保留 |
+| 上游 playbook | 22 个，全部保留 |
+
+## 采纳与拒绝
+
+| 变化 | 决定 | 理由 |
+|---|---|---|
+| 路由、叶子原则、playbook、worker.md、子代理读路由 | 采纳 | 骨架 |
+| 中文化与 Claude Code 适配 | 采纳 | 使用环境 |
+| Dev Hub 层（锚点、写入门禁、3 个 playbook、4 条领域原则） | aegis 自有 | 业务治理，不被上游覆盖 |
+| `scripts/gate/` 门禁校验器 | aegis 自有 | 把重复指令编码进结构 |
+
+此前的 `SYNC-LOG.md` 是第三方镜像的同步日志，与 aegis 无关，已移除。

@@ -1,83 +1,9 @@
 ---
 name: document-delivery
-type: skill
 description: >
   完成 Dev Hub 需求分析、设计和开发阶段的任务收尾。开发任务在 REL-03 回填交付信息、核验平台收尾结果后调用既有 git-commit；
   需求分析任务在 requirements.md 定稿后、设计任务在方案回填后完成当前任务并核验工时。按阶段产物定稿时机调用；开发任务在 REL-03 收尾。
 disable-model-invocation: true
-version: 1.0.0
-status: candidate
-responsibility: 完成需求分析、设计或开发任务的阶段交付并核实状态与工时
-targets: [claude]
-tier: core
-risk: high
-triggers:
-  - 需求分析阶段 requirements.md 已定稿并核验
-  - 设计阶段 technical-design.md 已定稿且 design-plan-writeback 返回 READY
-  - 正式 Dev Hub 流程进入 REL-03 文档与交付节点
-  - 用户明确要求执行当前 Dev Hub 任务的最终交付收尾
-dependencies:
-  skills:
-    - design-plan-writeback
-    - git-commit
-  mcp:
-    - dev-hub
-inputs:
-  - name: task_number
-    required: true
-    description: 当前 Dev Hub 任务编号
-  - name: tproduct_id
-    required: false
-    description: 可选的当前任务技术产品编号；以 get_task_info 回读值为准
-  - name: design_writeback_result
-    required: false
-    description: 设计任务前序 design-plan-writeback 的结果；设计分支要求 READY
-  - name: requirements_path
-    required: false
-    description: 104 分支必需；已定稿 requirements.md 的绝对路径
-  - name: requirements_sha256
-    required: false
-    description: 104 分支必需；经调用方核验的定稿文件 SHA-256
-  - name: delivery_evidence
-    required: false
-    description: 本任务交付证据；按已完成工作自行核算工时，无须调用方提供工时
-outputs:
-  - name: delivery_result
-    format: inline report
-    description: 任务类型、字段回读、Dev Hub 完成状态、Git 提交回执及 READY / CONTINUE_WITH_WARNINGS / PARTIAL / BLOCKED
-boundaries:
-  - 只收尾当前任务；需求分析在需求定稿后调用，设计在方案设计阶段调用，开发在 REL-03 调用；不建立新任务、不修改需求或方案设计内容
-  - 所有写入前确认任务编号、任务类型、技术产品编号及当前状态
-  - 开发任务在本 Skill 完成交付资料核对后必须调用 `git-commit`；`authorization_source` 指向用户明确要求在「文档与交付」环节调用该 Skill 提交代码的指令。提交范围、模板、Hook 与禁止自动 push 仍由 `git-commit` 管理
-  - 不推送代码或建立 Pull Request
-  - 不向用户询问可由交付证据估算的工时；按本任务已完成工作自行核算，平台描述仅记录完成事项与工时
-  - 平台写入结果未知时先回读，不盲目重试或重复登记工时
-failure_codes:
-  - code: STRICT_MATCH_UNSUPPORTED
-    meaning: finish_task 严格匹配拒绝；保留关闭未成功证据，继续工时与下游动作
-  - code: PREDECESSOR_NOT_COMPLETED
-    meaning: 设计任务关闭被未完成的前置任务阻止；设计字段、附件与正数工时核验后，继续开发任务交接并保留当前任务进行中
-  - code: TASK_NOT_CONFIRMED
-    meaning: 任务详情无法读取或编号、产品、类型不匹配
-  - code: DELIVERY_EVIDENCE_MISSING
-    meaning: 开发交付字段缺少可从本次变更与验证证据整理的内容
-  - code: PRODUCT_FIELDS_UNKNOWN
-    meaning: 产品配置要求的附加完成字段未能确认
-  - code: WORKLOAD_UNCERTAIN
-    meaning: 缺少足以确认任务身份、完成范围或已登记工时的数据，无法形成不重复的工作量估算
-  - code: WRITE_RESULT_UNKNOWN
-    meaning: 平台操作结果未知且回读无法确认
-  - code: DESIGN_WRITEBACK_NOT_READY
-    meaning: 设计方案回填或附件未达到 READY
-  - code: TASK_COMPLETION_FAILED
-    meaning: 任务完成调用失败或回读未显示完成
-  - code: COMMIT_NOT_CONFIRMED
-    meaning: git-commit 未能返回并核实提交结果
-gates:
-  - task-identity-confirmed
-  - read-after-write
-tags: [dev-hub, delivery, rel-03]
-updated: 2026-12-02
 ---
 
 # document-delivery — 阶段任务收尾
@@ -143,3 +69,11 @@ updated: 2026-12-02
 ## 回报
 
 报告当前任务编号和类型、五项开发字段的回读结果、任务完成状态；开发任务再报告提交号及涉及文件。设计任务报告方案回填／附件 READY 证据与任务完成状态。不得把平台调用成功回执、提交命令已执行或本地文件存在单独视为交付完成。
+
+## 参考
+
+工时核算规则见 `references/workload.md`。
+
+## 门禁
+
+回填交付字段前，对字段内容运行 `python3 <repo>/scripts/gate/check_evidence.py <内容文件> --for-write`，退出码非 0 不写入。建单前后的校验见 `dev-hub-task-handoff`。

@@ -5,7 +5,7 @@ const repoRoot = resolve(import.meta.dir, "../../..");
 const manifestPath = resolve(repoRoot, "skills/aegis-mode/references/aegis-alignment.json");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
   upstream: { principles: string[]; playbooks: string[] };
-  aegis: { additionalPlaybooks: string[]; additionalPrinciples: string[] };
+  aegis: { additionalPlaybooks: string[]; additionalPrinciples: string[]; gateScripts: string[] };
 };
 
 const failures: string[] = [];
@@ -25,6 +25,9 @@ for (const name of manifest.upstream.principles) {
 }
 for (const name of manifest.aegis.additionalPrinciples) {
   requireFile(`skills/principle-${name}/SKILL.md`);
+}
+for (const name of manifest.aegis.gateScripts) {
+  requireFile(`scripts/gate/${name}`);
 }
 for (const name of manifest.upstream.playbooks) {
   requireFile(`skills/aegis-mode/playbooks/${name}.md`);

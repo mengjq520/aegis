@@ -1,51 +1,10 @@
 ---
 name: design-spec
-type: skill
 description: >
   为 Dev Hub 正式设计任务提供固定的设计说明书模板与格式校验：概要设计（102）、详细设计（103）、架构设计（106）
   各对应一套公司模板，成果统一落为 `technical-design.md`。用于起草、修订或定稿设计方案正文时；
   不负责回填 Dev Hub、关闭任务或建单，也不用于需求分析（104）和开发任务。
 disable-model-invocation: true
-version: 1.0.0
-status: candidate
-responsibility: 按设计任务类型选定公司设计模板，约束 technical-design.md 的章节、表头与填写口径，并校验格式
-targets: [claude, codex]
-tier: core
-risk: low
-triggers:
-  - 起草或修订 Dev Hub 概要设计（102）、详细设计（103）、架构设计（106）任务的 technical-design.md
-  - 设计方案定稿前需要格式校验
-inputs:
-  - name: design_task_type
-    required: true
-    description: 当前设计任务的类型编码（102／103／106），取自 get_task_info 回读，不凭任务标题推断
-  - name: draft_path
-    required: false
-    description: 已有的 technical-design.md 草稿绝对路径；缺省时由本 Skill 从模板新建
-outputs:
-  - name: technical_design
-    format: markdown file
-    description: 通过 check_design.py（退出码 0）的 technical-design.md 绝对路径及 SHA-256
-boundaries:
-  - 模板是格式契约：章节标题、编号、顺序和表格表头固定，不增删、改名；校验脚本直接读取模板，不另存一份章节清单
-  - 类型由任务详情决定，一个设计任务只用一套模板；不为凑格式改变设计类型
-  - 只规定“怎么写成文”，不规定设计内容本身；内容仍须来自权威需求、目标版本代码与同版本正式设计
-  - 不写入 Dev Hub；回填、附件、工时与建单分别由 design-plan-writeback、document-delivery、dev-hub-task-handoff 负责
-  - 设计文档只写设计事实与决策，不写流程运行信息、下载诊断、工时、任务门禁、版本基线推导过程
-  - 未经核实的判断用 `[推断]` 标出，不使用“已核实”标签
-  - 模板落地前已定稿的既有 technical-design.md 不因未通过本校验而被判无效；只有本次新写或修订的正文须通过
-failure_codes:
-  - code: DESIGN_TYPE_UNKNOWN
-    meaning: 任务类型不是 102／103／106，或无法由任务详情确认
-  - code: DESIGN_FORMAT_INVALID
-    meaning: check_design.py 退出码 1，格式未通过，按输出逐条修正后重跑
-  - code: DESIGN_HAS_BLOCKING_QUESTION
-    meaning: check_design.py 退出码 3，待确认表存在“待确认（阻塞）”，设计待确认，不回填、不建单
-gates:
-  - template-matches-task-type
-  - format-check-passed
-tags: [design, dev-hub, template]
-updated: 2026-12-07
 ---
 
 # design-spec — 设计说明书模板与格式校验

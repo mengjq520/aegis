@@ -1,37 +1,9 @@
 ---
 name: graphify
-type: skill
 description: >
   用 graphify CLI 把代码/文档建成可查询知识图谱（含增量更新、导出、watch）。
   触发：/graphify、建图谱、更新图谱、导出图谱。现有图谱问答、架构理解与影响分析走 graph-query。
-version: 1.0.0
-status: stable
-responsibility: 将代码与文档构建为可查询知识图谱并支持增量更新与导出
-targets: [claude]
-tier: extension
-risk: low
-triggers:
-  - graphify
-  - 知识图谱
-  - 代码图谱
-inputs:
-  - name: path
-    required: false
-    description: 要建图的路径；缺省为当前目录
-outputs:
-  - name: graph_report
-    format: both
-    description: GRAPH_REPORT.md 与图谱产物路径
-boundaries:
-  - 不修改业务源码逻辑，只生成图谱产物
-  - 现有图谱只读查询统一交给 graph-query
-failure_codes:
-  - code: BUILD_FAILED
-    meaning: 图谱构建失败
-gates:
-  - none
-tags: [graphify, knowledge-graph]
-updated: 2026-08-13
+disable-model-invocation: true
 ---
 
 # /graphify
