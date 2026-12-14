@@ -29,6 +29,7 @@ Aegis 并非 poteto 的简单镜像。Dev Hub 的任务身份、版本、阶段�
 - 子代理不能代替主代理执行 Dev Hub 写操作。
 - 任何状态写回都必须有可追溯证据，并在能力允许时回读确认。
 - 宿主差异必须通过 Harness 适配，不把某一模型厂商、IDE 或 MCP 参数写成普遍前提。
+- 入口方式与上游不同。上游路由设置 `disable-model-invocation: true` 并依赖手动斜杠调用，Aegis 去掉该限制并通过 `UserPromptSubmit` hook（`hooks/route.py`）自动注入路由提示，触发判定条件仍只保留在 `skills/aegis-mode/SKILL.md` 的「适用范围」一处。
 
 ## 完整性验证
 

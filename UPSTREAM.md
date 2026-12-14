@@ -19,5 +19,7 @@
 | 中文化与 Claude Code 适配 | 采纳 | 使用环境 |
 | Dev Hub 层（锚点、写入门禁、3 个 playbook、4 条领域原则） | aegis 自有 | 业务治理，不被上游覆盖 |
 | `scripts/gate/` 门禁校验器 | aegis 自有 | 把重复指令编码进结构 |
+| 去掉路由的 `disable-model-invocation: true` | aegis 自有 | 业务仓库需要稳定进入路由，不依赖手动斜杠 |
+| 增加 `UserPromptSubmit` hook 自动注入 | aegis 自有 | 业务仓库需要稳定进入路由，不依赖手动斜杠 |
 
 此前的 `SYNC-LOG.md` 是第三方镜像的同步日志，与 aegis 无关，已移除。
