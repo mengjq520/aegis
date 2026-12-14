@@ -171,6 +171,37 @@ class RequirementTemplateTests(unittest.TestCase):
             "下游准入许可必须明确选择",
         )
 
+    def test_summary_cannot_declare_both_admissions(self):
+        self.assert_rejected(
+            lambda text: text.replace("可直接进入 102/103/106 设计",
+                                      "可直接进入 102/103/106 设计 / 仅可出框架草案，阻塞项闭环前禁止定稿编码"),
+            "下游准入许可必须明确选择",
+        )
+
+    def test_confirmed_or_assumed_question_needs_basis(self):
+        for state in ("已确认", "默认采用"):
+            text = filled_template().replace("| 已确认 | 已填写 |", f"| {state} | — |")
+            if state == "默认采用":
+                text = text.replace("假设 0 项", "假设 1 项")
+            code, output = self.run_checker(text)
+            self.assertEqual(code, 1, output)
+            self.assertIn("缺少裁决依据", output)
+
+    def test_acceptance_cannot_claim_both_confirmed_and_blocked(self):
+        text = self.blocked_dependency_draft()
+        text = text.replace("| BR-001(短名) / AC-1(短名) | 无 |", "| BR-001(短名) / AC-1(短名) | Q-1 |")
+        text = text.replace("| BR-001(短名) / FR-001(短名) | 已确定 |", "| BR-001(短名) / FR-001(短名) | 已确定 / [阻塞:Q-1] |")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("确定性状态不得同时声明", output)
+
+    def test_acceptance_requires_explicit_certainty(self):
+        self.assert_rejected(
+            lambda text: text.replace("| BR-001(短名) / FR-001(短名) | 已确定 |",
+                                      "| BR-001(短名) / FR-001(短名) | |"),
+            "确定性状态缺少明确标记",
+        )
+
     def test_tables_are_limited_to_five_columns(self):
         self.assert_rejected(
             lambda text: text.replace(

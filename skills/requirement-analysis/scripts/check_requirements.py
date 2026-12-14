@@ -221,7 +221,7 @@ def main():
     if not re.search(r"^- \*\*置信度概览\*\*：阻塞\s+\d+\s*项\s*/\s*假设\s+\d+\s*项\s*/\s*推断\s+\d+\s*项\s*$", text, re.M):
         errors.append("置信度概览必须按“阻塞 X 项 / 假设 Y 项 / 推断 Z 项”填写整数")
     gate = re.search(r"^- \*\*下游准入许可\*\*：(.*)$", text, re.M)
-    if gate and not any(value in gate.group(1) for value in ("可直接进入 102/103/106 设计", "仅可出框架草案，阻塞项闭环前禁止定稿编码")):
+    if gate and gate.group(1).strip() not in ("可直接进入 102/103/106 设计", "仅可出框架草案，阻塞项闭环前禁止定稿编码"):
         errors.append("下游准入许可必须明确选择两种准入状态之一")
 
     expected = {n for n, _ in REQUIRED_SECTIONS}
@@ -365,6 +365,8 @@ def main():
                     blocked_ids.add(cells[0])
                 elif cells[3] == "默认采用":
                     assumed_ids.add(cells[0])
+                if cells[3] in {"已确认", "默认采用"} and cells[4] in {"", "-", "—", "无"}:
+                    errors.append(f"{cells[0]} {cells[3]} 缺少裁决依据")
         # Check only explicit declared dependencies, not inferred business semantics.
         def id_rows(section_number, prefix, width):
             result = {}
@@ -431,6 +433,10 @@ def main():
         for aid, cells in acceptances.items():
             # An explicitly referenced unresolved Q must be reflected in the status cell.
             tags = set(status_tags.findall(cells[3]))
+            if tags and "已确定" in status_tags.sub("", cells[3]):
+                errors.append(f"{aid} 确定性状态不得同时声明已确定和未决依赖")
+            if not tags and cells[3].strip() != "已确定":
+                errors.append(f"{aid} 确定性状态缺少明确标记")
             for qid in set(re.findall(r"(?<![A-Za-z0-9])Q-\d+(?!\d)", " ".join(cells[1:]))):
                 if qid in blocked_ids and ("阻塞", qid) not in tags:
                     errors.append(f"{aid} 显式依赖阻塞 {qid}，确定性状态未标注")
