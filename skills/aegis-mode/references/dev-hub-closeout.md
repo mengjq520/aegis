@@ -7,7 +7,18 @@
 1. **启动设计任务。** `get_task_info` 核实状态：待启动调 `start_task` 并回读，进行中继续，其他状态报告阻塞。
 2. **方案回写。** 定稿后、离开方案设计阶段前调用 `../../design-plan-writeback/SKILL.md`，传入任务编号与 `recovery_manifest`。前序运行已定稿的方案，用清单指定文件的同一正文快照回填，不重复设计；本次新设计先登记为清单中最新的定稿来源。字段回读与附件回查都通过才继续，否则暂停并保留本地成果与任务证据。
 3. **关闭与工时。** `READY` 后立即调用 `../../document-delivery/SKILL.md` 的设计分支，不等编码、测试或 REL-03。
-4. **建单。** 按设计的模块、改动点、依赖顺序与验收要求整理开发任务名称与明细，资料不足先补设计，不建笼统任务。把任务草稿、`technical-design.md` 路径与 SHA-256、`recovery_manifest` 和收尾回执交给 `../../dev-hub-task-handoff/SKILL.md`，创建 `task_type=2` 的任务。建单前及放行前校验见其 `references/receipt.md`，后续节点从同一 `task-handoff.json` 读取业务任务编号。
+4. **建单。** 按设计的模块、改动点、依赖顺序与验收要求整理开发任务名称与明细，资料不足先补设计，不建笼统任务。把任务草稿、`technical-design.md` 路径与 SHA-256、`recovery_manifest` 和收尾回执交给 `../../dev-hub-task-handoff/SKILL.md`，创建 `task_type=2` 的任务。建单前与放行前校验见下方「门禁校验器」，后续节点从同一 `task-handoff.json` 读取业务任务编号。
+
+## 门禁校验器
+
+平台写入与阶段放行前运行对应校验器，退出码非 0 不写入、不放行。
+
+- `scripts/gate/check_manifest.py` 校验 `recovery_manifest`，方案回写前加 `--require-design`。
+- `scripts/gate/check_evidence.py --for-write` 校验待写回正文的证据标签与定位。
+- `scripts/gate/check_fields.py` 在建单后校验任务字段、提效方式与模板绑定。
+- `skills/dev-hub-task-handoff/scripts/check_handoff.py` 在建单前校验来源回执，创建并启动后加 `--release` 校验放行，回执契约见 `../../dev-hub-task-handoff/references/receipt.md`。
+
+校验器只验证数据一致，不证明输入为真。所有证据定位必须指向当前真实的工具回执。
 
 ## 受阻时继续
 
