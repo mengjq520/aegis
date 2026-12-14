@@ -1,8 +1,6 @@
-### Dev Hub delivery
+### Dev Hub delivery（交付）
 
-**何时用：** REL-03 交付节点。
-
-**You own the hand-off. Deliver, read back, commit.**
+**你负责交接。交付、回读、提交。**
 
 开发任务在 REL-03 调用 `../../document-delivery/SKILL.md` 回填交付字段、完成任务并调用 `../../git-commit/SKILL.md`。设计任务在方案设计阶段已按 **Dev Hub design** 完成方案回填、关闭、工时登记核验与 MCP 开发建单；REL-03 核对这些回执，缺失时返回设计流程恢复，不能重复关闭或记账。
 
