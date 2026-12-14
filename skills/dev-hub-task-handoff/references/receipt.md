@@ -1,6 +1,6 @@
 # 交接回执与校验
 
-本契约只拥有阶段之间的平台证据与放行结果。设计类型选择见 [设计深度](../../aegis-mode/references/design-depth.md)，开发拆分见 [后继任务](../SKILL.md)，收尾见 [任务收尾](../../document-delivery/SKILL.md)；这里不复制业务步骤。
+本契约只拥有阶段之间的平台证据与放行结果。需求分类在 intake，技术方案拆解在 design，完成与工时在 document-delivery；这里不复制业务步骤。
 
 主 Agent 从当前工具回读整理 `task-handoff.json`，放在当前任务的产物目录。字段形状：
 
@@ -32,7 +32,7 @@
 python3 <skill-dir>/scripts/check_handoff.py <task-handoff.json> --output <before-create-result.json>
 ```
 
-退出码 0（READY 或 CONTINUE_WITH_WARNINGS）继续查重并执行 create 的字段和证据门禁。创建、启动回读后补齐 `target.number/status/pre_task_number/story_number/product_no` 与 `evidence.target_readback`。下一节点确认接收新业务编号后，写入 `evidence.context_handoff` 的真实输入记录定位，再执行：
+退出码 0（READY 或 CONTINUE_WITH_WARNINGS）继续调用 `create_task`。创建、启动回读后补齐 `target.number/status/pre_task_number/story_number/product_no` 与 `evidence.target_readback`。下一节点确认接收新业务编号后，写入 `evidence.context_handoff` 的真实输入记录定位，再执行：
 
 ```sh
 python3 <skill-dir>/scripts/check_handoff.py <task-handoff.json> --release --output <release-result.json>

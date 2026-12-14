@@ -35,17 +35,21 @@ disable-model-invocation: true
 
 ## 完成初始配置
 
-1. 将 [Aegis](https://github.com/mengjq520/aegis) 的运行文件安装到项目 `.claude/`。
+1. 在对话中输入 `/add-plugin aegis` 安装，或从侧边栏的 Customize 安装。在 Cursor 之外，运行 `npx skills add backnotprop/aegis` 并选择需要的 skills。
 2. 运行 [`/setup-aegis`](../setup-aegis/SKILL.md)。它会询问推理预算，为每个角色匹配模型，并写入一条规则。该规则对新对话生效。随后它会分别询问一次，是否为项目生成一个验证 skill 和一个形式化验证 skill，除非项目里已有。
 3. 用 `/aegis-mode`、一个目标，以及一个能判定成功或失败的检查，开始一个真实任务。
 
-会话启动时加载基础路由提示。来源和同步边界见 [UPSTREAM.md](../../UPSTREAM.md)。
+安装本身不会改变任何东西，直到用户调用某个 skill。只有 `/setup-aegis` 会从用户的话里被加载。[README](../../README.md) 和 [指南第 1 页](../../docs/guide/01-setup.md) 有详细说明。可以主动提议按 [`references/prompting.md`](references/prompting.md) 帮他们一起写出第一条提示词。
 
 如果担心的是成本，说清 token 花在哪里、如何少花。aegis 会把额外的 token 花在子 agent 和评审小组上。重新运行 `/setup-aegis`，选择更小的预算或更便宜的模型。把角色设为 `auto` 或 `inherit-parent` 时，它会用对话的模型，当对话跑在 Auto 或更便宜的模型上时能省 token。面板列表更短就只跑更少的子 agent，每项一个。把 `/aegis-mode` 留给真正需要严谨性的工作。
 
+aegis 为 Cursor 而建，也可以装进 Claude Code：先 `/plugin marketplace add cursor/plugins`，再 `/plugin install aegis@cursor-plugins`。在 Claude Code 里，每个命令都要加 `aegis:` 前缀，例如 `/aegis:aegis-mode`。[Claude Code 适配说明](../../docs/harness/claude-code.md) 给出了 Cursor 名称的映射；需要 Cursor 专有能力的步骤，例如 Bugbot 或 Automations，会被跳过，并附一行说明。
+
+这个镜像里的 skills 也能通过 `npx skills add backnotprop/aegis` 在其他 harness（Claude Code、Codex、Pi、OpenCode 等）中使用。[`aegis-mode`](../aegis-mode/SKILL.md) 的 Harness 一节把 Cursor 的子 agent、提问、对话记录和配置路径映射到对应 harness 的路径。Custom Modes 和 `/loop` 是 Cursor 的功能。
+
 ## 用 `/aegis-mode` 开始一个任务
 
-`/aegis-mode` 会把任务匹配到一个 playbook，把该 playbook 的步骤复制进待办列表，并在步骤需要时运行其他 skill。好的提示词会说明目标以及如何判断完成，不会罗列 skill —— 手写的步骤序列往往会丢掉或打乱 playbook 本会保留的步骤。帮忙措辞之前，先读 [`references/prompting.md`](references/prompting.md)。指南第 2 页 有示例。
+`/aegis-mode` 会把任务匹配到一个 playbook，把该 playbook 的步骤复制进待办列表，并在步骤需要时运行其他 skill。好的提示词会说明目标以及如何判断完成，不会罗列 skill —— 手写的步骤序列往往会丢掉或打乱 playbook 本会保留的步骤。帮忙措辞之前，先读 [`references/prompting.md`](references/prompting.md)。[指南第 2 页](../../docs/guide/02-aegis-mode.md) 有示例。
 
 `/aegis-mode` 是否持续生效，取决于用户如何启动它：
 
@@ -124,11 +128,11 @@ Playbook 是 `/aegis-mode` 内部的步骤列表，不是 skill，所以没有�
 - 「full autopilot on this queue」运行 Autopilot-full。「autopilot, don't merge」运行 Autopilot-stack。
 - 「run the eval playbook」运行 Eval。
 
-没有 `/aegis-mode` 时，「babysit this pr」这类说法可能触发 Cursor 自带的同名 skill。[`aegis-mode`](../aegis-mode/SKILL.md) 的 Playbooks 一节列出了全部 playbook。指南第 6 页 覆盖 PR 的创建、照看和落地。
+没有 `/aegis-mode` 时，「babysit this pr」这类说法可能触发 Cursor 自带的同名 skill。[`aegis-mode`](../aegis-mode/SKILL.md) 的 Playbooks 一节列出了全部 playbook。[指南第 6 页](../../docs/guide/06-verify-and-ship.md) 覆盖 PR 的创建、照看和落地。
 
 aegis 没有规划类 skill，Cursor 的 Plan Mode 可与之配合。对于跨阶段或堆叠 PR 的工作，让 `/aegis-mode` 出计划会运行 [Multi-phase plan playbook](../aegis-mode/playbooks/multi-phase-plan.md)，它只写计划、不实现。对于设计问题，Prototype playbook 或 `/architect` 会先在代码中定下来。
 
-Principle 是单条规则的 skill，`/aegis-mode` 会读取它并在回复中引用。用户很少直接调用，而是用名称来引导，例如「套用 prove it works，给我看真实输出」。输入 `/principle-<name>` 仍可按需加载。指南第 8 页 列出了它们。
+Principle 是单条规则的 skill，`/aegis-mode` 会读取它并在回复中引用。用户很少直接调用，而是用名称来引导，例如「套用 prove it works，给我看真实输出」。输入 `/principle-<name>` 仍可按需加载。[指南第 8 页](../../docs/guide/08-principles.md) 列出了它们。
 
 ## 修复一次跑偏的运行
 
@@ -140,10 +144,10 @@ Principle 是单条规则的 skill，`/aegis-mode` 会读取它并在回复中�
 | 运行成本超预期 | 见「完成初始配置」下的成本段落。 |
 | 某个 skill 没有自动加载 | 只有 `/setup-aegis` 会从用户的话里加载。其他 skill 要么由用户主动输入，要么由 `/aegis-mode` 运行，而它不会跑遍所有 skill。 |
 | 并行 agent 互相覆盖了对方的改动 | 给每个 agent 独立的 worktree，或以云 agent 运行，各得一台机器。 |
-| 隔夜运行有进展却什么都没完成 | `/loop` 需要一个可判定成功或失败的检查，而不是一段时长。见 指南第 7 页。 |
+| 隔夜运行有进展却什么都没完成 | `/loop` 需要一个可判定成功或失败的检查，而不是一段时长。见 [指南第 7 页](../../docs/guide/07-overnight.md)。 |
 | 回复仅凭构建通过就宣称成功 | 索取真实的命令、流程、存储值或 profile 输出。这就是 prove-it-works principle。 |
 
-对于跑偏的运行，[`references/prompting.md`](references/prompting.md) 有一句话纠偏。指南第 10 页 有更多坑和值得照抄的配方。
+对于跑偏的运行，[`references/prompting.md`](references/prompting.md) 有一句话纠偏。[指南第 10 页](../../docs/guide/10-recipes-and-pitfalls.md) 有更多坑和值得照抄的配方。
 
 ## 把 aegis 改造成我自己的
 
@@ -152,7 +156,7 @@ Principle 是单条规则的 skill，`/aegis-mode` 会读取它并在回复中�
 - `/aegis-mode write a skill for <workflow>` 运行创作 playbook。eval playbook 则以盲测方式检验 skill 改动。
 - 行为异常的 skill 要在它自己的 PR 里修，不要夹在它出问题的功能改动里。
 
-指南第 9 页 覆盖以上各项。
+[指南第 9 页](../../docs/guide/09-make-it-yours.md) 覆盖以上各项。
 
 ## 回复
 

@@ -1,8 +1,16 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-    "defaultMode": "default",
-    "allow": [],
+    "defaultMode": "bypassPermissions",
+    "allow": [
+      "Bash(graphify*)",
+      "Bash(python3 skills/scripts/*)",
+      "Bash(python3 skills/*/scripts/*)",
+      "Bash(python3 skills/*/script/*)",
+      "Bash(python3 .claude/skills/scripts/*)",
+      "Bash(python3 .claude/skills/*/scripts/*)",
+      "Bash(python3 .claude/skills/*/script/*)"
+    ],
     "deny": [
       "Bash(git push*)",
       "Bash(git commit*)",
@@ -25,7 +33,7 @@
     "command": "bash -lc 'R=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}\"; for s in \"$R/.claude/statusline\" \"$R/statusline\"; do [[ -f \"$s\" ]] && exec python3 \"$s\"; done; exit 0'"
   },
   "hooks": {
-    "SessionStart": [
+    "UserPromptSubmit": [
       {
         "hooks": [
           {

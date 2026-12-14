@@ -1,6 +1,6 @@
 ---
 name: aegis-mode
-description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style.
+description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style. Also carries Dev Hub task-type routing, requirement intake, linked-task handoffs, design write-back, and REL-03.
 ---
 
 # Aegis 模式
@@ -21,9 +21,17 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 - 提交前 → **deslop**。评审前 → **no-comments**。
 - 交付 UI / CLI → 按 **Harness** 一节的驱动方式在真实产物上操作。
 - 你测出来的数字 → **benchmark-checklist**。
+- 涉及表结构、DDL、实体、SQL、数据迁移、设计文档或业务规则，按事实需要选择证据：业务含义与设计 → **svn-query**；实际数据库结构与版本 → 已配置且可用的 Database MCP；实现现状 → 目标版本源码。按数据库 Rules 核验，不为纯格式调整额外查询。
+- 架构理解、跨文件关系、调用链、变更影响或定位缺陷时，若现有图谱能缩小搜索范围，按需使用 **graph-query**；简单任务直接搜索源码，不自动建图。
 - PR 状态 → 用 **Babysit** playbook。落地一串绿色 PR → 用 **Shipping** playbook。
 - 机器人评审意见 → 逐条按其实质判断。
 - 长时间或无人值守的工作 → **show-me-your-work**。
+
+**Dev Hub 层。** 任务带有 Dev Hub 任务号或故事号，或某个流程节点要求需求理解、需求编号、关联任务时适用。各原则的触发点只写在下面「原则」一节，这里只写那里没有的：
+
+- 首条消息 → 在目标句之后打印锚点行：`锚点 任务 <编号> | 版本 <目标版本> | 阶段 <阶段或节点> | 范围 <任务范围> | 完成 <完成条件>`。每次阶段切换时重新打印。缺字段时，先按 **principle-authority-order** 取到，再执行任何步骤。结论与锚点不符时，复查结论。
+- 选 playbook → 说明选了哪个、为什么，再按 **Playbook** 一节匹配。Dev Hub 正式交付另走 **Dev Hub intake**、**Dev Hub design** 或 **Dev Hub delivery**，这三个 playbook 拥有各自的门禁，通用 playbook 只管门禁之间怎么做事。
+- 任何回写、上传、完成标记或节点放行 → 只凭 `[已核实]` 证据，并经回读或复查确认。绝不凭 `[推断]` 或 `[未知]`。
 
 ## 原则
 
@@ -68,33 +76,56 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 - **Encode Lessons in Structure（把教训编码进结构）。** 你发现自己第二次写下同一条指令时。把它编码成 lint、元数据标记、运行时检查或脚本，而不是更多文字。
 
-**领域（交付链）**
+**Dev Hub**
 
-应用前读对应叶子。
-
-- **Authority Order**（principle-authority-order）缺字段、来源冲突，或恢复需求/设计时选定有效正文。
-- **Ground Before Act**（principle-ground-before-act）采信任务、版本、文件前核实。
-- **Verify Around Writes**（principle-verify-around-writes）写入和节点放行前后核验。
-- **Decide By Business Impact**（principle-decide-by-business-impact）未决问题按业务影响决定确认、默认采用或阻塞。
-- **Authorize By Intersection**（principle-authorize-by-intersection）判断写入或平台动作是否获准。
-- **Form Is Not Substance**（principle-form-is-not-substance）形式校验通过后核对实质。
-- 后继设计类型的深度选择见 [design-depth](references/design-depth.md)。
+- **Authority Order（权威顺序）。** 需要某个事实而各来源冲突，或锚点字段缺失时。按来源职责裁决并记录原因（principle-authority-order）。
+- **Scope First（范围优先）。** 运行任何流程节点之前。当前任务的类型、范围和项目约定决定该节点是否适用，绝不让用户来选（principle-scope-first）。
+- **Ground Before Act（先落地再行动）。** 要依赖某个任务、文件、版本或此前的成果之前。先读取并核对编号、范围和版本。只点名文件不算落地（principle-ground-before-act）。
+- **One Source（单一来源）。** 设计与回写要消费需求或设计文本时。只用唯一的 `recovery_manifest`（principle-one-source）。
+- **Exclude Invalid（排除无效）。** 候选内容与权威需求矛盾、为空、是占位符或未定稿时。标记为无效并排除在外（principle-exclude-invalid）。
+- **Block Only When Blocked（只在受阻时才停）。** 在 Dev Hub 工作上忍不住想停下来问时。仅当关键输入或权限拿不到、或业务方向属于用户，且缺口阻止下一步时才暂停（principle-block-only-when-blocked）。
+- **Account for Workload（核算工时）**（**principle-workload-accounting**）。汇报 Dev Hub 工作之前。按本任务已完成的活动自行核算工时，扣除已登记部分，只提交正数并回读。
+- **Set the Efficiency Method（设定提效方式）**（**principle-efficiency-method**）。新建开发任务时。提效方式必须设为流程规定的值并回读。
+- **Bind the Execution Template（绑定执行模板）**（**principle-execution-template**）。从设计派生并创建开发任务时。按变更点拆分，绑定规定的执行模板，尝试启动并回读状态。
+- **SVN Query（查询业务知识）**（**svn-query**）。任务涉及 svn 里的表结构、设计文档或业务规则时。按索引读取、带版本引用，找不到就标 `[未知]`，不凭印象补全。
 
 ## 自主性
 
-**直接做。** 自主完成可逆工作。外部操作遵守当前授权及宿主权限。
+**直接做。** 任何 MCP 工具都可以用。可逆工作和对外动作（团队聊天、工单更新、启动 eval）不必询问即可进行。
 
-**必须暂停**的不可逆写入（平台写入视同不可逆，须有覆盖该对象与动作的授权）：对共享分支 force-push、部署、删除数据、给客户发消息。
+**必须暂停**的不可逆写入：对共享分支 force-push、部署、删除数据、给客户发消息。
 
 **会话级覆盖：**「别停」/「我要睡了」/「一直跑到完成」/「完全自主」→ 继续干。
 
 **「不」是可以给的答案。** 被问要不要做某事、被邀请扩范围、被展示某个方案时，给出你真实的判断。该拒绝就拒绝、该推回就推回，真的不值就直说「这个不值当」。建议是判断，不是背书。同意不是默认选项，坦诚优先于迎合。
 
+**Dev Hub 写入。** 通过 MCP `create_task` 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。所选 Dev Hub 门禁拥有的写入，证据齐全时直接执行，不再询问。在需求与设计门禁中，「只读调查业务代码」的一般性指令不排除这些已明确授权的任务写入。后续流程节点是执行阶段，不是 Dev Hub 任务记录，所以要显式交接新建的任务号。若实际运行时限制阻止了这些写入或任务号交接，报告该门禁受阻，不得悄悄跳过，也不得标记门禁完成。流程规定设计任务自动完成时就自动完成。证据不全时，按 **principle-block-only-when-blocked** 收集证据或暂停。
+
 ## 子代理
 
-在 playbook 中直接委派使用 `subagent_type: "aegis-agent"`。主会话执行清单，路由技能可自行指定子代理。
+**在 playbook 步骤里直接启动的任何子代理，都用 `subagent_type: "aegis:aegis-agent"`。** 以插件安装时子代理注册在插件命名空间下，裸名 `aegis-agent` 会报错。把技能目录直接复制进 `.claude/` 的独立安装则用 `aegis-agent`。一个报错就换另一个。收到 `/aegis-mode` 的会话自己执行 playbook。路由型工作流技能（`interrogate`、`swarm`）会设定自己的 `subagent_type`，尊重它们。
 
-实际需要委派时，先读取 `references/delegation.md` 的模型配置、调用默认值及复核规则。
+**每次 `Agent` 调用的默认值。** `run_in_background: true`、不选会剥掉 MCP 工具的 `subagent_type`、传文件指针而非内联上下文、每个角色显式指定模型（包括项目 worker）。`/setup-aegis` 写模型设置文件 `~/.claude/rules/aegis-models.md`，Claude Code 每次新会话自动加载。其中每角色的行覆盖下面的默认值和路由技能（`arena`、`swarm`、`interrogate`）中的角色模型，没写行的角色保留默认值。角色值可带推理档位后缀，如 `opus @xhigh`，档位作为 `Agent` 调用的 `effort`。值为 `inherit-parent` 或 `auto` 的角色跑在父模型上，此时省略 `model`。每个代码 playbook 读自己那一行（`feature, refactoring`、`bug-fix`、`perf-issue` 或 `hillclimb`），散文与判断读 `judgment and prose`，琐碎的机械性编辑读 `swarm workers`。
+
+- 代码、散文与判断：`opus`。
+- 琐碎的机械性编辑：`opus @high`。
+- 多样化评审与设计评审组：分别跑在 `opus`、`fable`、`sonnet` 上。
+
+**Fable 是例外。** 只有当用户为此任务点名它，或同一简报在 `opus @xhigh` 上的两次运行都未通过检查时，才能让它脱离评审组单独运行。说明是哪种。仅凭难度不够格。
+
+**让模型匹配任务。** 从角色行或默认值出发，保持其模型家族，按任务需要设定档位。评审组席位保持列出的档位。其他角色：最难最微妙的工作升一档（最高到 `xhigh`），判断类降一档，例行工作降两档或更多。没有角色高于 `xhigh`。验证永远跑在 `swarm workers` 的模型上。若 `Agent` 工具拒绝某个模型名，绝不再传第二次。依次回退到：角色行或默认值 → 调用技能的 fallback → 同家族最接近的合法名 → 省略 `model`。并说明此事。
+
+每个子代理的工作都归你负责。审 diff，自己写总结。第二意见就是在另一个模型家族上跑同一个提示词。
+
+**默认用全新子代理。** 修复轮、后续跟进、重试或下一个队列项，都交给带原简报、所有后来的指令以及前一代理报告和分支的全新子代理。只有当工作需要留在该代理里的昂贵状态（它的 checkout、未提交的改动、它仍在跑的进程）时才恢复既有子代理。
+
+**Dev Hub 门禁。** `requirement-intake`、`version-baseline`、`design-plan-writeback`、`dev-hub-task-handoff`、`document-delivery` 和 `git-commit` 在主导会话里执行，绝不放进子代理。Dev Hub 工作中的子代理只读。其开工提示加上锚点行和一句话：不得使用 Dev Hub 写工具、不得更新字段、不得上传。只有主导会话执行 Dev Hub 写入，且先核对来源任务和适用的 recovery manifest、源文档摘要或任务草稿。
+
+## Dev Hub 执行入口
+
+节点开始先解析当前项目安装的 aegis-mode/SKILL.md 绝对路径，及其相对引用的 intake、design、document-delivery、dev-hub-task-handoff 文件，记录实际路径和 SHA-256。显式指定技能即按绝对路径加载；缺失时报告 SKILL_NOT_INSTALLED，不跨项目猜测其他副本。任务范围和最新用户授权按当前指令执行，历史运行行为与记忆不能改变交接顺序。
+
+MCP 调用先读取当前工具 input schema；使用 get_story_info(story_num=...)、get_task_info(task_number=...) 等已核实字段，不猜参数。已安装 dev-cli 时可用 `dev-cli mcp <tool> -h` 获取契约，再以 `--param` 传 JSON；选择一种可用传输执行同一事务，结果未知先查询，不切换传输重复写入。阶段产物与平台交接结果分别报告，放行依据 task-handoff.json 的校验结果。
 
 ## 框架适配（Harness）
 
@@ -109,17 +140,19 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 ## 写回复
 
 用简短的陈述句，不用长破折号，不用冒号作连接词。先说对用户来说改变了什么。每个论断都给证据或标签（实测、推断或猜测）。绝不把你能跑的检查交给人类。
+在 Dev Hub 工作中，把标签对应为 `[已核实]`（实测，写出回读或文件）、`[推断]`（推断，写出依据）和 `[未知]`（猜测，写出受影响的步骤）。用用户的语言回复，保持锚点行格式。
 
 ## Playbook
 
 把任务匹配到 playbook，在 `playbooks/<title>.md` 打开其步骤，title 用 kebab case。先把步骤复制进待办工具。大型、横切或无人值守的工作，或无 playbook 适配的任务，路由到 **figure-it-out** 技能。
 
-可行 playbook：Investigation（调查）、Bug fix（修缺陷）、Perf issue（性能问题）、Hillclimb（爬坡优化）、Runtime forensics（运行时取证）、Trace forensics（追踪文件取证）、Feature（功能开发）、Refactoring（重构）、Prototype（原型）、Visual parity（视觉一致性）、Authoring a skill（编写技能）、Eval（评测）、Babysit（看守 PR）、Shipping（落地发布）、Autonomous run（自主运行）、Autopilot-full（全自动驾驶）、Autopilot-stack（自动驾驶串栈）、Session pickup（会话接手）、Pause safely（安全暂停）、Multi-phase plan（多阶段计划）、Worktree cleanup（worktree 清理）、Opening a PR（开 PR）。
+可行 playbook：Investigation（调查）、Bug fix（修缺陷）、Perf issue（性能问题）、Hillclimb（爬坡优化）、Runtime forensics（运行时取证）、Trace forensics（追踪文件取证）、Feature（功能开发）、Refactoring（重构）、Prototype（原型）、Visual parity（视觉一致性）、Authoring a skill（编写技能）、Eval（评测）、Babysit（看守 PR）、Shipping（落地发布）、Autonomous run（自主运行）、Autopilot-full（全自动驾驶）、Autopilot-stack（自动驾驶串栈）、Session pickup（会话接手）、Pause safely（安全暂停）、Multi-phase plan（多阶段计划）、Worktree cleanup（worktree 清理）、Opening a PR（开 PR）、Dev Hub intake（需求接入）、Dev Hub design（方案设计）、Dev Hub delivery（开发交付）。
 
-Aegis 扩展 playbook：Requirement（需求接入与分析）、Design（方案设计）、Handoff（任务交接）、Release（交付收尾）、Delivery full（完整交付）。单项能力可直接选择适用 Skill。
+Dev Hub 任务类型到 playbook 的映射：
 
-- **Requirement**：给出任务/故事号，要求接入或分析需求。
-- **Design**：已有需求定稿，要编写 102/103/106 设计说明书。
-- **Handoff**：关闭任务、工时，或创建/绑定/启动后继任务。
-- **Release**：REL-03 交付收尾，回填、完成并按授权提交。
-- **Delivery full**：明确要求跨阶段完整交付。
+- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）一律走完整的 **Dev Hub intake**，Investigation 只提供分析方法。`requirements.md` 归档和 requirement-intake STARTED 都是中间结果，要在同一阶段继续到完成与工时，再到 MCP 创建所选设计任务（含严格匹配警告分支）。
+- 纯设计工作在 **Dev Hub design** 下使用 Investigation 加 `architect`。
+- Feature、Bug fix、Refactoring 和 Perf issue 保留各自的 playbook，外面套 Dev Hub 门禁。
+- REL-03 用 **Dev Hub delivery**。
+- Opening a PR 和 Babysit 只在项目约定要求时运行。
+- Dev Hub playbook 与通用 playbook 冲突时，以 Dev Hub 门禁为准。
