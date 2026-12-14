@@ -9,10 +9,7 @@ disable-model-invocation: true
 
 # design-plan-writeback — 回填 Dev Hub 设计方案
 
-## 调用边界
-
-由 `aegis-mode` 在 Dev Hub 正式设计任务的设计成果定稿后、离开方案设计阶段前调用。纯本地草稿或非 Dev Hub 任务不触发。
-本 Skill 只负责把最终设计写回任务字段并上传对应 Markdown 原文件，不重新设计、不转换设计类型、不生成 Word，也不完成或关闭任务。
+**你负责把同一定稿可靠地写回任务字段与 Markdown 附件。** 核实两者一致，不重新设计或关闭任务。未获平台写入授权的草稿不写回。
 
 ## 步骤
 
@@ -43,16 +40,6 @@ python3 "${SKILL_DIR}/scripts/upload_markdown_attachment.py" \
 
 脚本只在当前进程环境或既有项目 MCP 配置中读取认证，不把密钥写进参数、文件或输出。只有回查附件记录、下载可访问性
 以及文件 SHA-256 都与本地文件匹配时，附件步骤才算通过。
-
-## MCP 操作
-
-| 目的 | Dev Hub MCP | 核验重点 |
-| --- | --- | --- |
-| 确认任务与来源关联 | `get_task_info`、`get_story_info`、`get_task_list` | 当前任务与权威需求关联；按需求编号／技术产品编号查询并取完候选任务分页，再逐项核实关联 |
-| 回填字段 | `update_task_info` | `task_nums`、`design_description`；覆盖语义未确认时只写空字段 |
-| 回读字段 | `get_task_info` | 设计方案完整性与正文一致性 |
-| 上传 Markdown 附件 | 本 Skill 的 `upload_markdown_attachment.py` | multipart `upload_file`，任务对象类型 `5`，方案附件类型 `2` |
-| 回查附件 | `get_task_info`、`get_file_download_url` | 任务归属、附件元数据、下载内容摘要 |
 
 ## 回报
 

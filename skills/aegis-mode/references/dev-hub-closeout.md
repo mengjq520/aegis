@@ -1,6 +1,6 @@
 # 设计阶段收尾：回写、启动、关闭、工时、建单
 
-由 **Dev Hub design** 第 4 步使用。工时规则见 `../../document-delivery/references/workload.md`，开发任务字段见 `../../dev-hub-task-handoff/references/task-fields.md`。
+仅在实际设计交接或恢复交接时使用。工时规则见 `../../document-delivery/references/workload.md`，开发任务字段见 `../../dev-hub-task-handoff/references/task-fields.md`。
 
 ## 顺序
 

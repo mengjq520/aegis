@@ -9,17 +9,15 @@ disable-model-invocation: true
 
 # design-spec — 设计说明书模板与格式校验
 
-## 调用边界
-
-由 `aegis-mode` 的 Dev Hub design playbook 在起草或修订 `technical-design.md` 时调用。成果文件名固定为 `technical-design.md`，下游的 `design-plan-writeback`、`dev-hub-task-handoff` 与 `recovery_manifest` 沿用该名称，不因模板而改名。
+**你负责设计文档的表达与格式验证，不负责替调用方裁决设计。**成果文件名固定为 `technical-design.md`，下游的 `design-plan-writeback`、`dev-hub-task-handoff` 与 `recovery_manifest` 沿用该名称，不因模板而改名。
 
 ## 类型与模板
 
-| 任务类型 | 设计说明书 | 模板 | 适用判断（取自 intake 的设计类型选择） |
-| --- | --- | --- | --- |
-| 102 | 概要设计说明书 | `references/design-102-outline-template.md` | 范围明确，主要定义方案组成、模块职责、主流程及模块间关系 |
-| 103 | 详细设计说明书 | `references/design-103-detailed-template.md` | 架构与模块边界已有依据，需明确接口契约、数据结构、算法／处理步骤、状态转换或模块内实现规则 |
-| 106 | 架构设计说明书 | `references/design-106-architecture-template.md` | 需决定跨系统／跨模块边界、技术路线、部署拓扑、数据所有权、可用性／安全边界等架构决策 |
+| 任务类型 | 设计说明书 | 模板 |
+| --- | --- | --- |
+| 102 | 概要设计说明书 | `references/design-102-outline-template.md` |
+| 103 | 详细设计说明书 | `references/design-103-detailed-template.md` |
+| 106 | 架构设计说明书 | `references/design-106-architecture-template.md` |
 
 ## 步骤
 
