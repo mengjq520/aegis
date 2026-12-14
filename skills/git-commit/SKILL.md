@@ -13,7 +13,7 @@ disable-model-invocation: true
 - 必须用公司模板 `template/commit-template.txt` 提交，禁止 `git commit -m`。Git Hook 会拒绝不匹配模板的提交，修正后仍经本 Skill 脚本提交，不绕过 Hook。
 - 先定位本 Skill 的目录记为 `SKILL_DIR`，不要假设当前目录下有 `script/` 或 `template/`。脚本只执行，不读取源码，除非用户明确要求修改或查看脚本。
 - 用 `git add <file>` 精确暂存，不用 `git add .`；`.DS_Store`、`.idea/`、`__pycache__/`、`*.pyc` 等非项目文件不提交。
-- `git pull` 出现合并冲突时，提示用户手动解决后再继续。
+- Git 提交不隐式拉取远端或变更代码基线。项目要求同步时，在工程验证前完成；后续变更使验证失效时先复验受影响行为。
 
 ## 授权与版本
 
@@ -22,21 +22,21 @@ disable-model-invocation: true
 
 ## 步骤
 
-1. `sh "$SKILL_DIR/script/git-update.sh"` 更新代码。
-2. `sh "$SKILL_DIR/script/git-status.sh"` 看变更，`git branch --show-current` 确认分支，逐文件 `git diff` 检查。
-3. 调用 `dev-hub/get_task_info` 取字段值（见下）。
-4. 精确暂存。
-5. 复制模板并填写后提交：
+1. `sh "$SKILL_DIR/script/git-status.sh"` 看变更，确认分支与 HEAD；检查工作区和已有暂存区 diff，不纳入无关改动。
+2. 调用 `dev-hub/get_task_info` 取字段值（见下）。
+3. 精确暂存，检查 `git diff --cached`。验证对象应为待提交树及其基线，而非含未暂存依赖改动的工作区；必要时隔离工作区再验证。保留真实验证对应的 HEAD（`VERIFIED_HEAD`）与 `git write-tree` 摘要（`VERIFIED_TREE`）。如果来自交付阶段，核对原验证证据；不事后用新摘要冒充原验证对象。对象变化时先复验受影响行为，不擅自继续已失效的交付。
+4. 复制模板并填写后提交：
 
    ```bash
    COMMIT_MSG="$(mktemp "${TMPDIR:-/tmp}/aegis-commit-XXXXXX")"
    cp "$SKILL_DIR/template/commit-template.txt" "$COMMIT_MSG"
    # 只填各字段冒号后的值，保留标签名
-   sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"
+   AEGIS_EXPECTED_HEAD="$VERIFIED_HEAD" AEGIS_EXPECTED_TREE="$VERIFIED_TREE" \
+     sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"
    ```
 
    提交前自检：五个字段各出现一次且顺序正确，`[修改单编号]`、`[任务编号]`、`[修改补充说明]` 有值。模板放在系统临时目录，不在仓库里建文件。
-6. `git log --oneline -10` 确认提交信息清晰。
+5. 核对实际提交号、提交树及基线与验证证据一致；脚本失败或提交后不一致不得报告 READY。保留已发生的提交证据，不自动重写历史。
 
 ## 模板字段
 
