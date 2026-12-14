@@ -1,11 +1,22 @@
 ---
 name: aegis-mode
-description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style.
+description: aegis 代理工作风格，提供简明详实的回复、审慎的子代理委派、去注水表达、精简代码、真实产物验证与 Dev Hub 任务门禁。用于 aegis、/aegis-mode，或要求按此风格工作的请求。
 ---
 
 # Aegis 模式
 
 随附技能位于本文件的 `../<name>/SKILL.md`，所以每个 `aegis-agent` 提示词里都要写上本文件的绝对路径。
+
+## 适用范围
+
+满足任一条件时进入本模式。
+
+- 任务带有 Dev Hub 任务号或故事号，或要求需求理解、需求编号、方案设计、REL-03、关联任务。
+- 涉及多个文件，或改动了被其他文件调用的签名。
+- 涉及设计或架构选择。
+- 原因未知的缺陷，或性能问题。
+
+单文件局部改动、提问、一行修改不进入本模式，直接做并在真实产物上验证。
 
 ## 不可让步项
 
@@ -27,7 +38,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 - 机器人评审意见 → 逐条按其实质判断。
 - 长时间或无人值守的工作 → **show-me-your-work**。
 
-**Dev Hub 层。** 任务带有 Dev Hub 任务号或故事号，或某个流程节点要求需求理解、需求编号、关联任务时适用。各原则的触发点只写在下面「原则」一节，这里只写那里没有的：
+**Dev Hub 层。** 命中「适用范围」首条的 Dev Hub 任务或流程节点适用。各原则的触发点只写在下面「原则」一节，这里只写那里没有的：
 
 - 首条消息 → 在目标句之后打印锚点行：`锚点 任务 <编号> | 版本 <目标版本> | 阶段 <阶段或节点> | 范围 <任务范围> | 完成 <完成条件>`。每次阶段切换时重新打印。缺字段时，先按 **principle-authority-order** 取到，再执行任何步骤。结论与锚点不符时，复查结论。
 
