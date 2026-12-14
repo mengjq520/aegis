@@ -21,11 +21,19 @@ RICH_TEXT_IMAGE_PATH = "/pm/hep-pm-server/v1/pm/image/show"
 GATEWAY_ORIGIN = "https://dev.hundsun.com"
 
 
+def workspace_path(path):
+    root = Path.cwd().resolve()
+    resolved = Path(path).resolve()
+    if not resolved.is_relative_to(root):
+        raise ValueError("证据路径超出当前工作区；请在授权项目根目录执行")
+    return resolved
+
+
 def evidence_directory(story_number):
     number = str(story_number)
     if not number.isascii() or not number.isdecimal():
         raise ValueError("须提供有效的需求编号 story_num")
-    return Path.home() / ".aegis" / "dev-hub-evidence" / number
+    return workspace_path(Path.cwd() / ".aegis" / "dev-hub-evidence" / number)
 
 
 def fetch_story(story_number):
@@ -73,15 +81,15 @@ def attachment_evidence(story_number, attachment_id, filename, source=None):
             or filename in {"", ".", ".."} or "/" in filename or "\\" in filename):
         raise ValueError("须提供 files[] 中的附件 ID 及原档名")
 
-    directory = evidence_directory(story_number) / "attachments" / attachment_id
+    directory = workspace_path(evidence_directory(story_number) / "attachments" / attachment_id)
     if source is not None:
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=directory) as staging:
             candidate = Path(staging) / "attachment"
-            shutil.copyfile(source, candidate)
+            shutil.copyfile(workspace_path(source), candidate)
             candidate.chmod(0o600)
             evidence = verify_attachment(candidate, filename)
-            target = directory / evidence["sha256"] / filename
+            target = workspace_path(directory / evidence["sha256"] / filename)
             target.parent.mkdir(mode=0o700, exist_ok=True)
             os.replace(candidate, target)
         return {**evidence, "path": str(target), "attachment_id": attachment_id, "status": "saved"}
@@ -89,7 +97,7 @@ def attachment_evidence(story_number, attachment_id, filename, source=None):
     verified = []
     if directory.is_dir():
         for version in directory.iterdir():
-            candidate = version / filename
+            candidate = workspace_path(version / filename)
             if not candidate.is_file() or len(version.name) != 64:
                 continue
             try:
@@ -225,7 +233,7 @@ def main():
     if args.output is None or args.from_file is not None:
         parser.error("--file-path 须搭配 --output")
     try:
-        result = download(args.file_path, args.output.absolute())
+        result = download(args.file_path, workspace_path(args.output))
     except FileExistsError:
         print("目标档案已存在，请核对后复用或指定新档名", file=sys.stderr)
         return 1

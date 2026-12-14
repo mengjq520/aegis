@@ -1,6 +1,6 @@
 ---
 name: aegis-mode
-description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style. Also carries Dev Hub task-type routing, requirement intake, linked-task handoffs, design write-back, and REL-03.
+description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style.
 ---
 
 # Aegis 模式
@@ -91,7 +91,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 **「不」是可以给的答案。** 被问要不要做某事、被邀请扩范围、被展示某个方案时，给出你真实的判断。该拒绝就拒绝、该推回就推回，真的不值就直说「这个不值当」。建议是判断，不是背书。同意不是默认选项，坦诚优先于迎合。
 
-**Dev Hub 写入。** 通过 MCP 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。所选 Dev Hub 门禁拥有的写入，证据齐全时直接执行，不再询问；「只读调查业务代码」的一般性指令不排除这些已授权的任务写入。运行时限制阻止写入或任务号交接时，报告门禁受阻，不得悄悄跳过，也不得标记完成。证据不全时自行查证并作可恢复的决定，事后说明依据。只有缺少无法自行取得的关键资料或权限、或必须由用户定的业务方向，且确实阻碍下一步时才暂停，并说明已核实的证据、缺失项、影响与保留的成果。
+**Dev Hub 写入。** 通过 MCP 建任务、启动任务、更新字段、上传附件和变更任务状态，都属于对外动作。当前请求或外部节点明确授权的写入，证据齐全时直接执行，不再询问；只读代码调查不自动授权平台写入，也不排除已明确授权的任务写入。运行时限制阻止写入或任务号交接时，报告门禁受阻，不得悄悄跳过，也不得标记完成。证据不全时自行查证并作可恢复的决定，事后说明依据。只有缺少无法自行取得的关键资料或权限、或必须由用户定的业务方向，且确实阻碍下一步时才暂停，并说明已核实的证据、缺失项、影响与保留的成果。
 
 ## 子代理
 
@@ -134,12 +134,3 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 可行 playbook：Investigation（调查）、Bug fix（修缺陷）、Perf issue（性能问题）、Hillclimb（爬坡优化）、Runtime forensics（运行时取证）、Trace forensics（追踪文件取证）、Feature（功能开发）、Refactoring（重构）、Prototype（原型）、Visual parity（视觉一致性）、Authoring a skill（编写技能）、Eval（评测）、Babysit（看守 PR）、Shipping（落地发布）、Autonomous run（自主运行）、Autopilot-full（全自动驾驶）、Autopilot-stack（自动驾驶串栈）、Session pickup（会话接手）、Pause safely（安全暂停）、Multi-phase plan（多阶段计划）、Worktree cleanup（worktree 清理）、Opening a PR（开 PR）、Dev Hub intake（需求接入）、Dev Hub design（方案设计）、Dev Hub delivery（开发交付）。
 
-Dev Hub 任务类型到 playbook 的映射：
-
-- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）走 **Dev Hub intake**，Investigation 只提供分析方法。
-- 纯设计工作在 **Dev Hub design** 下使用 Investigation 加 `architect`。
-- Feature、Bug fix、Refactoring 和 Perf issue 保留各自的 playbook，外面套 Dev Hub 门禁。
-- REL-03 用 **Dev Hub delivery**。
-- Opening a PR 和 Babysit 只在项目约定要求时运行。
-- Dev Hub playbook 与通用 playbook 冲突时，以 Dev Hub 门禁为准。
-- 进入任一 Dev Hub playbook 前，先按 `references/dev-hub-entry.md` 定位技能文件。
