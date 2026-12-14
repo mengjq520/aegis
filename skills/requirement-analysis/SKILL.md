@@ -9,16 +9,20 @@ description: >-
 
 任务确定交付边界，需求确定业务目标。仅分析与澄清；Dev Hub 只读，唯一交付物 requirements.md。
 
-## 事实与疑点
+**先确定业务期望，再调查实现差距。** 代码、字典、数据库现状只证明现状，不得扩大、缩小或替代原始需求；可实现性不等于业务确认。
 
-从实际工作区根目录执行 `python3 "<本 Skill 绝对路径>/scripts/extract_story_images.py" --details --compact --task-number <当前任务编号> --save-dir "<工作区内证据目录>"`（仅需求时传 --story-num；两者均已知可同时传入）。按 coverage、detail_receipt、images 核实原始详情及一层直接关联；逐张打开图片及相关附件。未扫描记录使用原始回包补录，保留 coverage_receipt；不要用管道掩盖退出码。按[证据获取](references/evidence.md)处理缺口。先提炼本轮原始业务事实和实质疑点，不先搜索旧稿或读取输出模板。Windows 按已安装解释器使用 python 或 py -3。
+## 原始证据
 
-## 分析与裁决
+从实际工作区根目录执行 `python3 "<本 Skill 绝对路径>/scripts/extract_story_images.py" --details --compact --task-number <当前任务编号> --save-dir "<工作区内证据目录>"`（仅需求时传 --story-num；两者均已知可同时传入）。按 coverage、detail_receipt、images 核实原始详情及一层直接关联，逐张打开图片及相关附件。未扫描记录使用原始回包补录，保留 coverage_receipt；不要用管道掩盖退出码。Windows 按已安装解释器使用 python 或 py -3。[证据获取](references/evidence.md)用于处理缺口。
 
-按疑点选择能改变裁决的证据：业务口径查 Knowledge/SVN 和权威原件；数据契约查正式规范，必要时只读 Database MCP；实现问题按 [version-baseline](../version-baseline/SKILL.md) 核实目标，复杂关系按 [graph-query](../graph-query/SKILL.md) 查询。未查、无命中和失败分别说明。复杂计算、分类、多来源、客户隔离或实质歧义，先读[业务推演](references/reasoning.md)构造反例指导补证，适用时使用现有只读委派；裁决依 [业务影响原则](../principle-decide-by-business-impact/SKILL.md)。只将实质未决问题传播至实际受影响的条目；不以实现设想扩大业务范围。
+## 业务分析
 
-## 表达与交付
+原始证据读完即读[业务推演与裁决](references/reasoning.md)，先在会话内提炼业务期望、排除项、来源性质与实质疑点；不先搜旧稿、调查全量源码或填文档。
 
-业务裁决及适用反证完成（实际不可用则自检并说明）后才读取[需求模板](references/requirements-template.md)。已确认、推断、假设和阻塞按证据性质就地表达；第10章登记实现证据及基线，第12章与受影响条目一致。业务仍未决时保留阻塞，不中止无关分析。
+按疑点自主补证：业务口径及缺失评审正文查权威原件、Knowledge/SVN；数据契约查正式规范，必要时只读 Database MCP；确需实现证据才读 [version-baseline](../version-baseline/SKILL.md)，复杂关系按 [graph-query](../graph-query/SKILL.md) 查询。能改变裁决才继续，未查、无命中、失败分别说明。复杂计算、分类、隔离等实质歧义用最小反例和现有只读反证。缺证会改变结果则阻塞，不以技术范围外或可逆实现作默认依据。
 
-从工作区根目录直接执行 `python3 "<requirement-analysis 绝对路径>/scripts/check_requirements.py" "<requirements.md 绝对路径>" --evidence-receipt "<coverage_receipt>"`（补录的覆盖回执可重复传入）。修正结构时保留原始证据性质；业务结论变动须重新裁决。使用原有执行回报记录任务/关联需求、原件和适用补证结果、反证裁决或限制、产物路径/SHA-256/退出码及业务阻塞。格式通过不代表语义真实或业务就绪。不新增记录、节点或门禁。
+## 交付
+
+按业务推演参考末尾的模板定稿；反证尚未裁决时不写成稿。现状与业务期望分别表达；已确认、推断、假设、阻塞就地标记，依赖与摘要一致。保留未决实质阻塞，不阻断无关分析。
+
+从工作区根目录执行 `python3 "<requirement-analysis 绝对路径>/scripts/check_requirements.py" "<requirements.md 绝对路径>" --evidence-receipt "<coverage_receipt>"`（补录覆盖回执可重复传入）。格式修正不改变证据性质，业务结论变动重新裁决。原有执行回报记录原件及补证结果、反证结论或限制、路径/SHA-256/退出码及业务阻塞；未执行如实说明。格式通过不等于业务正确或就绪。不新增记录、节点或门禁。
