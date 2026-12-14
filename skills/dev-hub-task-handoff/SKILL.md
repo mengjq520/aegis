@@ -8,7 +8,7 @@ description: 按设计拆分开发任务草稿，或按授权创建、绑定、�
 仅处理当前目标，草稿、建单、绑定、启动各自独立；不因发现后继任务而扩大授权。缺定稿时按需用 [artifact-recovery](../artifact-recovery/SKILL.md)。
 
 - 设计拆开发时核实唯一设计定稿，按模块拆成可独立验证的变更；每项含名称、对象、现状与目标、范围、依赖、验收编号和验证方法。每个变更点只归属一个任务。Dev Hub 草稿按动作回执执行 before/after dev-task；仅拆分到此结束，不写平台。
-- 建单前核实来源实际状态、文档与交接证据；104 来源需已确定的设计类型及选型理由，按 [动作回执](references/gates.md) 核验 requirement 清单；设计来源字段和附件须均已核实。缺少必要前置时按授权补办或报告阻塞，不自动关闭任务；例外只按 [交接回执](references/receipt.md) 裁决。
+- 建单前核实来源实际状态、文档与交接证据；104 来源需已确定的设计类型及选型理由，按 [动作回执](references/gates.md) 核验 requirement 清单；设计来源字段和附件须均已核实。缺少必要前置时按授权补办或报告阻塞，不自动关闭任务；授权按 [交集授权](../principle-authorize-by-intersection/SKILL.md) 判定；例外只按 [交接回执](references/receipt.md) 裁决。
 
 按 [平台契约](references/contract.md) 处理指定动作。create、bind、start 各自执行 [动作回执](references/gates.md) 的 before 和 after。单独启动既有任务时直接核实身份、待启动状态和启动回读。
 

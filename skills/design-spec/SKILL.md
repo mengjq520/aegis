@@ -17,7 +17,7 @@ description: 将已确定的设计结论编写或修订为概要（102）、详�
 
 新写或修订后运行 `python3 "<技能目录>/scripts/check_design.py" "<technical-design.md 绝对路径>" --type <任务类型>`。返回绝对路径、SHA-256、退出码和未决项。
 
-- 0 表示格式通过。草稿自检可用 `--allow-draft`，定稿校验须移除该参数。
+- 0 表示格式通过。格式通过只证明形式，实质核对见 [形式不等于实质](../principle-form-is-not-substance/SKILL.md)。草稿自检可用 `--allow-draft`，定稿校验须移除该参数。
 - 1 表示 DESIGN_FORMAT_INVALID，按报错修正并复验。
 - 2 表示文件不可读或类型无法识别，复核路径和类型。
 - 3 表示草稿或存在阻塞项，有阻塞项时报告 DESIGN_HAS_BLOCKING_QUESTION。两者均不得回填或建单。

@@ -57,9 +57,10 @@
   "devhub": {
     "principles": [
       "authority-order",
-      "design-depth",
+      "authorize-by-intersection",
+      "decide-by-business-impact",
+      "form-is-not-substance",
       "ground-before-act",
-      "one-source",
       "verify-around-writes"
     ],
     "playbooks": [

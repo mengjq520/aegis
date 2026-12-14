@@ -17,7 +17,7 @@ description: >-
 
 原始事实与疑点形成后，复杂计算、分类、多来源、客户隔离或实质歧义即读[业务推演参考](references/reasoning.md)，用最小反例指导补证，适用时启动独立反证，不等成稿。未决业务疑点先查适用知识原件；需源码先读 [version-baseline](../version-baseline/SKILL.md) 只读契约。复杂调用链、历史文档分别读 [graph-query](../graph-query/SKILL.md)、[svn-query](../svn-query/SKILL.md) 后查询。
 
-**裁决：** 权威业务证据足以裁定则已确认；否则比较同一输入下不同解释的业务结果。影响金额、分类、范围、归属、客户隔离、数据契约或验收且补证未裁定，或原件缺失且影响未知，均待确认（阻塞）。仅业务结果不受实质影响、有依据且可逆时才默认采用；配置可逆、代码不改、另提需求都不能证明业务影响非实质。
+**裁决：** 按 [业务影响裁决](../principle-decide-by-business-impact/SKILL.md) 判定已确认、待确认（阻塞）或默认采用。
 
 ## 交付
 
