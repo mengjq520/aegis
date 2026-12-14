@@ -49,10 +49,12 @@ for d in sorted(p for p in ROOT.iterdir() if p.is_dir()):
 
 # R2 统一路由和按需加载的领域索引分别对照清单，两组原则互斥。
 manifest = json.loads(read(ROOT.parent / "aegis-alignment.json"))
-indexes = {"upstream": ROUTER, "devhub": ROUTER_DIR / "references/context.md"}
+indexes = {"upstream": 0, "devhub": 1}
 claimed = set()
-for layer, source in indexes.items():
-    index = read(source).split("## 原则", 1)[1].split("\n## ", 1)[0]
+router_index = read(ROUTER).split("## 原则", 1)[1].split("\n## ", 1)[0]
+router_parts = router_index.split("**领域", 1)
+for layer, part in indexes.items():
+    index = router_parts[part]
     entries = []
     for line in index.splitlines():
         title = re.match(r"- \*\*([A-Za-z][A-Za-z'’, -]*)", line)

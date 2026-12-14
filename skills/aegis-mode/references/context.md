@@ -4,16 +4,6 @@
 
 首次确认任务或任务、版本、范围发生变化时简报锚点。缺项先查权威来源，只有故事时以故事号定位。后续只报新增结果、警告和阻塞，区分阶段产物与平台回执。
 
-## 原则
-
-应用前读对应叶子。
-
-- **Authority Order**（principle-authority-order）缺字段或来源冲突时裁决。
-- **Design Depth**（principle-design-depth）选择后继设计类型时确定深度。
-- **Ground Before Act**（principle-ground-before-act）采信任务、版本、文件前核实。
-- **One Source**（principle-one-source）恢复需求或设计时确定有效来源。
-- **Verify Around Writes**（principle-verify-around-writes）写入和节点放行前后核验。
-
 ## 执行
 
 主会话先读取 MCP input schema。使用 get_task_info(task_number=...)、get_story_info(story_num=...)。可以用 dev-cli mcp <tool> -h 确认参数，选定一种传输，未知结果先回查。缺少有效上游定稿时按需使用 [artifact-recovery](../../artifact-recovery/SKILL.md)。业务证据标 [已核实]、[推断] 或 [未知]。

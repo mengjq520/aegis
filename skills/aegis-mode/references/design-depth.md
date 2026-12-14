@@ -1,10 +1,6 @@
----
-name: principle-design-depth
-description: 为需求分析任务（104）选择后继设计类型。
-disable-model-invocation: true
----
-
 # 设计深度
+
+为需求分析任务（104）选择后继设计类型。
 
 已有任务沿用确认的类型。新建时按尚未解决的最高层问题只选一种。
 

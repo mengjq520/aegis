@@ -34,7 +34,7 @@ function checkLayer(name: string, layer: Layer, expectedSkills: number, expected
     if (name === "upstream" && /dev[ -]?hub|recovery_manifest|REL-03/i.test(book)) failures.push(file);
     if (name === "devhub") {
       const lines = book.split("\n");
-      ["输入", "输出", "授权范围", "完成条件"].forEach((field, i) => {
+      ["何时使用", "输入", "输出", "授权范围", "完成条件"].forEach((field, i) => {
         if (!lines[i]?.startsWith(`**${field}** `) || !lines[i].slice(field.length + 5).trim())
           failures.push(`${file} missing ${field}`);
       });
@@ -44,7 +44,7 @@ function checkLayer(name: string, layer: Layer, expectedSkills: number, expected
 }
 
 checkLayer("upstream", manifest.upstream, 24, 22);
-checkLayer("devhub", manifest.devhub, 5, 5);
+checkLayer("devhub", manifest.devhub, 6, 5);
 if (/Dev Hub|playbooks\/(?:requirement|design|writeback|handoff|dev-task|release|delivery-full)\.md|references\/context\.md/i.test(router))
   failures.push("domain dispatch or mandatory context must not be embedded in the base router");
 if (read("rules/common/api.md").includes(".claude/skills/aegis-mode/**"))
@@ -113,4 +113,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("Aegis integrity OK: 24 + 5 principles, 22 upstream + 5 domain playbooks, project SessionStart.");
+console.log("Aegis integrity OK: 24 + 6 principles, 22 upstream + 5 domain playbooks, project SessionStart.");
