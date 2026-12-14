@@ -25,7 +25,7 @@ description: aegis 代理工作风格，提供简明详实的回复、审慎的�
 其余触发点只写在这里：
 
 - 首条消息 → 复述用户的目标和满足目标的最小改动，然后开始。每个子代理简报、PR 的 `## Why` 和最终报告都以目标开头。
-- 启动任何代理，无论是 Task 子代理还是项目 worker → 其开工提示的第一行是 `Read <path>/worker.md before anything else.`，其中 `<path>` 是本技能文件夹的绝对路径。操作者的规则写在只从斜杠命令加载的技能里，别的代理没有其他途径拿到。开工提示的其余部分只写目标和任务，若为 `aegis-agent` 再附上本文件的绝对路径。
+- 启动任何代理，无论是 Task 子代理还是项目 worker → 其开工提示的第一行是 `Read <path>/worker.md before anything else.`，其中 `<path>` 是本技能文件夹的绝对路径。开工提示的其余部分只写目标和任务，若为 `aegis-agent` 再附上本文件的绝对路径。
 - 跑一下就能定夺的分叉 → 按 `playbooks/prototype.md` 做原型，不要问。
 - 涉及代码 → 先点名数据形状。跨函数边界 → **architect**。分头并行 → **swarm**。方案对决 → **arena**。设计有争议 → **interrogate**。
 - 散文，包括你的回复 → **unslop**。文档、PR 描述、提交信息 → **technical-writing**。
