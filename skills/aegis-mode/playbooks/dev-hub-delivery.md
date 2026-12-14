@@ -1,15 +1,9 @@
 ### Dev Hub delivery（交付）
 
-**你负责交接。交付、回读、提交。**
+**你负责交付。核实成果、完成交接、验证结果。**
 
-开发任务在 REL-03 调用 `../../document-delivery/SKILL.md` 回填交付字段、完成任务并调用 `../../git-commit/SKILL.md`。设计任务在方案设计阶段已按 **Dev Hub design** 完成方案回填、关闭、工时登记核验与 MCP 开发建单；REL-03 核对这些回执，缺失时返回设计流程恢复，不能重复关闭或记账。
+1. 应用 **principle-scope-first**，核实任务与实际成果。开发任务在 REL-03 用 **deslop** 审查变更，交由 **document-delivery** 回填、完成任务并按授权调用 **git-commit**。平台关闭失败与 Git 提交分别裁决。
+2. 设计任务核对既有回填、关闭、工时和开发建单回执；缺失时按 **Dev Hub design** 的 [收尾参考](../references/dev-hub-closeout.md) 恢复获授权的动作，不重复写入，不执行编码或测试。
+3. 按 **principle-verify-around-writes** 核实交付结果；只有项目约定要求时才运行 **Opening a PR** 与 **Babysit**。
 
-步骤：
-
-1. 打印锚点行。应用 **principle-scope-first**. 设计任务没有编码或 PR 步骤。
-2. 开发任务：在 `document-delivery` 之前运行 **deslop** 技能。`document-delivery` 在交付字段与实际变更范围核实后调用 `git-commit`。Dev Hub 任务关闭失败单独报告，本身不跳过已授权的代码提交。
-3. 设计任务：核对设计阶段的完成、工时与开发建单回执。已完成的不重复关闭或登记；缺失的按 Dev Hub design 的顺序恢复：回写、关闭、核验／登记工时、MCP create_task。
-4. 只有项目约定要求时才运行 Opening a PR 与 Babysit。
-5. 退出条件：交付字段已回读，并标注 `[已核实]`。
-
-**回复：** 交付字段回读结果、提交或任务完成结果，并标注证据。
+**回复：** 实际交付成果、字段回读、任务状态与提交证据；未完成项及其原因。

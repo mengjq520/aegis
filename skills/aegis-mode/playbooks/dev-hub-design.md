@@ -1,12 +1,10 @@
 ### Dev Hub design（方案设计）
 
-**你负责设计和门禁。恢复、设计、回写、交接。**
+**你负责方案。确定设计、审查影响、验证可行性。** 对设计结论负责，自己保持主导。
 
-1. 打印锚点行。按 **principle-scope-first** 确定本节点授权。只做设计时，DEV-03 编码实现、PR 和 babysit 标记为不适用。
-2. 应用 **principle-ground-before-act** 与 **principle-authority-order**，按 `../references/dev-hub-recovery.md` 的「恢复步骤」恢复上游产物并校验唯一的 `recovery_manifest`。
-3. 按 **Investigation** 追踪受影响的子系统。所有权、层次或函数边界变化时跑 `architect`，多个形状都成立时跑 **arena**，设计有争议时跑 **interrogate**。再写 `technical-design.md`：起草或修订前调用 `../../design-spec/SKILL.md`，按设计类型（102／103／106）套用公司模板，并运行其 `scripts/check_design.py`。退出码 1 逐条修正重跑；3 表示有“待确认（阻塞）”，不回填、不建单；0 才算定稿，记录绝对路径与 SHA-256。模板落地前已定稿的既有文件不因未过校验而作废，只有本次新写或修订的正文须通过。
-4. 此处的子代理只读。只有主导会话依次调用 `design-plan-writeback`、`document-delivery`、`dev-hub-task-handoff`，遵循 **principle-verify-around-writes**，按 `../references/dev-hub-closeout.md` 的「顺序」与「门禁校验器」完成启动、方案回写、关闭、工时登记和开发任务建单。
-5. 重试前先复查再写，同一正文快照不重复上传（**principle-make-operations-idempotent**）。
-6. 退出条件：`design-plan-writeback` 返回 `READY`，字段回读与附件回查通过，工时已核验且无重复登记；设计任务已确认关闭，开发任务已启动。关闭或启动被拒的受阻分支见 `../references/dev-hub-closeout.md`。其他未核实状态在保留本地成果与任务证据的前提下暂停（见路由的 Dev Hub 写入一节）。
+1. 按 **principle-scope-first** 确定范围，应用 **principle-ground-before-act** 与 **principle-authority-order**，按 [上游产物恢复](../references/dev-hub-recovery.md) 核实有效需求、目标版本和唯一的 `recovery_manifest`。
+2. 按 **Investigation** 追踪受影响的子系统；所有权、层次或函数边界变化用 **architect**，多个形状都成立用 **arena**，设计有争议用 **interrogate**。从需求与目标版本现状的差距确定改动、保留边界、依赖及可验证的行为。
+3. 结论确定后用 **design-spec** 定稿并验证 `technical-design.md`；核对需求响应、异常与影响。有效的既有定稿直接复用，不因新模板而作废。
+4. 获授权的设计交付按 [设计收尾](../references/dev-hub-closeout.md) 使用 **design-plan-writeback**、**document-delivery**、**dev-hub-task-handoff**。委派只读调查，自己负责回写与交接；按 **principle-verify-around-writes** 和 **principle-make-operations-idempotent** 核验实际结果，保留已成功部分及真实阻塞。只做设计不执行编码、PR 或 babysit。
 
-**回复：** 清单（被排除的产物、采用的来源、SHA-256）、设计、回写证据、开发任务的 `create_task` 结果与启动回读，并标注 `[已核实]`、`[推断]` 或 `[未知]`。
+**回复：** 设计选择与依据、影响范围、定稿与验证证据，以及实际回写、关闭、工时和后继任务结果。
