@@ -2,7 +2,7 @@
 
 ## 对齐基线
 
-- 上游项目：backnotprop/aegis
+- 上游项目：backnotprop/pstack
 - 上游设计入口：`poteto-mode`
 - 本框架入口：`aegis-mode`
 - 对齐清单：本目录的 `aegis-alignment.json`
@@ -10,7 +10,7 @@
 
 ## 第一性原理映射
 
-| aegis 的根本问题 | Aegis 中的承载位置 | 应保持的不变量 |
+| poteto 的根本问题 | Aegis 中的承载位置 | 应保持的不变量 |
 |---|---|---|
 | 如何让每次复杂任务都遵循同一工程方法 | `skills/aegis-mode/SKILL.md` | 主模式负责路由，叶子技能负责具体规则 |
 | 如何减少无效代码与无效抽象 | `principle-laziness-protocol`、`principle-subtract-before-you-add` | 先删减，再构建；以最小正确改动为目标 |
@@ -22,7 +22,7 @@
 
 ## 明确保留的 Aegis 差异
 
-Aegis 并非 aegis 的简单镜像。Dev Hub 的任务身份、版本、阶段、需求范围、交付记录和平台写回具有业务约束，必须由 Aegis 专属规则治理。通用工程 playbook 不得绕过这些门禁。
+Aegis 并非 poteto 的简单镜像。Dev Hub 的任务身份、版本、阶段、需求范围、交付记录和平台写回具有业务约束，必须由 Aegis 专属规则治理。通用工程 playbook 不得绕过这些门禁。
 
 - 通用工程方法由 aegis 对应原则和 playbook 提供。
 - Dev Hub 任务流由 Aegis 专属 playbook 提供。
@@ -38,7 +38,7 @@ Aegis 并非 aegis 的简单镜像。Dev Hub 的任务身份、版本、阶段�
 bun run check:framework
 ```
 
-检查器验证上游 24 条原则、Aegis 扩展原则、22 个通用 playbook、3 个 Dev Hub playbook，以及主模式中引用的原则叶子文件是否存在。新增、删除或重命名技能时，必须同步更新清单并运行检查。
+检查器验证上游 24 条原则、Aegis 扩展原则、22 个通用 playbook、3 个 Dev Hub playbook、门禁脚本（`scripts/gate/`），以及主模式中引用的原则叶子文件是否存在。新增、删除或重命名技能时，必须同步更新清单并运行检查。
 
 ## 同步策略
 

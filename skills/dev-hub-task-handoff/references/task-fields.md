@@ -1,12 +1,13 @@
----
-name: principle-execution-template
-description: "Apply when deriving and creating Dev Hub development tasks from a design. Split by design change point, bind the required execution template, then start and read back."
-disable-model-invocation: true
----
+# 开发任务字段与执行模板
 
-# Bind the Execution Template
+由 `dev-hub-task-handoff` 建单时使用。取值集中在 `scripts/gate/gate_config.json`，建单后用 `scripts/gate/check_fields.py` 校验。
 
-开发任务的粒度和流程绑定决定后续能否被独立验证与放行。
+## 提效方式
+
+- 每个新建的开发任务，提效方式必须是 `AIGC-开发辅助【其他工具】`。任务列表暴露 `aigcAssistOtherTools` 字段时，回读核对。
+- 其他类型的任务，按其适用的流程选择方式，不套用开发任务的值。
+
+## 执行模板与粒度
 
 - 按设计里不同的变更点拆出彼此可独立验证的开发任务。不建含糊的兜底任务。
 - 每个新建的开发任务必须绑定 `Aegis ·【开发】常规需求开发`。用产品查询到的 `flowCode`，并确认它支持任务类型 `2`。

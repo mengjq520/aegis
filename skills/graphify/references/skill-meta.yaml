@@ -1,0 +1,30 @@
+# 从 SKILL.md frontmatter 迁出的元数据（Claude Code 不读取这些键）。原样保留，供技能登记工具使用。
+type: skill
+version: 1.0.0
+status: stable
+responsibility: 将代码与文档构建为可查询知识图谱并支持增量更新与导出
+targets: [claude]
+tier: extension
+risk: low
+triggers:
+  - graphify
+  - 知识图谱
+  - 代码图谱
+inputs:
+  - name: path
+    required: false
+    description: 要建图的路径；缺省为当前目录
+outputs:
+  - name: graph_report
+    format: both
+    description: GRAPH_REPORT.md 与图谱产物路径
+boundaries:
+  - 不修改业务源码逻辑，只生成图谱产物
+  - 现有图谱只读查询统一交给 graph-query
+failure_codes:
+  - code: BUILD_FAILED
+    meaning: 图谱构建失败
+gates:
+  - none
+tags: [graphify, knowledge-graph]
+updated: 2026-08-13

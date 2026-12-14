@@ -1,56 +1,9 @@
 ---
 name: version-baseline
-type: skill
 description: >
    供 aegis-mode 在需求理解时按需调用：当目标产品版本及必需仓库已确认，后续工作需要
    基于该版本代码，且当前仓库未对齐时，检查并切换 Git 版本后逐仓核验。版本已对齐、
    不需改代码或只读历史文档时不调用；信息不明或工作区有未提交修改时阻塞，不猜测、不默认 stash。
-version: 1.2.0
-status: stable
-responsibility: 按需将必需 Git 仓库对齐到需求目标版本
-risk: medium
-triggers:
-   - Dev Hub 正式任务已核实目标产品版本和必需仓库，后续工作必须基于目标版本代码，且仓库版本不一致
-inputs:
-   - name: target_version
-     required: true
-     description: 权威 Dev Hub 任务／需求中的目标产品版本；requirements.md 用于交叉核对
-   - name: repositories
-     required: true
-     description: 需纳入基线的仓库名及其本地路径映射
-   - name: branch_policy
-     required: false
-     description: develop / release / exact；缺省时按已确认目标版本自动解析匹配的 develop 分支
-   - name: worktree_policy
-     required: false
-     description: 固定为 abort；发现未提交变更即保留现场并阻塞，不 stash
-outputs:
-   - name: execution_result
-     format: inline report
-     description: 简短回报目标版本、各必需仓库状态及 READY / BLOCKED
-boundaries:
-   - 不修改 requirements.md；保留其完整内容并引用目标版本
-   - 不自行改选目标版本；任务／需求已明确目标版本时，以该版本作为基线权威
-   - 不因当前检出其他版本、分支历史分叉或其他版本已有相关实现而要求用户选择基线
-   - 不执行 reset --hard、clean、merge、rebase、push 或 stash drop
-   - 不自动 pop stash；stash 恢复由用户决定
-   - 不把跳过仓库或失败仓库报告为基线完成
-   - 切换前必须先 dry-run；工作区脏时保留变更并阻塞，不 stash、不询问是否切换；目标版本分支无法按权威映射解析时回报阻塞
-failure_codes:
-   - code: INPUT_INCOMPLETE
-     meaning: 目标版本或仓库映射缺失，或目标版本的分支策略无法从任务类型及项目既有映射确定
-   - code: BRANCH_NOT_FOUND
-     meaning: 指定仓库找不到匹配远端分支
-   - code: DIRTY_WORKTREE
-     meaning: 工作区有未提交变更且没有获准的保留策略
-   - code: SWITCH_FAILED
-     meaning: Git 切换失败
-   - code: BASELINE_MISMATCH
-     meaning: 切换后分支、HEAD 或工作区不符合目标基线
-gates:
-   - confirm-on-risk
-tags: [git, version, baseline, multi-repo]
-updated: 2026-11-30
 ---
 
 # version-baseline — 按需准备需求版本工作区

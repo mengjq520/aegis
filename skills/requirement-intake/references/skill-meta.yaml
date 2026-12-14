@@ -1,0 +1,69 @@
+# 从 SKILL.md frontmatter 迁出的元数据（Claude Code 不读取这些键）。原样保留，供技能登记工具使用。
+type: skill
+version: 1.0.0
+status: candidate
+responsibility: 将已理解的 Dev Hub 需求关联到唯一需求分析任务，并按执行意图启动
+targets: [claude, codex]
+tier: core
+risk: medium
+triggers:
+  - 在需求理解后建立或启动 Dev Hub 需求分析任务
+  - 用户提供需求编号并要求开始处理、启动需求分析或进入正式执行
+  - 端到端交付流程的需求理解已完成并进入 Dev Hub 任务阶段
+dependencies:
+  mcp:
+    - dev-hub
+inputs:
+  - name: requirement_context
+    required: true
+    description: 已理解的需求摘要、目标、验收条件、Dev Hub 需求编号及权威产品标识
+  - name: execution_intent
+    required: true
+    description: 是否进入 Dev Hub 正式执行；从当前请求判断，不把纯咨询升级为执行
+  - name: task_assignment
+    required: false
+    description: 需求分析任务所需处理人、优先级及项目资料；仅使用明确信息或需求详情中的权威字段
+  - name: current_task_number
+    required: false
+    description: 当前 Dev Hub 流程已关联的任务编号；存在时优先核验并启动该任务，避免另建重复任务
+outputs:
+  - name: intake_result
+    format: inline report
+    description: 需求编号、复用或新建的任务编号、任务状态、MCP 回执与回读证据，或阻塞原因
+boundaries:
+  - 只为已存在且可读取的 Dev Hub 需求建立需求分析任务，不创建新的需求单
+  - 纯咨询或未表达正式执行意图时只完成需求理解，不写入 Dev Hub
+  - 不猜测产品编号、处理人、优先级、任务编号或需求归属
+  - 流程提供当前任务编号时先核验该任务与需求的关联；有效当前任务优先作为交付任务，不额外创建类型 104 任务
+  - 未提供当前任务编号时，只复用唯一且关联一致的现有需求分析任务；多个候选时停止并回报
+  - 同一需求的建单过程按单一写入者执行；发现另一条并行 intake 正在处理时停止，Dev Hub MCP 未提供原子去重键
+  - 创建结果未知时先查询确认，不直接重试创建
+  - 仅将待启动任务设为进行中；已启动任务不重复启动，已完成或已作废任务不重启
+  - MCP 回执和任务详情回读不一致时标记 BLOCKED，不报告启动成功
+failure_codes:
+  - code: EXECUTION_NOT_REQUESTED
+    meaning: 用户只要求咨询或分析，尚未要求进入 Dev Hub 正式执行
+  - code: REQUIREMENT_NOT_FOUND
+    meaning: 无法通过 Dev Hub 读取已存在需求或无法确认需求编号
+  - code: TASK_INPUT_INCOMPLETE
+    meaning: 创建任务所需产品、处理人、优先级或任务描述无法从权威资料确定
+  - code: TASK_MATCH_AMBIGUOUS
+    meaning: 找到多个可能复用的需求分析任务，无法安全选定唯一任务
+  - code: CURRENT_TASK_MISMATCH
+    meaning: 流程提供的当前任务不存在或未关联到该需求
+  - code: CONCURRENT_INTAKE
+    meaning: 同一需求已有另一条建单流程并行执行，无法保证不会重复创建
+  - code: CREATE_RESULT_UNKNOWN
+    meaning: 创建任务调用结果不确定，回查后仍无法确定任务是否已建立
+  - code: TASK_STATE_NOT_STARTABLE
+    meaning: 任务已完成、已作废或当前状态不允许启动
+  - code: START_RESULT_UNKNOWN
+    meaning: 启动调用结果不确定，任务状态回读仍无法确认
+  - code: MCP_UNAVAILABLE
+    meaning: Dev Hub MCP 不可用或必要查询失败
+gates:
+  - requirement-linked-task
+  - execution-intent
+  - read-after-write
+tags: [requirement, dev-hub, task-intake]
+updated: 2026-11-30

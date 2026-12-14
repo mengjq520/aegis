@@ -1,12 +1,6 @@
----
-name: principle-workload-accounting
-description: "Apply before reporting Dev Hub work. Calculate this task's actual workload from its completed activities, net of existing entries, and read back what was registered."
-disable-model-invocation: true
----
+# 工时核算
 
-# Account for Workload
-
-工时是任务已发生的事实，不是用户要补的表单。汇报 Dev Hub 工作前，按本任务已完成的活动自己核算。
+由 `document-delivery` 的关闭与工时步骤使用，设计任务与开发任务通用。
 
 - 有可核验的有效时间就用它。没有，就按活动类型和复杂度以 0.5 小时为单位估算，并在回报里标 `[推断]` 和依据。
 - 先查该任务已有的工时记录，扣除重叠部分。

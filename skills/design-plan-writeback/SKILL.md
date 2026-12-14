@@ -1,92 +1,10 @@
 ---
 name: design-plan-writeback
-type: skill
 description: >
   将已完成并定稿的方案设计写回 Dev Hub 当前任务的“设计方案”字段，并把完整设计 Markdown 原文件作为方案附件上传，
   分别回读确认。用于正式 Dev Hub 设计任务的方案产出完成、设计字段回填或设计交付收尾；设计尚未定稿、任务编号不明确
   或用户只要求本地草稿时不写入。
 disable-model-invocation: true
-version: 1.0.0
-status: candidate
-responsibility: 回填定稿设计并上传原始 Markdown 方案附件，分别核验字段与附件
-targets: [claude, codex]
-tier: core
-risk: medium
-triggers:
-  - Dev Hub 正式设计任务的方案设计已完成
-  - 用户要求把设计方案回填到 Dev Hub 任务字段
-dependencies:
-  mcp:
-    - dev-hub
-inputs:
-  - name: task_number
-    required: true
-    description: 当前设计任务的准确任务编号
-  - name: design_content
-    required: false
-    description: 当前运行提供的候选设计正文；未提供或核验无效时从已验证的同一交付链恢复
-  - name: design_source
-    required: false
-    description: 当前运行提供的候选来源；未提供时按当前任务关联的需求和前序任务记录恢复
-  - name: markdown_path
-    required: false
-    description: 当前运行未提供时，按方案来源和恢复出的有效设计成果自动定位其完整 Markdown 原文件
-  - name: recovery_manifest
-    required: false
-    description: aegis-mode 生成的交付链产物恢复清单；缺失时由本 Skill 按下述检索步骤生成
-outputs:
-  - name: writeback_result
-    format: inline report
-    description: 任务编号、字段回读、Markdown 附件回执及附件回查结果与 READY / PARTIAL / BLOCKED
-  - name: recovery_manifest
-    format: structured context
-    description: 当前写回目标、权威需求、无效来源、选定设计来源、resolved_design_content、resolved_markdown_path 及其正文 SHA-256
-boundaries:
-  - 只在设计内容定稿后写入，不负责生成或修改设计本身
-  - Dev Hub 写回目标是当前已核实的设计任务；设计来源可来自同一业务交付链的其他运行，不以运行编号作为产物归属边界
-  - 写入前用任务详情确认任务存在、任务编号准确且为当前设计任务
-  - 仅更新设计方案字段并上传本次 Markdown 方案附件，不改任务状态或其他任务字段
-  - 仅在已确认平台支持覆盖时替换字段旧内容；语义未确认时保护现值并阻塞，避免追加造成多版方案混杂
-  - 写入后必须重新读取任务详情并核对字段内容；未读回一致不得报告完成
-  - Markdown 原文件作为任务方案附件上传，不能以本地文件存在或字段回填成功代替附件上传
-  - 字段回填与附件上传分别记录结果；任一失败都不得报告完整交付
-  - 当前 MCP 工具说明将 `upload_file` 标记为仅支持图片；Markdown 的后端 multipart 接受能力尚未验证，上传回执及附件回读通过前不得宣称支持已验收
-  - 内容超过接口限制、格式无法保真或写入结果未知时停止并回报，不截断或盲目重试
-failure_codes:
-  - code: DESIGN_NOT_FINAL
-    meaning: 设计内容尚未定稿或缺少验收
-  - code: TASK_NOT_CONFIRMED
-    meaning: 任务编号无效、详情读取失败或任务不属于当前设计任务
-  - code: WRITEBACK_FAILED
-    meaning: Dev Hub 更新调用失败
-  - code: WRITEBACK_RESULT_UNKNOWN
-    meaning: 更新结果未知且回读无法确认
-  - code: READBACK_MISMATCH
-    meaning: 回读的设计方案字段与定稿内容不一致
-  - code: OVERWRITE_SEMANTICS_UNVERIFIED
-    meaning: 设计方案字段已有不同内容，但 MCP 未确认支持该字段覆盖，暂不写入
-  - code: CONTENT_LIMIT_EXCEEDED
-    meaning: 字段容量或接口格式无法安全承载完整设计内容
-  - code: MCP_UNAVAILABLE
-    meaning: Dev Hub MCP 不可用
-  - code: DESIGN_SOURCE_NOT_FOUND
-    meaning: 当前运行及同一业务交付链的既有运行中均无法找到可验证的有效设计产物
-  - code: DESIGN_SOURCE_CONFLICT
-    meaning: 有效候选对需求范围、验收条件或目标版本存在实质冲突，权威资料无法裁定
-  - code: MARKDOWN_MISSING
-    meaning: 已选定有效设计来源，但无法定位、读取或验证其 Markdown 原文件
-  - code: ATTACHMENT_UPLOAD_FAILED
-    meaning: Markdown 附件上传被拒绝或未取得成功回执
-  - code: ATTACHMENT_RESULT_UNKNOWN
-    meaning: 上传结果未知，附件回查不能确认成功
-  - code: ATTACHMENT_READBACK_FAILED
-    meaning: 任务附件列表未显示文件或文件不可访问
-gates:
-  - design-finalized
-  - task-identity-confirmed
-  - read-after-write
-tags: [design, dev-hub, writeback]
-updated: 2026-11-30
 ---
 
 # design-plan-writeback — 回填 Dev Hub 设计方案
@@ -146,3 +64,7 @@ python3 "${SKILL_DIR}/scripts/upload_markdown_attachment.py" \
 ## 回报
 
 回报当前写回任务编号、设计来源运行编号及路径、字段回读结果、Markdown 附件名称与 ID、下载／摘要核验结果，以及 `READY`、`PARTIAL` 或 `BLOCKED`。字段更新回执或上传回执本身都不等于完成。
+
+## 门禁
+
+写入前运行 `python3 <repo>/scripts/gate/check_manifest.py <recovery_manifest.json> --require-design`，并对将要回填的正文运行 `check_evidence.py <正文文件> --for-write`。退出码非 0 不写入。写入后回读字段并回查附件，见 **principle-verify-around-writes**。
