@@ -42,6 +42,8 @@ def filled_template():
         "102 概要设计 / 103 详细设计 / 106 架构设计（选一）",
         "102 概要设计",
     )
+    # The example has no inferred statements; remove the optional inference placeholder.
+    text = re.sub(r"^\[推断\] .*\n", "", text, flags=re.M)
     return text
 
 
@@ -302,6 +304,41 @@ class RequirementTemplateTests(unittest.TestCase):
             ),
             "删除所有“> 填充说明”行",
         )
+
+
+    def test_inference_count_includes_formula_blocks(self):
+        text = filled_template().replace("## 4. 业务需求", "## 4. 业务需求\n\n"+chr(96)*3+"text\n[推断] 示例结论\n"+chr(96)*3)
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("执行摘要推断数量与正文标记不一致", output)
+        code, output = self.run_checker(text.replace("推断 0 项", "推断 1 项"))
+        self.assertEqual(code, 0, output)
+
+    def test_reverse_blocked_dependencies_must_be_declared(self):
+        text = self.blocked_dependency_draft().replace("| FR-001、AC-1 |", "| 影响未知 |")
+        text = text.replace("| BR-001(短名) / AC-1(短名) | 无 |", "| BR-001(短名) / AC-1(短名) | Q-1(口径待定) |")
+        text = text.replace("| BR-001(短名) / FR-001(短名) | 已确定 |", "| BR-001(短名) / FR-001(短名) | [阻塞:Q-1] |")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("FR-001 依赖 Q-1 但第 12 章未登记该功能", output)
+        self.assertIn("AC-1 依赖 Q-1 但第 12 章未登记该验收", output)
+
+    def test_assumption_dependencies_are_bidirectional(self):
+        text = filled_template().replace("| 已确认 | 已填写 |", "| 默认采用 | 示例顺序可逆且输出不变 |")
+        text = text.replace("假设 0 项", "假设 1 项")
+        text = text.replace("| Q-1 | 已填写 | 已填写 |", "| Q-1 | 已填写 | FR-001、AC-1 |")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("Q-1 假设未传播到 FR-001", output)
+        self.assertIn("Q-1 假设未传播到 AC-1", output)
+        text = text.replace("| BR-001(短名) / AC-1(短名) | 无 |", "| BR-001(短名) / AC-1(短名) | Q-1 |")
+        text = text.replace("| BR-001(短名) / FR-001(短名) | 已确定 |", "| BR-001(短名) / FR-001(短名) | [假设:Q-1] |")
+        code, output = self.run_checker(text)
+        self.assertEqual(code, 0, output)
+        code, output = self.run_checker(text.replace("| FR-001、AC-1 |", "| 无 |"))
+        self.assertEqual(code, 1, output)
+        self.assertIn("第 12 章未登记该功能", output)
+        self.assertIn("第 12 章未登记该验收", output)
 
 
 if __name__ == "__main__":

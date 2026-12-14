@@ -7,20 +7,18 @@ description: >-
 
 # Requirement Analysis
 
-## 目标与边界
+任务确定交付边界，需求确定业务目标。仅分析与澄清；Dev Hub 只读，唯一交付物 requirements.md。
 
-任务确定交付边界，需求确定业务目标。形成可追溯、可验证的业务契约。纯分析只读 Dev Hub；唯一交付物 requirements.md。
+## 事实与疑点
 
-## 分析
+从实际工作区根目录执行 `python3 "<本 Skill 绝对路径>/scripts/extract_story_images.py" --details --task-number <当前任务编号> --save-dir "<工作区内证据目录>"`（仅需求时传 --story-num；两者均已知可同时传入）。按 coverage、details、images 与 detail_receipt 核实当前任务、需求和一层直接关联；实际打开相关图片及附件。按[证据获取](references/evidence.md)处理缺口。先提炼本轮原始业务事实和实质疑点，不先搜索旧稿或读取输出模板。Windows 按已安装解释器使用 python 或 py -3。
 
-从实际工作区根目录运行 `python3 "<本 Skill 绝对路径>/scripts/extract_story_images.py" --details --task-number <当前任务编号> --save-dir "<工作区内证据目录>"`（需求号已知可加 --story-num；仅需求时单传需求号）。程序读取显式任务的 story_nums、design_task_numbers，去重并获取一层直接关联，不递归；无需人工选关联编号。查看 coverage、details 与 images（长回包按 detail_receipt 读取），逐张 Read file 提炼文字、表格、关系及正文差异。按[证据获取参考](references/evidence.md)读取附件。缺失按实际记录；取证不等于采信，区分原始事实与派生结论，再分析；新分析不先搜索旧稿。
+## 分析与裁决
 
-原始事实与疑点形成后，复杂计算、分类、多来源、客户隔离或实质歧义即读[业务推演参考](references/reasoning.md)，用最小反例指导补证，适用时启动独立反证，不等成稿。未决业务疑点先查适用知识原件；需源码先读 [version-baseline](../version-baseline/SKILL.md) 只读契约。复杂调用链、历史文档分别读 [graph-query](../graph-query/SKILL.md)、[svn-query](../svn-query/SKILL.md) 后查询。
+按疑点选择能改变裁决的证据：业务口径查 Knowledge/SVN 和权威原件；数据契约查正式规范，必要时只读 Database MCP；实现问题按 [version-baseline](../version-baseline/SKILL.md) 核实目标，复杂关系按 [graph-query](../graph-query/SKILL.md) 查询。未查、无命中和失败分别说明。复杂计算、分类、多来源、客户隔离或实质歧义，先读[业务推演](references/reasoning.md)构造反例指导补证，适用时使用现有只读委派；裁决依 [业务影响原则](../principle-decide-by-business-impact/SKILL.md)。只将实质未决问题传播至实际受影响的条目；不以实现设想扩大业务范围。
 
-**裁决：** 按 [业务影响裁决](../principle-decide-by-business-impact/SKILL.md) 判定已确认、待确认（阻塞）或默认采用。
+## 表达与交付
 
-## 交付
+业务裁决及适用反证完成（实际不可用则自检并说明）后才读取[需求模板](references/requirements-template.md)。已确认、推断、假设和阻塞按证据性质就地表达；第10章登记实现证据及基线，第12章与受影响条目一致。业务仍未决时保留阻塞，不中止无关分析。
 
-反证完成并裁决，或实际委派不可用且已自检降级后，才加载[需求模板](references/requirements-template.md)并定稿；待返回的反证不算完成。不阻断无关分析。实现现状及基线在第10章登记证据编号，业务章节引用编号；第12章裁决同步所有依赖 BR/FR/EX/AC/Q，摘要与正文一致。
-
-直接运行 `python3 "<requirement-analysis 绝对路径>/scripts/check_requirements.py" "<requirements.md 绝对路径>"`，修正结构时保留证据原始来源和性质；代码出处迁入第10章，不换成业务出处。业务结论变动须重新裁决。现有执行回报记录任务/关联需求、原件与适用补证结果、反证裁决及限制、路径/SHA-256、退出码和业务阻塞；未执行如实说明。格式通过不等于证据真实或业务就绪。不新增记录、节点或门禁。
+从工作区根目录直接执行 `python3 "<requirement-analysis 绝对路径>/scripts/check_requirements.py" "<requirements.md 绝对路径>"`。修正结构时保留原始证据性质；业务结论变动须重新裁决。使用原有执行回报记录任务/关联需求、原件和适用补证结果、反证裁决或限制、产物路径/SHA-256/退出码及业务阻塞。格式通过不代表语义真实或业务就绪。不新增记录、节点或门禁。
