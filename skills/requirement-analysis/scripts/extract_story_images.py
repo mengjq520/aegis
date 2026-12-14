@@ -69,6 +69,42 @@ def fetch_task(number):
         raise ValueError("Dev Hub 未取得与任务编号相符的单笔详情，请检查登入与连线") from None
 
 
+DIRECT_TASK_RELATIONS = {"story_nums": "story", "design_task_numbers": "task"}
+
+
+def direct_task_relations(record):
+    """Only the observed structured fields on an explicitly requested task."""
+    relations = []
+    for field, kind in DIRECT_TASK_RELATIONS.items():
+        entry = {"field": field, "target_kind": kind, "targets": [], "status": "absent"}
+        relations.append(entry)
+        if field not in record:
+            continue
+        raw = record[field]
+        if raw is None or raw == "" or raw == []:
+            entry["status"] = "empty"
+            continue
+        values = raw if isinstance(raw, list) else raw.split(",") if isinstance(raw, str) else [raw]
+        invalid = 0
+        for value in values:
+            if isinstance(value, str):
+                number = value.strip()
+            elif type(value) is int and kind == "story":
+                number = str(value)
+            else:
+                invalid += 1
+                continue
+            if not re.fullmatch(r"[0-9]+" if kind == "story" else r"T[0-9]+", number):
+                invalid += 1
+                continue
+            if number not in entry["targets"]:
+                entry["targets"].append(number)
+        entry["status"] = "invalid" if invalid else "discovered"
+        if invalid:
+            entry["invalid_count"] = invalid
+    return relations
+
+
 def default_directory(kind, number):
     if kind == "story":
         return evidence_directory(number) / "rich-text"
@@ -315,14 +351,16 @@ def save_images(images, directory):
     return results
 
 
-def save_receipt(directory, kind, number, results):
+def save_receipt(directory, kind, number, results, detail=None):
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", dir=directory, prefix="receipt-", suffix=".tmp",
         delete=False,
     ) as receipt:
         identity = {"story_num" if kind == "story" else "task_number": number}
-        json.dump({**identity, "source_kind": kind, "images": results}, receipt,
-                  ensure_ascii=False, indent=2)
+        payload = {**identity, "source_kind": kind, "images": results}
+        if detail is not None:
+            payload["detail"] = detail
+        json.dump(payload, receipt, ensure_ascii=False, indent=2)
         receipt.write("\n")
     draft = Path(receipt.name)
     destination = draft.with_suffix(".json")
@@ -336,6 +374,8 @@ def main():
     parser.add_argument("--task-number", action="append", default=[], help="任务编号，可重复")
     parser.add_argument("--details", action="store_true",
                         help="统一获取完整详情并扫描图片；从实际工作区根目录运行，须指定 --save-dir")
+    parser.add_argument("--no-related", action="store_true",
+                        help="仅用于单笔补录或失败重试，不展开直接关联")
     parser.add_argument("--save", action="store_true", help="兼容原默认缓存参数")
     parser.add_argument("--save-dir", type=Path, help="获准证据目录，优先于 --save")
     parser.add_argument("--from-image", nargs=3, metavar=("FIELD", "POSITION", "FILE"),
@@ -368,12 +408,17 @@ def main():
         requests = [(kind, number)]
     else:
         record = None
+    roots = set(requests)
+    expand = args.details and not args.no_related and not args.from_image
+    scheduled = set(requests)
+    relations, acquired, failed = [], set(), set()
     for kind, number in requests:
         directory = None
+        detail_entry = None
         try:
             if saving:
                 directory = args.save_dir or default_directory(kind, number)
-                if args.save_dir and len(requests) > 1:
+                if args.save_dir and (len(roots) > 1 or (expand and any(k == "task" for k, _ in roots))):
                     directory = directory / kind / number
                 directory = directory.resolve()
                 if workspace is not None and not directory.is_relative_to(workspace):
@@ -382,21 +427,44 @@ def main():
                 fetch_story(number) if kind == "story" else fetch_task(number))
             if record_identity(current) != (kind, number):
                 raise ValueError("详情身份与请求不一致")
+            if expand and kind == "task" and (kind, number) in roots:
+                for relation in direct_task_relations(current):
+                    relation.update(source_kind=kind, source_id=number)
+                    relations.append(relation)
+                    for target in relation["targets"]:
+                        key = (relation["target_kind"], target)
+                        if key not in scheduled:
+                            scheduled.add(key)
+                            requests.append(key)
             items, detail, scan = inspect_record(current)
             if args.details:
-                details.append({"source_kind": kind, "source_id": number, "detail": detail,
-                                "field_scan": scan, "image_count": len(items)})
+                detail_entry = {"source_kind": kind, "source_id": number, "detail": detail,
+                                "field_scan": scan, "image_count": len(items)}
+                details.append(detail_entry)
             if saving:
                 if args.from_image:
                     register_browser_image(items, directory, *args.from_image)
                 items = save_images(items, directory)
             images.extend(items)
             if saving:
-                receipts.append(str(save_receipt(directory, kind, number, items)))
+                receipt = str(save_receipt(directory, kind, number, items, detail_entry))
+                receipts.append(receipt)
+                if detail_entry is not None:
+                    detail_entry["detail_receipt"] = receipt
+            acquired.add((kind, number))
         except (OSError, ValueError, subprocess.SubprocessError) as error:
+            failed.add((kind, number))
             errors.append({"source_kind": kind, "source_id": number,
                            "evidence_dir": str(directory) if directory else None,
                            "reason": str(error) if type(error) is ValueError else type(error).__name__})
+    for relation in relations:
+        relation["records"] = [
+            {"source_kind": relation["target_kind"], "source_id": target,
+             "status": "acquired" if (relation["target_kind"], target) in acquired else "failed"}
+            for target in relation["targets"]]
+    image_failures = sum(image.get("status") in {"failed", "browser_required"} for image in images)
+    uncertain_relations = any(relation["status"] in {"absent", "invalid"} for relation in relations)
+    partial = bool(errors or image_failures or uncertain_relations)
     if not saving and not errors:
         # Preserve the existing list-only interface when no save option is present.
         output = images
@@ -404,13 +472,20 @@ def main():
         output = {"images": images, "receipts": receipts, "errors": errors,
                   "next_action": "逐张 Read file 并提炼原文事实；pending_read 不代表内容已解析"}
         if args.details:
-            output["details"] = details
+            coverage = {"scope": "explicit_and_direct_task_relations" if expand else "explicit_only",
+                        "records": [{"source_kind": kind, "source_id": number,
+                                     "origin": "explicit" if (kind, number) in roots else "direct_relation",
+                                     "status": "acquired" if (kind, number) in acquired else "failed"}
+                                    for kind, number in requests],
+                        "relations": relations, "image_failures": image_failures,
+                        "acquisition_status": "partial" if partial else "complete_for_scope",
+                        "semantic_status": "not_verified"}
+            output = {"coverage": coverage, **output, "details": details}
         if len(receipts) == 1:
             output["receipt"] = receipts[0]
     json.dump(output, sys.stdout, ensure_ascii=False)
     print()
-    return 2 if errors or any(image.get("status") in {"failed", "browser_required"}
-                              for image in images) else 0
+    return 2 if partial else 0
 
 
 if __name__ == "__main__":

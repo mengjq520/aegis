@@ -13,7 +13,7 @@ description: >-
 
 ## 分析
 
-从实际工作区根目录运行 `python3 "<本 Skill 绝对路径>/scripts/extract_story_images.py" --details --task-number <任务编号> --story-num <需求编号> --save-dir "<工作区内证据目录>"` 获取当前任务、主需求和直接关联需求；仅传实际相关编号，可重复。读取完整 details 与 images，逐张 Read file 并提炼图中文字、表格、关系及正文差异；未读或不可辨记缺失。后续按疑点查询关联设计任务也用同一入口（仅任务编号即可），不要先过滤富文本或判断有无图。按[证据获取参考](references/evidence.md)读取附件。区分原始事实与派生结论，取证后再分析；新分析不先搜索旧稿。
+从实际工作区根目录运行 `python3 "<本 Skill 绝对路径>/scripts/extract_story_images.py" --details --task-number <当前任务编号> --save-dir "<工作区内证据目录>"`（需求号已知可加 --story-num；仅需求时单传需求号）。程序读取显式任务的 story_nums、design_task_numbers，去重并获取一层直接关联，不递归；无需人工选关联编号。查看 coverage、details 与 images（长回包按 detail_receipt 读取），逐张 Read file 提炼文字、表格、关系及正文差异。按[证据获取参考](references/evidence.md)读取附件。缺失按实际记录；取证不等于采信，区分原始事实与派生结论，再分析；新分析不先搜索旧稿。
 
 原始事实与疑点形成后，复杂计算、分类、多来源、客户隔离或实质歧义即读[业务推演参考](references/reasoning.md)，用最小反例指导补证，适用时启动独立反证，不等成稿。未决业务疑点先查适用知识原件；需源码先读 [version-baseline](../version-baseline/SKILL.md) 只读契约。复杂调用链、历史文档分别读 [graph-query](../graph-query/SKILL.md)、[svn-query](../svn-query/SKILL.md) 后查询。
 
