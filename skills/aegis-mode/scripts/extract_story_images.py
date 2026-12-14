@@ -78,6 +78,8 @@ def verify_image(path, content_type=None):
         suffix = ".webp"
     else:
         raise ValueError("不支持或无法识别的图片格式")
+    if content_type in {"text/html", "application/json", "application/xml", "text/xml"}:
+        raise ValueError("图片服务回传了非图片响应")
     if content_type and content_type.startswith("image/"):
         declared = {"image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg", "image/x-png": "image/png"}.get(content_type, content_type)
         if declared != IMAGE_MIME[suffix]:
@@ -208,7 +210,12 @@ def save_images(images, directory):
                     continue
                 target = workspace_path(destination.with_suffix(suffix))
                 if candidate != target:
-                    os.replace(candidate, target)
+                    # Keep the old evidence path valid for existing receipts.
+                    with tempfile.TemporaryDirectory(dir=directory) as staging:
+                        temporary = Path(staging) / "image"
+                        shutil.copyfile(candidate, temporary)
+                        temporary.chmod(0o600)
+                        os.replace(temporary, target)
                 destination = target
                 status = "reused"
                 break
