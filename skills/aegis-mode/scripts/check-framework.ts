@@ -2,55 +2,64 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dir, "../../..");
-type Layer = { principles: string[]; playbooks: string[] };
-const read = (path: string) => readFileSync(resolve(repoRoot, path), "utf8");
-const manifest: { upstream: Layer; devhub: Layer } = JSON.parse(read("aegis-alignment.json"));
+const manifestPath = resolve(repoRoot, "skills/aegis-mode/references/aegis-alignment.json");
+const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+  upstream: { principles: string[]; playbooks: string[] };
+  aegis: { additionalPlaybooks: string[]; additionalPrinciples: string[] };
+};
+
 const failures: string[] = [];
+const modePath = resolve(repoRoot, "skills/aegis-mode/SKILL.md");
+const mode = readFileSync(modePath, "utf8");
 
-const base = "skills/aegis-mode";
-const router = read(`${base}/SKILL.md`);
-read(`${base}/worker.md`);
-read("agents/aegis-agent.md");
-read(`${base}/references/context.md`);
-const modes = readdirSync(resolve(repoRoot, "skills"))
-  .filter(name => name.endsWith("-mode") && existsSync(resolve(repoRoot, "skills", name, "SKILL.md")));
-if (modes.length !== 1 || modes[0] !== "aegis-mode")
-  failures.push("aegis-mode must be the sole mode entry");
-
-const inventory = [...manifest.upstream.playbooks, ...manifest.devhub.playbooks];
-const books = readdirSync(resolve(repoRoot, base, "playbooks")).filter(f => f.endsWith(".md")).sort();
-if (books.join() !== inventory.map(name => name + ".md").sort().join())
-  failures.push("playbooks must match the combined inventory in a single directory");
-
-function checkLayer(name: string, layer: Layer, expectedSkills: number, expectedBooks: number) {
-  if (new Set(layer.principles).size !== expectedSkills || layer.principles.length !== expectedSkills)
-    failures.push(`${name}: invalid principle inventory`);
-  if (layer.playbooks.length !== expectedBooks)
-    failures.push(`${name}: unexpected playbook count`);
-  for (const leaf of layer.principles) read(`skills/principle-${leaf}/SKILL.md`);
-  for (const title of layer.playbooks) {
-    const file = `${title}.md`;
-    const book = read(`${base}/playbooks/${file}`);
-    if (name === "upstream" && /dev[ -]?hub|recovery_manifest|REL-03/i.test(book)) failures.push(file);
-    if (name === "devhub") {
-      const lines = book.split("\n");
-      ["何时使用", "输入", "输出", "授权范围", "完成条件"].forEach((field, i) => {
-        if (!lines[i]?.startsWith(`**${field}** `) || !lines[i].slice(field.length + 5).trim())
-          failures.push(`${file} missing ${field}`);
-      });
-      if (!/^1\. /m.test(book)) failures.push(`${file} missing steps`);
-    }
+function requireFile(path: string): void {
+  try {
+    readFileSync(resolve(repoRoot, path), "utf8");
+  } catch {
+    failures.push(`missing required file: ${path}`);
   }
 }
 
-checkLayer("upstream", manifest.upstream, 24, 22);
-checkLayer("devhub", manifest.devhub, 6, 5);
-if (/Dev Hub|playbooks\/(?:requirement|design|writeback|handoff|dev-task|release|delivery-full)\.md|references\/context\.md/i.test(router))
-  failures.push("domain dispatch or mandatory context must not be embedded in the base router");
-if (read("rules/common/api.md").includes(".claude/skills/aegis-mode/**"))
-  failures.push("domain rules must not load through the base router");
-for (const script of ["check_handoff", "check_gate", "manifest", "fields", "evidence", "workload"])
-  read(`skills/dev-hub-task-handoff/scripts/${script}.py`);
+for (const name of manifest.upstream.principles) {
+  requireFile(`skills/principle-${name}/SKILL.md`);
+}
+for (const name of manifest.aegis.additionalPrinciples) {
+  requireFile(`skills/principle-${name}/SKILL.md`);
+}
+for (const name of manifest.upstream.playbooks) {
+  requireFile(`skills/aegis-mode/playbooks/${name}.md`);
+}
+for (const name of manifest.aegis.additionalPlaybooks) {
+  requireFile(`skills/aegis-mode/playbooks/${name}.md`);
+}
+
+const referencedPrinciples = new Set(
+  [...mode.matchAll(/principle-([a-z0-9-]+)/g)].map((match) => match[1])
+);
+for (const name of referencedPrinciples) {
+  requireFile(`skills/principle-${name}/SKILL.md`);
+}
+
+const playbookDirectory = resolve(repoRoot, "skills/aegis-mode/playbooks");
+const actualPlaybooks = readdirSync(playbookDirectory)
+  .filter((name) => name.endsWith(".md"))
+  .map((name) => name.slice(0, -3))
+  .sort();
+const declaredPlaybooks = [
+  ...manifest.upstream.playbooks,
+  ...manifest.aegis.additionalPlaybooks
+].sort();
+
+for (const name of actualPlaybooks) {
+  if (!declaredPlaybooks.includes(name)) {
+    failures.push(`unclassified playbook: ${name}.md`);
+  }
+}
+for (const name of declaredPlaybooks) {
+  if (!actualPlaybooks.includes(name)) {
+    failures.push(`manifest playbook missing from directory: ${name}.md`);
+  }
+}
 
 // Aegis is copied into <project>/.claude. Root settings.json becomes the
 // project's .claude/settings.json and is the sole native Hooks registration.
@@ -63,19 +72,17 @@ try {
       matcher?: string;
       hooks?: Array<{ type?: string; command?: string; if?: string; onFailure?: string }>;
     }>>;
-    permissions?: { defaultMode?: string; deny?: string[] };
+    permissions?: { deny?: string[] };
   };
 
-  const hasSessionHook = (settings.hooks?.SessionStart ?? []).some((group) =>
+  const hasPromptHook = (settings.hooks?.UserPromptSubmit ?? []).some((group) =>
     (group.hooks ?? []).some((handler) =>
       handler.type === "command" &&
       handler.command?.includes("${CLAUDE_PROJECT_DIR}/.claude/hooks/route.py")
     )
   );
-  if (settings.permissions?.defaultMode !== "default" || settings.hooks?.UserPromptSubmit)
-    failures.push("require default permissions and session routing only");
-  if (!hasSessionHook) {
-    failures.push("settings.json must register route.py on SessionStart");
+  if (!hasPromptHook) {
+    failures.push("settings.json must register route.py on UserPromptSubmit");
   }
 
   const denyRules = settings.permissions?.deny ?? [];
@@ -113,4 +120,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("Aegis integrity OK: 24 + 6 principles, 22 upstream + 5 domain playbooks, project SessionStart.");
+process.stdout.write(
+  `Aegis framework integrity check passed: ${manifest.upstream.principles.length} upstream principles, ${manifest.aegis.additionalPrinciples.length} Aegis principles, ${declaredPlaybooks.length} playbooks, project-native Hooks registration, and project-only metadata.\n`
+);

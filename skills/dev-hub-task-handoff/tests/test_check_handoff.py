@@ -1,103 +1,83 @@
-import sys
-import unittest
+import hashlib
+import importlib.util
 from pathlib import Path
+import tempfile
+import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-import check_handoff as gate
-from test_gate import Receipts
+spec = importlib.util.spec_from_file_location('gate', Path(__file__).parents[1] / 'scripts/check_handoff.py')
+gate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gate)
 
 
-class HandoffTests(Receipts, unittest.TestCase):
-    def batch(self, kind=104, error=None, pending=False):
-        source = dict(number='T1', story_number='S1', type=kind, product_no='P', version='v1',
-                      status=1 if error else 2)
-        close = self.make('close', kind)
-        self.hours(close)
-        close['readback'].update(status=source['status'], product_no='P', error=error)
-        actions = dict(close=self.seal(close))
-        if error:
-            work = self.make('workload', kind)
-            self.hours(work)
-            actions['workload'] = self.seal(work)
-        drafts = [dict(change=x, name=x, description='scope', acceptance='verify') for x in ('A', 'B')]
-        if kind == 104:
-            actions['requirement'] = self.seal(self.make('requirement', kind))
-            key, dest = 'requirements.md', 103
-            drafts = drafts[:1]
-        else:
-            for name in ('design', 'writeback', 'upload', 'dev-task'):
-                op = self.make(name)
-                if name == 'dev-task':
-                    op['drafts'] = drafts
-                actions[name] = self.seal(op)
-            key, dest = 'technical-design.md', 2
-        doc = close['recovery_manifest'][key]
-        targets = []
-        for draft in drafts:
-            number = 'T' + draft['change']
-            create = self.make('create', kind)
-            config = gate.fields.defaults(dest)
-            template = config.pop('template')
-            create['fields'] = dict(config, task_type=dest, task_name=draft['name'], task_description='scope',
-                                    product_no='P', story_num='S1', pre_task_number='T1', task_source='需求',
-                                    assignee_id='A', priority_name='高')
-            create['readback'].update(number=number, fields=create['fields'].copy())
-            if dest == 2:
-                create['readback']['fields']['efficiency_type_name'] = 'aigcAssistOtherTools'
-            bind, start = self.make('bind', dest), self.make('start', dest)
-            for op in (bind, start):
-                op['task'] = op['readback']['task'] = number
-            bind['template'] = dict(name=template, taskTypes=[dest], flowCode='F', matches=1)
-            bind['readback'].update(flowCode='F', product_no='P')
-            rejection = 'PREDECESSOR_NOT_COMPLETED' if pending else None
-            status = 0 if pending else 1
-            start['readback'].update(status=status, error=rejection)
-            context = dict(task=number, version='v1', story='S1', sha256=doc['sha256'], status=status)
-            targets.append(dict(draft, type=dest, number=number, status=status, start_error=rejection,
-                                context_handoff=self.archive(context),
-                                actions=dict(create=self.seal(create), bind=self.seal(bind), start=self.seal(start))))
-        return dict(source=source, document=doc, actions=actions, completion_error=error,
-                    design_reason='method detail', targets=targets)
+class HandoffTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        path = Path(self.temp.name) / 'requirements.md'
+        path.write_text('Final requirements')
+        self.record = {
+            'source': {'type': 104, 'number': 'R1', 'status': 2, 'story_number': 'S1', 'product_no': 'P1'},
+            'target': {'type': 103, 'name': 'Design', 'description': 'Scope', 'number': 'D1',
+                       'status': 1, 'pre_task_number': 'R1', 'story_number': 'S1', 'product_no': 'P1'},
+            'document': {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()},
+            'workload': {'activities': [{'description': 'Analysis', 'hours': 1.5}],
+                         'basis': 'activity_estimate', 'registered_hours': 1.5},
+            'evidence': {'source_readback': 'task-info', 'workload_readback': 'workload-list',
+                         'target_readback': 'task-info', 'context_handoff': 'node-input'}}
 
     def test_ready_before_create_and_release(self):
-        for kind in (104, 103):
-            record = self.batch(kind)
-            for release in (False, True):
-                result = gate.check(record, release)
-                self.assertEqual(result['outcome'], 'READY', result)
+        self.assertEqual(gate.check(self.record)['outcome'], 'READY')
+        self.assertEqual(gate.check(self.record, True)['outcome'], 'READY')
 
-    def test_rejection_is_only_a_warning_with_corresponding_readbacks(self):
-        for kind, error in ((104, 'STRICT_MATCH_UNSUPPORTED'), (103, 'PREDECESSOR_NOT_COMPLETED')):
-            record = self.batch(kind, error, True)
-            result = gate.check(record, True)
-            self.assertEqual(result['outcome'], 'CONTINUE_WITH_WARNINGS', result)
-            self.assertIn('TARGET_PENDING_PREDECESSOR', result['warnings'])
-            del record['actions']['workload']
-            self.assertEqual(gate.check(record, True)['outcome'], 'BLOCKED')
+    def test_strict_match_continues_with_warning(self):
+        self.record['evidence']['completion_error'] = 'STRICT_MATCH_UNSUPPORTED'
+        self.record['source']['status'] = 1
+        result = gate.check(self.record, True)
+        self.assertEqual(result['outcome'], 'CONTINUE_WITH_WARNINGS')
+        self.assertIn('STRICT_MATCH_UNSUPPORTED', result['warnings'])
 
-    def test_source_evidence_is_required(self):
-        for name in ('close', 'design', 'dev-task', 'writeback', 'upload'):
-            record = self.batch(103)
-            record['actions'][name] = 'READY'
-            self.assertEqual(gate.check(record)['outcome'], 'BLOCKED')
-        record = self.batch()
-        record['source']['status'] = 1
-        self.assertIn('SOURCE_NOT_CLOSED', gate.check(record)['errors'])
-        record = self.batch()
-        Path(record['document']['path']).write_text('changed')
-        self.assertEqual(gate.check(record)['outcome'], 'BLOCKED')
+    def test_predecessor_rejection_keeps_created_task_and_continues(self):
+        self.record['source']['status'] = 1
+        self.record['evidence']['completion_error'] = 'STRICT_MATCH_UNSUPPORTED'
+        self.record['target']['status'] = 0
+        self.record['evidence']['start_error'] = 'PREDECESSOR_NOT_COMPLETED'
+        result = gate.check(self.record, True)
+        self.assertEqual(result['outcome'], 'CONTINUE_WITH_WARNINGS')
+        self.assertIn('TARGET_PENDING_PREDECESSOR', result['warnings'])
 
-    def test_partial_duplicate_or_mismatched_batch(self):
-        for key in ('create', 'bind', 'start'):
-            record = self.batch(103)
-            a, b = record['targets']
-            b['actions'][key] = a['actions'][key]
-            self.assertEqual(gate.check(record, True)['outcome'], 'BLOCKED')
-        for key in ('number', 'change', 'context_handoff'):
-            record = self.batch(103)
-            a, b = record['targets']
-            b[key] = a[key]
-            self.assertEqual(gate.check(record, True)['outcome'], 'BLOCKED')
-        record = self.batch(103)
-        record['targets'].pop()
-        self.assertEqual(gate.check(record, True)['outcome'], 'BLOCKED')
+    def test_active_source_blocks(self):
+        self.record['source']['status'] = 1
+        self.assertIn('SOURCE_NOT_CLOSED', gate.check(self.record)['errors'])
+
+    def test_estimate_alone_is_not_workload(self):
+        self.record['workload'] = {'estimate_workload': 8}
+        self.assertIn('WORKLOAD_INPUT_INVALID', gate.check(self.record)['errors'])
+
+    def test_missing_or_duplicate_workload_blocks(self):
+        for value in (0, 3):
+            self.record['workload']['registered_hours'] = value
+            self.assertIn('WORKLOAD_NOT_RECONCILED', gate.check(self.record)['errors'])
+
+    def test_changed_document_blocks(self):
+        Path(self.record['document']['path']).write_text('Changed')
+        self.assertIn('SOURCE_DOCUMENT_MISMATCH', gate.check(self.record)['errors'])
+
+    def test_wrong_downstream_context_blocks(self):
+        self.record['target']['pre_task_number'] = 'OTHER'
+        del self.record['evidence']['context_handoff']
+        errors = gate.check(self.record, True)['errors']
+        self.assertIn('PREDECESSOR_MISMATCH', errors)
+        self.assertIn('TARGET_HANDOFF_UNCONFIRMED', errors)
+
+    def test_canceled_target_cannot_release(self):
+        self.record['target']['status'] = 3
+        self.assertIn('TARGET_NOT_ACTIVE', gate.check(self.record, True)['errors'])
+
+    def test_design_requires_writeback(self):
+        self.record['source']['type'] = 103
+        self.record['target']['type'] = 2
+        self.assertIn('DESIGN_WRITEBACK_NOT_READY', gate.check(self.record)['errors'])
+
+
+if __name__ == '__main__':
+    unittest.main()

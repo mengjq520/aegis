@@ -1,9 +1,14 @@
 ---
 name: principle-ground-before-act
-description: 采信任务、版本或文件前核实其归属。
+description: "Apply when about to rely on a Dev Hub task, file, version or earlier artifact."
 disable-model-invocation: true
 ---
 
 # Ground Before Act
 
-以本轮回读的任务详情或原文核对编号、范围和版本。只从已核实任务的运行记录、附件或项目交付物中取证。相似标题、路径和运行编号后缀只能用于查找。
+**principle-prove-it-works** 管做完之后验证，本原则管采信之前验证。
+
+- 引用任务、需求、版本、文件，必须有本轮工具回读或文件内容作依据。
+- 候选产物只在已核实任务对应的运行记录、附件和项目交付产物中定位。
+- 不凭运行编号后缀、标题相似度或路径相似度认定归属。
+- 点名一个文件不等于落地，要读到内容并核对编号、范围、版本。
