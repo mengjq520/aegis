@@ -3,7 +3,7 @@
 
 用法: python3 check_requirements.py <requirements.md>
 退出码:
-  0 通过
+  0 结构校验通过（不证明业务真实性）
   1 格式错误（按输出逐条修正后重跑）
   2 文件不可读
   3 格式通过，但第 12 章存在“待确认（阻塞）”，需求待确认，不得关闭任务或建单
@@ -159,6 +159,11 @@ def main():
             errors.append(f"章节 {n}：写“不涉及”必须附一句依据，格式 `不涉及：<依据>`")
 
     if 10 in sections:
+        baseline = re.search(r"^代码快照基线[：:]\s*(\S.*)$", body_text(10), re.M)
+        if not baseline:
+            errors.append("章节 10：缺少代码快照基线或不涉及/未取得依据")
+        elif not (re.search(r"\b[0-9a-fA-F]{7,64}\b", baseline.group(1)) or re.match(r"(?:不涉及|未取得)[：:]\s*\S+", baseline.group(1))):
+            errors.append("章节 10：基线须为实际提交 SHA 或不涉及/未取得及依据")
         for row in table_rows(body_of(10)):
             if len(row) < 2 or not row[1]:
                 errors.append(f"章节 10：表格行缺少证据：{row[0][:40] if row else ''}")
@@ -171,6 +176,15 @@ def main():
                 errors.append(f"章节 {n}：编号格式不合规：{first}（应为 {ID_FORMATS[pm.group(1)]}）")
 
     if 11 in sections:
+        defined = {r[0] for n in ID_SECTIONS for r in table_rows(body_of(n))
+                   if r and any(re.fullmatch(p, r[0]) for p in ID_FORMATS.values())}
+        for row in table_rows(body_of(11)):
+            if len(row) < 3:
+                errors.append("章节 11：验收条件缺少对应编号列")
+                continue
+            for ref in re.findall(r"\b(?:BR|FR|EX|API)-\d+\b", row[2]):
+                if ref not in defined:
+                    errors.append(f"章节 11：{row[0]} 引用了不存在的编号 {ref}")
         ids = [r[0] for r in table_rows(body_of(11)) if r]
         if not ids:
             errors.append("章节 11：至少需要一条验收标准")
@@ -201,7 +215,7 @@ def main():
         if len(qids) != len(set(qids)):
             errors.append("章节 12：问题编号重复")
 
-    if 13 in sections and not re.search(r"\b(102|103|106)\b", body_text(13)):
+    if 13 in sections and not (re.search(r"\b(102|103|106)\b", body_text(13)) or re.fullmatch(r"不涉及[：:]\s*\S.*", body_text(13))):
         errors.append("章节 13：须明确建议的设计类型 102/103/106")
 
     for i, line in enumerate(lines, 1):
@@ -228,7 +242,7 @@ def main():
             print("BLOCKED " + b)
         print("BLOCKED  格式通过，但存在待确认（阻塞）问题，需求待确认")
         return 3
-    print("OK  通过校验")
+    print("OK  结构校验通过；业务事实以实际证据为准")
     return 0
 
 
