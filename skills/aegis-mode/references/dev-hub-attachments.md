@@ -1,5 +1,9 @@
 # 需求附件与富文本图片取证
 
+在授权项目根目录运行脚本，证据默认位于当前工作区 `.aegis/dev-hub-evidence/<需求编号>/`；浏览器下载及显式路径也使用工作区内位置。按回执复用已验证原文件，不访问用户主目录历史缓存，不重复复制；仅清理由本次执行创建的临时文件，保留引用证据与回执。
+
+按实际格式读取：图片使用回执中的 PNG/JPEG/GIF/WebP 路径以图像方式查看；文本按需 Read；DOCX、PDF 等使用对应文档解析能力，不把未知或二进制文件当文本送入上下文。
+
 由 **Dev Hub intake** 第 2 步使用。读取需求详情后同时检查 `files[]` 附件列表及 `description`、`design_note` 中的 `<img` 标签；任一非空即执行下方对应脚本核对当次清单（脚本自带本机已核验档案复用），不得跳过脚本直接读取历史运行目录中的旧截图或旧附件。
 
 - 先执行 `python3 "<aegis-mode 绝对路径>/scripts/download_attachment.py" --story-num "<需求编号>"`。脚本从原始需求回包取得 `files[]` 的附件 ID 和档名，逐项核对本机档案。回报 `reused` 时直接打开回执里的档案。无法调用 dev-cli 时，从原始回包取得 ID 与档名，逐项运行 `download_attachment.py --evidence "<story_num>" "<附件 ID>" "<file_alias>"`。以查核结果判断本机是否有档。

@@ -16,7 +16,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import build_opener
 
-from download_attachment import NoRedirect, RICH_TEXT_IMAGE_PATH, evidence_directory, fetch_story
+from download_attachment import NoRedirect, RICH_TEXT_IMAGE_PATH, evidence_directory, fetch_story, workspace_path
 
 
 IMAGE_HOST = "dev-img.hundsun.com"
@@ -59,16 +59,38 @@ def extract_images(story):
     return images
 
 
-def verify_image(path):
+IMAGE_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
+
+
+def verify_image(path, content_type=None):
+    path = workspace_path(path)
+    if not 0 < path.stat().st_size <= MAX_IMAGE_BYTES:
+        raise ValueError("图片为空或超过大小限制")
+    with path.open("rb") as stream:
+        header = stream.read(12)
+    if header.startswith(b"\x89PNG\r\n\x1a\n"):
+        suffix = ".png"
+    elif header.startswith(b"\xff\xd8\xff"):
+        suffix = ".jpg"
+    elif header.startswith((b"GIF87a", b"GIF89a")):
+        suffix = ".gif"
+    elif header.startswith(b"RIFF") and header[8:12] == b"WEBP":
+        suffix = ".webp"
+    else:
+        raise ValueError("不支持或无法识别的图片格式")
+    if content_type and content_type.startswith("image/"):
+        declared = {"image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg", "image/x-png": "image/png"}.get(content_type, content_type)
+        if declared != IMAGE_MIME[suffix]:
+            raise ValueError("图片 MIME Type 与实际文件内容不符")
     if decoder := shutil.which("sips"):
         # Export forces a decode rather than just reading the image header.
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(dir=path.parent) as directory:
             result = subprocess.run(
                 [decoder, "-s", "format", "png", str(path), "--out", f"{directory}/decoded.png"],
                 capture_output=True, timeout=20,
             )
             if result.returncode == 0 and (Path(directory) / "decoded.png").is_file():
-                return
+                return suffix
         raise ValueError("响应无法解码为图片")
 
     try:
@@ -77,6 +99,7 @@ def verify_image(path):
         raise ValueError("缺少图片解码工具（sips 或 Pillow）") from None
     with Image.open(path) as image:
         image.load()
+    return suffix
 
 
 def direct_url(sources):
@@ -112,7 +135,7 @@ def image_destination(image, directory, url):
         key = hashlib.sha256(f"browser\n{reference}".encode()).hexdigest()
     else:
         return None
-    return directory / f"{key}.image"
+    return workspace_path(directory / key)
 
 
 def register_browser_image(images, directory, field, position, filename):
@@ -126,10 +149,10 @@ def register_browser_image(images, directory, field, position, filename):
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=directory) as staging:
         temporary = Path(staging) / "image"
-        shutil.copyfile(filename, temporary)
+        shutil.copyfile(workspace_path(filename), temporary)
         temporary.chmod(0o600)
-        verify_image(temporary)
-        os.replace(temporary, destination)
+        suffix = verify_image(temporary)
+        os.replace(temporary, workspace_path(destination.with_suffix(suffix)))
 
 
 def download_image(url, destination):
@@ -139,6 +162,7 @@ def download_image(url, destination):
             with opener.open(url, timeout=12) as response:
                 data = response.read(MAX_IMAGE_BYTES + 1)
                 expected = response.headers.get("Content-Length")
+                content_type = response.headers.get_content_type()
                 if (response.status != 200 or not data or len(data) > MAX_IMAGE_BYTES
                         or (expected is not None and len(data) != int(expected))):
                     raise ValueError("图片响应为空、不完整或超过大小限制")
@@ -146,9 +170,10 @@ def download_image(url, destination):
                 temporary = Path(directory) / "image"
                 temporary.write_bytes(data)
                 temporary.chmod(0o600)
-                verify_image(temporary)
-                os.replace(temporary, destination)
-            return
+                suffix = verify_image(temporary, content_type)
+                target = workspace_path(destination.with_suffix(suffix))
+                os.replace(temporary, target)
+            return target
         except HTTPError as error:
             error.close()
             failure = f"HTTP {error.code}"
@@ -171,25 +196,27 @@ def save_images(images, directory):
         legacy = directory / f"{hashlib.sha256(url.encode()).hexdigest()}.image" if url else destination
         try:
             status = "downloaded"
-            for candidate in dict.fromkeys((destination, legacy)):
+            candidates = [destination.with_suffix(ext) for ext in IMAGE_MIME]
+            candidates.extend((destination.with_suffix(".image"), legacy))
+            for candidate in dict.fromkeys(candidates):
+                candidate = workspace_path(candidate)
                 if not candidate.is_file():
                     continue
                 try:
-                    verify_image(candidate)
+                    suffix = verify_image(candidate)
                 except (OSError, ValueError, subprocess.SubprocessError):
                     continue
-                if candidate != destination:
-                    try:
-                        os.link(candidate, destination)
-                    except FileExistsError:
-                        destination = candidate
+                target = workspace_path(destination.with_suffix(suffix))
+                if candidate != target:
+                    os.replace(candidate, target)
+                destination = target
                 status = "reused"
                 break
             else:
                 if url is None:
                     result.update(status="browser_required", reason="需要由原始需求页载入")
                     continue
-                download_image(url, destination)
+                destination = download_image(url, destination)
             with destination.open("rb") as saved:
                 digest = hashlib.file_digest(saved, "sha256").hexdigest()
             result.update(status=status, file=str(destination), bytes=destination.stat().st_size, sha256=digest)
@@ -216,7 +243,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--story-num", help="由 dev-cli 直接读取该需求；省略时从标准输入接收单笔原始记录")
     save = parser.add_mutually_exclusive_group()
-    save.add_argument("--save", action="store_true", help="保存到需求专属的默认本机证据目录")
+    save.add_argument("--save", action="store_true", help="保存到当前工作区的需求专属证据目录")
     save.add_argument("--save-dir", type=Path, help="指定保存已验证图片的本机证据目录")
     parser.add_argument("--from-image", nargs=3, metavar=("FIELD", "POSITION", "FILE"),
                         help="登记在原始需求页核对后保存的图片")
@@ -230,7 +257,7 @@ def main():
         if args.save:
             directory = evidence_directory(story.get("story_num")) / "rich-text"
         if directory is not None:
-            directory = directory.resolve()
+            directory = workspace_path(directory)
             if args.from_image:
                 register_browser_image(images, directory, *args.from_image)
             images = save_images(images, directory)
