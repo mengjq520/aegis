@@ -268,7 +268,7 @@ class RequirementConsistencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'requirements.md'
             path.write_text(doc, encoding='utf-8')
-            script = GATE.parents[1] / 'skills/requirement-intake/scripts/check_requirements.py'
+            script = GATE.parents[1] / 'skills/requirements-spec/scripts/check_requirements.py'
             return subprocess.run([sys.executable, str(script), str(path)],
                                   capture_output=True, text=True, encoding='utf-8')
 

@@ -1,0 +1,41 @@
+# 从 SKILL.md frontmatter 迁出的元数据（Claude Code 不读取这些键）。原样保留，供技能登记工具使用。
+type: skill
+version: 1.0.0
+status: candidate
+responsibility: 把已完成的需求理解稿序列化为 requirements.md，约束章节、表头与填写口径，并校验格式
+targets: [claude, codex]
+tier: core
+risk: low
+triggers:
+  - Dev Hub 需求分析（104）在业务裁决完成后撰写 requirements.md
+  - requirements.md 定稿前需要格式校验
+inputs:
+  - name: understanding_path
+    required: true
+    description: 需求理解稿绝对路径；每个疑点已有结论或已标为阻塞
+  - name: draft_path
+    required: false
+    description: 已有的 requirements.md 草稿绝对路径；缺省时由本 Skill 从模板新建
+outputs:
+  - name: requirements_document
+    format: markdown file
+    description: 通过 check_requirements.py（退出码 0）的 requirements.md 绝对路径及 SHA-256
+boundaries:
+  - 模板是格式契约：章节标题、编号、顺序固定，不增删、改名
+  - 只规定“怎么写成文”，不规定需求内容；内容来自需求理解稿，不为填栏新增
+  - 理解稿缺失或有未裁决疑点时不读模板，交回调用方
+  - 不写入 Dev Hub；建单、启动、关闭、工时与交接分别由 requirement-intake、document-delivery、dev-hub-task-handoff 负责
+  - 需求文档只写业务与需求事实，不写流程运行信息、下载诊断、工时、任务门禁
+  - 未经核实的判断用 `[推断]` 标出，不使用“已核实”标签
+failure_codes:
+  - code: UNDERSTANDING_MISSING
+    meaning: 需求理解稿不存在，或存在既无结论也未标为阻塞的疑点
+  - code: REQUIREMENTS_FORMAT_INVALID
+    meaning: check_requirements.py 退出码 1，格式未通过，按输出逐条修正后重跑
+  - code: REQUIREMENTS_HAS_BLOCKING_QUESTION
+    meaning: check_requirements.py 退出码 3，存在“待确认（阻塞）”，需求待确认，不关闭任务、不建单
+gates:
+  - understanding-complete
+  - format-check-passed
+tags: [requirement, dev-hub, template]
+updated: 2026-12-15

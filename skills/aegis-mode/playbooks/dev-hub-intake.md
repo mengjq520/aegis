@@ -1,10 +1,12 @@
 ### Dev Hub intake（需求接入）
 
-**你负责需求。理解业务、调查事实、裁决歧义。** 对需求规则和验收结果负责，自己保持主导。
+**你负责需求。理解业务、调查事实、裁决歧义。** 对需求结论负责，文档只是最后的表达，自己保持主导。
 
-1. 读取当前任务描述及关联需求，理解业务目标。按 **principle-scope-first** 确定范围；需要接入或启动时用 **requirement-intake**，核实并沿用已有当前任务。恢复已完成任务时核实并复用有效定稿。
-2. 原件有附件或图片时按 [取证](../references/dev-hub-attachments.md) 核实并阅读。读 [需求证据](../references/dev-hub-evidence.md)，先从原件确定业务期望和关键疑点，再查能区分候选解释的证据。实质歧义按需推演与独立反证，自己裁决。
-3. 业务裁决及适用反证完成后，才读取 [需求模板](../../requirement-intake/references/requirements-template.md) 表达分析成果并首次写入 `requirements.md`。模板仅在成文时读取，不作为业务调查与裁决的输入。直接运行校验器，仅诊断实际校验异常时读取源码。验证规则、场景与验收一致；按 [定稿判定](../references/dev-hub-intake-gates.md#需求文档校验退出码) 校验、归档并记录摘要，保留真实阻塞。证据变化则重新裁决。
-4. 仅分析时到需求成果验证为止。需要且获授权流转时，用 **version-baseline** 核实所需版本，按 [设计类型选择](../references/dev-hub-intake-gates.md#设计任务类型选择) 选择一种设计深度。核对需求证据与交接基线的差异，基线缺失只阻塞依赖它的设计执行。**document-delivery** 负责关闭及工时，**dev-hub-task-handoff** 负责后继建单、启动及编号交接；自己对 [交接结果](../references/dev-hub-intake-gates.md#完成条件) 负责。
+1. **确定任务。** 按 **principle-scope-first** 确定范围；需要接入或启动时用 **requirement-intake**，核实并沿用已有当前任务。恢复已完成任务时核实并复用有效定稿，直接到第 5 步验证。
+2. **复述目标。** 读当前任务描述与关联需求原件；原件有附件或图片时按 [取证](../references/dev-hub-attachments.md) 核实并阅读。按 **in-your-own-words** 写出：要解决的业务问题、受影响的对象和角色、做成后什么变得可观测。复述写不出或与原件对不上的地方，就是第一个疑点。
+3. **建立理解。** 读 [需求证据](../references/dev-hub-evidence.md)。点名业务对象、状态、动作、规则和例外；每个疑点列出候选解释和能区分它们的最小输入，再查能裁决的证据。成果写入需求理解稿 `.aegis/dev-hub-evidence/<需求编号>/understanding.md`：格式自由，用业务语言，不按任何文档章节组织；现状、业务期望与推断分开写。
+4. **挑战理解。** 实质歧义按 [推演与反证](../references/dev-hub-evidence.md#推演与反证) 委派独立反证，简报传理解稿路径。反证改变依据时回到第 3 步重判。每个疑点都有结论或标为阻塞，理解才算完成。
+5. **成文。** 用 **requirements-spec** 把理解稿序列化为 `requirements.md` 并校验。成文时发现的缺口回到第 3 步补调查，不在文档里补。按 [定稿判定](../references/dev-hub-intake-gates.md#需求文档校验退出码) 归档并记录摘要，保留真实阻塞。证据变化则重新裁决。
+6. **交接。** 仅分析时到需求成果验证为止。需要且获授权流转时，用 **version-baseline** 核实所需版本，按 [设计类型选择](../references/dev-hub-intake-gates.md#设计任务类型选择) 选择一种设计深度。核对需求证据与交接基线的差异，基线缺失只阻塞依赖它的设计执行。**document-delivery** 负责关闭及工时，**dev-hub-task-handoff** 负责后继建单、启动及编号交接；自己对 [交接结果](../references/dev-hub-intake-gates.md#完成条件) 负责。
 
-**回复：** 需求结论、证据、未决问题、文档路径与摘要，以及实际执行的交接结果。
+**回复：** 先给业务结论（复述的目标、关键裁决及依据、阻塞问题），再给理解稿与需求文档路径及摘要，最后是实际执行的交接结果。
