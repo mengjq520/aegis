@@ -136,7 +136,7 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 Dev Hub 任务类型到 playbook 的映射：
 
-- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）一律走完整的 **Dev Hub intake**，Investigation 只提供分析方法。
+- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）走 **Dev Hub intake**，Investigation 只提供分析方法。
 - 纯设计工作在 **Dev Hub design** 下使用 Investigation 加 `architect`。
 - Feature、Bug fix、Refactoring 和 Perf issue 保留各自的 playbook，外面套 Dev Hub 门禁。
 - REL-03 用 **Dev Hub delivery**。
