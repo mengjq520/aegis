@@ -16,13 +16,18 @@ Shape (principle-one-source):
 Exit 0 = READY, 2 = BLOCKED. The checker proves consistency, not that the inputs are true.
 """
 import argparse
+import hashlib
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import blocked, finish, load_json, sha256_of  # noqa: E402
+from _common import blocked, finish, load_json  # noqa: E402
 
 EXPECTED_NAME = {'requirements': 'requirements.md', 'design': 'technical-design.md'}
+
+
+def nonempty_text(value):
+    return isinstance(value, str) and bool(value.strip())
 
 
 def check(m, require_design=False):
@@ -31,9 +36,9 @@ def check(m, require_design=False):
         if not isinstance(m.get(key), str) or not m[key].strip():
             errors.append(f'MISSING_{key.upper()}')
     task, req = m.get('task'), m.get('requirement')
-    if not isinstance(task, dict) or not task.get('number') or task.get('type') not in (102, 103, 106):
+    if not isinstance(task, dict) or not nonempty_text(task.get('number')) or task.get('type') not in (102, 103, 106):
         errors.append('TASK_IDENTITY_INVALID')
-    if not isinstance(req, dict) or not req.get('story_number') or not req.get('target_version'):
+    if not isinstance(req, dict) or not nonempty_text(req.get('story_number')) or not nonempty_text(req.get('target_version')):
         errors.append('REQUIREMENT_IDENTITY_INVALID')
     adopted = m.get('adopted') if isinstance(m.get('adopted'), dict) else {}
     adopted_paths = set()
@@ -48,12 +53,12 @@ def check(m, require_design=False):
             if not path.is_absolute() or path.name != name or not path.is_file():
                 raise ValueError
             data = path.read_bytes()
-            if not data.strip() or sha256_of(path) != entry['sha256']:
+            if not data.strip() or hashlib.sha256(data).hexdigest() != entry['sha256']:
                 raise ValueError
-            if not str(entry.get('source', '')).strip():
+            if not nonempty_text(entry.get('source')):
                 raise ValueError
-            adopted_paths.add(str(path))
-        except (KeyError, TypeError, ValueError, OSError):
+            adopted_paths.add(path.resolve())
+        except (KeyError, TypeError, ValueError, OSError, RuntimeError):
             errors.append(f'ADOPTED_{kind.upper()}_INVALID')
     excluded = m.get('excluded')
     if not isinstance(excluded, list):
@@ -61,10 +66,14 @@ def check(m, require_design=False):
     else:
         for item in excluded:
             if (not isinstance(item, dict) or item.get('status') != 'INVALID'
-                    or not str(item.get('path', '')).strip() or not str(item.get('reason', '')).strip()):
+                    or not nonempty_text(item.get('path')) or not nonempty_text(item.get('reason'))):
                 errors.append('EXCLUDED_ENTRY_INVALID')
-            elif str(item['path']) in adopted_paths:
-                errors.append('ADOPTED_ARTIFACT_ALSO_EXCLUDED')
+            else:
+                try:
+                    if Path(item['path']).resolve() in adopted_paths:
+                        errors.append('ADOPTED_ARTIFACT_ALSO_EXCLUDED')
+                except (OSError, RuntimeError, ValueError):
+                    errors.append('EXCLUDED_ENTRY_INVALID')
     return errors
 
 

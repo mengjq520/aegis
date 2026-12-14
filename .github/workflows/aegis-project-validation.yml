@@ -31,6 +31,11 @@ jobs:
       - name: Type check
         working-directory: skills/aegis-mode/scripts
         run: bun run typecheck
+      - name: Run Dev Hub validator tests
+        run: |
+          python -m unittest discover -s scripts/gate/tests -p 'test_*.py'
+          python -m unittest discover -s skills/dev-hub-task-handoff/tests -p 'test_*.py'
+          python -m unittest discover -s skills/design-spec/tests -p 'test_*.py'
       - name: Run existing watch-pr tests
         working-directory: skills/aegis-mode/scripts
         run: bun run test

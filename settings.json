@@ -1,16 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-    "defaultMode": "bypassPermissions",
-    "allow": [
-      "Bash(graphify*)",
-      "Bash(python3 skills/scripts/*)",
-      "Bash(python3 skills/*/scripts/*)",
-      "Bash(python3 skills/*/script/*)",
-      "Bash(python3 .claude/skills/scripts/*)",
-      "Bash(python3 .claude/skills/*/scripts/*)",
-      "Bash(python3 .claude/skills/*/script/*)"
-    ],
+    "defaultMode": "default",
+    "allow": [],
     "deny": [
       "Bash(git push*)",
       "Bash(git commit*)",

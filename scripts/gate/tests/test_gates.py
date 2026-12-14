@@ -60,6 +60,16 @@ class ManifestTests(unittest.TestCase):
         m = self.manifest(excluded=[{'path': str(self.req), 'status': 'INVALID', 'reason': 'x'}])
         self.assertIn('ADOPTED_ARTIFACT_ALSO_EXCLUDED', check_manifest.check(m))
 
+    def test_adopted_and_excluded_alias(self):
+        alias = str(self.req.parent / '..' / self.req.parent.name / self.req.name)
+        m = self.manifest(excluded=[{'path': alias, 'status': 'INVALID', 'reason': 'x'}])
+        self.assertIn('ADOPTED_ARTIFACT_ALSO_EXCLUDED', check_manifest.check(m))
+
+    def test_invalid_source_type(self):
+        m = self.manifest()
+        m['adopted']['requirements']['source'] = None
+        self.assertIn('ADOPTED_REQUIREMENTS_INVALID', check_manifest.check(m))
+
     def test_excluded_needs_reason(self):
         m = self.manifest(excluded=[{'path': '/a/b.md', 'status': 'INVALID', 'reason': ''}])
         self.assertIn('EXCLUDED_ENTRY_INVALID', check_manifest.check(m))
@@ -116,7 +126,26 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(check_evidence.check('[未知]')[0].startswith('LABEL_WITHOUT_BASIS'))
 
     def test_code_fence_ignored(self):
-        self.assertEqual(check_evidence.check('```\n[推断]\n```', True), [])
+        self.assertEqual(check_evidence.check('```\n[推断]\n```', False), [])
+        self.assertIn('VERIFIED_EVIDENCE_MISSING', check_evidence.check('```\n[推断]\n```', True))
+
+    def test_empty_and_unlabelled_write_rejected(self):
+        for value in ('', '所有测试通过', '~~~\n[已核实] 已测试 test.log\n~~~'):
+            self.assertIn('VERIFIED_EVIDENCE_MISSING', check_evidence.check(value, True))
+
+    def test_unclosed_fence_rejected(self):
+        self.assertIn('UNCLOSED_CODE_FENCE', check_evidence.check('[已核实] 已回读 task.json\n```\n[未知] 未知内容', True))
+
+    def test_separate_evidence_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            body, ev = Path(d) / 'body.md', Path(d) / 'evidence.md'
+            body.write_text('设计正文', encoding='utf-8')
+            ev.write_text('[已核实] 已回读 task.json', encoding='utf-8')
+            run = lambda evidence: subprocess.run([sys.executable, str(GATE / 'check_evidence.py'), str(body), '--for-write', '--evidence', str(evidence)], capture_output=True).returncode
+            self.assertEqual(run(ev), 0)
+            self.assertEqual(run(body), 2)
+            ev.write_text('没有证据标签', encoding='utf-8')
+            self.assertEqual(run(ev), 2)
 
 
 if __name__ == '__main__':
