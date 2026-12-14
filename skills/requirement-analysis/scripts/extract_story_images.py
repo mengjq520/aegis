@@ -81,11 +81,14 @@ def direct_task_relations(record):
         if field not in record:
             continue
         raw = record[field]
-        if raw is None or raw == "" or raw == []:
+        if raw is None:
+            entry["status"] = "null"
+            continue
+        if raw == "" or raw == []:
             entry["status"] = "empty"
             continue
         values = raw if isinstance(raw, list) else raw.split(",") if isinstance(raw, str) else [raw]
-        invalid = 0
+        invalid, seen = 0, set()
         for value in values:
             if isinstance(value, str):
                 number = value.strip()
@@ -97,7 +100,8 @@ def direct_task_relations(record):
             if not re.fullmatch(r"[0-9]+" if kind == "story" else r"T[0-9]+", number):
                 invalid += 1
                 continue
-            if number not in entry["targets"]:
+            if number not in seen:
+                seen.add(number)
                 entry["targets"].append(number)
         entry["status"] = "invalid" if invalid else "discovered"
         if invalid:
@@ -411,19 +415,20 @@ def main():
     roots = set(requests)
     expand = args.details and not args.no_related and not args.from_image
     scheduled = set(requests)
-    relations, acquired, failed = [], set(), set()
+    split_directories = len(roots) > 1 or (expand and any(k == "task" for k, _ in roots))
+    relations, acquired = [], set()
     for kind, number in requests:
         directory = None
         detail_entry = None
         try:
             if saving:
                 directory = args.save_dir or default_directory(kind, number)
-                if args.save_dir and (len(roots) > 1 or (expand and any(k == "task" for k, _ in roots))):
+                if args.save_dir and split_directories:
                     directory = directory / kind / number
                 directory = directory.resolve()
                 if workspace is not None and not directory.is_relative_to(workspace):
                     raise ValueError("证据目录不得越出当前工作区")
-            current = record if record is not None else (
+            current = record if record is not None and (kind, number) in roots else (
                 fetch_story(number) if kind == "story" else fetch_task(number))
             if record_identity(current) != (kind, number):
                 raise ValueError("详情身份与请求不一致")
@@ -453,7 +458,6 @@ def main():
                     detail_entry["detail_receipt"] = receipt
             acquired.add((kind, number))
         except (OSError, ValueError, subprocess.SubprocessError) as error:
-            failed.add((kind, number))
             errors.append({"source_kind": kind, "source_id": number,
                            "evidence_dir": str(directory) if directory else None,
                            "reason": str(error) if type(error) is ValueError else type(error).__name__})
@@ -463,7 +467,7 @@ def main():
              "status": "acquired" if (relation["target_kind"], target) in acquired else "failed"}
             for target in relation["targets"]]
     image_failures = sum(image.get("status") in {"failed", "browser_required"} for image in images)
-    uncertain_relations = any(relation["status"] in {"absent", "invalid"} for relation in relations)
+    uncertain_relations = any(relation["status"] in {"absent", "null", "invalid"} for relation in relations)
     partial = bool(errors or image_failures or uncertain_relations)
     if not saving and not errors:
         # Preserve the existing list-only interface when no save option is present.
