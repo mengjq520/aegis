@@ -122,8 +122,6 @@ description: aegis 代理工作风格，提供简明详实的回复、审慎的�
 
 **默认用全新子代理。** 修复轮、后续跟进、重试或下一个队列项，都交给带原简报、所有后来的指令以及前一代理报告和分支的全新子代理。只有当工作需要留在该代理里的昂贵状态（它的 checkout、未提交的改动、它仍在跑的进程）时才恢复既有子代理。
 
-**Dev Hub 门禁。** `requirement-intake`、`version-baseline`、`design-plan-writeback`、`dev-hub-task-handoff`、`document-delivery` 和 `git-commit` 在主导会话里执行，绝不放进子代理。Dev Hub 工作中的子代理只读。其开工提示加上锚点行和一句话：不得使用 Dev Hub 写工具、不得更新字段、不得上传。只有主导会话执行 Dev Hub 写入，且先核对来源任务和适用的 recovery manifest、源文档摘要或任务草稿。
-
 ## 框架适配（Harness）
 
 主要运行环境是 Claude Code。在别的框架（Cursor、Codex、Pi、OpenCode）里，先读 `references/harness-other.md` 再往下做。
