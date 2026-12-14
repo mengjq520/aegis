@@ -8,72 +8,37 @@ disable-model-invocation: true
 
 # document-delivery — 阶段任务收尾
 
-## 阶段契约
+先用 `get_task_info` 读取任务，只选一个分支执行。任务类型以平台返回为准，不以节点名、运行标题或对话猜测替代；无法识别时回报 `TASK_NOT_CONFIRMED`。
 
-本 Skill 拥有任务交付收尾。需求分析分支在 requirements.md 定稿核验后立即调用；设计分支在方案设计阶段 technical-design.md 定稿并回填 READY 后立即调用；开发分支仍在 REL-03 调用。先读取任务详情并选定一个任务类型分支，完成该分支后输出交付状态。
-
-| 任务类型 | 前置条件 | 收尾结果 |
+| 分支 | 前置条件 | 收尾 |
 | --- | --- | --- |
-| 开发 | 实际修改与自测完成，交付信息及实际工时可核实 | 回填交付字段并回读 → 尝试完成开发任务并回读 → 调用 `git-commit` 并核实提交；平台关闭失败单独报告 |
-| 需求分析（104） | 定稿 requirements.md 路径、摘要及范围／验收核验通过 | 完成需求分析任务并核验工时 |
-| 设计 | `design-plan-writeback` 的 `READY` 结果 | 完成当前设计任务并回读 |
+| 开发 | 修改与自测完成，交付信息可核实 | 回填交付字段并回读，完成开发任务并回读，调用 `git-commit` |
+| 需求分析（104） | `requirements.md` 定稿，范围与验收核验通过 | 完成任务并核验工时 |
+| 设计 | `design-plan-writeback` 返回 `READY` | 完成任务并回读 |
 
-任务类型以 Dev Hub `get_task_info` 当前返回的任务类型为准，不以流程节点名称、运行标题或对话猜测替代。无法识别为开发、需求分析或设计任务时回报 `TASK_NOT_CONFIRMED`。
+## 核验任务
 
-## 步骤
+核对任务编号、产品编号（以详情回读的 `tproduct_id` 为准，调用方给出的必须一致）、类型、状态与操作权限。缺失或不一致回报 `TASK_NOT_CONFIRMED`。此后所有操作限定在这一个任务。
 
-当前 MCP `finish_task` 明确不支持启用设计开发严格匹配的产品／项目。无受支持替代接口时，此限制属于平台能力阻塞。收到该拒绝后记录 `STRICT_MATCH_UNSUPPORTED`，保留任务未关闭及失败回执，继续独立工时核验与后续 MCP 建单；不改用开发／测试完成接口、不关闭严格匹配配置。若设计任务因前置任务未完成而被拒绝关闭，回读确认设计方案字段与 `technical-design.md` 附件均已写回后，查询 `get_personal_workload_list`（按日期分页，客户端按任务编号筛选），按本次设计活动核算尚未登记的正数工时，通过 `submit_task_workload` 单独填报并回查，记录 `PREDECESSOR_NOT_COMPLETED` 并返回 CONTINUE_WITH_WARNINGS；让 design playbook 继续建开发任务。工时成功不代表任务关闭成功。其他关闭拒绝、未知结果、回填缺失或工时不确定均不走此分支。不得把未验证的“只能界面处理”当成已确认替代能力。
+## 开发分支
 
+1. **整理交付资料。** 从实际变更、执行记录与已确认信息形成：`modified_file`、`edit_description`、`suggestion`（测试建议）、`integrate_attention`（无则写“无”）、`self_test_desc`（未执行的检查不得写成已通过）、`efficiency_type_name`（取字典中与实际一致的值）、`real_workload`（见 `references/workload.md`）。产品配置要求的其他字段（兼容性说明、开关／菜单配置、表结构变更等）从权威配置与交付证据取值，无法确认回报 `PRODUCT_FIELDS_UNKNOWN`，不以空值绕过。
+2. **回填。** `update_task_info(task_nums, append_update=false, ...)` 覆盖写入，随后 `get_task_info` 逐字段回读。结果未知先回读，确认未写入前不重发；仍不确定回报 `WRITE_RESULT_UNKNOWN`。
+3. **完成任务。** 回读通过且必填齐全后调用一次 `finish_develop_task`，参数与第 2 步冻结的资料一致：`task_nums`、`tproduct_id`、`real_workload`、`description`、`efficiency_type_name`、`modified_file`、`edit_description`、`suggestion`、`integrate_attention`、`self_test_desc` 及产品必填项。不另调工时接口。状态不是“审核不通过”“开发中”“测试不通过”时记 `TASK_COMPLETION_FAILED`，不改用 `finish_task`。结果未知先回读，不重复调用。
+4. **提交代码。** 平台关闭失败不阻止提交，见 `references/verdicts.md`。调用 `../git-commit/SKILL.md`，以当前用户的明确指令作 `authorization_source`，传入任务编号、变更信息和说明线索，无需再问是否提交。`git-commit` 负责分支检查、精确暂存、公司模板与核实；本 Skill 不替代它，也不推送。仅当提交含需人工确定版本的受控源文件且规则无法推导时版本才构成阻塞，派生的 `deploy.xml` 版本不阻止提交。提交未确认则整体为 `PARTIAL` 并附 `COMMIT_NOT_CONFIRMED`。平台与 Git 状态分别报告。
 
-1. **核验任务边界。** 调用 `get_task_info(task_number=<task_number>)`。以任务详情回读的技术产品编号为权威值；若调用方提供了 `tproduct_id`，必须核对一致。确认任务编号、产品编号、任务类型、当前状态和当前操作人可执行的操作。缺失或不一致时回报 `TASK_NOT_CONFIRMED`。记录字段现值和状态，后续所有操作限定在这一个任务。
-2. **按任务类型分流。**
-   - 开发任务：执行步骤 3 至 6。
-   - 需求分析（104）或设计任务：执行步骤 7。
-3. **整理开发交付资料。** 从实际变更、执行记录和已确认用户信息形成下列内容：
-   - `modified_file`：实际修改的文件清单。
-   - `edit_description`：实际修改说明。
-   - `suggestion`：测试建议。
-   - `integrate_attention`：集成注意事项；无注意事项时写明“无”。
-   - `self_test_desc`：已实际完成的自测及结果；未执行的检查不得写成已通过。
-   - `efficiency_type_name`：从 Dev Hub 字典中选取与实际开发方式一致的值。
-   - `real_workload`：根据已完成工作与交付范围估算；若平台已有工时，扣除与本次范围重叠的已登记部分。
+## 需求分析与设计分支
 
-   根据当前运行记录、代码差异／设计文档、自测结果和 Dev Hub 工时记录核算工作量。优先采用可核实的活跃工作时长；没有计时证据时，将已完成工作拆成需求与代码分析、设计或实现、验证、自测、交付回填等活动，按活动范围与复杂度分别估算后求和，按 0.5 小时取整。读取任务估算只作合理性对照，不直接复制；偏离时按交付证据说明。查询当前任务已有工时并扣除与本次完成范围重叠的已登记部分，避免重复记账。平台工作描述按下方“工时描述”填写。最终传入的单日 `real_workload` 必须大于 0 且不超过 24 小时；总量超过单日上限时，按可追溯的工作日期拆分，先用 `submit_task_workload` 只补登以前日期尚未登记的部分，再由完成接口登记当前日期未登记部分，不得截断、重复登记或塞入单日。只有任务身份、完成范围或既有工时记录本身无法确认时才回报 `WORKLOAD_UNCERTAIN`；不得因缺少用户提供的小时数而阻塞。若产品配置要求附加完成字段（如兼容性说明、修改补充说明、发放说明、开关／菜单配置或表结构变更），先从权威产品配置和实际交付证据取得值；无法确认时回报 `PRODUCT_FIELDS_UNKNOWN`。不得以空值猜测绕过必填配置。
-4. **回填开发交付字段。** 使用 `update_task_info(task_nums=<task_number>, append_update=false, ...)` 更新 `modified_file`、`edit_description`、`suggestion`、`integrate_attention`、`self_test_desc`；如产品配置要求其他字段，连同对应字段一并提交。`append_update=false` 对这些文本字段采用覆盖方式。完成后用 `get_task_info` 回读并逐字段核对内容。若调用结果未知，先回读；确认未写入前不得重发，回读仍不确定时回报 `WRITE_RESULT_UNKNOWN`。
-5. **完成开发任务。** 仅在步骤 4 回读通过且必填字段齐全后，按步骤 3 的交付证据核算 `real_workload`，按“工时描述”填写 `description`，再调用 `finish_develop_task`。该接口要求提供 `task_nums`、`tproduct_id`、`real_workload`、`description`、`efficiency_type_name`、`modified_file`、`edit_description`、`suggestion`；同时传入同一冻结交付资料中的 `integrate_attention`、`self_test_desc`，以及适用的产品配置必填项，确保任务完成记录与步骤 4 回填内容一致。此处只调用一次完成接口，不再另行调用工时填报接口。该接口只接受处于“审核不通过”“开发中”或“测试不通过”的开发任务；状态不符合时记录 `TASK_COMPLETION_FAILED`，不得改用通用 `finish_task`，并保留平台实际状态。完成调用结果未知时先回读，不重复调用。平台任务未能关闭不代表代码交付资料无效；只要任务身份、交付字段回读及代码变更范围已核实，仍继续步骤 6 的代码提交，并分别报告平台与 Git 状态。
-6. **提交开发代码。** 步骤 1、3、4 已确认任务身份、交付资料回读及实际代码变更范围后，调用既有 `../git-commit/SKILL.md`。将当前用户的明确指令作为 `authorization_source`，说明用户要求在「文档与交付」环节完成交付核对后调用该 Skill 提交代码；传入当前任务编号、实际变更信息及提交说明线索。无需再次询问是否提交。由 `git-commit` 按公司规范检查当前分支和变更、精确暂存、使用公司模板并核实提交；版本号只有在本次提交包含需人工确定版本的受控源文件且项目规则无法推导时才构成阻塞，派生型 `deploy.xml` 版本不阻止源代码提交。本 Skill 不自行替代该提交流程，也不推送。Dev Hub 任务完成状态不作为跳过 `git-commit` 的理由；若提交未确认，整体交付标记为 `PARTIAL`，并附 `COMMIT_NOT_CONFIRMED`。
-7. **完成需求分析或设计任务。** 若任务已完成，直接进入本步骤末尾的“关闭后核验工时”，不再次调用完成接口。先核验本类型成果：104 必须读取 `requirements_path`，确认非空、已定稿、需求编号／范围／验收条件一致，且 SHA-256 等于 `requirements_sha256`；不要求设计回填。设计类型则核验设计回填。未完成的设计任务，确认 `design_writeback_result` 为 `READY`，且任务详情中的“设计方案”字段已回读包含定稿方案。`READY` 必须同时涵盖设计字段回填和 Markdown 附件上传回查。若前置结果缺失或不是 `READY`，回报 `DESIGN_WRITEBACK_NOT_READY`，不重复设计回填，也不完成任务。
+1. **核验成果。**
+   - 104：读取 `requirements_path`，确认非空、已定稿、编号／范围／验收一致，SHA-256 等于 `requirements_sha256`；不要求设计回填。
+   - 设计：`design_writeback_result` 必须为 `READY`（涵盖字段回填与 Markdown 附件回查），且“设计方案”字段回读包含定稿方案。否则回报 `DESIGN_WRITEBACK_NOT_READY`，不重复回填，不完成任务。
+2. **完成任务。** 任务已完成则跳到第 3 步。否则按 `references/workload.md` 核算本日未登记的正数工时，调用 `finish_task(task_nums, tproduct_id, real_workload, description)`，不传 `suggestion`（避免覆盖设计方案），随后 `get_task_info` 回读。结果未知先回读，不重复调用。
+3. **核验工时。** `finish_task` 已写入 `real_workload`，不得整笔重填。回查工时明细与日期，仅在确认有未登记差额时 `submit_task_workload` 补差并回查。已有入账无法核实时保留关闭状态并报告 `PARTIAL`，不假定为零。关闭与工时均回读确认返回 `READY`。
 
-   104 按需求资料核验、需求澄清、范围与验收条件整理、文档及交接活动核算；设计任务按方案范围、分析深度、涉及模块、文档／图表、迭代及回填活动核算。两类均自行估算已完成工作量，不把后续设计或开发工时计入当前阶段。优先采用当前运行记录可核实的活跃时长；否则按步骤 3 的活动拆分并以 0.5 小时取整。读取任务估算只作合理性对照；按当前任务查询已登记工时，计算本次任务工时并扣除与本次范围重叠的已登记投入，避免重复记账。按“工时描述”填写 `description`。`finish_task` 的 `real_workload` 必须填写依据本日实际完成活动自行估算、尚未登记的正数工时，不得因缺少用户提供的小时数而填 0，也不得把 0 当作默认值。若本次估算已全部登记、没有可补差额，或接口不接受合理估算值，先回读工时明细并核实接口契约；不得重复记账或虚增工时，报告具体接口阻塞，待有受支持的完成路径后再关闭任务。调用前确认本日未登记工作量不超过接口允许范围；若估算总量跨日，按可追溯的工作日期拆分，先用 `submit_task_workload` 补登以前日期尚未登记的部分，再由 `finish_task` 仅登记本日未登记部分。无需用户提供或确认小时数，也不得把推算值称作实测实际时间。只有任务身份、完成范围或既有工时记录无法确认时才回报 `WORKLOAD_UNCERTAIN`，说明缺失证据，不询问用户自行选数。随后调用 `finish_task(task_nums=<task_number>, tproduct_id=<任务详情中的产品编号>, real_workload=<本日未登记的正数工作量>, description=<完成事项与工时>)` 完成当前任务，不传 `suggestion`，避免覆盖设计方案。完成后调用 `get_task_info` 回读任务状态；结果未知时先回读，不重复调用。
-   **关闭后核验工时。** `finish_task` 已随关闭写入 `real_workload`，不得再完整填报同一工时。回查当前需求分析或设计任务的工时明细及日期，核对已入账的工作分项与合计；只有确认存在未登记差额时，才调用 `submit_task_workload` 补差并回查。不询问用户工时。若恢复时任务已完成，跳过 `finish_task`，先核验已有工时，再补已确认差额；已有入账无法核实时保留关闭状态并报告 PARTIAL，不假定为零。104 与设计分支关闭与工时回读确认时返回 READY。设计任务若因前置任务未完成而被平台拒绝关闭，但任务身份、设计方案字段、technical-design.md 附件及本次工作范围均已核验，则自行估算尚未登记的正数工时，通过 `submit_task_workload` 单独登记并回读，返回 CONTINUE_WITH_WARNINGS，传递 `completion_error=PREDECESSOR_NOT_COMPLETED` 与已验证交付证据以供继续建单；不得填 0、重复记账或虚增工时。关闭明确被严格匹配拒绝且工时已核验时仍返回 CONTINUE_WITH_WARNINGS。其他拒绝原因、工时不确定或设计回填未就绪时不建单。
-8. **汇总结果。**
-   - `READY`：所选分支的所有平台状态均已回读确认；开发任务另有 `git-commit` 成功回执和提交号。
-   - `PARTIAL`：有明确成功部分，但提交或其他可分离步骤未确认。
-   - `BLOCKED`：任务身份、前置条件、必填资料或平台状态无法确认。
+## 判定
 
-## MCP 操作
-
-| 目的 | 工具 | 核验重点 |
-| --- | --- | --- |
-| 任务识别与结果回读 | `get_task_info` | 任务类型、编号、产品、状态、交付字段 |
-| 回填开发资料 | `update_task_info` | 五个指定字段与产品配置要求字段 |
-| 查询既有工时 | `get_personal_workload_list` 或任务详情工时记录 | 按任务和工时日期过滤，识别已登记部分以避免重复 |
-| 完成开发任务 | `finish_develop_task` | 开发状态、实际工时、提效方式、产品必填项 |
-| 完成需求分析／设计任务 | `finish_task` | 当前 104／102／103／106；自行核算工时，不传 `suggestion` |
-| 代码提交 | `git-commit` Skill | 提交号、精确文件范围、无推送 |
-
-## 工时描述
-
-`description` 只写完成事项、分项工时与合计，例如“需求澄清 1h，AC 整理 0.5h，合计 1.5h”。估算方法与历史工时核对留在内部回执，不写入平台描述。
-
-## 回报
-
-报告当前任务编号和类型、五项开发字段的回读结果、任务完成状态；开发任务再报告提交号及涉及文件。设计任务报告方案回填／附件 READY 证据与任务完成状态。不得把平台调用成功回执、提交命令已执行或本地文件存在单独视为交付完成。
-
-## 参考
-
-工时核算规则见 `references/workload.md`。
+关闭被拒绝时的继续条件、状态码与结果判定见 `references/verdicts.md`。回报任务编号与类型、字段回读结果、完成状态；开发再报提交号与文件，设计再报回填／附件证据。
 
 ## 门禁
 
-回填交付字段前，对字段内容运行 `python3 <repo>/scripts/gate/check_evidence.py <内容文件> --for-write`，退出码非 0 不写入。建单前后的校验见 `dev-hub-task-handoff`。
+回填前对内容运行 `python3 <repo>/scripts/gate/check_evidence.py <内容文件> --for-write`，非零退出不写入。建单前后的校验见 `dev-hub-task-handoff`。

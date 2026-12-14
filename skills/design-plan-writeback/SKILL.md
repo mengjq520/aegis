@@ -16,28 +16,21 @@ disable-model-invocation: true
 
 ## 步骤
 
-1. **核对当前写回任务。** 调用 `get_task_info` 读取 `task_number` 的任务详情，确认任务编号与当前上下文一致，且任务确实是承载本次设计的 Dev Hub 任务。此任务是写回目标，不限定设计产物必须由该任务编号对应的单次运行生成。
-2. **生成交付链候选集。** 若未收到有效 `recovery_manifest`，从当前任务详情读取关联需求编号与技术产品编号，并读取权威需求详情：调用 `get_task_info(task_number=<任务编号>)`、`get_story_info(story_num=<需求编号>)`，再调用 `get_task_list(req_num=<需求编号>, tproduct_id=<技术产品编号>, page_num=<页码>, page_size=60)`。不传 `types`，以免漏掉其他任务类型的前序产物。由第 1 页开始逐页读取；响应提供总页数／总条数时读到对应末页，否则持续请求下一页直至返回少于 60 条（恰好 60 条时继续请求，空页表示结束）。合并结果并按任务编号去重，再调用 `get_task_info(task_number=<候选任务编号>)` 核实每个候选与同一需求关联。若 Dev Hub 查询调用失败回报 `MCP_UNAVAILABLE`；若关联键仍缺失或分页无法取全回报 `DESIGN_SOURCE_NOT_FOUND`，不得用标题相似度替代关联。只在这些已核实任务对应的可访问运行记录、附件与项目交付目录中查找候选产物；从候选任务附件恢复文件时，按附件路径调用 `get_file_download_url(file_path=<附件路径>)`，下载后确认本地文件正文与候选元数据一致。收到 `recovery_manifest` 时，也要重新核对其中 `target_task_number`、需求编号、来源任务关联、文件存在性和摘要，不接受目标或摘要不匹配的清单。
-3. **恢复并验证设计来源。** 将当前运行的 `requirements.md` 与权威需求逐项比对编号、范围、验收条件和目标版本。若空结论、占位、错任务／需求、错版本、关键范围或验收条件矛盾，则在 `recovery_manifest` 中将其标为 `INVALID` 并从后续设计上下文排除；不可用它作为设计或写回输入。对候选 `requirements.md`、`technical-design.md` 及其他任务来源设计文件，核对同一需求关联、范围、验收条件、目标版本、完整性和定稿状态，并排除未定稿或被后续有效版本取代者。按明确的定稿状态／有效状态和 supersede 关系选最近有效版本；只有在状态相同且没有 supersede 关系时才以产物定稿时间排序。不得用运行编号后缀或文件修改时间单独认定归属或有效性。可判定时自动采用唯一最新有效候选，不要求用户选择。没有有效来源时回报 `DESIGN_SOURCE_NOT_FOUND`；仍有关键事实冲突且权威需求无法裁定时回报 `DESIGN_SOURCE_CONFLICT`。
-4. **冻结唯一正文快照。** 读取选定 Markdown 原文件一次，建立 `resolved_design_content`，并记录 `resolved_source_task_number`、`resolved_source_run_id`（可取得时）、`resolved_markdown_path`、`resolved_requirement_id`、`resolved_requirement_path`、`target_task_number`、`target_version`、`validity_evidence` 与 Markdown 的 `sha256`。此快照是唯一写入来源：若传入的 `design_content` 与恢复出的有效文件不同，以通过核验的来源文件为准并覆盖内存中的候选正文；不得出现字段写入采用一份内容、附件上传采用另一份内容。若文件缺失／不可读回报 `MARKDOWN_MISSING`；尚有未决设计选择时回报 `DESIGN_NOT_FINAL`。
-5. **确认字段现值与写入语义。** 从任务详情读取当前“设计方案”字段。MCP 参数字段为 `design_description`。
-   当前 `update_task_info` 工具说明没有明确列出 `design_description` 受 `append_update` 控制，因此不能假定
-   `append_update: false` 一定覆盖该字段。若字段为空，可继续写入；若字段已与定稿内容完全一致，直接回报已一致；若字段已有
-   不同内容，回报 `OVERWRITE_SEMANTICS_UNVERIFIED` 并停止，不追加、不清空、不覆盖。只有在该字段的覆盖语义已由受控真实调用确认后，
-   才可按覆盖方式更新。写入前确认源正文完整，不擅自删减。
-6. **更新任务。** 在字段为空或覆盖语义已确认时调用 `update_task_info`，仅传入 `task_nums`、`design_description`，
-   以及已确认适用于该字段的更新方式。未确认前不得把 `append_update: false` 当成覆盖保证。不附带任务状态、优先级、负责人或其他字段。
-7. **回读核验。** 调用 `get_task_info` 重新读取任务，检查设计方案字段存在、内容完整且与 `resolved_design_content` 一致。若 MCP 返回成功但回读失败，
-   先再次查询，不重复更新；结果仍未知则回报 `WRITEBACK_RESULT_UNKNOWN`。回读不一致时回报 `READBACK_MISMATCH`。
-8. **上传 Markdown 附件。** 使用 `resolved_markdown_path` 对应的原文件；写入前确认 SHA-256 仍等于快照摘要。先查当前任务附件列表。若已有同名附件，使用 `get_file_download_url` 取得下载地址并核对下载内容
-   与本地 Markdown 的 SHA-256；一致则复用，不一致或查无附件时使用本 Skill 的 `scripts/upload_markdown_attachment.py` 通过
-   Dev Hub `upload_file` multipart 入口上传，目标为当前任务（`object_type=5`，`file_type=2` 方案附件）。当前工具说明仅列出图片支持，
-   所以 Markdown 上传能力仍属待平台验证候选。MCP 客户端对该工具的
-   JSON 调用不支持 multipart；不得把本地路径直接传给普通 MCP 调用。脚本返回上传成功后，再读任务详情核对附件归属、文件名、
-   文件 ID／存储路径，并用 `get_file_download_url` 下载后与本地摘要比对。超时或结果未知时先回查附件，不盲目重传；平台拒绝
-   `.md` 文件时保留字段写入结果并回报附件未完成，不擅自改传其他格式。
-9. **交接。** 字段回读与附件上传／回查都通过后输出 `READY`；字段成功但附件未通过时输出 `PARTIAL`；任务或字段无法确认时
-   输出 `BLOCKED`。说明任务编号、字段结果、附件名、附件 ID／可访问性和摘要核对结果；完整交付通过后调用方才可进入后续阶段。
+1. **核对写回任务。** `get_task_info` 确认任务编号与上下文一致，且是承载本次设计的 Dev Hub 任务。设计产物不必由该任务编号对应的单次运行生成。
+2. **取得设计来源。** 收到 `recovery_manifest` 时，重新核对 `target_task_number`、需求编号、来源关联、文件存在性与摘要，目标或摘要不匹配的清单不接受。未收到时按同一需求建立候选集：
+   - `get_task_info`、`get_story_info` 取关联需求与技术产品编号，`get_task_list(req_num, tproduct_id, page_size=60)` 不传 `types`，从第 1 页读到末页（有总数则按总数；否则读到不足 60 条，恰好 60 条继续，空页结束），按任务编号去重，再逐个 `get_task_info` 核实关联同一需求。
+   - 只在这些任务的运行记录、附件与交付目录里找产物；从附件恢复时用 `get_file_download_url(file_path)` 下载并核对正文与元数据。
+   - 查询失败回报 `MCP_UNAVAILABLE`；关联键缺失或分页取不全回报 `DESIGN_SOURCE_NOT_FOUND`，不用标题相似度替代关联。
+3. **选定有效来源。** 有效性与候选排序遵循 **principle-authority-order**。`requirements.md` 与权威需求逐项比对，无效者在清单中标 `INVALID` 并排除。候选设计文件核对关联、范围、验收、目标版本、完整性与定稿状态。以定稿状态和 supersede 关系选最近有效版本；状态相同且无 supersede 关系时才按定稿时间排序，不以运行编号后缀或修改时间单独认定。唯一可判定时自动采用，不让用户选。无有效来源回报 `DESIGN_SOURCE_NOT_FOUND`；权威需求无法裁定的关键冲突回报 `DESIGN_SOURCE_CONFLICT`。
+4. **冻结正文快照。** 读取选定 Markdown 一次，得到 `resolved_design_content`，并记录 `resolved_source_task_number`、`resolved_source_run_id`（可得时）、`resolved_markdown_path`、`resolved_requirement_id`、`resolved_requirement_path`、`target_task_number`、`target_version`、`validity_evidence`、`sha256`。快照是唯一写入来源：传入的 `design_content` 与它不同时以快照为准，字段与附件必须同一份内容。文件缺失或不可读回报 `MARKDOWN_MISSING`；仍有未决设计选择回报 `DESIGN_NOT_FINAL`。
+5. **确认字段现值。** 读取“设计方案”字段（MCP 参数 `design_description`）。`update_task_info` 的说明没有写明该字段受 `append_update` 控制，不能假定 `append_update: false` 会覆盖。
+   - 为空：可写入。
+   - 与定稿完全一致：回报已一致，不写。
+   - 已有不同内容：回报 `OVERWRITE_SEMANTICS_UNVERIFIED` 并停止，不追加、不清空、不覆盖。覆盖语义经受控真实调用确认后才可覆盖。
+6. **写入字段。** 只传 `task_nums` 与 `design_description`（及已确认适用的更新方式），不附带状态、优先级、负责人等其他字段。写入前确认正文完整，不擅自删减。
+7. **回读字段。** `get_task_info` 检查字段存在、完整且与快照一致。结果未知先再查，不重复更新，仍未知回报 `WRITEBACK_RESULT_UNKNOWN`；不一致回报 `READBACK_MISMATCH`。
+8. **上传附件。** 上传前确认文件 SHA-256 仍等于快照摘要。先查任务附件列表：已有同名附件则下载并比对摘要，一致复用；不一致或没有则用本 Skill 的 `scripts/upload_markdown_attachment.py` 走 multipart `upload_file`（`object_type=5`，`file_type=2`）。普通 MCP JSON 调用不支持 multipart，不得直接传本地路径。工具说明仅列出图片支持，Markdown 上传属待平台验证。上传后回读附件归属、文件名、ID／存储路径，下载并与本地摘要比对。超时或未知先回查附件，不盲目重传；平台拒绝 `.md` 时保留字段结果并回报附件未完成，不改传其他格式。
+9. **交接。** 字段与附件均通过输出 `READY`；字段成功、附件未通过输出 `PARTIAL`；任务或字段无法确认输出 `BLOCKED`。调用方在完整交付通过后才可进入后续阶段。
 
 上传命令：
 
