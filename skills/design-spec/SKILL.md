@@ -36,7 +36,7 @@ disable-model-invocation: true
    python3 "<design-spec 绝对路径>/scripts/check_design.py" "<technical-design.md 绝对路径>"
    ```
 
-   退出码 1：按输出逐条修正并重跑（`DESIGN_FORMAT_INVALID`）。退出码 3：格式通过但存在“待确认（阻塞）”（`DESIGN_HAS_BLOCKING_QUESTION`）。退出码 2：文件不可读或类型无法识别。退出码 0 才算定稿。校验以模板为唯一契约，改模板即改契约，无需同步脚本。
+   退出码 1：按输出逐条修正并重跑（`DESIGN_FORMAT_INVALID`）。退出码 3：格式通过但存在“待确认（阻塞）”（`DESIGN_HAS_BLOCKING_QUESTION`）。退出码 2：文件不可读或类型无法识别。退出码 0 仅表示格式与阻塞标记校验通过；设计结论及业务可行性由调用方独立裁决，两者均满足才能定稿。模板只定义文档格式契约。
 5. **交接。** 定稿后记录绝对路径与 SHA-256，交给 playbook 登记进 `recovery_manifest`。
 
 ## 维护固定值
