@@ -45,7 +45,7 @@ disable-model-invocation: true
 
 ## 用 `/aegis-mode` 开始一个任务
 
-`/aegis-mode` 会把任务匹配到一个 playbook，把该 playbook 的步骤复制进待办列表，并在步骤需要时运行其他 skill。好的提示词会说明目标以及如何判断完成，不会罗列 skill —— 手写的步骤序列往往会丢掉或打乱 playbook 本会保留的步骤。帮忙措辞之前，先读 [`references/prompting.md`](references/prompting.md)。[指南第 2 页](../../docs/guide/02-aegis-mode.md) 有示例。
+`/aegis-mode` 会把任务匹配到一个 playbook，把该 playbook 的步骤复制进待办列表，并在步骤需要时运行其他 skill。好的提示词会说明目标以及如何判断完成，不会罗列 skill —— 手写的步骤序列往往会丢掉或打乱 playbook 本会保留的步骤。帮忙措辞之前，先读 [`references/prompting.md`](references/prompting.md)。指南第 2 页 有示例。
 
 `/aegis-mode` 是否持续生效，取决于用户如何启动它：
 
@@ -124,11 +124,11 @@ Playbook 是 `/aegis-mode` 内部的步骤列表，不是 skill，所以没有�
 - 「full autopilot on this queue」运行 Autopilot-full。「autopilot, don't merge」运行 Autopilot-stack。
 - 「run the eval playbook」运行 Eval。
 
-没有 `/aegis-mode` 时，「babysit this pr」这类说法可能触发 Cursor 自带的同名 skill。[`aegis-mode`](../aegis-mode/SKILL.md) 的 Playbooks 一节列出了全部 playbook。[指南第 6 页](../../docs/guide/06-verify-and-ship.md) 覆盖 PR 的创建、照看和落地。
+没有 `/aegis-mode` 时，「babysit this pr」这类说法可能触发 Cursor 自带的同名 skill。[`aegis-mode`](../aegis-mode/SKILL.md) 的 Playbooks 一节列出了全部 playbook。指南第 6 页 覆盖 PR 的创建、照看和落地。
 
 aegis 没有规划类 skill，Cursor 的 Plan Mode 可与之配合。对于跨阶段或堆叠 PR 的工作，让 `/aegis-mode` 出计划会运行 [Multi-phase plan playbook](../aegis-mode/playbooks/multi-phase-plan.md)，它只写计划、不实现。对于设计问题，Prototype playbook 或 `/architect` 会先在代码中定下来。
 
-Principle 是单条规则的 skill，`/aegis-mode` 会读取它并在回复中引用。用户很少直接调用，而是用名称来引导，例如「套用 prove it works，给我看真实输出」。输入 `/principle-<name>` 仍可按需加载。[指南第 8 页](../../docs/guide/08-principles.md) 列出了它们。
+Principle 是单条规则的 skill，`/aegis-mode` 会读取它并在回复中引用。用户很少直接调用，而是用名称来引导，例如「套用 prove it works，给我看真实输出」。输入 `/principle-<name>` 仍可按需加载。指南第 8 页 列出了它们。
 
 ## 修复一次跑偏的运行
 
@@ -140,10 +140,10 @@ Principle 是单条规则的 skill，`/aegis-mode` 会读取它并在回复中�
 | 运行成本超预期 | 见「完成初始配置」下的成本段落。 |
 | 某个 skill 没有自动加载 | 只有 `/setup-aegis` 会从用户的话里加载。其他 skill 要么由用户主动输入，要么由 `/aegis-mode` 运行，而它不会跑遍所有 skill。 |
 | 并行 agent 互相覆盖了对方的改动 | 给每个 agent 独立的 worktree，或以云 agent 运行，各得一台机器。 |
-| 隔夜运行有进展却什么都没完成 | `/loop` 需要一个可判定成功或失败的检查，而不是一段时长。见 [指南第 7 页](../../docs/guide/07-overnight.md)。 |
+| 隔夜运行有进展却什么都没完成 | `/loop` 需要一个可判定成功或失败的检查，而不是一段时长。见 指南第 7 页。 |
 | 回复仅凭构建通过就宣称成功 | 索取真实的命令、流程、存储值或 profile 输出。这就是 prove-it-works principle。 |
 
-对于跑偏的运行，[`references/prompting.md`](references/prompting.md) 有一句话纠偏。[指南第 10 页](../../docs/guide/10-recipes-and-pitfalls.md) 有更多坑和值得照抄的配方。
+对于跑偏的运行，[`references/prompting.md`](references/prompting.md) 有一句话纠偏。指南第 10 页 有更多坑和值得照抄的配方。
 
 ## 把 aegis 改造成我自己的
 
@@ -152,7 +152,7 @@ Principle 是单条规则的 skill，`/aegis-mode` 会读取它并在回复中�
 - `/aegis-mode write a skill for <workflow>` 运行创作 playbook。eval playbook 则以盲测方式检验 skill 改动。
 - 行为异常的 skill 要在它自己的 PR 里修，不要夹在它出问题的功能改动里。
 
-[指南第 9 页](../../docs/guide/09-make-it-yours.md) 覆盖以上各项。
+指南第 9 页 覆盖以上各项。
 
 ## 回复
 
