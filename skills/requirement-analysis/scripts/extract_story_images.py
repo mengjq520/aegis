@@ -43,30 +43,110 @@ def record_identity(record):
     raise ValueError("原始详情须有唯一 story_num 或 task_number")
 
 
-def fetch_task(number):
-    if not re.fullmatch(r"T[0-9]+", number):
-        raise ValueError("无效任务编号")
+def task_records(payload):
+    """Unwrap actual dev-cli / MCP JSON without projecting the rich-text fields."""
+    if not isinstance(payload, dict):
+        raise ValueError("task_response_not_object")
+    if "task_number" in payload or "story_num" in payload:
+        return [payload]
+    if str(payload.get("code")) == "0":
+        data = payload.get("data")
+        if not isinstance(data, dict):
+            raise ValueError("task_cli_envelope_invalid")
+        payload = data.get("structuredContent")
+        if payload is None:
+            content = data.get("content")
+            if not isinstance(content, list) or not content or not isinstance(content[0], dict):
+                raise ValueError("task_mcp_content_missing")
+            try:
+                payload = json.loads(content[0]["text"])
+            except (KeyError, TypeError, ValueError):
+                raise ValueError("task_mcp_content_invalid_json") from None
+        elif isinstance(payload, str):
+            try:
+                payload = json.loads(payload)
+            except ValueError:
+                raise ValueError("task_mcp_structured_invalid_json") from None
+    if not isinstance(payload, dict) or str(payload.get("code")) != "200":
+        raise ValueError("task_business_response_not_success")
+    rows = payload.get("data")
+    if not isinstance(rows, list):
+        raise ValueError("task_response_data_not_list")
+    return rows
+
+
+def fetch_task_records(numbers):
+    """Read only the explicit requested identities; reject duplicate/mismatched rows."""
+    if not numbers or any(not re.fullmatch(r"T[0-9]+", n) for n in numbers):
+        raise ValueError("invalid_task_number")
     try:
         result = subprocess.run(
             ["dev-cli", "mcp", "get_task_info", "--param",
-             json.dumps({"task_number": number}), "--json"],
+             json.dumps({"task_number": ",".join(numbers)}), "--json"],
             capture_output=True, text=True, timeout=30, check=True,
         )
+    except subprocess.TimeoutExpired:
+        raise ValueError("task_cli_timeout") from None
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"task_cli_exit_{error.returncode}") from None
+    except (OSError, UnicodeError):
+        raise ValueError("task_cli_execution_or_encoding_failed") from None
+    try:
         response = json.loads(result.stdout)
-        if response["code"] != 0:
-            raise ValueError
-        data = response["data"]
-        payload = data.get("structuredContent") or json.loads(data["content"][0]["text"])
-        if str(payload["code"]) != "200" or not isinstance(payload["data"], list):
-            raise ValueError
-        matches = [row for row in payload["data"]
-                   if isinstance(row, dict) and str(row.get("task_number")) == number]
-        if len(matches) != 1:
-            raise ValueError
-        return matches[0]
-    except (OSError, subprocess.SubprocessError, AttributeError, IndexError,
-            KeyError, TypeError, ValueError):
-        raise ValueError("Dev Hub 未取得与任务编号相符的单笔详情，请检查登入与连线") from None
+    except (TypeError, ValueError):
+        raise ValueError("task_cli_invalid_json") from None
+    if isinstance(response, dict) and str(response.get("code")) not in {"0", "200"}:
+        raise ValueError("task_cli_response_not_success")
+    rows = task_records(response)
+    wanted = set(numbers)
+    found, duplicates = {}, set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        number = str(row.get("task_number"))
+        if number not in wanted:
+            continue
+        if number in found:
+            duplicates.add(number)
+        found[number] = row
+    for number in duplicates:
+        found.pop(number, None)
+    missing = {n: "task_duplicate_identity" if n in duplicates else "task_identity_not_returned"
+               for n in numbers if n not in found}
+    return found, missing
+
+
+def fetch_task(number):
+    found, missing = fetch_task_records([number])
+    if number in missing:
+        raise ValueError(missing[number])
+    return found[number]
+
+
+def input_records(payload):
+    """Accept original single rows, arrays, or successful MCP envelopes on stdin."""
+    rows = payload if isinstance(payload, list) else task_records(payload)
+    if not rows:
+        raise ValueError("原始详情为空")
+    records = {}
+    for row in rows:
+        key = record_identity(row)
+        if key in records:
+            raise ValueError("原始详情身份重复")
+        records[key] = row
+    return records
+
+
+def read_task_with_retry(number, history):
+    """One bounded retry for a failed single read; no retries for unrequested identities."""
+    for attempt in (1, 2):
+        try:
+            return fetch_task(number)
+        except ValueError as error:
+            history.append({"source_id": number, "mode": "single", "attempt": attempt,
+                            "reason": str(error)})
+            if attempt == 2:
+                raise
 
 
 DIRECT_TASK_RELATIONS = {"story_nums": "story", "design_task_numbers": "task"}
@@ -380,6 +460,8 @@ def main():
                         help="统一获取完整详情并扫描图片；从实际工作区根目录运行，须指定 --save-dir")
     parser.add_argument("--no-related", action="store_true",
                         help="仅用于单笔补录或失败重试，不展开直接关联")
+    parser.add_argument("--compact", action="store_true",
+                        help="--details 仅输出扫描摘要与原始详情回执路径，避免长回包截断")
     parser.add_argument("--save", action="store_true", help="兼容原默认缓存参数")
     parser.add_argument("--save-dir", type=Path, help="获准证据目录，优先于 --save")
     parser.add_argument("--from-image", nargs=3, metavar=("FIELD", "POSITION", "FILE"),
@@ -388,6 +470,8 @@ def main():
     workspace = Path.cwd().resolve() if args.details else None
     if args.details and not args.save_dir:
         parser.error("--details 须指定工作区内的 --save-dir")
+    if args.compact and not args.details:
+        parser.error("--compact 仅适用于 --details")
     if workspace is not None:
         if not args.save_dir.resolve().is_relative_to(workspace):
             parser.error("--save-dir 不得越出当前工作区")
@@ -402,21 +486,22 @@ def main():
         parser.error("无效需求或任务编号")
     saving = bool(args.save or args.save_dir)
     images, receipts, errors, details = [], [], [], []
+    supplied = {}
     if not requests:
         try:
-            record = json.load(sys.stdin)
-            kind, number = record_identity(record)
+            supplied = input_records(json.load(sys.stdin))
         except (OSError, ValueError) as error:
             print(error, file=sys.stderr)
             return 1
-        requests = [(kind, number)]
-    else:
-        record = None
+        requests = list(supplied)
+    if args.from_image and len(requests) != 1:
+        parser.error("--from-image 仅处理单笔原始详情")
     roots = set(requests)
     expand = args.details and not args.no_related and not args.from_image
     scheduled = set(requests)
     split_directories = len(roots) > 1 or (expand and any(k == "task" for k, _ in roots))
     relations, acquired = [], set()
+    batch_cache, batch_attempted, recovery = {}, set(), []
     for kind, number in requests:
         directory = None
         detail_entry = None
@@ -428,8 +513,15 @@ def main():
                 directory = directory.resolve()
                 if workspace is not None and not directory.is_relative_to(workspace):
                     raise ValueError("证据目录不得越出当前工作区")
-            current = record if record is not None and (kind, number) in roots else (
-                fetch_story(number) if kind == "story" else fetch_task(number))
+            key = (kind, number)
+            if key in supplied:
+                current = supplied[key]
+            elif kind == "story":
+                current = fetch_story(number)
+            elif number in batch_cache:
+                current = batch_cache.pop(number)
+            else:
+                current = read_task_with_retry(number, recovery)
             if record_identity(current) != (kind, number):
                 raise ValueError("详情身份与请求不一致")
             if expand and kind == "task" and (kind, number) in roots:
@@ -441,6 +533,23 @@ def main():
                         if key not in scheduled:
                             scheduled.add(key)
                             requests.append(key)
+                # Prefetch only direct task IDs discovered from the authorized root.
+                # Batch is the observed successful recovery path; fall back to single reads.
+                pending = [n for k, n in requests if k == "task" and (k, n) not in roots
+                           and n not in batch_attempted and (k, n) not in acquired]
+                for offset in range(0, len(pending), 20):
+                    group = pending[offset:offset + 20]
+                    batch_attempted.update(group)
+                    if len(group) < 2:
+                        continue
+                    try:
+                        found, missing = fetch_task_records(group)
+                        batch_cache.update(found)
+                        recovery.extend({"source_id": n, "mode": "batch", "reason": reason}
+                                        for n, reason in missing.items())
+                    except ValueError as error:
+                        recovery.extend({"source_id": n, "mode": "batch", "reason": str(error)}
+                                        for n in group)
             items, detail, scan = inspect_record(current)
             if args.details:
                 detail_entry = {"source_kind": kind, "source_id": number, "detail": detail,
@@ -467,6 +576,8 @@ def main():
              "status": "acquired" if (relation["target_kind"], target) in acquired else "failed"}
             for target in relation["targets"]]
     image_failures = sum(image.get("status") in {"failed", "browser_required"} for image in images)
+    unscanned = [{"source_kind": kind, "source_id": number}
+                 for kind, number in requests if (kind, number) not in acquired]
     uncertain_relations = any(relation["status"] in {"absent", "null", "invalid"} for relation in relations)
     partial = bool(errors or image_failures or uncertain_relations)
     if not saving and not errors:
@@ -474,7 +585,9 @@ def main():
         output = images
     else:
         output = {"images": images, "receipts": receipts, "errors": errors,
-                  "next_action": "逐张 Read file 并提炼原文事实；pending_read 不代表内容已解析"}
+                  "next_action": "逐张 Read file 并提炼原文事实；pending_read 不代表内容已解析。未扫描记录须补证，MCP 原始回包可用 stdin --details --no-related --save-dir 重新进入扫描。"}
+        if recovery:
+            output["task_recovery"] = recovery
         if args.details:
             coverage = {"scope": "explicit_and_direct_task_relations" if expand else "explicit_only",
                         "records": [{"source_kind": kind, "source_id": number,
@@ -482,8 +595,30 @@ def main():
                                      "status": "acquired" if (kind, number) in acquired else "failed"}
                                     for kind, number in requests],
                         "relations": relations, "image_failures": image_failures,
+                        "unscanned_records": unscanned, "discovered_images": len(images),
+                        "pending_read_images": sum(x.get("content_status") == "pending_read" for x in images),
                         "acquisition_status": "partial" if partial else "complete_for_scope",
                         "semantic_status": "not_verified"}
+            # A scope receipt contains only inventory/coverage, not the full rich-text payload.
+            # Use a distinct immutable file so a single-record recovery cannot erase prior scope.
+            try:
+                directory = args.save_dir.resolve()
+                directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory,
+                                                 prefix="coverage-", suffix=".tmp", delete=False) as stream:
+                    json.dump({"coverage": coverage, "images": images}, stream, ensure_ascii=False)
+                    stream.write("\n")
+                draft = Path(stream.name)
+                scope_receipt = draft.with_suffix(".json")
+                draft.rename(scope_receipt)
+                output["coverage_receipt"] = str(scope_receipt)
+            except OSError as error:
+                partial = True
+                coverage["acquisition_status"] = "partial"
+                errors.append({"reason": "coverage_receipt_write_failed", "error_type": type(error).__name__})
+            if args.compact:
+                details = [{k: v for k, v in item.items() if k != "detail" or not item.get("detail_receipt")}
+                           for item in details]
             output = {"coverage": coverage, **output, "details": details}
         if len(receipts) == 1:
             output["receipt"] = receipts[0]

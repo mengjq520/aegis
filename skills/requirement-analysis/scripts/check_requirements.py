@@ -6,6 +6,8 @@
 本脚本只检查结构和格式，不代替业务分析、证据充分性判断或 G0 门禁。
 文档必须保留第 1—13 章；第 6、7、8 章不适用时须明确写出“不涉及：<依据>”。
 """
+import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -127,12 +129,62 @@ def check_ids(errors, body, prefix, label):
         if value.startswith(prefix + "-") and not pattern.fullmatch(value):
             errors.append(f"{label}编号格式错误：{value}")
 
+def check_image_inventory(errors, warnings, text, receipt_paths):
+    """Compare explicit inventory and document rows, not visual understanding."""
+    records, images = {}, {}
+    for path in receipt_paths:
+        try:
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+            coverage = data["coverage"]
+            for record in coverage["records"]:
+                key = (record["source_kind"], record["source_id"])
+                if record["status"] == "acquired" or key not in records:
+                    records[key] = record["status"]
+            for item in data["images"]:
+                key = (item["source_kind"], item["source_id"], item["field"], item["position"])
+                if item.get("file") or key not in images:
+                    images[key] = item
+        except (OSError, UnicodeError, ValueError, KeyError, TypeError):
+            errors.append(f"无法读取有效图片覆盖回执：{path}")
+    for (kind, number), status in sorted(records.items()):
+        if status != "acquired":
+            warnings.append(f"{kind}/{number} 原始详情尚未扫描，图片总数未知")
+    _, sections, _ = parse_document(text.splitlines())
+    rows = {}
+    for raw in section_text(sections.get(2, {})).splitlines():
+        if not raw.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in raw.strip().strip("|").split("|")]
+        if len(cells) != 3:
+            continue
+        for marker in re.findall(r"\[图片:(?:story|task)/[^/\]\s]+/[^/\]\s]+/\d+\]", cells[0] + " " + cells[1]):
+            rows.setdefault(marker, []).append(cells)
+    for (kind, number, field, position), item in sorted(images.items()):
+        marker = f"[图片:{kind}/{number}/{field}/{position}]"
+        matches = rows.get(marker, [])
+        if len(matches) != 1:
+            errors.append(f"第 2 章须独立登记图片 {marker}（实际 {len(matches)} 行）")
+            continue
+        _, finding, status = matches[0]
+        if status == "已获取":
+            path = item.get("file")
+            if not path or f"[原件:{path}]" not in finding:
+                errors.append(f"{marker} 声明已获取但未引用回执原件")
+        elif status == "缺失":
+            warnings.append(f"{marker} 已登记缺失，未证明图片语义已读取")
+        else:
+            errors.append(f"{marker} 必须声明已获取或缺失")
+    # No semantic gate: even a complete inventory cannot prove the model saw the pixels.
+
+
 def main():
-    if len(sys.argv) != 2:
-        print(__doc__)
-        return 2
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("document")
+    parser.add_argument("--evidence-receipt", action="append", default=[],
+                        help="本轮图片覆盖回执，可重复传入补录回执")
+    args = parser.parse_args()
     try:
-        text = Path(sys.argv[1]).read_text(encoding="utf-8")
+        text = Path(args.document).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         print(f"ERROR 无法读取文件: {exc}")
         return 2
@@ -441,6 +493,11 @@ def main():
         if "已核实" in line:
             errors.append(f"第 {number} 行不应出现“已核实”标签，应直接提供证据")
 
+    warnings = []
+    if args.evidence_receipt:
+        check_image_inventory(errors, warnings, text, args.evidence_receipt)
+    for warning in warnings:
+        print("WARN " + warning)
     if errors:
         for error in errors:
             print("ERROR " + error)
