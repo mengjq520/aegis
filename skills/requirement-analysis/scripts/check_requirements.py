@@ -327,21 +327,41 @@ def main():
         functions = id_rows(5, "FR", 5)
         acceptances = id_rows(11, "AC", 4)
         questions = id_rows(12, "Q", 5)
-        for qid, cells in questions.items():
-            if qid not in blocked_ids:
-                continue
-            for fid in set(re.findall(r"(?<![A-Za-z0-9])FR-\d{3}(?!\d)", cells[2])):
+        # Index explicit reverse dependencies once; do not infer business relationships.
+        q_pattern = re.compile(r"(?<![A-Za-z0-9])Q-\d+(?!\d)")
+        fr_pattern = re.compile(r"(?<![A-Za-z0-9])FR-\d{3}(?!\d)")
+        ac_pattern = re.compile(r"(?<![A-Za-z0-9])AC-\d+(?!\d)")
+        status_tags = re.compile(r"\[(假设|阻塞)[:：](Q-\d+)(?:[（(][^)\]）]*[）)])?\]")
+        reverse_fr, reverse_ac = {}, {}
+        for fid, cells in functions.items():
+            for qid in set(q_pattern.findall(cells[4])):
+                reverse_fr.setdefault(qid, set()).add(fid)
+        for aid, cells in acceptances.items():
+            for kind, qid in set(status_tags.findall(cells[3])):
+                if (kind == "阻塞" and qid in blocked_ids) or (kind == "假设" and qid in assumed_ids):
+                    reverse_ac.setdefault(qid, set()).add(aid)
+        for qid in sorted((blocked_ids | assumed_ids) & questions.keys()):
+            cells = questions[qid]
+            kind = "阻塞" if qid in blocked_ids else "假设"
+            declared_fr = set(fr_pattern.findall(cells[2]))
+            declared_ac = set(ac_pattern.findall(cells[2]))
+            actual_fr = reverse_fr.get(qid, set())
+            actual_ac = reverse_ac.get(qid, set())
+            for fid in sorted(declared_fr - actual_fr):
                 if fid not in functions:
                     errors.append(f"{qid} 引用不存在的功能 {fid}")
-                elif qid not in re.findall(r"(?<![A-Za-z0-9])Q-\d+(?!\d)", functions[fid][4]):
-                    errors.append(f"{qid} 阻塞未传播到 {fid} 的受阻/假设项")
-            for aid in set(re.findall(r"(?<![A-Za-z0-9])AC-\d+(?!\d)", cells[2])):
+                else:
+                    errors.append(f"{qid} {kind}未传播到 {fid} 的受阻/假设项")
+            for aid in sorted(declared_ac - actual_ac):
                 if aid not in acceptances:
                     errors.append(f"{qid} 引用不存在的验收 {aid}")
-                elif qid not in re.findall(r"\[阻塞[:：](Q-\d+)(?:[（(][^)\]）]*[）)])?\]", acceptances[aid][3]):
-                    errors.append(f"{qid} 阻塞未传播到 {aid} 的确定性状态")
+                else:
+                    errors.append(f"{qid} {kind}未传播到 {aid} 的确定性状态")
+            for fid in sorted(actual_fr - declared_fr):
+                errors.append(f"{fid} 依赖 {qid} 但第 12 章未登记该功能")
+            for aid in sorted(actual_ac - declared_ac):
+                errors.append(f"{aid} 依赖 {qid} 但第 12 章未登记该验收")
         # Scan explicit status tags throughout the document, including formula blocks.
-        status_tags = re.compile(r"\[(假设|阻塞)[:：](Q-\d+)(?:[（(][^)\]）]*[）)])?\]")
         for number, raw in enumerate(lines, 1):
             row_id = re.match(r"^\s*\|\s*(AC-\d+)\s*\|", raw)
             label = row_id.group(1) if row_id else f"第 {number} 行"
@@ -370,6 +390,11 @@ def main():
         assumption_summary = re.search(r"^- \*\*置信度概览\*\*：阻塞\s+\d+\s*项\s*/\s*假设\s+(\d+)\s*项", text, re.M)
         if assumption_summary and int(assumption_summary.group(1)) != len(assumed_ids):
             errors.append("执行摘要假设数量与第 12 章默认采用事项不一致")
+        inference_summary = re.search(r"^- \*\*置信度概览\*\*：阻塞\s+\d+\s*项\s*/\s*假设\s+\d+\s*项\s*/\s*推断\s+(\d+)\s*项\s*$", text, re.M)
+        body_start = headings[0][0] - 1 if headings else len(lines)
+        inference_count = sum(line.count("[推断]") for line in lines[body_start:])
+        if inference_summary and int(inference_summary.group(1)) != inference_count:
+            errors.append("执行摘要推断数量与正文标记不一致")
         if blocked_ids and gate and "可直接进入 102/103/106 设计" in gate.group(1):
             errors.append("存在阻塞事项时不得声明可直接进入设计")
         index = re.search(r"^- \*\*关键阻塞索引\*\*：(.*)$", text, re.M)
