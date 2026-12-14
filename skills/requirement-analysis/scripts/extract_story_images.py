@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Find and save Dev Hub rich-text images using an original story response."""
+"""Resolve rich-text images in Dev Hub story/task records; download is not semantic reading."""
 
 import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,56 @@ from download_attachment import NoRedirect, RICH_TEXT_IMAGE_PATH, evidence_direc
 IMAGE_HOST = "dev-img.hundsun.com"
 MAX_IMAGE_BYTES = 32 * 1024 * 1024
 ACCESS_PARAMS = {"expires", "signature", "token", "ossaccesskeyid", "security-token"}
+STORY_FIELDS = ("description", "design_note", "suggestion", "review_suggestion",
+                "req_back_ground", "inspect_desc", "acceptance")
+TASK_FIELDS = ("description", "design_description", "suggestion", "review_suggestion")
+
+
+def record_identity(record):
+    if not isinstance(record, dict):
+        raise ValueError("请输入单笔原始需求或任务详情")
+    if record.get("task_number") and not record.get("story_num"):
+        number = str(record["task_number"])
+        if not re.fullmatch(r"T[0-9]+", number):
+            raise ValueError("无效任务编号")
+        return "task", number
+    if record.get("story_num") and not record.get("task_number"):
+        number = str(record["story_num"])
+        evidence_directory(number)
+        return "story", number
+    raise ValueError("原始详情须有唯一 story_num 或 task_number")
+
+
+def fetch_task(number):
+    if not re.fullmatch(r"T[0-9]+", number):
+        raise ValueError("无效任务编号")
+    try:
+        result = subprocess.run(
+            ["dev-cli", "mcp", "get_task_info", "--param",
+             json.dumps({"task_number": number}), "--json"],
+            capture_output=True, text=True, timeout=30, check=True,
+        )
+        response = json.loads(result.stdout)
+        if response["code"] != 0:
+            raise ValueError
+        data = response["data"]
+        payload = data.get("structuredContent") or json.loads(data["content"][0]["text"])
+        if str(payload["code"]) != "200" or not isinstance(payload["data"], list):
+            raise ValueError
+        matches = [row for row in payload["data"]
+                   if isinstance(row, dict) and str(row.get("task_number")) == number]
+        if len(matches) != 1:
+            raise ValueError
+        return matches[0]
+    except (OSError, subprocess.SubprocessError, AttributeError, IndexError,
+            KeyError, TypeError, ValueError):
+        raise ValueError("Dev Hub 未取得与任务编号相符的单笔详情，请检查登入与连线") from None
+
+
+def default_directory(kind, number):
+    if kind == "story":
+        return evidence_directory(number) / "rich-text"
+    return Path.home() / ".aegis" / "dev-hub-evidence" / "tasks" / number / "rich-text"
 
 
 class ImageParser(HTMLParser):
@@ -40,13 +91,14 @@ class ImageParser(HTMLParser):
         })
 
 
-def extract_images(story):
-    if not isinstance(story, dict) or not {"description", "design_note"} & story.keys():
-        raise ValueError("请输入 get_story_info 回包中的单笔需求正文记录")
-
+def extract_images(record):
+    kind, number = record_identity(record)
+    fields = STORY_FIELDS if kind == "story" else TASK_FIELDS
+    if not set(fields) & record.keys():
+        raise ValueError("原始详情缺少可识别的富文本字段")
     images = []
-    for field in ("description", "design_note"):
-        html = story.get(field)
+    for field in fields:
+        html = record.get(field)
         if html is None:
             continue
         if not isinstance(html, str):
@@ -55,9 +107,9 @@ def extract_images(story):
         parser.feed(html)
         parser.close()
         for position, sources in enumerate(parser.images, start=1):
-            images.append({"field": field, "position": position, "sources": sources})
+            images.append({"source_kind": kind, "source_id": number,
+                           "field": field, "position": position, "sources": sources})
     return images
-
 
 def verify_image(path):
     if decoder := shutil.which("sips"):
@@ -119,7 +171,7 @@ def register_browser_image(images, directory, field, position, filename):
     match = next((image for image in images
                   if image["field"] == field and str(image["position"]) == position), None)
     if match is None:
-        raise ValueError("需求详情中没有该字段与顺序的图片")
+        raise ValueError("原始详情中没有该字段与顺序的图片")
     destination = image_destination(match, directory, direct_url(match["sources"]))
     if destination is None:
         raise ValueError("图片没有可核对的资源属性，请保留浏览器原图及来源")
@@ -157,16 +209,47 @@ def download_image(url, destination):
     raise ValueError(failure)
 
 
+def readable_image(path, digest):
+    """Expose verified image bytes under a real, content-addressed suffix for Read."""
+    with path.open("rb") as stream:
+        head = stream.read(16)
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        suffix = ".png"
+    elif head.startswith(b"\xff\xd8\xff"):
+        suffix = ".jpg"
+    elif head.startswith((b"GIF87a", b"GIF89a")):
+        suffix = ".gif"
+    elif head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        suffix = ".webp"
+    else:
+        raise ValueError("图像格式无法由 Read 直接识别，请使用原始页面或支持的图像工具")
+    target = path.parent / f"{path.stem}-{digest}{suffix}"
+    if target.is_file():
+        with target.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() == digest:
+                return target
+    with tempfile.TemporaryDirectory(dir=path.parent) as staging:
+        candidate = Path(staging) / ("readable" + suffix)
+        try:
+            os.link(path, candidate)
+        except OSError:
+            shutil.copyfile(path, candidate)
+        candidate.chmod(0o600)
+        os.replace(candidate, target)
+    return target
+
+
 def save_images(images, directory):
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     results = []
     for image in images:
-        result = {"field": image["field"], "position": image["position"]}
+        result = {key: image[key] for key in ("source_kind", "source_id", "field", "position")}
+        result["content_status"] = "not_read"
         results.append(result)
         url = direct_url(image["sources"])
         destination = image_destination(image, directory, url)
         if destination is None:
-            result.update(status="browser_required", reason="需要由原始需求页载入")
+            result.update(status="browser_required", reason="需要由原始详情页载入")
             continue
         legacy = directory / f"{hashlib.sha256(url.encode()).hexdigest()}.image" if url else destination
         try:
@@ -187,24 +270,29 @@ def save_images(images, directory):
                 break
             else:
                 if url is None:
-                    result.update(status="browser_required", reason="需要由原始需求页载入")
+                    result.update(status="browser_required", reason="需要由原始详情页载入")
                     continue
                 download_image(url, destination)
             with destination.open("rb") as saved:
                 digest = hashlib.file_digest(saved, "sha256").hexdigest()
-            result.update(status=status, file=str(destination), bytes=destination.stat().st_size, sha256=digest)
+            view = readable_image(destination, digest)
+            result.update(status=status, file=str(view), bytes=destination.stat().st_size,
+                          sha256=digest, resource_key=destination.stem,
+                          content_status="pending_read")
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             reason = str(error) if type(error) is ValueError else type(error).__name__
             result.update(status="failed", reason=reason)
     return results
 
 
-def save_receipt(directory, story_number, results):
+def save_receipt(directory, kind, number, results):
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", dir=directory, prefix="receipt-", suffix=".tmp",
         delete=False,
     ) as receipt:
-        json.dump({"story_num": story_number, "images": results}, receipt, ensure_ascii=False, indent=2)
+        identity = {"story_num" if kind == "story" else "task_number": number}
+        json.dump({**identity, "source_kind": kind, "images": results}, receipt,
+                  ensure_ascii=False, indent=2)
         receipt.write("\n")
     draft = Path(receipt.name)
     destination = draft.with_suffix(".json")
@@ -214,36 +302,65 @@ def save_receipt(directory, story_number, results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--story-num", help="由 dev-cli 直接读取该需求；省略时从标准输入接收单笔原始记录")
-    save = parser.add_mutually_exclusive_group()
-    save.add_argument("--save", action="store_true", help="保存到需求专属的默认本机证据目录")
-    save.add_argument("--save-dir", type=Path, help="指定保存已验证图片的本机证据目录")
+    parser.add_argument("--story-num", action="append", default=[], help="需求编号，可重复")
+    parser.add_argument("--task-number", action="append", default=[], help="任务编号，可重复")
+    parser.add_argument("--save", action="store_true", help="兼容原默认缓存参数")
+    parser.add_argument("--save-dir", type=Path, help="获准证据目录，优先于 --save")
     parser.add_argument("--from-image", nargs=3, metavar=("FIELD", "POSITION", "FILE"),
-                        help="登记在原始需求页核对后保存的图片")
+                        help="登记已在原始详情页核对并保存的单张原图")
     args = parser.parse_args()
-    if args.from_image and not (args.save or args.save_dir):
-        parser.error("--from-image 须搭配 --save 或 --save-dir")
-    try:
-        story = fetch_story(args.story_num) if args.story_num is not None else json.load(sys.stdin)
-        images = extract_images(story)
-        directory = args.save_dir
-        if args.save:
-            directory = evidence_directory(story.get("story_num")) / "rich-text"
-        if directory is not None:
-            directory = directory.resolve()
-            if args.from_image:
-                register_browser_image(images, directory, *args.from_image)
-            images = save_images(images, directory)
-            receipt = save_receipt(directory, story.get("story_num"), images)
-            output = {"receipt": str(receipt), "images": images}
-        else:
-            output = images
-    except (OSError, ValueError) as error:
-        print(error, file=sys.stderr)
-        return 1
+    requests = list(dict.fromkeys([("story", n) for n in args.story_num]
+                                  + [("task", n) for n in args.task_number]))
+    if args.from_image and (not (args.save or args.save_dir) or len(requests) > 1):
+        parser.error("--from-image 须指定保存目录且仅处理单笔详情")
+    if any(not re.fullmatch(r"[0-9]+" if kind == "story" else r"T[0-9]+", number)
+           for kind, number in requests):
+        parser.error("无效需求或任务编号")
+    saving = bool(args.save or args.save_dir)
+    images, receipts, errors = [], [], []
+    if not requests:
+        try:
+            record = json.load(sys.stdin)
+            kind, number = record_identity(record)
+        except (OSError, ValueError) as error:
+            print(error, file=sys.stderr)
+            return 1
+        requests = [(kind, number)]
+    else:
+        record = None
+    for kind, number in requests:
+        try:
+            current = record if record is not None else (
+                fetch_story(number) if kind == "story" else fetch_task(number))
+            if record_identity(current) != (kind, number):
+                raise ValueError("详情身份与请求不一致")
+            items = extract_images(current)
+            if saving:
+                # Explicit directory wins over the legacy --save flag.
+                directory = args.save_dir or default_directory(kind, number)
+                if args.save_dir and len(requests) > 1:
+                    directory = directory / kind / number
+                directory = directory.resolve()
+                if args.from_image:
+                    register_browser_image(items, directory, *args.from_image)
+                items = save_images(items, directory)
+                receipts.append(str(save_receipt(directory, kind, number, items)))
+            images.extend(items)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            errors.append({"source_kind": kind, "source_id": number,
+                           "reason": str(error) if type(error) is ValueError else type(error).__name__})
+    if not saving and not errors:
+        # Preserve the existing list-only interface when no save option is present.
+        output = images
+    else:
+        output = {"images": images, "receipts": receipts, "errors": errors,
+                  "next_action": "逐张 Read file 并提炼原文事实；pending_read 不代表内容已解析"}
+        if len(receipts) == 1:
+            output["receipt"] = receipts[0]
     json.dump(output, sys.stdout, ensure_ascii=False)
     print()
-    return 2 if any(image.get("status") in {"failed", "browser_required"} for image in images) else 0
+    return 2 if errors or any(image.get("status") in {"failed", "browser_required"}
+                              for image in images) else 0
 
 
 if __name__ == "__main__":

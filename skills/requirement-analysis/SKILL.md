@@ -13,7 +13,7 @@ description: >-
 
 ## 分析
 
-先读[证据获取参考](references/evidence.md)，取得当前任务描述、主需求、直接关联需求、处理意见、设计备注及附件/图片原件。先区分原始业务事实与派生结论，再提炼疑点；新分析不搜索旧稿，直到有具体补证疑点。未实际读取的原件记缺失，不用历史摘要代替。
+取得当前任务、主需求和直接关联需求的实际详情；按[证据获取参考](references/evidence.md)读取附件。详情含富文本图片即运行 `python3 "<本 Skill 绝对路径>/scripts/extract_story_images.py" --story-num <需求编号> --task-number <任务编号> --save-dir "<获准证据目录>"`（仅传本次含图的相关编号，可重复）。逐张 Read 回执的 file，提炼图中文字、表格、关系及与正文的差异；未读或不可辨记缺失。原始资料取证后再分析；后续新获相关详情同样处理。不用历史摘要代替原件。先区分原始事实与派生结论，新分析不先搜索旧稿。
 
 原始事实与疑点形成后，复杂计算、分类、多来源、客户隔离或实质歧义即读[业务推演参考](references/reasoning.md)，用最小反例指导补证，适用时启动独立反证，不等成稿。未决业务疑点先查适用知识原件；需源码先读 [version-baseline](../version-baseline/SKILL.md) 只读契约。复杂调用链、历史文档分别读 [graph-query](../graph-query/SKILL.md)、[svn-query](../svn-query/SKILL.md) 后查询。
 
