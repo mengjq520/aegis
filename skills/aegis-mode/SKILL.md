@@ -1,6 +1,6 @@
 ---
 name: aegis-mode
-description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style. Also carries Dev Hub task-type routing, requirement intake, linked-task handoffs, design write-back, and REL-03.
+description: aegis's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for aegis, /aegis-mode, or requests to work in this style.
 ---
 
 # Aegis 模式
@@ -134,12 +134,3 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 可行 playbook：Investigation（调查）、Bug fix（修缺陷）、Perf issue（性能问题）、Hillclimb（爬坡优化）、Runtime forensics（运行时取证）、Trace forensics（追踪文件取证）、Feature（功能开发）、Refactoring（重构）、Prototype（原型）、Visual parity（视觉一致性）、Authoring a skill（编写技能）、Eval（评测）、Babysit（看守 PR）、Shipping（落地发布）、Autonomous run（自主运行）、Autopilot-full（全自动驾驶）、Autopilot-stack（自动驾驶串栈）、Session pickup（会话接手）、Pause safely（安全暂停）、Multi-phase plan（多阶段计划）、Worktree cleanup（worktree 清理）、Opening a PR（开 PR）、Dev Hub intake（需求接入）、Dev Hub design（方案设计）、Dev Hub delivery（开发交付）。
 
-Dev Hub 任务类型到 playbook 的映射：
-
-- 正式任务的需求理解（需求理解、需求澄清、需求分析、REQ-01 或 REQ-03）走 **Dev Hub intake**，Investigation 只提供分析方法。
-- 纯设计工作在 **Dev Hub design** 下使用 Investigation 加 `architect`。
-- Feature、Bug fix、Refactoring 和 Perf issue 保留各自的 playbook，外面套 Dev Hub 门禁。
-- REL-03 用 **Dev Hub delivery**。
-- Opening a PR 和 Babysit 只在项目约定要求时运行。
-- Dev Hub playbook 与通用 playbook 冲突时，以 Dev Hub 门禁为准。
-- 进入任一 Dev Hub playbook 前，先按 `references/dev-hub-entry.md` 定位技能文件。

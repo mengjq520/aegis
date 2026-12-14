@@ -22,7 +22,7 @@
 
 ## 明确保留的 Aegis 差异
 
-Aegis 并非 poteto 的简单镜像。Dev Hub 的任务身份、版本、阶段、需求范围、交付记录和平台写回具有业务约束，必须由 Aegis 专属规则治理。通用工程 playbook 不得绕过这些门禁。
+Aegis 并非 poteto 的简单镜像。Dev Hub 的任务身份、版本、阶段、需求范围、交付记录和平台写回具有业务约束，必须由 Aegis 专属规则治理。业务平台写入保留原有核验边界；外部节点授权决定实际执行范围，不重复编排。
 
 - 通用工程方法由 aegis 对应原则和 playbook 提供。
 - Dev Hub 任务流由 Aegis 专属 playbook 提供。
