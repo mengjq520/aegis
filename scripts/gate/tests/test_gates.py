@@ -213,5 +213,92 @@ class CommitTests(unittest.TestCase):
             self.assertEqual(self.git('rev-parse', 'HEAD'), self.head)
 
 
+class RequirementConsistencyTests(unittest.TestCase):
+    # Synthetic document conforming to the current three-column AC template.
+    def sample(self):
+        return """# 需求澄清：保证金规则
+- 需求编号：S1
+- 需求分析任务：T1
+- 目标版本：V1
+- 客户：通用
+- 更新时间：2026-12-14
+
+## 1. 背景与目标
+核验保证金规则。
+## 2. 需求来源与附件核验
+原始需求与确认记录。
+## 3. 范围与非目标
+仅保证金。
+## 4. 业务需求
+| 规则编号 | 业务规则描述 | 处理方式 |
+|---|---|---|
+| BR-001 | 保证金 | 按比例计算 |
+## 5. 功能需求
+| 功能编号 | 功能名称 | 功能描述 | 优先级 |
+|---|---|---|---|
+| FR-001 | 计算 | 保证金计算 | 高 |
+## 6. 数据需求
+不涉及：无新增数据契约。
+## 7. 接口需求
+不涉及：无新增接口。
+## 8. 非功能需求
+不涉及：无新增非功能要求。
+## 9. 异常及边界场景
+| 编号 | 异常场景 | 预期处理方式 |
+|---|---|---|
+| EX-001 | 无持仓 | 不计算 |
+## 10. 现状与证据
+代码快照基线：不涉及：仅业务分析
+| 结论 | 证据 |
+|---|---|
+| 目标口径 | 原始需求 |
+## 11. 验收标准
+| AC | 验收条件（可观测） | 对应 |
+|---|---|---|
+| AC-1 | 保证金100乘50%为50 | BR-001 / FR-001 |
+## 12. 待确认问题与默认采用
+| 编号 | 问题 | 影响 | 状态 | 默认采用值及依据 |
+|---|---|---|---|---|
+| Q-1 | 文案 | 不影响计算 | 已确认 | 原始需求 |
+## 13. 设计类型建议
+不涉及：仅需求分析节点
+"""
+
+    def run_requirement_checker(self, doc):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'requirements.md'
+            path.write_text(doc, encoding='utf-8')
+            script = GATE.parents[1] / 'skills/requirement-intake/scripts/check_requirements.py'
+            return subprocess.run([sys.executable, str(script), str(path)],
+                                  capture_output=True, text=True, encoding='utf-8')
+
+    def test_valid_requirement(self):
+        r = self.run_requirement_checker(self.sample())
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_duplicate_sections_and_rule_ids(self):
+        for doc in (self.sample().replace('## 4. 业务需求', '## 4. 业务需求\n## 4. 业务需求'),
+                    self.sample().replace('| BR-001 | 保证金 | 按比例计算 |',
+                                          '| BR-001 | 保证金 | 按比例计算 |\n| BR-001 | 保证金 | 按比例计算 |')):
+            r = self.run_requirement_checker(doc)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn('重复', r.stdout)
+
+    def test_confirmed_or_assumed_questions_need_basis(self):
+        for state in ('已确认', '默认采用'):
+            r = self.run_requirement_checker(self.sample().replace('| 已确认 | 原始需求 |', f'| {state} | — |'))
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn('裁决依据', r.stdout)
+
+    def test_empty_acceptance_rejected(self):
+        r = self.run_requirement_checker(self.sample().replace('保证金100乘50%为50', ''))
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('缺少验收条件', r.stdout)
+
+    def test_valid_blocked_document_preserves_exit_three(self):
+        r = self.run_requirement_checker(self.sample().replace('| 已确认 | 原始需求 |', '| 待确认（阻塞） | — |'))
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()
