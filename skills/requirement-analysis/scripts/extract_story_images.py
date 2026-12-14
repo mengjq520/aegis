@@ -79,11 +79,14 @@ class ImageParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.images = []
+        self.spans = []
 
     def handle_starttag(self, tag, attrs):
         if tag != "img":
             return
         attributes = dict(attrs)
+        line, column = self.getpos()
+        self.spans.append((line, column, len(self.get_starttag_text())))
         self.images.append({
             name: value.strip()
             for name in ("src", "data-src", "srcset", "data-srcset")
@@ -91,30 +94,55 @@ class ImageParser(HTMLParser):
         })
 
 
-def extract_images(record):
+def inspect_record(record):
+    """Inspect intact top-level rich text before presenting the record to the model."""
     kind, number = record_identity(record)
-    fields = STORY_FIELDS if kind == "story" else TASK_FIELDS
-    if not set(fields) & record.keys():
+    known = STORY_FIELDS if kind == "story" else TASK_FIELDS
+    if not set(known) & record.keys():
         raise ValueError("原始详情缺少可识别的富文本字段")
-    images = []
+    # Include new/unknown rich-text fields containing img tags, without a model whitelist.
+    fields = tuple(dict.fromkeys((*known, *(key for key, value in record.items()
+                 if isinstance(value, str) and re.search(r"<img\b", value, re.I)))))
+    detail = dict(record)
+    images, scan = [], {}
     for field in fields:
-        html = record.get(field)
-        if html is None:
+        if field not in record:
+            scan[field] = {"status": "absent"}
+            continue
+        html = record[field]
+        if html is None or html == "":
+            scan[field] = {"status": "empty", "image_count": 0}
             continue
         if not isinstance(html, str):
             raise ValueError(f"{field} 必须为富文本字符串或 null")
         parser = ImageParser()
         parser.feed(html)
         parser.close()
+        scan[field] = {"status": "scanned", "image_count": len(parser.images)}
         for position, sources in enumerate(parser.images, start=1):
             images.append({"source_kind": kind, "source_id": number,
                            "field": field, "position": position, "sources": sources})
-    return images
+        if parser.spans:
+            # Keep the original surrounding text/HTML and table structure; replace only img tags.
+            offsets = [0]
+            for match in re.finditer("\n", html):
+                offsets.append(match.end())
+            for position, (line, column, length) in reversed(list(enumerate(parser.spans, 1))):
+                offset = offsets[line - 1] + column
+                marker = f"[图片:{kind}/{number}/{field}/{position}]"
+                html = html[:offset] + marker + html[offset + length:]
+            detail[field] = html
+    return images, detail, scan
+
+
+def extract_images(record):
+    return inspect_record(record)[0]
+
 
 def verify_image(path):
     if decoder := shutil.which("sips"):
         # Export forces a decode rather than just reading the image header.
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(dir=path.parent) as directory:
             result = subprocess.run(
                 [decoder, "-s", "format", "png", str(path), "--out", f"{directory}/decoded.png"],
                 capture_output=True, timeout=20,
@@ -306,11 +334,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--story-num", action="append", default=[], help="需求编号，可重复")
     parser.add_argument("--task-number", action="append", default=[], help="任务编号，可重复")
+    parser.add_argument("--details", action="store_true",
+                        help="统一获取完整详情并扫描图片；从实际工作区根目录运行，须指定 --save-dir")
     parser.add_argument("--save", action="store_true", help="兼容原默认缓存参数")
     parser.add_argument("--save-dir", type=Path, help="获准证据目录，优先于 --save")
     parser.add_argument("--from-image", nargs=3, metavar=("FIELD", "POSITION", "FILE"),
                         help="登记已在原始详情页核对并保存的单张原图")
     args = parser.parse_args()
+    workspace = Path.cwd().resolve() if args.details else None
+    if args.details and not args.save_dir:
+        parser.error("--details 须指定工作区内的 --save-dir")
+    if workspace is not None:
+        if not args.save_dir.resolve().is_relative_to(workspace):
+            parser.error("--save-dir 不得越出当前工作区")
+        if args.from_image and not Path(args.from_image[2]).resolve().is_relative_to(workspace):
+            parser.error("--from-image 原件不得越出当前工作区")
     requests = list(dict.fromkeys([("story", n) for n in args.story_num]
                                   + [("task", n) for n in args.task_number]))
     if args.from_image and (not (args.save or args.save_dir) or len(requests) > 1):
@@ -319,7 +357,7 @@ def main():
            for kind, number in requests):
         parser.error("无效需求或任务编号")
     saving = bool(args.save or args.save_dir)
-    images, receipts, errors = [], [], []
+    images, receipts, errors, details = [], [], [], []
     if not requests:
         try:
             record = json.load(sys.stdin)
@@ -338,11 +376,16 @@ def main():
                 if args.save_dir and len(requests) > 1:
                     directory = directory / kind / number
                 directory = directory.resolve()
+                if workspace is not None and not directory.is_relative_to(workspace):
+                    raise ValueError("证据目录不得越出当前工作区")
             current = record if record is not None else (
                 fetch_story(number) if kind == "story" else fetch_task(number))
             if record_identity(current) != (kind, number):
                 raise ValueError("详情身份与请求不一致")
-            items = extract_images(current)
+            items, detail, scan = inspect_record(current)
+            if args.details:
+                details.append({"source_kind": kind, "source_id": number, "detail": detail,
+                                "field_scan": scan, "image_count": len(items)})
             if saving:
                 if args.from_image:
                     register_browser_image(items, directory, *args.from_image)
@@ -360,6 +403,8 @@ def main():
     else:
         output = {"images": images, "receipts": receipts, "errors": errors,
                   "next_action": "逐张 Read file 并提炼原文事实；pending_read 不代表内容已解析"}
+        if args.details:
+            output["details"] = details
         if len(receipts) == 1:
             output["receipt"] = receipts[0]
     json.dump(output, sys.stdout, ensure_ascii=False)
