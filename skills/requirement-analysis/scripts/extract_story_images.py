@@ -245,12 +245,14 @@ def save_images(images, directory):
     for image in images:
         result = {key: image[key] for key in ("source_kind", "source_id", "field", "position")}
         result["content_status"] = "not_read"
+        result["evidence_dir"] = str(directory)
         results.append(result)
         url = direct_url(image["sources"])
         destination = image_destination(image, directory, url)
         if destination is None:
             result.update(status="browser_required", reason="需要由原始详情页载入")
             continue
+        resource_key = destination.stem
         legacy = directory / f"{hashlib.sha256(url.encode()).hexdigest()}.image" if url else destination
         try:
             status = "downloaded"
@@ -277,7 +279,7 @@ def save_images(images, directory):
                 digest = hashlib.file_digest(saved, "sha256").hexdigest()
             view = readable_image(destination, digest)
             result.update(status=status, file=str(view), bytes=destination.stat().st_size,
-                          sha256=digest, resource_key=destination.stem,
+                          sha256=digest, resource_key=resource_key,
                           content_status="pending_read")
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             reason = str(error) if type(error) is ValueError else type(error).__name__
@@ -329,25 +331,28 @@ def main():
     else:
         record = None
     for kind, number in requests:
+        directory = None
         try:
+            if saving:
+                directory = args.save_dir or default_directory(kind, number)
+                if args.save_dir and len(requests) > 1:
+                    directory = directory / kind / number
+                directory = directory.resolve()
             current = record if record is not None else (
                 fetch_story(number) if kind == "story" else fetch_task(number))
             if record_identity(current) != (kind, number):
                 raise ValueError("详情身份与请求不一致")
             items = extract_images(current)
             if saving:
-                # Explicit directory wins over the legacy --save flag.
-                directory = args.save_dir or default_directory(kind, number)
-                if args.save_dir and len(requests) > 1:
-                    directory = directory / kind / number
-                directory = directory.resolve()
                 if args.from_image:
                     register_browser_image(items, directory, *args.from_image)
                 items = save_images(items, directory)
-                receipts.append(str(save_receipt(directory, kind, number, items)))
             images.extend(items)
+            if saving:
+                receipts.append(str(save_receipt(directory, kind, number, items)))
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             errors.append({"source_kind": kind, "source_id": number,
+                           "evidence_dir": str(directory) if directory else None,
                            "reason": str(error) if type(error) is ValueError else type(error).__name__})
     if not saving and not errors:
         # Preserve the existing list-only interface when no save option is present.
