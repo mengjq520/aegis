@@ -68,11 +68,23 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 
 - **Encode Lessons in Structure（把教训编码进结构）。** 你发现自己第二次写下同一条指令时。把它编码成 lint、元数据标记、运行时检查或脚本，而不是更多文字。
 
+**领域（交付链）**
+
+应用前读对应叶子。
+
+- **Authority Order**（principle-authority-order）缺字段、来源冲突，或恢复需求/设计时选定有效正文。
+- **Ground Before Act**（principle-ground-before-act）采信任务、版本、文件前核实。
+- **Verify Around Writes**（principle-verify-around-writes）写入和节点放行前后核验。
+- **Decide By Business Impact**（principle-decide-by-business-impact）未决问题按业务影响决定确认、默认采用或阻塞。
+- **Authorize By Intersection**（principle-authorize-by-intersection）判断写入或平台动作是否获准。
+- **Form Is Not Substance**（principle-form-is-not-substance）形式校验通过后核对实质。
+- 后继设计类型的深度选择见 [design-depth](references/design-depth.md)。
+
 ## 自主性
 
 **直接做。** 自主完成可逆工作。外部操作遵守当前授权及宿主权限。
 
-**必须暂停**的不可逆写入：对共享分支 force-push、部署、删除数据、给客户发消息。
+**必须暂停**的不可逆写入（平台写入视同不可逆，须有覆盖该对象与动作的授权）：对共享分支 force-push、部署、删除数据、给客户发消息。
 
 **会话级覆盖：**「别停」/「我要睡了」/「一直跑到完成」/「完全自主」→ 继续干。
 
@@ -105,3 +117,9 @@ description: aegis's agent style for concise, detailed responses, deliberate sub
 可行 playbook：Investigation（调查）、Bug fix（修缺陷）、Perf issue（性能问题）、Hillclimb（爬坡优化）、Runtime forensics（运行时取证）、Trace forensics（追踪文件取证）、Feature（功能开发）、Refactoring（重构）、Prototype（原型）、Visual parity（视觉一致性）、Authoring a skill（编写技能）、Eval（评测）、Babysit（看守 PR）、Shipping（落地发布）、Autonomous run（自主运行）、Autopilot-full（全自动驾驶）、Autopilot-stack（自动驾驶串栈）、Session pickup（会话接手）、Pause safely（安全暂停）、Multi-phase plan（多阶段计划）、Worktree cleanup（worktree 清理）、Opening a PR（开 PR）。
 
 Aegis 扩展 playbook：Requirement（需求接入与分析）、Design（方案设计）、Handoff（任务交接）、Release（交付收尾）、Delivery full（完整交付）。单项能力可直接选择适用 Skill。
+
+- **Requirement**：给出任务/故事号，要求接入或分析需求。
+- **Design**：已有需求定稿，要编写 102/103/106 设计说明书。
+- **Handoff**：关闭任务、工时，或创建/绑定/启动后继任务。
+- **Release**：REL-03 交付收尾，回填、完成并按授权提交。
+- **Delivery full**：明确要求跨阶段完整交付。
