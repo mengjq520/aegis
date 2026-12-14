@@ -1,6 +1,6 @@
-# 设计阶段的上游产物恢复
+# 上游产物恢复
 
-在需要恢复上游需求或设计时使用。适用对象是需求阶段建立并启动的 102／103／106 任务，遵循 **principle-authority-order** 与 **principle-ground-before-act**。
+在需要恢复上游需求或设计时使用。设计任务按以下恢复步骤处理；开发任务按「开发阶段复用」恢复其上游验收依据。遵循 **principle-authority-order** 与 **principle-ground-before-act**。
 
 ## 裁决顺序
 
