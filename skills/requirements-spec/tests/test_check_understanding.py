@@ -98,6 +98,11 @@ class CheckUnderstandingTests(unittest.TestCase):
         self.assert_fails(text, "Q-1 反证 仍是占位内容（待补）")
         self.assert_fails(VALID.replace("- 区分输入：", "- 区分输入：TBD "), "Q-1 区分输入 仍是占位内容")
         self.assert_fails(VALID.replace("1. 账户类型", "1. TODO 账户类型"), "业务期望仍是占位内容")
+        self.assert_fails(VALID.replace("- 区分输入：", "- 区分输入：待补充 "), "Q-1 区分输入 仍是占位内容")
+
+    def test_ordinary_wording_is_not_a_placeholder(self):
+        text = VALID.replace("- 候选：计入，按账户类型归场外期权", "- 候选：缺少评审意见原文，阻塞等待补充")
+        self.assertEqual(self.run_script(CHECK, self.write(text)).returncode, 0)
 
     def test_default_needs_basis(self):
         text = VALID.replace(" [源:需求单 description 只列合约保证金与权利金]", "，倾向现状")
