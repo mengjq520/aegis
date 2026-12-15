@@ -78,12 +78,10 @@ def verify_image(path, content_type=None):
         suffix = ".webp"
     else:
         raise ValueError("不支持或无法识别的图片格式")
+    # The Dev Hub image service labels PNG bytes as image/jpeg, so the file
+    # signature and the decode below decide the format, not the header.
     if content_type in {"text/html", "application/json", "application/xml", "text/xml"}:
         raise ValueError("图片服务回传了非图片响应")
-    if content_type and content_type.startswith("image/"):
-        declared = {"image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg", "image/x-png": "image/png"}.get(content_type, content_type)
-        if declared != IMAGE_MIME[suffix]:
-            raise ValueError("图片 MIME Type 与实际文件内容不符")
     if decoder := shutil.which("sips"):
         # Export forces a decode rather than just reading the image header.
         with tempfile.TemporaryDirectory(dir=path.parent) as directory:
