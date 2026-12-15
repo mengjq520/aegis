@@ -1,4 +1,17 @@
-# 需求澄清：<需求标题>
+#!/usr/bin/env python3
+"""输出 requirements.md 的章节骨架；理解稿未通过 check_understanding.py 时不输出。
+
+用法: python3 render_skeleton.py <understanding.md> [<输出路径>]
+退出码: 0 已输出骨架；1 理解稿未通过校验（不输出骨架）；2 文件不可读或参数错误。
+骨架只在成文时进入上下文，章节契约与 check_requirements.py 保持一致。
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_understanding import check  # noqa: E402
+
+SKELETON = """# 需求澄清：<需求标题>
 
 - 需求编号：【填写 Dev Hub 需求编号】
 - 需求分析任务：【只填任务编号，不写类型和状态】
@@ -125,3 +138,35 @@
 | 类型 | 理由 | 备选 |
 |---|---|---|
 | 102 概要设计 / 103 详细设计 / 106 架构设计（选一） | 【填写，依据目标版本代码现状】 | 【填写】 |
+"""
+
+
+def main(argv):
+    if len(argv) not in (2, 3):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    try:
+        text = Path(argv[1]).read_text(encoding="utf-8")
+    except OSError as exc:
+        print(f"ERROR  无法读取理解稿：{exc}", file=sys.stderr)
+        return 2
+    errors, _ = check(text)
+    if errors:
+        for e in errors:
+            print(f"FAIL  {e}")
+        print("UNDERSTANDING_MISSING  理解稿未通过可裁决性校验，回到调查补齐后重跑")
+        return 1
+    if len(argv) == 3:
+        try:
+            Path(argv[2]).write_text(SKELETON, encoding="utf-8")
+        except OSError as exc:
+            print(f"ERROR  无法写入骨架：{exc}", file=sys.stderr)
+            return 2
+        print(f"OK  骨架已写入 {argv[2]}")
+    else:
+        sys.stdout.write(SKELETON)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
