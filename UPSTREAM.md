@@ -21,6 +21,7 @@
 | `scripts/gate/` 门禁校验器 | aegis 自有 | 把重复指令编码进结构 |
 | 去掉路由的 `disable-model-invocation: true` | aegis 自有 | 业务仓库需要稳定进入路由，不依赖手动斜杠 |
 | 增加 `UserPromptSubmit` hook 自动注入 | aegis 自有 | 业务仓库需要稳定进入路由，不依赖手动斜杠 |
+| 需求理解稿由 `check_understanding.py` 校验后才生成需求文档骨架，模板内嵌于 `render_skeleton.py` | aegis 自有 | 批量运行只有弱模型，委派反证、读取顺序与疑点保留无法依赖模型判断，按 encode-lessons-in-structure 改为脚本门禁 |
 | 提交统一走 `git-commit`（公司模板），代理直接提交但不推送 | aegis 自有 | 公司 Git Hook 要求模板提交，推送由人执行；`settings.json` 禁止直接 `git commit` 与 `git push` |
 | Dev Hub intake 先产出需求理解稿，再由 `requirements-spec` 成文 | aegis 自有 | 防止文档模板结构主导需求分析；对应 poteto Investigation 先解释后结论 |
 
