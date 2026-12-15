@@ -31,7 +31,7 @@ FIELD = re.compile(r"^\s*-\s*(候选|区分输入|反证（(?:子代理|自检)�
 RULING = re.compile(r"^(已确认|默认采用|阻塞)")
 DESIGN_REF = re.compile(r"design_description|pre_task_design|technical-design|设计说明书|旧设计|设计任务描述")
 DEFAULT_BASIS = re.compile(r"结果(?:相同|一致|不变)|不改变[^，。；]*结果|不影响[^，。；]*(?:金额|结果|范围|验收)")
-PLACEHOLDER = re.compile(r"待补|待填|待更新|稍后补|TBD|TODO|FIXME|【填写", re.I)
+PLACEHOLDER = re.compile(r"(?<!等)待(?:补|填|更新)|稍后补|(?<![A-Za-z])(?:TBD|TODO|FIXME)(?![A-Za-z])|【填写", re.I)
 LOCATOR = re.compile(r"(/|\.\w{1,5}\b|@|:\d+|#L?\d+|回读|回执|get_\w+|svn|git show)")
 
 
