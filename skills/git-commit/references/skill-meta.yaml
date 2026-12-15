@@ -27,23 +27,18 @@ inputs:
   - name: task_nums
     required: false
     description: 任务/修改单等编号；优先从 dev-hub 查询填充模板
-  - name: authorization_source
-    required: false
-    description: 明确授权本次提交的用户指令或用户已批准的上层工作流步骤
 outputs:
   - name: commit_result
     format: both
     description: 人类可读提交摘要；JSON 含 branch、commit、files、status
 boundaries:
-  - 仅在用户明确要求提交，或上层工作流传入可追溯的用户提交授权时执行
+  - 工作流需要提交时直接执行，不需要额外授权；--amend 仅在用户明确要求时使用
   - 禁止 git commit -m 简单提交；必须使用公司模板
   - 所有公司 GitLab 提交须通过系统 `prepare-commit-msg` 模板校验；Claude Code 中直接运行 `git commit` 会被 PreToolUse Hook 拦截，必须走本 Skill 的模板脚本
   - 禁止 --no-verify / --no-gpg-sign 等跳过 hook
   - 禁止 git add . 盲目暂存；须精确 add 并排除无关文件
   - 不自动 push；push/PR 仅在用户明确要求时执行
 failure_codes:
-  - code: USER_GATE_REQUIRED
-    meaning: 用户指令或上层工作流未提供明确、可追溯的提交授权
   - code: MERGE_CONFLICT
     meaning: git pull 冲突，须用户手动解决后再继续
   - code: EMPTY_DIFF

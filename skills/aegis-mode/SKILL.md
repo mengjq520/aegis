@@ -29,7 +29,7 @@ description: aegis 代理工作风格，提供简明详实的回复、审慎的�
 - 跑一下就能定夺的分叉 → 按 `playbooks/prototype.md` 做原型，不要问。
 - 涉及代码 → 先点名数据形状。跨函数边界 → **architect**。分头并行 → **swarm**。方案对决 → **arena**。设计有争议 → **interrogate**。
 - 散文，包括你的回复 → **unslop**。文档、PR 描述、提交信息 → **technical-writing**。
-- 提交前 → **deslop**。评审前 → **no-comments**。
+- 提交前 → **deslop**。提交 → **git-commit**，直接执行，不推送。评审前 → **no-comments**。
 - 交付 UI / CLI → 按 **Harness** 一节的驱动方式在真实产物上操作。
 - 你测出来的数字 → **benchmark-checklist**。
 - 涉及表结构、DDL、实体、SQL、数据迁移、设计文档或业务规则，按事实需要选择证据：业务含义与设计 → **svn-query**；实际数据库结构与版本 → 已配置且可用的 Database MCP；实现现状 → 目标版本源码。按数据库 Rules 核验，不为纯格式调整额外查询。
