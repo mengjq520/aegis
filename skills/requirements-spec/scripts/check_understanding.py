@@ -15,6 +15,8 @@
   没有疑点时，`## 疑点` 下写一行 `无疑点：<依据>`。
 设计说明与旧设计只作线索：只引用它们的来源或证据不通过。
 任何字段写“待补”“TBD”“TODO”等占位内容不通过。
+结论为默认采用时须带 [源:<定位>]，或写明各候选解释结果相同。
+业务期望按列表顺序编号为 期望-1、期望-2……，供 requirements.md 引用。
 """
 import re
 import sys
@@ -28,6 +30,7 @@ DOUBT = re.compile(r"^###\s+(Q-\d+)\s+\S")
 FIELD = re.compile(r"^\s*-\s*(候选|区分输入|反证（(?:子代理|自检)）|证据|结论)\s*[:：]\s*(.*)$")
 RULING = re.compile(r"^(已确认|默认采用|阻塞)")
 DESIGN_REF = re.compile(r"design_description|pre_task_design|technical-design|设计说明书|旧设计|设计任务描述")
+DEFAULT_BASIS = re.compile(r"结果(?:相同|一致|不变)|不改变[^，。；]*结果|不影响[^，。；]*(?:金额|结果|范围|验收)")
 PLACEHOLDER = re.compile(r"待补|待填|待更新|稍后补|TBD|TODO|FIXME|【填写", re.I)
 LOCATOR = re.compile(r"(/|\.\w{1,5}\b|@|:\d+|#L?\d+|回读|回执|get_\w+|svn|git show)")
 
@@ -113,6 +116,8 @@ def check_doubts(lines, doubts):
             errors.append(f"{qid} 证据没有可回读的定位（路径、行号、提交、回执或接口回读）")
         if "结论" in d and not RULING.match(d["结论"]):
             errors.append(f"{qid} 结论须以 已确认、默认采用 或 阻塞 开头")
+        elif d.get("结论", "").startswith("默认采用") and not (SOURCE.search(d["结论"]) or DEFAULT_BASIS.search(d["结论"])):
+            errors.append(f"{qid} 默认采用缺依据：结论带 [源:<定位>]，或写明各候选解释结果相同；会改变结果又无依据时结论写 阻塞")
     return errors
 
 

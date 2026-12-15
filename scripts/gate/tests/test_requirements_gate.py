@@ -13,7 +13,11 @@ sys.path.insert(0, str(ROOT / "skills/requirements-spec/tests"))
 import test_gates  # noqa: E402
 from test_check_understanding import VALID as UNDERSTANDING  # noqa: E402
 
-REQUIREMENTS = test_gates.RequirementConsistencyTests.sample(None)
+REQUIREMENTS = (test_gates.RequirementConsistencyTests.sample(None)
+                .replace("| BR-001 | 保证金 | 按比例计算 |", "| BR-001 | 保证金（期望-1） | 按比例计算 |")
+                .replace("| FR-001 | 计算 | 保证金计算 | 高 |", "| FR-001 | 计算 | 保证金计算（期望-1） | 高 |")
+                .replace("| EX-001 | 无持仓 | 不计算 |", "| EX-001 | 无持仓 | 不计算（Q-1） |")
+                .replace("| 已确认 | 原始需求 |", "| 默认采用 | 原始需求 |"))
 
 
 class RequirementsGateTests(unittest.TestCase):
@@ -62,6 +66,21 @@ class RequirementsGateTests(unittest.TestCase):
     def test_valid_write_is_allowed(self):
         self.write_understanding()
         self.assertIsNone(self.write(REQUIREMENTS))
+
+    def test_untraceable_rule_is_denied(self):
+        self.write_understanding()
+        doc = REQUIREMENTS.replace("| BR-001 | 保证金（期望-1） | 按比例计算 |",
+                                   "| BR-001 | 保证金（期望-1） | 按比例计算 |\n| BR-002 | 接口来源时不计入 | 不计入 |")
+        self.assertIn("BR-002 没有出处", self.write(doc))
+
+    def test_completed_edit_must_trace(self):
+        self.write_understanding()
+        self.doc.write_text(REQUIREMENTS.replace("核验保证金规则。", "【填写：背景】"), encoding="utf-8")
+        edit = {"file_path": str(self.doc), "old_string": "【填写：背景】", "new_string": "核验保证金规则。"}
+        self.assertIsNone(self.hook("Edit", edit))
+        self.doc.write_text(REQUIREMENTS, encoding="utf-8")
+        bad = {"file_path": str(self.doc), "old_string": "保证金（期望-1）", "new_string": "保证金（期望-9）"}
+        self.assertIn("期望-9", self.hook("Edit", bad))
 
     def test_header_without_story_number_is_denied(self):
         self.write_understanding()

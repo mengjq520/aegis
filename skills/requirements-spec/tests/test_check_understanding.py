@@ -16,7 +16,7 @@ DOUBT = """### Q-1 场外期权备付金是否计入场外期权保证金和权�
 - 区分输入：底层仅有场外期权备付金 20、合约保证金 0 时指标取值
 - 反证（子代理）：按原件复核，未找到计入依据，反例为科目行备付金由市值类指标取数
 - 证据：computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791
-- 结论：默认采用 不计入，不同解释不改变已确认的业务口径
+- 结论：默认采用 不计入 [源:需求单 description 只列合约保证金与权利金]
 """
 
 VALID = f"""# 需求理解稿
@@ -98,6 +98,12 @@ class CheckUnderstandingTests(unittest.TestCase):
         self.assert_fails(text, "Q-1 反证 仍是占位内容（待补）")
         self.assert_fails(VALID.replace("- 区分输入：", "- 区分输入：TBD "), "Q-1 区分输入 仍是占位内容")
         self.assert_fails(VALID.replace("1. 账户类型", "1. TODO 账户类型"), "业务期望仍是占位内容")
+
+    def test_default_needs_basis(self):
+        text = VALID.replace(" [源:需求单 description 只列合约保证金与权利金]", "，倾向现状")
+        self.assert_fails(text, "Q-1 默认采用缺依据")
+        same = VALID.replace(" [源:需求单 description 只列合约保证金与权利金]", "，两种候选解释结果相同")
+        self.assertEqual(self.run_script(CHECK, self.write(same)).returncode, 0)
 
     def test_ruling_must_be_known(self):
         self.assert_fails(VALID.replace("- 结论：默认采用", "- 结论：倾向"), "Q-1 结论须以")

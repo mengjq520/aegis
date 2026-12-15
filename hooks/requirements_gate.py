@@ -7,6 +7,8 @@ where the host calls them whatever the model decides:
   and the new content must pass check_requirements.py (exit 0 or 3).
 - Edit / MultiEdit: the understanding draft must pass; when the file already
   passes check_requirements.py, the edited result must still pass.
+- Write, and any edit whose result passes check_requirements.py: every
+  BR/FR/EX/API/AC/Q entry must trace to the understanding draft (check_trace.py).
 - Bash: writing requirements.md through redirection, tee, sed -i or a heredoc
   is denied. Copying a file that the hook already gated stays allowed.
 """
@@ -65,10 +67,24 @@ def understanding_path(content, file_path, cwd):
 def check_understanding(content, file_path, cwd):
     path, problem = understanding_path(content, file_path, cwd)
     if problem:
-        return problem
+        return problem, None
     code, detail = run("check_understanding.py", path.read_text(encoding="utf-8"))
     if code != 0:
-        return f"需求理解稿 {path} 未通过 check_understanding.py，先补调查再成文：\n{detail}"
+        return f"需求理解稿 {path} 未通过 check_understanding.py，先补调查再成文：\n{detail}", None
+    return None, path
+
+
+def trace_problem(content, understanding):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "requirements.md"
+        path.write_text(content, encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(SPEC_SCRIPTS / "check_trace.py"), str(path), str(understanding)],
+            capture_output=True, text=True, encoding="utf-8", timeout=20,
+        )
+    if result.returncode != 0:
+        lines = [l for l in (result.stdout + result.stderr).splitlines() if l.startswith(("FAIL", "ERROR"))]
+        return "requirements.md 有条目无法追溯到需求理解稿（check_trace.py）：\n" + "\n".join(lines[:12])
     return None
 
 
@@ -97,7 +113,8 @@ def gate_file_tool(tool, data, cwd):
         return deny(f"未安装 requirements-spec（{SPEC_SCRIPTS}），不能写 requirements.md")
     if tool == "Write":
         content = data.get("content", "")
-        problem = check_understanding(content, file_path, cwd) or format_problem(content)
+        problem, understanding = check_understanding(content, file_path, cwd)
+        problem = problem or format_problem(content) or trace_problem(content, understanding)
         return deny(problem) if problem else 0
     try:
         original = Path(file_path).read_text(encoding="utf-8")
@@ -107,9 +124,11 @@ def gate_file_tool(tool, data, cwd):
     updated = apply_edits(original, edits or [])
     if updated is None:
         return 0
-    problem = check_understanding(updated, file_path, cwd)
+    problem, understanding = check_understanding(updated, file_path, cwd)
     if not problem and format_problem(original) is None:
         problem = format_problem(updated)
+    if not problem and format_problem(updated) is None:
+        problem = trace_problem(updated, understanding)
     return deny(problem) if problem else 0
 
 
