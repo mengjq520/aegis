@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-HOOK = ROOT / "hooks/requirements_gate.py"
+HOOK = ROOT / "hooks/req_gate.py"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "skills/requirements-spec/tests"))
 import test_gates  # noqa: E402

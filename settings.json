@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/requirements_gate.py\"",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/req_gate.py\"",
             "timeout": 30
           }
         ]
