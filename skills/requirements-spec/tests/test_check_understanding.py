@@ -92,6 +92,13 @@ class CheckUnderstandingTests(unittest.TestCase):
         self.assert_fails(VALID.replace("[源:需求单 design_note 第 1 张图片]", "[源:technical-design.md V1.9]"),
                           "业务期望只以设计结论为来源")
 
+    def test_placeholders_do_not_pass(self):
+        text = VALID.replace("- 反证（子代理）：按原件复核，未找到计入依据，反例为科目行备付金由市值类指标取数",
+                             "- 反证（子代理）：待补")
+        self.assert_fails(text, "Q-1 反证 仍是占位内容（待补）")
+        self.assert_fails(VALID.replace("- 区分输入：", "- 区分输入：TBD "), "Q-1 区分输入 仍是占位内容")
+        self.assert_fails(VALID.replace("1. 账户类型", "1. TODO 账户类型"), "业务期望仍是占位内容")
+
     def test_ruling_must_be_known(self):
         self.assert_fails(VALID.replace("- 结论：默认采用", "- 结论：倾向"), "Q-1 结论须以")
 
