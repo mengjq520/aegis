@@ -147,8 +147,8 @@ try:
 
     if not registered("UserPromptSubmit", "route.py"):
         err("R9 settings.json 未通过 UserPromptSubmit 注册 route.py")
-    if not registered("PreToolUse", "requirements_gate.py", matcher="Write|Edit|MultiEdit|Bash"):
-        err("R9 settings.json 未通过 PreToolUse(Write|Edit|MultiEdit|Bash) 注册 requirements_gate.py")
+    if not registered("PreToolUse", "guard.py", matcher="Write|Edit|MultiEdit|Bash"):
+        err("R9 settings.json 未通过 PreToolUse(Write|Edit|MultiEdit|Bash) 注册 guard.py")
     deny_rules = settings.get("permissions", {}).get("deny", [])
     if "Bash(git commit*)" not in deny_rules:
         err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")

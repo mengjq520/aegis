@@ -18,7 +18,7 @@ jobs:
         with:
           bun-version: latest
       - name: Compile native Hook scripts
-        run: python -m py_compile hooks/route.py hooks/requirements_gate.py
+        run: python -m py_compile hooks/route.py hooks/guard.py
       - name: Install Aegis script dependencies
         working-directory: skills/aegis-mode/scripts
         run: bun install --frozen-lockfile
@@ -53,4 +53,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile native Hook scripts
-        run: python -m py_compile hooks/route.py hooks/requirements_gate.py
+        run: python -m py_compile hooks/route.py hooks/guard.py
