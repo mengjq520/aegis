@@ -13,7 +13,7 @@
   `- 候选：`（至少两行）、`- 区分输入：`、`- 反证（子代理）：` 或 `- 反证（自检）：`、
   `- 证据：`、`- 结论：已确认｜默认采用｜阻塞 …`。
   没有疑点时，`## 疑点` 下写一行 `无疑点：<依据>`。
-设计说明与旧设计只作线索：只引用它们的来源或证据不通过。
+设计说明、旧设计，以及引用 Q-/BR-/FR-/EX-/API-/AC-/CHG- 编号的早先产出只作线索：来源、证据或结论依据只引用它们时不通过。
 任何字段写“待补”“TBD”“TODO”等占位内容不通过。
 结论为默认采用时须带 [源:<定位>]，或写明各候选解释结果相同。
 业务期望按列表顺序编号为 期望-1、期望-2……，供 requirements.md 引用。
@@ -30,15 +30,25 @@ DOUBT = re.compile(r"^###\s+(Q-\d+)\s+\S")
 FIELD = re.compile(r"^\s*-\s*(候选|区分输入|反证（(?:子代理|自检)）|证据|结论)\s*[:：]\s*(.*)$")
 RULING = re.compile(r"^(已确认|默认采用|阻塞)")
 DESIGN_REF = re.compile(r"design_description|pre_task_design|technical-design|设计说明书|旧设计|设计任务描述")
+DERIVED_REF = re.compile(r"(?<![A-Za-z])(?:Q|BR|FR|EX|API|AC|CHG)-\d+")
+CODE_LOCATOR = re.compile(r"/|\.\w{1,5}\b|:\d+|@\w|svn|git show", re.I)
 DEFAULT_BASIS = re.compile(r"结果(?:相同|一致|不变)|不改变[^，。；]*结果|不影响[^，。；]*(?:金额|结果|范围|验收)")
 PLACEHOLDER = re.compile(r"(?<!等)待(?:补|填|更新)|稍后补|(?<![A-Za-z])(?:TBD|TODO|FIXME)(?![A-Za-z])|【填写", re.I)
 LOCATOR = re.compile(r"(/|\.\w{1,5}\b|@|:\d+|#L?\d+|回读|回执|get_\w+|svn|git show)")
 
 
-def design_only(text):
-    """True when every part of the text cites only a design conclusion."""
+def clue_only(text):
+    """True when every part cites only a design conclusion or an earlier aegis output.
+
+    Q-/BR-/FR-/EX-/API-/AC-/CHG- numbers come from earlier requirement or design
+    documents, so text quoting them is derived, not an original source.
+    """
     parts = [p for p in re.split(r"[；;\]]", text) if p.strip(" []源:：")]
-    return bool(parts) and all(DESIGN_REF.search(p) for p in parts)
+
+    def clue(part):
+        return DESIGN_REF.search(part) or (DERIVED_REF.search(part) and not CODE_LOCATOR.search(part))
+
+    return bool(parts) and all(clue(p) for p in parts)
 
 
 def sections(text):
@@ -65,8 +75,8 @@ def check_expectations(lines, doubt_ids):
             errors.append(f"业务期望仍是占位内容：{body[:40]}")
             continue
         if SOURCE.search(body):
-            if design_only(" ".join(SOURCE.findall(body))):
-                errors.append(f"业务期望只以设计结论为来源：{body[:40]}（设计说明只作线索，引用需求原件、评审或目标版本证据）")
+            if clue_only(" ".join(SOURCE.findall(body))):
+                errors.append(f"业务期望只以设计结论或派生内容为来源：{body[:40]}（设计说明与引用 Q-/BR-/CHG- 等编号的早先产出只作线索，引用需求原件、评审或目标版本证据）")
             continue
         ref = INFERRED_REF.search(body)
         if not ref:
@@ -110,12 +120,14 @@ def check_doubts(lines, doubts):
         for key, value in [("候选", c) for c in d["候选"]] + [(k, v) for k, v in d.items() if k != "候选"]:
             if PLACEHOLDER.search(value):
                 errors.append(f"{qid} {key} 仍是占位内容（{PLACEHOLDER.search(value).group(0)}）；反证未返回前不能成文")
-        if "证据" in d and design_only(d["证据"]):
-            errors.append(f"{qid} 证据只引用设计结论（设计说明只作线索，补需求原件、评审或目标版本证据）")
+        if "证据" in d and clue_only(d["证据"]):
+            errors.append(f"{qid} 证据只引用设计结论或派生内容（补需求原件、评审或目标版本证据）")
         elif "证据" in d and not LOCATOR.search(d["证据"]):
             errors.append(f"{qid} 证据没有可回读的定位（路径、行号、提交、回执或接口回读）")
         if "结论" in d and not RULING.match(d["结论"]):
             errors.append(f"{qid} 结论须以 已确认、默认采用 或 阻塞 开头")
+        elif SOURCE.search(d.get("结论", "")) and clue_only(" ".join(SOURCE.findall(d["结论"]))) and not DEFAULT_BASIS.search(d["结论"]):
+            errors.append(f"{qid} 结论依据只引用设计结论或派生内容（Q-/BR-/CHG- 等编号来自早先产出，不是原始依据）；找不到原始依据且会改变结果时写 阻塞")
         elif d.get("结论", "").startswith("默认采用") and not (SOURCE.search(d["结论"]) or DEFAULT_BASIS.search(d["结论"])):
             errors.append(f"{qid} 默认采用缺依据：结论带 [源:<定位>]，或写明各候选解释结果相同；会改变结果又无依据时结论写 阻塞")
     return errors
