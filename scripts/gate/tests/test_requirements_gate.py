@@ -1,0 +1,94 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+HOOK = ROOT / "hooks/requirements_gate.py"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "skills/requirements-spec/tests"))
+import test_gates  # noqa: E402
+from test_check_understanding import VALID as UNDERSTANDING  # noqa: E402
+
+REQUIREMENTS = test_gates.RequirementConsistencyTests.sample(None)
+
+
+class RequirementsGateTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.project = Path(self.tmp.name)
+        self.doc = self.project / "docs/T1-AAAA/requirements.md"
+        self.doc.parent.mkdir(parents=True)
+
+    def write_understanding(self, text=UNDERSTANDING):
+        path = self.project / ".aegis/dev-hub-evidence/S1/understanding.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def hook(self, tool, tool_input):
+        payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input, "cwd": str(self.project)}
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+        r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload, ensure_ascii=False),
+                           capture_output=True, text=True, encoding="utf-8", env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        if not r.stdout.strip():
+            return None
+        out = json.loads(r.stdout)["hookSpecificOutput"]
+        self.assertEqual(out["permissionDecision"], "deny")
+        return out["permissionDecisionReason"]
+
+    def write(self, content):
+        return self.hook("Write", {"file_path": str(self.doc), "content": content})
+
+    def test_other_files_pass_through(self):
+        self.assertIsNone(self.hook("Write", {"file_path": str(self.project / "notes.md"), "content": "x"}))
+
+    def test_write_without_understanding_is_denied(self):
+        self.assertIn("找不到需求理解稿", self.write(REQUIREMENTS))
+
+    def test_write_with_failing_understanding_is_denied(self):
+        self.write_understanding(UNDERSTANDING.replace(" [源:需求单 design_note 第 1 张图片]", ""))
+        self.assertIn("未通过 check_understanding.py", self.write(REQUIREMENTS))
+
+    def test_write_with_invented_format_is_denied(self):
+        self.write_understanding()
+        reason = self.write(REQUIREMENTS.replace("## 1. 背景与目标", "## 1. 文档信息"))
+        self.assertIn("未通过 check_requirements.py", reason)
+
+    def test_valid_write_is_allowed(self):
+        self.write_understanding()
+        self.assertIsNone(self.write(REQUIREMENTS))
+
+    def test_header_without_story_number_is_denied(self):
+        self.write_understanding()
+        self.assertIn("需求编号", self.write(REQUIREMENTS.replace("- 需求编号：S1\n", "")))
+
+    def test_edit_cannot_break_a_valid_document(self):
+        self.write_understanding()
+        self.doc.write_text(REQUIREMENTS, encoding="utf-8")
+        edit = {"file_path": str(self.doc), "old_string": "## 1. 背景与目标", "new_string": "## 1. 文档信息"}
+        self.assertIn("未通过 check_requirements.py", self.hook("Edit", edit))
+        ok = {"file_path": str(self.doc), "old_string": "核验保证金规则。", "new_string": "核验保证金与备付金规则。"}
+        self.assertIsNone(self.hook("Edit", ok))
+
+    def test_edit_fills_skeleton_while_understanding_passes(self):
+        self.write_understanding()
+        self.doc.write_text(REQUIREMENTS.replace("核验保证金规则。", "【填写：背景】"), encoding="utf-8")
+        edit = {"file_path": str(self.doc), "old_string": "【填写：背景】", "new_string": "核验保证金规则。"}
+        self.assertIsNone(self.hook("Edit", edit))
+
+    def test_shell_writes_are_denied_and_copies_allowed(self):
+        for command in ("cat > docs/requirements.md <<'EOF'\nx\nEOF", "echo x >> requirements.md",
+                        "tee docs/T1/requirements.md < a", "sed -i '' s/a/b/ requirements.md"):
+            self.assertIn("Write/Edit", self.hook("Bash", {"command": command}))
+        for command in ("cp docs/T1/requirements.md out/requirements.md 2>/dev/null",
+                        "shasum -a 256 docs/T1/requirements.md > /tmp/sum.txt"):
+            self.assertIsNone(self.hook("Bash", {"command": command}))
+
+
+if __name__ == "__main__":
+    unittest.main()

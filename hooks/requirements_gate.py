@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Gate every write of requirements.md through Claude Code's native PreToolUse hook.
+
+Batch runs use a model that skips playbook steps, so the checks run here,
+where the host calls them whatever the model decides:
+- Write: the requirements' understanding draft must pass check_understanding.py
+  and the new content must pass check_requirements.py (exit 0 or 3).
+- Edit / MultiEdit: the understanding draft must pass; when the file already
+  passes check_requirements.py, the edited result must still pass.
+- Bash: writing requirements.md through redirection, tee, sed -i or a heredoc
+  is denied. Copying a file that the hook already gated stays allowed.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+TARGET = "requirements.md"
+SPEC_SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "requirements-spec" / "scripts"
+STORY = re.compile(r"^-\s*需求编号[:：]\s*([0-9A-Za-z\-]+)\s*$", re.M)
+SHELL_WRITE = re.compile(
+    r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\"|;&]*requirements\.md"
+    r"|\bsed\s+-i\S*\b[^|;&]*requirements\.md"
+)
+
+
+def deny(reason):
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+    }, ensure_ascii=False))
+    return 0
+
+
+def run(script, text):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "input.md"
+        path.write_text(text, encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(SPEC_SCRIPTS / script), str(path)],
+            capture_output=True, text=True, encoding="utf-8", timeout=20,
+        )
+    lines = [l for l in (result.stdout + result.stderr).splitlines() if l.startswith(("FAIL", "ERROR"))]
+    return result.returncode, "\n".join(lines[:12])
+
+
+def understanding_path(content, file_path, cwd):
+    match = STORY.search(content)
+    if not match:
+        return None, "头部缺少“- 需求编号：<编号>”，无法定位需求理解稿"
+    relative = Path(".aegis") / "dev-hub-evidence" / match.group(1) / "understanding.md"
+    roots = [os.environ.get("CLAUDE_PROJECT_DIR"), cwd, *Path(file_path).resolve().parents]
+    for root in roots:
+        if root and (Path(root) / relative).is_file():
+            return Path(root) / relative, None
+    return None, f"找不到需求理解稿 {relative.as_posix()}；先按 Dev Hub intake 第 3 步写出并通过 check_understanding.py"
+
+
+def check_understanding(content, file_path, cwd):
+    path, problem = understanding_path(content, file_path, cwd)
+    if problem:
+        return problem
+    code, detail = run("check_understanding.py", path.read_text(encoding="utf-8"))
+    if code != 0:
+        return f"需求理解稿 {path} 未通过 check_understanding.py，先补调查再成文：\n{detail}"
+    return None
+
+
+def format_problem(content):
+    code, detail = run("check_requirements.py", content)
+    if code not in (0, 3):
+        return f"requirements.md 未通过 check_requirements.py，先用 render_skeleton.py 生成骨架再按章节填写：\n{detail}"
+    return None
+
+
+def apply_edits(original, edits):
+    text = original
+    for edit in edits:
+        old, new = edit.get("old_string", ""), edit.get("new_string", "")
+        if old not in text:
+            return None
+        text = text.replace(old, new) if edit.get("replace_all") else text.replace(old, new, 1)
+    return text
+
+
+def gate_file_tool(tool, data, cwd):
+    file_path = data.get("file_path", "")
+    if Path(file_path).name != TARGET:
+        return 0
+    if not SPEC_SCRIPTS.is_dir():
+        return deny(f"未安装 requirements-spec（{SPEC_SCRIPTS}），不能写 requirements.md")
+    if tool == "Write":
+        content = data.get("content", "")
+        problem = check_understanding(content, file_path, cwd) or format_problem(content)
+        return deny(problem) if problem else 0
+    try:
+        original = Path(file_path).read_text(encoding="utf-8")
+    except OSError:
+        return 0
+    edits = data.get("edits") if tool == "MultiEdit" else [data]
+    updated = apply_edits(original, edits or [])
+    if updated is None:
+        return 0
+    problem = check_understanding(updated, file_path, cwd)
+    if not problem and format_problem(original) is None:
+        problem = format_problem(updated)
+    return deny(problem) if problem else 0
+
+
+def gate_bash(data):
+    command = data.get("command", "")
+    if SHELL_WRITE.search(command):
+        return deny("不要用 shell 重定向、tee、sed -i 或 heredoc 写 requirements.md；用 Write/Edit 写入，以便校验理解稿与格式。复制已写好的文件用 cp。")
+    return 0
+
+
+def main():
+    for stream in (sys.stdin, sys.stdout):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+    try:
+        payload = json.load(sys.stdin)
+    except (ValueError, OSError) as exc:
+        print(f"Aegis requirements gate skipped: {type(exc).__name__}", file=sys.stderr)
+        return 0
+    if not isinstance(payload, dict) or payload.get("hook_event_name") != "PreToolUse":
+        return 0
+    tool = payload.get("tool_name")
+    data = payload.get("tool_input") or {}
+    cwd = payload.get("cwd") or os.getcwd()
+    if tool in ("Write", "Edit", "MultiEdit"):
+        return gate_file_tool(tool, data, cwd)
+    if tool == "Bash":
+        return gate_bash(data)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
