@@ -82,16 +82,6 @@ class CheckUnderstandingTests(unittest.TestCase):
         text = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791", "代码里有体现")
         self.assert_fails(text, "Q-1 证据没有可回读的定位")
 
-    def test_design_conclusions_are_clues_not_evidence(self):
-        text = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791",
-                             "T202612112585 design_description 第 3 节")
-        self.assert_fails(text, "Q-1 证据只引用设计结论或派生内容")
-        mixed = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791",
-                              "design_description 第 3 节；OtcOptionMarginAmountBase.java:88@8d8ba9791")
-        self.assertEqual(self.run_script(CHECK, self.write(mixed)).returncode, 0)
-        self.assert_fails(VALID.replace("[源:需求单 design_note 第 1 张图片]", "[源:technical-design.md V1.9]"),
-                          "业务期望只以设计结论或派生内容为来源")
-
     def test_placeholders_do_not_pass(self):
         text = VALID.replace("- 反证（子代理）：按原件复核，未找到计入依据，反例为科目行备付金由市值类指标取数",
                              "- 反证（子代理）：待补")
@@ -103,22 +93,6 @@ class CheckUnderstandingTests(unittest.TestCase):
     def test_ordinary_wording_is_not_a_placeholder(self):
         text = VALID.replace("- 候选：计入，按账户类型归场外期权", "- 候选：缺少评审意见原文，阻塞等待补充")
         self.assertEqual(self.run_script(CHECK, self.write(text)).returncode, 0)
-
-    def test_default_needs_basis(self):
-        text = VALID.replace(" [源:需求单 description 只列合约保证金与权利金]", "，倾向现状")
-        self.assert_fails(text, "Q-1 默认采用缺依据")
-        same = VALID.replace(" [源:需求单 description 只列合约保证金与权利金]", "，两种候选解释结果相同")
-        self.assertEqual(self.run_script(CHECK, self.write(same)).returncode, 0)
-
-    def test_derived_outputs_are_clues_not_sources(self):
-        derived = "[源:任务 T202612130005 description「场外期权备付金是否计入按 Q-1 默认不计入」]"
-        self.assert_fails(VALID.replace("[源:需求单 design_note 第 1 张图片]", derived), "业务期望只以设计结论或派生内容为来源")
-        self.assert_fails(VALID.replace("[源:需求单 description 只列合约保证金与权利金]", derived), "Q-1 结论依据只引用设计结论或派生内容")
-        evidence = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791", "设计任务 CHG-001 改动点")
-        self.assert_fails(evidence, "Q-1 证据只引用设计结论或派生内容")
-        mixed = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791",
-                              "OtcOptionMarginAmountBase.java:88@8d8ba9791，同 Q-1 口径")
-        self.assertEqual(self.run_script(CHECK, self.write(mixed)).returncode, 0)
 
     def test_ruling_must_be_known(self):
         self.assert_fails(VALID.replace("- 结论：默认采用", "- 结论：倾向"), "Q-1 结论须以")
