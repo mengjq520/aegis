@@ -25,7 +25,7 @@ class RequirementsGateTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.project = Path(self.tmp.name)
-        self.doc = self.project / "docs/T1-AAAA/requirements.md"
+        self.doc = self.project / "docs/T202612130005-AAAA/requirements.md"
         self.doc.parent.mkdir(parents=True)
 
     def write_understanding(self, text=UNDERSTANDING):
@@ -50,6 +50,19 @@ class RequirementsGateTests(unittest.TestCase):
 
     def test_other_files_pass_through(self):
         self.assertIsNone(self.hook("Write", {"file_path": str(self.project / "notes.md"), "content": "x"}))
+
+    def test_unrelated_requirements_md_passes_through(self):
+        other = self.project / "module/requirements.md"
+        self.assertIsNone(self.hook("Write", {"file_path": str(other), "content": "# 模块说明\n\n依赖 Java 17。"}))
+        other.parent.mkdir(parents=True, exist_ok=True)
+        other.write_text("# 模块说明\n", encoding="utf-8")
+        self.assertIsNone(self.hook("Edit", {"file_path": str(other), "old_string": "模块说明", "new_string": "模块用途"}))
+
+    def test_dev_hub_header_is_gated_anywhere(self):
+        other = self.project / "module/requirements.md"
+        self.assertIn("找不到需求理解稿", self.hook("Write", {"file_path": str(other), "content": REQUIREMENTS}))
+        in_flow = self.project / ".dev-cli/x/requirements.md"
+        self.assertIn("需求编号", self.hook("Write", {"file_path": str(in_flow), "content": "# 自编说明书"}))
 
     def test_write_without_understanding_is_denied(self):
         self.assertIn("找不到需求理解稿", self.write(REQUIREMENTS))
@@ -101,9 +114,12 @@ class RequirementsGateTests(unittest.TestCase):
         self.assertIsNone(self.hook("Edit", edit))
 
     def test_shell_writes_are_denied_and_copies_allowed(self):
-        for command in ("cat > docs/requirements.md <<'EOF'\nx\nEOF", "echo x >> requirements.md",
-                        "tee docs/T1/requirements.md < a", "sed -i '' s/a/b/ requirements.md"):
+        for command in ("cat > docs/T202612130005-ED36/requirements.md <<'EOF'\nx\nEOF",
+                        "echo x >> .aegis/dev-hub-evidence/T1/requirements.md",
+                        "tee .dev-cli/client/flows/T202612130005-ED36/outputs/a/requirements.md < a",
+                        "sed -i '' s/a/b/ docs/T202612130005-ED36/requirements.md"):
             self.assertIn("Write/Edit", self.hook("Bash", {"command": command}))
+        self.assertIsNone(self.hook("Bash", {"command": "echo x > module/requirements.md"}))
         for command in ("cp docs/T1/requirements.md out/requirements.md 2>/dev/null",
                         "shasum -a 256 docs/T1/requirements.md > /tmp/sum.txt"):
             self.assertIsNone(self.hook("Bash", {"command": command}))
