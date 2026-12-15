@@ -131,9 +131,9 @@ try:
     settings = json.loads(read(settings_path))
     hooks = settings.get("hooks", {})
 
-    def registered(event, filename, expected_if=None):
+    def registered(event, filename, expected_if=None, matcher=None):
         for group in hooks.get(event, []):
-            if event == "PreToolUse" and group.get("matcher") != "Bash|PowerShell":
+            if matcher is not None and group.get("matcher") != matcher:
                 continue
             for handler in group.get("hooks", []):
                 command = handler.get("command", "")
@@ -147,6 +147,8 @@ try:
 
     if not registered("UserPromptSubmit", "route.py"):
         err("R9 settings.json 未通过 UserPromptSubmit 注册 route.py")
+    if not registered("PreToolUse", "requirements_gate.py", matcher="Write|Edit|MultiEdit|Bash"):
+        err("R9 settings.json 未通过 PreToolUse(Write|Edit|MultiEdit|Bash) 注册 requirements_gate.py")
     deny_rules = settings.get("permissions", {}).get("deny", [])
     if "Bash(git commit*)" not in deny_rules:
         err("R9 settings.json 缺少 Bash(git commit*) 权限拒绝规则")

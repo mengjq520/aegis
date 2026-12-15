@@ -13,6 +13,7 @@
   `- 候选：`（至少两行）、`- 区分输入：`、`- 反证（子代理）：` 或 `- 反证（自检）：`、
   `- 证据：`、`- 结论：已确认｜默认采用｜阻塞 …`。
   没有疑点时，`## 疑点` 下写一行 `无疑点：<依据>`。
+设计说明与旧设计只作线索：只引用它们的来源或证据不通过。
 """
 import re
 import sys
@@ -25,7 +26,14 @@ INFERRED_REF = re.compile(r"\[推断\].*?见\s*(Q-\d+)")
 DOUBT = re.compile(r"^###\s+(Q-\d+)\s+\S")
 FIELD = re.compile(r"^\s*-\s*(候选|区分输入|反证（(?:子代理|自检)）|证据|结论)\s*[:：]\s*(.*)$")
 RULING = re.compile(r"^(已确认|默认采用|阻塞)")
+DESIGN_REF = re.compile(r"design_description|pre_task_design|technical-design|设计说明书|旧设计|设计任务描述")
 LOCATOR = re.compile(r"(/|\.\w{1,5}\b|@|:\d+|#L?\d+|回读|回执|get_\w+|svn|git show)")
+
+
+def design_only(text):
+    """True when every part of the text cites only a design conclusion."""
+    parts = [p for p in re.split(r"[；;\]]", text) if p.strip(" []源:：")]
+    return bool(parts) and all(DESIGN_REF.search(p) for p in parts)
 
 
 def sections(text):
@@ -49,6 +57,8 @@ def check_expectations(lines, doubt_ids):
         items += 1
         body = m.group(1)
         if SOURCE.search(body):
+            if design_only(" ".join(SOURCE.findall(body))):
+                errors.append(f"业务期望只以设计结论为来源：{body[:40]}（设计说明只作线索，引用需求原件、评审或目标版本证据）")
             continue
         ref = INFERRED_REF.search(body)
         if not ref:
@@ -89,7 +99,9 @@ def check_doubts(lines, doubts):
         for key in ("区分输入", "反证", "证据", "结论"):
             if key not in d:
                 errors.append(f"{qid} 缺少 {key}" + ("（写明 反证（子代理） 或 反证（自检））" if key == "反证" else ""))
-        if "证据" in d and not LOCATOR.search(d["证据"]):
+        if "证据" in d and design_only(d["证据"]):
+            errors.append(f"{qid} 证据只引用设计结论（设计说明只作线索，补需求原件、评审或目标版本证据）")
+        elif "证据" in d and not LOCATOR.search(d["证据"]):
             errors.append(f"{qid} 证据没有可回读的定位（路径、行号、提交、回执或接口回读）")
         if "结论" in d and not RULING.match(d["结论"]):
             errors.append(f"{qid} 结论须以 已确认、默认采用 或 阻塞 开头")

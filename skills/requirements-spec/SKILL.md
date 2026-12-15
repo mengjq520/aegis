@@ -18,5 +18,5 @@ disable-model-invocation: true
    - 每条 BR／FR／EX／API／AC／Q 都能对应到理解稿中的一条结论、规则、场景、例外或疑点。
    - 理解稿里没有的内容不为填栏新增。条件章节没有内容时按模板写“不涉及：<依据>”。
    - 映射时发现理解稿有缺口（规则无依据、验收不可观测、疑点漏裁），停止成文，把缺口交回调用方补调查，不在文档里推测补齐。
-4. **校验。** 运行 `python3 "<requirements-spec 绝对路径>/scripts/check_requirements.py" "<requirements.md 绝对路径>"`。退出码 1：按输出逐条修正重跑（`REQUIREMENTS_FORMAT_INVALID`）。退出码 3：格式通过但存在“待确认（阻塞）”（`REQUIREMENTS_HAS_BLOCKING_QUESTION`）。退出码 2：文件不可读。退出码 0 仅表示结构检查通过，不证明业务正确。只在诊断实际校验异常时读取本技能的脚本源码。
+4. **校验。** 运行 `python3 "<requirements-spec 绝对路径>/scripts/check_requirements.py" "<requirements.md 绝对路径>"`。退出码 1：按输出逐条修正重跑（`REQUIREMENTS_FORMAT_INVALID`）。退出码 3：格式通过但存在“待确认（阻塞）”（`REQUIREMENTS_HAS_BLOCKING_QUESTION`）。退出码 2：文件不可读。退出码 0 仅表示结构检查通过，不证明业务正确。只在诊断实际校验异常时读取本技能的脚本源码。写入 `requirements.md` 时，项目 hook `requirements_gate.py` 还会校验理解稿与成文内容，未通过即拒绝写入，按拒绝原因补齐后重写。
 5. **交接。** 记录 `requirements.md` 绝对路径与 SHA-256，交回调用方归档。

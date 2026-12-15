@@ -82,6 +82,16 @@ class CheckUnderstandingTests(unittest.TestCase):
         text = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791", "代码里有体现")
         self.assert_fails(text, "Q-1 证据没有可回读的定位")
 
+    def test_design_conclusions_are_clues_not_evidence(self):
+        text = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791",
+                             "T202612112585 design_description 第 3 节")
+        self.assert_fails(text, "Q-1 证据只引用设计结论")
+        mixed = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791",
+                              "design_description 第 3 节；OtcOptionMarginAmountBase.java:88@8d8ba9791")
+        self.assertEqual(self.run_script(CHECK, self.write(mixed)).returncode, 0)
+        self.assert_fails(VALID.replace("[源:需求单 design_note 第 1 张图片]", "[源:technical-design.md V1.9]"),
+                          "业务期望只以设计结论为来源")
+
     def test_ruling_must_be_known(self):
         self.assert_fails(VALID.replace("- 结论：默认采用", "- 结论：倾向"), "Q-1 结论须以")
 
