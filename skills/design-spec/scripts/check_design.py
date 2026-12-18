@@ -201,10 +201,11 @@ def main():
     hdr_vals = {}
     limit = doc.heads[1][2] if len(doc.heads) > 1 else len(doc.lines) + 1
     for n in range(1, limit):
-        m = re.match(r"^- (项目名称|项目简称|项目编号|文档版本|编制部门|编制人员|编制日期|文档密级)：(.*)$", doc.lines[n - 1])
+        m = re.match(r"^- (项目名称|项目简称|项目编号|目标版本|文档版本|编制部门|编制人员|编制日期|文档密级)：(.*)$", doc.lines[n - 1])
         if m:
             hdr_vals[m.group(1)] = (m.group(2).strip(), n)
-    for k in HEADER_KEYS:
+    required_headers = HEADER_KEYS + ["目标版本"] if dtype == "103" else HEADER_KEYS
+    for k in required_headers:
         if k not in hdr_vals:
             err(f"头部缺少字段「{k}」（格式：- {k}：值）")
         elif not hdr_vals[k][0]:
