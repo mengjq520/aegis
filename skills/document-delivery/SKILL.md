@@ -3,12 +3,11 @@ name: document-delivery
 description: >
   完成 Dev Hub 需求分析、设计和开发阶段的任务收尾。开发任务在 REL-03 回填交付信息、核验平台收尾结果后调用既有 git-commit；
   需求分析任务在 requirements.md 定稿后、设计任务在方案回填后完成当前任务并核验工时。按阶段产物定稿时机调用；开发任务在 REL-03 收尾。
-disable-model-invocation: true
 ---
 
 # document-delivery — 阶段任务收尾
 
-先用 `get_task_info` 读取任务，只选一个分支执行。任务类型以平台返回为准，不以节点名、运行标题或对话猜测替代；无法识别时回报 `TASK_NOT_CONFIRMED`。
+仅在当前任务已授权阶段收尾时执行。先用 `get_task_info` 读取任务，只选一个分支执行。任务类型以平台返回为准，不以节点名、运行标题或对话猜测替代；无法识别时回报 `TASK_NOT_CONFIRMED`。
 
 | 分支 | 前置条件 | 收尾 |
 | --- | --- | --- |
@@ -25,7 +24,7 @@ disable-model-invocation: true
 1. **整理交付资料。** 按 [上游产物恢复](../aegis-mode/references/dev-hub-recovery.md#开发阶段复用) 核对适用验收依据及当前代码基线、预期提交范围和真实自测证据。需要同步代码时在验证之前完成；版本或相关改动发生变化后复验受影响行为。先精确暂存并核对拟提交树与真实验证对象一致，记录 HEAD 和 `git write-tree`，后续回填、关闭及提交均使用这一组证据。已发现的验收失败未解决、验收证据不足或无法确认验证对象时，不关闭任务，不把未执行检查记为通过。根因调查沿用原生 **principle-fix-root-causes**；不为通过验证而改写验收。从实际变更、执行记录与已确认信息形成：`modified_file`、`edit_description`、`suggestion`（测试建议）、`integrate_attention`（无则写“无”）、`self_test_desc`（未执行的检查不得写成已通过）、`efficiency_type_name`（取字典中与实际一致的值）、`real_workload`（见 `references/workload.md`）。产品配置要求的其他字段（兼容性说明、开关／菜单配置、表结构变更等）从权威配置与交付证据取值，无法确认回报 `PRODUCT_FIELDS_UNKNOWN`，不以空值绕过。
 2. **回填。** `update_task_info(task_nums, append_update=false, ...)` 覆盖写入，随后 `get_task_info` 逐字段回读。结果未知先回读，确认未写入前不重发；仍不确定回报 `WRITE_RESULT_UNKNOWN`。
 3. **完成任务。** 回读通过且必填齐全后调用一次 `finish_develop_task`，参数与第 2 步冻结的资料一致：`task_nums`、`tproduct_id`、`real_workload`、`description`、`efficiency_type_name`、`modified_file`、`edit_description`、`suggestion`、`integrate_attention`、`self_test_desc` 及产品必填项。不另调工时接口。调用前按平台已核实的允许状态判断；调用后以平台实际状态转换契约和任务回读确认完成。明确拒绝记 `TASK_COMPLETION_FAILED`，状态含义或结果未知记 `WRITE_RESULT_UNKNOWN`，不以猜测的状态名判成功或失败，不改用 `finish_task`。结果未知先回读，不重复调用。
-4. **提交代码。** 平台关闭失败不阻止提交，见 `references/verdicts.md`。调用 `../git-commit/SKILL.md`，传入任务编号、变更信息和说明线索，不需要额外授权。`git-commit` 负责分支检查、精确暂存、公司模板与核实；传递已验证的基线、改动范围和自测证据，不在提交阶段隐式拉取或改变已验证内容。本 Skill 不替代它，也不推送。仅当提交含需人工确定版本的受控源文件且规则无法推导时版本才构成阻塞，派生的 `deploy.xml` 版本不阻止提交。提交未确认则整体为 `PARTIAL` 并附 `COMMIT_NOT_CONFIRMED`。平台与 Git 状态分别报告。
+4. **提交代码。** 平台关闭失败不阻止提交，见 `references/verdicts.md`。通过 Skill 工具调用 `git-commit`，传入任务编号、精确文件清单、说明线索、`VERIFIED_HEAD`、`VERIFIED_TREE` 和验证证据。技能不可用或执行失败时保留回执，禁止改用裸 Git 命令提交。`git-commit` 负责分支检查、精确暂存、公司模板与核实；不在提交阶段隐式拉取或改变已验证内容。本 Skill 不替代它，也不推送。仅当提交含需人工确定版本的受控源文件且规则无法推导时版本才构成阻塞，派生的 `deploy.xml` 版本不阻止提交。仅在核实技能返回的提交号、父提交和提交树后确认提交成功。提交未确认则整体为 `PARTIAL` 并附 `COMMIT_NOT_CONFIRMED`。平台与 Git 状态分别报告。
 
 ## 需求分析与设计分支
 
