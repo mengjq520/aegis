@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/route.py\"",
+            "command": "python3 -c \"import os,runpy,sys; p=sys.argv[1]; runpy.run_path(p,run_name='__main__') if os.path.isfile(p) else print('Aegis hook missing: '+p,file=sys.stderr)\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/route.py\"",
             "timeout": 5
           }
         ]
@@ -38,11 +38,11 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|Bash",
+        "matcher": "Write|Edit|MultiEdit|Bash|mcp__.*dev[-_]?hub.*__(update_task_info|finish_task|finish_develop_task|submit_task_workload|create_task|upload_file)",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.py\"",
+            "command": "python3 -c \"import os,runpy,sys; p=sys.argv[1]; runpy.run_path(p,run_name='__main__') if os.path.isfile(p) else print('Aegis hook missing: '+p,file=sys.stderr)\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.py\"",
             "timeout": 30
           }
         ]

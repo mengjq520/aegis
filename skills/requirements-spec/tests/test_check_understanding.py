@@ -14,7 +14,7 @@ DOUBT = """### Q-1 场外期权备付金是否计入场外期权保证金和权�
 - 候选：计入，按账户类型归场外期权
 - 候选：不计入，该指标只取合约级保证金与权利金
 - 区分输入：底层仅有场外期权备付金 20、合约保证金 0 时指标取值
-- 反证（子代理）：按原件复核，未找到计入依据，反例为科目行备付金由市值类指标取数
+- 反证（子代理）：按原件复核，未找到计入依据，反例为科目行备付金由市值类指标取数 回执:subagent-q1-001
 - 证据：computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791
 - 结论：默认采用 不计入 [源:需求单 description 只列合约保证金与权利金]
 """
@@ -121,6 +121,55 @@ class CheckUnderstandingTests(unittest.TestCase):
         skeleton = out.read_text(encoding="utf-8")
         for number, title in SECTIONS:
             self.assertIn(f"## {number}. {title}", skeleton)
+
+    def test_tricky_slash_and_missing_local_evidence_rejected(self):
+        self.assert_fails(
+            VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791", "a/b"),
+            "Q-1 证据没有可回读的定位",
+        )
+        self.assert_fails(
+            VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791", "foo.md:10"),
+            "证据文件 foo.md 在项目中不存在",
+        )
+
+    def test_local_file_evidence_checks_existence_and_line_range(self):
+        sample = self.dir / "src" / "calc.py"
+        sample.parent.mkdir(parents=True, exist_ok=True)
+        sample.write_text("a = 1\nb = 2\nc = 3\n", encoding="utf-8")
+        ok_text = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791", "src/calc.py:2")
+        r = self.run_script(CHECK, self.write(ok_text), "--root", str(self.dir))
+        self.assertEqual(r.returncode, 0, r.stdout)
+        bad_text = VALID.replace("computing-engine-index/.../OtcOptionMarginAmountBase.java:88@8d8ba9791", "src/calc.py:99")
+        r2 = self.run_script(CHECK, self.write(bad_text), "--root", str(self.dir))
+        self.assertEqual(r2.returncode, 1, r2.stdout)
+        self.assertIn("行号超出文件范围", r2.stdout)
+
+    def test_subagent_counterevidence_requires_receipt(self):
+        no_receipt = VALID.replace(" 回执:subagent-q1-001", "")
+        self.assert_fails(no_receipt, "Q-1 反证（子代理）缺少回执")
+        missing_file = VALID.replace("回执:subagent-q1-001", "回执:logs/nonexistent.jsonl")
+        self.assert_fails(missing_file, "回执路径 logs/nonexistent.jsonl 不存在")
+
+    def test_self_check_requires_reason_and_forbids_blocking_when_no_ambiguity(self):
+        casual = VALID.replace(
+            "- 反证（子代理）：按原件复核，未找到计入依据，反例为科目行备付金由市值类指标取数 回执:subagent-q1-001",
+            "- 反证（自检）：我自己想了想",
+        )
+        self.assert_fails(casual, "Q-1 反证（自检）须写 - 自检原因")
+        with_reason = casual.replace(
+            "- 反证（自检）：我自己想了想",
+            "- 反证（自检）：核对原件字段定义一致\n- 自检原因：无实质歧义 需求原文已明确范围",
+        )
+        r = self.run_script(CHECK, self.write(with_reason))
+        self.assertEqual(r.returncode, 0, r.stdout)
+        contradict = with_reason.replace("- 结论：默认采用", "- 结论：阻塞")
+        self.assert_fails(contradict, "声明无实质歧义却结论为阻塞")
+
+    def test_invalid_utf8_returns_exit_2(self):
+        p = self.dir / "bad.md"
+        p.write_bytes(b"\xff\xfe\x00invalid")
+        r = self.run_script(CHECK, p)
+        self.assertEqual(r.returncode, 2)
 
 
 if __name__ == "__main__":

@@ -122,7 +122,16 @@ class EvidenceTests(unittest.TestCase):
 
     def test_write_needs_locator(self):
         self.assertTrue(check_evidence.check('- [已核实] 任务已关闭', True)[0].startswith('NO_EVIDENCE_LOCATOR'))
-        self.assertEqual(check_evidence.check('- [已核实] 任务已关闭，见工时回读 receipts/w.json', True), [])
+        self.assertTrue(check_evidence.check('- [已核实] 已回读完成', True)[0].startswith('NO_EVIDENCE_LOCATOR'))
+        with tempfile.TemporaryDirectory() as d:
+            receipt = Path(d) / 'receipts' / 'w.json'
+            receipt.parent.mkdir(parents=True)
+            receipt.write_text('{"ok": true}\n', encoding='utf-8')
+            self.assertEqual(check_evidence.check('- [已核实] 任务已关闭，见 receipts/w.json:1', True, roots=[d]), [])
+            self.assertTrue(any(e.startswith('EVIDENCE_LINE_OUT_OF_RANGE')
+                                for e in check_evidence.check('- [已核实] 任务已关闭，见 receipts/w.json:99', True, roots=[d])))
+            self.assertTrue(any(e.startswith('EVIDENCE_FILE_NOT_FOUND')
+                                for e in check_evidence.check('- [已核实] 见 foo.md', True, roots=[d])))
 
     def test_label_without_basis(self):
         self.assertTrue(check_evidence.check('[未知]')[0].startswith('LABEL_WITHOUT_BASIS'))
@@ -140,12 +149,15 @@ class EvidenceTests(unittest.TestCase):
 
     def test_separate_evidence_cli(self):
         with tempfile.TemporaryDirectory() as d:
-            body, ev = Path(d) / 'body.md', Path(d) / 'evidence.md'
+            body, ev, task_json = Path(d) / 'body.md', Path(d) / 'evidence.md', Path(d) / 'task.json'
             body.write_text('设计正文', encoding='utf-8')
-            ev.write_text('[已核实] 已回读 task.json', encoding='utf-8')
+            task_json.write_text('{"status": 2}\n', encoding='utf-8')
+            ev.write_text('[已核实] 已回读 task.json:1', encoding='utf-8')
             run = lambda evidence: subprocess.run([sys.executable, str(GATE / 'check_evidence.py'), str(body), '--for-write', '--evidence', str(evidence)], capture_output=True).returncode
             self.assertEqual(run(ev), 0)
             self.assertEqual(run(body), 2)
+            ev.write_text('[已核实] 见 foo.md', encoding='utf-8')
+            self.assertEqual(run(ev), 2)
             ev.write_text('没有证据标签', encoding='utf-8')
             self.assertEqual(run(ev), 2)
 
@@ -161,6 +173,7 @@ class CommitTests(unittest.TestCase):
         (self.repo / 'empty-config').touch()
         (self.repo / 'no-hooks').mkdir()
         self.script = GATE.parents[1] / 'skills/git-commit/script/git-commit.sh'
+        self.record_script = GATE.parents[1] / 'skills/git-commit/script/record-verification.sh'
         self.git('init', '-q')
         self.git('config', 'user.name', 'Test')
         self.git('config', 'user.email', 'test@example.invalid')
@@ -182,29 +195,62 @@ class CommitTests(unittest.TestCase):
         return subprocess.check_output(['git', *args], cwd=self.repo,
                                        env=self.env, text=True).strip()
 
-    def commit(self, **over):
-        env = dict(self.env, AEGIS_EXPECTED_HEAD=self.head, AEGIS_EXPECTED_TREE=self.tree)
-        env.update(over)
-        return subprocess.run(['sh', str(self.script), '-f', str(self.msg)],
-                              cwd=self.repo, env=env, capture_output=True)
+    def record(self, *cmd, receipt=None):
+        args = ['sh', str(self.record_script)]
+        if receipt is not None:
+            args.extend(['--receipt', str(receipt)])
+        args.append('--')
+        args.extend(cmd)
+        return subprocess.run(args, cwd=self.repo, env=self.env, capture_output=True, text=True)
 
-    def test_valid_commit_matches_verified_tree(self):
+    def commit(self, extra_args=(), **over):
+        env = dict(self.env)
+        env.update(over)
+        return subprocess.run(['sh', str(self.script), '-f', str(self.msg), *extra_args],
+                              cwd=self.repo, env=env, capture_output=True, text=True)
+
+    def test_valid_commit_with_verification_receipt_succeeds(self):
+        rec = self.record('python3', '-c', 'print("tests ok")')
+        self.assertEqual(rec.returncode, 0, rec.stderr)
         result = self.commit()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.git('rev-parse', 'HEAD^{tree}'), self.tree)
         self.assertEqual(self.git('rev-parse', 'HEAD^'), self.head)
 
-    def test_changed_index_rejected_before_commit(self):
+    def test_env_vars_alone_without_receipt_rejected(self):
+        result = self.commit(AEGIS_EXPECTED_HEAD=self.head, AEGIS_EXPECTED_TREE=self.tree)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('缺少验证回执', result.stderr)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), self.head)
+
+    def test_failed_verification_receipt_rejected(self):
+        rec = self.record('python3', '-c', 'import sys; sys.exit(1)')
+        self.assertEqual(rec.returncode, 1)
+        result = self.commit()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('退出码非 0', result.stderr)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), self.head)
+
+    def test_changed_index_after_receipt_rejected(self):
+        self.assertEqual(self.record('python3', '-c', 'print("ok")').returncode, 0)
         self.file.write_text('different', encoding='utf-8')
         self.git('add', 'work.txt')
         self.assertNotEqual(self.commit().returncode, 0)
         self.assertEqual(self.git('rev-parse', 'HEAD'), self.head)
 
-    def test_missing_verified_head_rejected(self):
-        self.assertNotEqual(self.commit(AEGIS_EXPECTED_HEAD='').returncode, 0)
+    def test_invalid_staged_controlled_doc_rejected_at_commit_boundary(self):
+        bad_doc = self.repo / '.aegis' / 'dev-hub-evidence' / 'S1' / 'requirements.md'
+        bad_doc.parent.mkdir(parents=True, exist_ok=True)
+        bad_doc.write_text('# 需求澄清：未校验文档\n- 需求编号：S1\n', encoding='utf-8')
+        self.git('add', str(bad_doc))
+        self.assertEqual(self.record('python3', '-c', 'print("ok")').returncode, 0)
+        result = self.commit()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('未通过门禁校验的受控文档', result.stderr)
         self.assertEqual(self.git('rev-parse', 'HEAD'), self.head)
 
     def test_invalid_template_rejected(self):
+        self.assertEqual(self.record('python3', '-c', 'print("ok")').returncode, 0)
         for message in (self.good_message.replace('[任务编号]:T1', '[任务编号]:'),
                         self.good_message + '[任务编号]:T2\n',
                         self.good_message.replace('[修改单编号]:T1\n', '')):

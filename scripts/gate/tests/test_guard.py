@@ -124,6 +124,101 @@ class RequirementsGateTests(unittest.TestCase):
                         "shasum -a 256 docs/T1/requirements.md > /tmp/sum.txt"):
             self.assertIsNone(self.hook("Bash", {"command": command}))
 
+    def test_bash_bypasses_are_denied(self):
+        bypasses = (
+            "cp /tmp/fake.md .aegis/dev-hub-evidence/S1/requirements.md",
+            "mv /tmp/fake.md docs/T202612130005-AAAA/technical-design.md",
+            "dd if=/tmp/x of=.aegis/dev-hub-evidence/S1/task-handoff.json",
+            "python3 -c \"open('.aegis/dev-hub-evidence/S1/requirements.md','w').write('x')\"",
+            "node -e \"require('fs').writeFileSync('docs/T202612130005-AAAA/requirements.md','x')\"",
+        )
+        for command in bypasses:
+            reason = self.hook("Bash", {"command": command})
+            self.assertIsNotNone(reason, command)
+            self.assertIn("Write/Edit", reason)
+
+    def test_crash_paths_deny_instead_of_allowing(self):
+        # 1. Invalid UTF-8 understanding.md must deny (exit 0 + permissionDecision=deny), never exit 1.
+        u_path = self.project / ".aegis/dev-hub-evidence/S1/understanding.md"
+        u_path.parent.mkdir(parents=True, exist_ok=True)
+        u_path.write_bytes(b"\xff\xfe\x00not-utf8")
+        reason = self.write(REQUIREMENTS)
+        self.assertIn("UTF-8", reason)
+
+        # 2. Invalid UTF-8 target file on Edit must deny cleanly.
+        self.doc.write_bytes(b"\xff\xfe\x00bad")
+        reason = self.hook("Edit", {"file_path": str(self.doc), "old_string": "a", "new_string": "b"})
+        self.assertIn("UTF-8", reason)
+
+        # 3. Validator subprocess timeout must deny cleanly.
+        self.write_understanding()
+        payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Write",
+            "tool_input": {"file_path": str(self.doc), "content": REQUIREMENTS},
+            "cwd": str(self.project),
+        }
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+        env["AEGIS_GUARD_TIMEOUT"] = "0.0001"
+        r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload, ensure_ascii=False),
+                           capture_output=True, text=True, encoding="utf-8", env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)["hookSpecificOutput"]
+        self.assertEqual(out["permissionDecision"], "deny")
+        self.assertIn("超时", out["permissionDecisionReason"])
+
+    def test_hooks_handle_bad_json_and_missing_script_consistently(self):
+        route_hook = ROOT / "hooks/route.py"
+        for script in (HOOK, route_hook):
+            r = subprocess.run([sys.executable, str(script)], input="{not valid json",
+                               capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, f"{script.name} returned {r.returncode}")
+            self.assertTrue(r.stderr.strip())
+        # Missing script command from settings.json must exit 0 (not Python's exit 2).
+        settings = json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))
+        cmd = settings["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=str(self.project))
+        r = subprocess.run(["sh", "-c", cmd], input="{}", capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Aegis hook missing", r.stderr)
+
+    def test_design_and_handoff_files_are_gated(self):
+        design_path = self.project / "docs/T202612130005-AAAA/technical-design.md"
+        reason = self.hook("Write", {"file_path": str(design_path), "content": "# 概要设计说明书\n内容残缺"})
+        self.assertIn("check_design.py", reason)
+
+        handoff_path = self.project / "docs/T202612130005-AAAA/task-handoff.json"
+        reason = self.hook("Write", {"file_path": str(handoff_path), "content": '{"source": {}, "target": {}}'})
+        self.assertIn("check_handoff.py", reason)
+
+    def test_dev_hub_write_mcp_tools_require_ready_receipt(self):
+        # finish_task without receipt -> denied
+        reason = self.hook("mcp__dev-hub__finish_task", {"task_nums": "T202612130005-AAAA"})
+        self.assertIn("check_evidence.py", reason)
+        # Write a READY evidence receipt -> allowed
+        receipt_dir = self.project / ".aegis/gate-receipts/T202612130005-AAAA"
+        receipt_dir.mkdir(parents=True, exist_ok=True)
+        (receipt_dir / "evidence-result.json").write_text(
+            json.dumps({"outcome": "READY", "errors": [], "warnings": []}), encoding="utf-8"
+        )
+        self.assertIsNone(self.hook("mcp__dev-hub__finish_task", {"task_nums": "T202612130005-AAAA"}))
+
+        # create_task without handoff before_create receipt -> denied
+        reason = self.hook("mcp__dev-hub__create_task", {"pre_task_number": "T202612130005-AAAA"})
+        self.assertIn("check_handoff.py", reason)
+        # Write a READY before_create handoff receipt -> allowed
+        (receipt_dir / "before-create-result.json").write_text(
+            json.dumps({
+                "phase": "before_create",
+                "outcome": "READY",
+                "errors": [],
+                "warnings": [],
+                "source_task_number": "T202612130005-AAAA",
+            }),
+            encoding="utf-8",
+        )
+        self.assertIsNone(self.hook("mcp__dev-hub__create_task", {"pre_task_number": "T202612130005-AAAA"}))
+
 
 if __name__ == "__main__":
     unittest.main()

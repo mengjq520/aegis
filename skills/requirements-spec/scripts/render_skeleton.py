@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_understanding import check  # noqa: E402
+from check_understanding import check, default_root  # noqa: E402
 
 SKELETON = """# 需求澄清：<需求标题>
 
@@ -148,10 +148,10 @@ def main(argv):
         return 2
     try:
         text = Path(argv[1]).read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeError) as exc:
         print(f"ERROR  无法读取理解稿：{exc}", file=sys.stderr)
         return 2
-    errors, _ = check(text)
+    errors, _ = check(text, default_root(argv[1]), Path(argv[1]).resolve().parent)
     if errors:
         for e in errors:
             print(f"FAIL  {e}")

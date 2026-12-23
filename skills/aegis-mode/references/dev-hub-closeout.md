@@ -14,9 +14,9 @@
 平台写入与阶段放行前运行对应校验器，退出码非 0 不写入、不放行。
 
 - `scripts/gate/check_manifest.py` 校验 `recovery_manifest`，方案回写前加 `--require-design`。
-- `scripts/gate/check_evidence.py <正文文件> --for-write --evidence <当前证据清单>` 校验正文与独立证据清单的表达形式；清单至少包含一条实际核实的依据，正文不必嵌入证据标签。
+- `scripts/gate/check_evidence.py <正文文件> --for-write --evidence <当前证据清单> --output .aegis/gate-receipts/<任务编号>/evidence-result.json` 校验正文与独立证据清单的表达形式与本地文件存在性，并输出 READY 回执供 Dev Hub 写入门禁核验；清单至少包含一条实际核实的依据，正文不必嵌入证据标签。
 - `scripts/gate/check_fields.py` 在建单后校验任务字段、提效方式与模板绑定。
-- `skills/dev-hub-task-handoff/scripts/check_handoff.py` 在建单前校验来源回执，创建并启动后加 `--release` 校验放行，回执契约见 `../../dev-hub-task-handoff/references/receipt.md`。
+- `skills/dev-hub-task-handoff/scripts/check_handoff.py <task-handoff.json> --output .aegis/gate-receipts/<来源任务编号>/before-create-result.json` 在建单前校验来源回执并输出 READY 回执供 `create_task` 门禁核验，创建并启动后加 `--release` 校验放行，回执契约见 `../../dev-hub-task-handoff/references/receipt.md`。
 
 校验器只验证数据一致，不证明输入为真。所有证据定位必须指向当前真实的工具回执。
 

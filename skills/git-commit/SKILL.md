@@ -23,15 +23,20 @@ description: 在已授权的本地提交或 REL-03 开发交付中，按公司�
 
 1. `sh "$SKILL_DIR/script/git-status.sh"` 看变更，确认分支与 HEAD；检查工作区和已有暂存区 diff，不纳入无关改动。
 2. 调用 `dev-hub/get_task_info` 取字段值（见下）。
-3. 精确暂存，检查 `git diff --cached`。验证对象应为待提交树及其基线，而非含未暂存依赖改动的工作区；必要时隔离工作区再验证。保留真实验证对应的 HEAD（`VERIFIED_HEAD`）与 `git write-tree` 摘要（`VERIFIED_TREE`）。如果来自交付阶段，核对原验证证据；不事后用新摘要冒充原验证对象。对象变化时先复验受影响行为，不擅自继续已失效的交付。
-4. 复制模板并填写后提交：
+3. 精确暂存，检查 `git diff --cached`。验证对象应为待提交树及其基线，而非含未暂存依赖改动的工作区；必要时隔离工作区再验证。通过 `record-verification.sh` 执行实际验证命令，生成绑定当前 HEAD 与 `git write-tree`、退出码为 0 的验证回执（默认写入 `$(git rev-parse --git-dir)/aegis-verification-receipt.json`，也可用 `--receipt <路径>` 或 `AEGIS_VERIFY_RECEIPT` 指定）：
+
+   ```bash
+   sh "$SKILL_DIR/script/record-verification.sh" -- <验证命令...>
+   ```
+
+   如果来自交付阶段，核对原验证回执与 `VERIFIED_HEAD`/`VERIFIED_TREE`；不得手填环境变量绕过验证。对象变化时先复验受影响行为，不擅自继续已失效的交付。
+4. 复制模板并填写后提交（`git-commit.sh` 强制校验验证回执存在、退出码为 0 且与当前 HEAD 和暂存树一致，并对暂存的受控文档复跑校验器）：
 
    ```bash
    COMMIT_MSG="$(mktemp "${TMPDIR:-/tmp}/aegis-commit-XXXXXX")"
    cp "$SKILL_DIR/template/commit-template.txt" "$COMMIT_MSG"
    # 只填各字段冒号后的值，保留标签名
-   AEGIS_EXPECTED_HEAD="$VERIFIED_HEAD" AEGIS_EXPECTED_TREE="$VERIFIED_TREE" \
-     sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"
+   sh "$SKILL_DIR/script/git-commit.sh" -f "$COMMIT_MSG"
    ```
 
    提交前自检：五个字段各出现一次且顺序正确，`[修改单编号]`、`[任务编号]`、`[修改补充说明]` 有值。模板放在系统临时目录，不在仓库里建文件。
