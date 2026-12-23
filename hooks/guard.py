@@ -337,36 +337,263 @@ def gate_file_tool(tool, data, cwd, scope_state):
     return 0
 
 
+GIT_GLOBAL_VALUE_OPTS = {
+    "-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env",
+}
+SHELL_WRAPPERS = {"sh", "bash", "zsh", "dash", "ksh", "ash"}
+INLINE_DANGEROUS_GIT = re.compile(
+    r"(?:subprocess|os\.system|os\.popen|execSync|execFileSync|spawnSync|spawn|system|exec|qx|open3)"
+    r"[^\n]{0,160}\bgit\b[^\n]{0,120}\b(?:push|commit|reset\s+--hard|clean\s+-[a-zA-Z]*f[a-zA-Z]*d|clean\s+-[a-zA-Z]*d[a-zA-Z]*f)\b"
+)
+
+
 def _split_shell_segments(command):
-    return re.split(r"(?:&&|\|\||[|;\n])", command)
+    """Split a shell command on &&, ||, ;, |, newline while preserving quotes."""
+    segments, buf, sep_list = [], [], []
+    quote = None
+    i, n = 0, len(command)
+    while i < n:
+        ch = command[i]
+        if quote == "'":
+            buf.append(ch)
+            if ch == "'":
+                quote = None
+            i += 1
+            continue
+        if ch == "\\" and i + 1 < n:
+            buf.append(ch)
+            buf.append(command[i + 1])
+            i += 2
+            continue
+        if quote == '"':
+            buf.append(ch)
+            if ch == '"':
+                quote = None
+            i += 1
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+            buf.append(ch)
+            i += 1
+            continue
+        if command[i:i + 2] in ("&&", "||"):
+            segments.append("".join(buf))
+            sep_list.append(command[i:i + 2])
+            buf = []
+            i += 2
+            continue
+        if ch in (";", "|", "\n"):
+            segments.append("".join(buf))
+            sep_list.append(ch)
+            buf = []
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    segments.append("".join(buf))
+    return segments, sep_list
+
+
+def _tokenize(seg):
+    try:
+        return shlex.split(seg)
+    except ValueError:
+        return seg.split()
+
+
+def _unwrap_tokens(tokens):
+    """Strip leading env assignments and transparent command wrappers."""
+    idx = 0
+    while idx < len(tokens):
+        tok = tokens[idx]
+        if "=" in tok and not tok.startswith("-") and not tok.startswith("/"):
+            idx += 1
+            continue
+        name = Path(tok).name
+        if name == "env":
+            idx += 1
+            while idx < len(tokens):
+                t = tokens[idx]
+                if t in ("-u", "-C", "--chdir", "-S", "--split-string"):
+                    idx += 2
+                elif t.startswith("-") or ("=" in t and not t.startswith("/")):
+                    idx += 1
+                else:
+                    break
+            continue
+        if name == "command":
+            idx += 1
+            while idx < len(tokens) and tokens[idx].startswith("-"):
+                idx += 1
+            continue
+        if name == "sudo":
+            idx += 1
+            while idx < len(tokens) and tokens[idx].startswith("-"):
+                t = tokens[idx]
+                if t == "--":
+                    idx += 1
+                    break
+                idx += 2 if t in ("-u", "-g", "-C", "-h", "-p", "-r", "-t", "-U") else 1
+            continue
+        if name in ("nohup", "time", "exec"):
+            idx += 1
+            continue
+        if name == "nice":
+            idx += 1
+            if idx < len(tokens) and tokens[idx] == "-n":
+                idx += 2
+            elif idx < len(tokens) and tokens[idx].startswith("-"):
+                idx += 1
+            continue
+        break
+    return tokens[idx:]
+
+
+def _check_git_tokens(args):
+    """Return a denial reason if git args invoke push, commit, reset --hard, or clean -fd."""
+    i, n = 0, len(args)
+    while i < n:
+        tok = args[i]
+        if tok == "--":
+            i += 1
+            break
+        if tok in GIT_GLOBAL_VALUE_OPTS:
+            i += 2
+            continue
+        if tok.startswith("-"):
+            i += 1
+            continue
+        break
+    if i >= n:
+        return None
+    subcmd = args[i]
+    rest = args[i + 1:]
+    if subcmd == "push":
+        return "禁止通过 Bash 执行 git push（含 -C/-c/包装命令变体）；Aegis 仅允许本地提交，推送由用户显式执行。"
+    if subcmd == "commit":
+        return "禁止直接执行裸 git commit（含 -C/-c/包装命令变体）；请使用 git-commit 技能脚本（git-commit.sh）完成带验证回执的提交。"
+    if subcmd == "reset" and "--hard" in rest:
+        return "禁止执行 git reset --hard（不可逆丢弃改动）。"
+    if subcmd == "clean":
+        short_flags, long_flags = set(), set()
+        for t in rest:
+            if t == "--":
+                break
+            if t.startswith("--"):
+                long_flags.add(t)
+            elif t.startswith("-") and len(t) > 1:
+                short_flags.update(t[1:])
+        if ("f" in short_flags or "--force" in long_flags) and "d" in short_flags:
+            return "禁止执行 git clean -fd/-df（不可逆删除未跟踪目录）。"
+    return None
+
+
+def _check_rm_tokens(args):
+    for t in args:
+        if t == "--":
+            break
+        if t == "--recursive":
+            return "禁止执行递归删除（rm --recursive）。"
+        if t.startswith("-") and not t.startswith("--") and ("r" in t[1:] or "R" in t[1:]):
+            return "禁止执行递归删除（rm -r/-R/-rf/-fr）。"
+    return None
+
+
+def _check_chmod_tokens(args):
+    recursive, mode_777 = False, False
+    for t in args:
+        if t == "--":
+            break
+        if t == "--recursive" or (t.startswith("-") and not t.startswith("--") and "R" in t[1:]):
+            recursive = True
+        elif t in ("777", "0777"):
+            mode_777 = True
+    if recursive and mode_777:
+        return "禁止执行 chmod -R 777。"
+    return None
+
+
+def dangerous_bash_reason(command, depth=0):
+    """Parse Bash command segments (recursing into sh -c / bash -lc / eval) for prohibited commands."""
+    if depth > 4 or not command or not command.strip():
+        return None
+    segments, seps = _split_shell_segments(command)
+    parsed = []
+    for seg in segments:
+        seg = seg.strip()
+        if not seg:
+            parsed.append([])
+            continue
+        tokens = _unwrap_tokens(_tokenize(seg))
+        parsed.append(tokens)
+
+    # Check pipe-to-shell (curl/wget ... | sh/bash)
+    for idx, sep in enumerate(seps):
+        if sep != "|":
+            continue
+        left = parsed[idx]
+        right = parsed[idx + 1] if idx + 1 < len(parsed) else []
+        if left and right:
+            left_cmd = Path(left[0]).name
+            right_cmd = Path(right[0]).name
+            if left_cmd in ("curl", "wget") and right_cmd in SHELL_WRAPPERS:
+                return f"禁止将 {left_cmd} 输出直接管道交给 {right_cmd} 执行。"
+
+    for tokens in parsed:
+        if not tokens:
+            continue
+        cmd = Path(tokens[0]).name
+        args = tokens[1:]
+        if cmd == "git":
+            reason = _check_git_tokens(args)
+            if reason:
+                return reason
+        elif cmd == "rm":
+            reason = _check_rm_tokens(args)
+            if reason:
+                return reason
+        elif cmd == "chmod":
+            reason = _check_chmod_tokens(args)
+            if reason:
+                return reason
+        elif cmd == "eval" and args:
+            reason = dangerous_bash_reason(" ".join(args), depth + 1)
+            if reason:
+                return reason
+        elif cmd in SHELL_WRAPPERS:
+            for j, tok in enumerate(args):
+                if tok == "--":
+                    break
+                if tok.startswith("-") and not tok.startswith("--") and "c" in tok[1:]:
+                    if j + 1 < len(args):
+                        reason = dangerous_bash_reason(args[j + 1], depth + 1)
+                        if reason:
+                            return reason
+                    break
+        elif cmd in ("python", "python3", "node", "perl", "ruby"):
+            if INLINE_DANGEROUS_GIT.search(" ".join(tokens)):
+                return f"禁止通过 {cmd} 内联脚本绕过执行受限 Git 命令。"
+    return None
 
 
 def _copy_move_targets(command):
     """Extract destination paths from cp/mv/install commands targeting gated files."""
     targets = []
-    for seg in _split_shell_segments(command):
+    segments, _ = _split_shell_segments(command)
+    for seg in segments:
         seg = seg.strip()
         if not seg:
             continue
-        try:
-            tokens = shlex.split(seg)
-        except ValueError:
-            tokens = seg.split()
+        tokens = _unwrap_tokens(_tokenize(seg))
         if not tokens:
             continue
-        # Strip leading env assignments (e.g. FOO=1 cp ...)
-        idx = 0
-        while idx < len(tokens) and "=" in tokens[idx] and not tokens[idx].startswith("-"):
-            idx += 1
-        if idx >= len(tokens):
-            continue
-        cmd = Path(tokens[idx]).name
+        cmd = Path(tokens[0]).name
         if cmd not in ("cp", "mv", "install"):
             continue
         args = []
         skip_next = False
         target_dir = None
-        for tok in tokens[idx + 1:]:
+        for tok in tokens[1:]:
             if skip_next:
                 target_dir = tok
                 skip_next = False
@@ -396,6 +623,10 @@ def _copy_move_targets(command):
 
 def gate_bash(data, scope_state):
     command = data.get("command", "")
+    danger = dangerous_bash_reason(command)
+    if danger:
+        scope_state["in_scope"] = True
+        return deny(danger)
     if not any(name in command for name in GATED_FILES):
         return 0
     targets = []
