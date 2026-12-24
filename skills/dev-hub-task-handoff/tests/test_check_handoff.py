@@ -78,6 +78,16 @@ class HandoffTests(unittest.TestCase):
         self.record['target']['type'] = 2
         self.assertIn('DESIGN_WRITEBACK_NOT_READY', gate.check(self.record)['errors'])
 
+    def test_blocked_source_document_cannot_handoff(self):
+        des = Path(self.temp.name) / 'technical-design.md'
+        body = '# 详细设计说明书\n\n| Q001 | 目标分支未建立 | 模块1 | 架构组 | 待确认（阻塞） |\n'
+        des.write_text(body, encoding='utf-8')
+        self.record['source']['type'] = 103
+        self.record['target']['type'] = 2
+        self.record['evidence']['design_writeback'] = 'READY'
+        self.record['document'] = {'path': str(des), 'sha256': hashlib.sha256(des.read_bytes()).hexdigest()}
+        self.assertIn('SOURCE_DOCUMENT_BLOCKED', gate.check(self.record)['errors'])
+
 
 if __name__ == '__main__':
     unittest.main()

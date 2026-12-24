@@ -66,6 +66,16 @@ class CheckDesignTests(unittest.TestCase):
         self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "[已核实] 见 a.java:1")), sub="已核实")
         self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "recovery_manifest")), sub="运行记录")
         self.assertFails(ARCH, lambda t: t.replace("## 2.2 架构设计范围", "## 2.2 架构设计范围\n\n> 填写说明：x"), sub="填写说明")
+        self.assertFails(
+            DETAILED,
+            lambda t: t.replace("| 1 | 测试内容 | 测试内容 |", "| 1 | 需求规格说明书 | .aegis/dev-hub-evidence/S1/requirements.md |"),
+            sub="本地运行缓存路径",
+        )
+        self.assertFails(
+            DETAILED,
+            lambda t: t.replace("| 1 | 测试内容 | 测试内容 |", "| 1 | 流程产物 | .dev-cli/flows/T1/requirements.md |"),
+            sub="本地运行缓存路径",
+        )
 
     def test_not_applicable_rules(self):
         body = "## 2.2 架构设计范围\n\n测试内容"
@@ -83,9 +93,16 @@ class CheckDesignTests(unittest.TestCase):
         self.assertEqual(rc, 1)
 
     def test_blocking_question_exit_3(self):
+        for tmpl in (OUTLINE, DETAILED, ARCH):
+            self.assertFails(
+                tmpl,
+                lambda t: t.replace("| Q001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |", "| Q001 | 目标分支未建立 | 模块1 | 架构组 | 待确认（阻塞） |"),
+                code=3,
+            )
+        # Status cell carrying extra context alongside 待确认（阻塞） must also exit 3
         self.assertFails(
-            ARCH,
-            lambda t: t.replace("| Q001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |", "| Q001 | 事项 | 范围 | 责任方 | 待确认（阻塞） |"),
+            DETAILED,
+            lambda t: t.replace("| Q001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |", "| Q001 | 目标分支未建 | 模块1 | 架构组 | 待确认（阻塞）：待开分支核实 |"),
             code=3,
         )
 
@@ -99,6 +116,10 @@ class CheckDesignTests(unittest.TestCase):
         self.assertEqual(self.run_check(two_modules(fill(DETAILED)))[0], 0)
         self.assertFails(DETAILED, lambda t: two_modules(t).replace("## 2.2", "## 2.3").replace("### 2.2.", "### 2.3."), sub="连续")
         self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.3 .*?(?=\n### 2\.1\.4)", "", t, flags=re.S), sub="2.1.3")
+        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.9 .*?(?=\n### 2\.1\.10)", "", t, flags=re.S), sub="2.1.9")
+        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.10 .*?(?=\n### 2\.1\.11)", "", t, flags=re.S), sub="2.1.10")
+        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.11 .*?(?=\n# 3)", "", t, flags=re.S), sub="2.1.11")
+        self.assertFails(DETAILED, lambda t: t.replace("| 编号 | 待确认事项 | 影响范围 | 责任方 | 状态 |", "| 编号 | 事项 | 范围 | 责任方 | 状态 |"), sub="2.1.11")
         self.assertFails(DETAILED, lambda t: t.replace("| 序号 | 输入名称 | 标识 |", "| 序号 | 名称 | 标识 |"), sub="2.1.3")
         rc, _ = self.run_check(re.sub(r"### 2\.1\.6 .*?(?=\n### 2\.1\.7)", "", fill(DETAILED), flags=re.S))
         self.assertEqual(rc, 0)

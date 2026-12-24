@@ -58,6 +58,15 @@ def check(record, release=False):
         content = path.read_bytes()
         if not content.strip() or hashlib.sha256(content).hexdigest() != document['sha256']:
             raise ValueError()
+        fence = False
+        for raw in content.decode('utf-8', errors='replace').splitlines():
+            s = raw.strip()
+            if s.startswith(('```', '~~~')):
+                fence = not fence
+                continue
+            if not fence and s.startswith('|') and any('待确认（阻塞）' in c.strip() for c in s.strip('|').split('|')):
+                errors.append('SOURCE_DOCUMENT_BLOCKED')
+                break
     except (KeyError, TypeError, ValueError, OSError):
         errors.append('SOURCE_DOCUMENT_MISMATCH')
     if source.get('type') != 104 and evidence.get('design_writeback') != 'READY':

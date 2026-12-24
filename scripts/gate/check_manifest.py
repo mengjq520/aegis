@@ -30,6 +30,24 @@ def nonempty_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def has_blocking_row(data):
+    try:
+        text = data.decode('utf-8')
+    except UnicodeError:
+        return False
+    fence = False
+    for raw in text.splitlines():
+        s = raw.strip()
+        if s.startswith(('```', '~~~')):
+            fence = not fence
+            continue
+        if not fence and s.startswith('|'):
+            cells = [c.strip() for c in s.strip('|').split('|')]
+            if any('待确认（阻塞）' in c for c in cells):
+                return True
+    return False
+
+
 def check(m, require_design=False):
     errors = []
     for key in ('run', 'validity_basis'):
@@ -58,6 +76,8 @@ def check(m, require_design=False):
             if not nonempty_text(entry.get('source')):
                 raise ValueError
             adopted_paths.add(path.resolve())
+            if (kind == 'requirements' or require_design) and has_blocking_row(data):
+                errors.append(f'ADOPTED_{kind.upper()}_BLOCKED')
         except (KeyError, TypeError, ValueError, OSError, RuntimeError):
             errors.append(f'ADOPTED_{kind.upper()}_INVALID')
     excluded = m.get('excluded')

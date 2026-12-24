@@ -87,6 +87,20 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(run(good).returncode, 0)
         self.assertEqual(run(self.d / 'missing.json').returncode, 2)
 
+    def test_blocking_question_in_adopted_artifacts_blocks(self):
+        blocked_des = '| Q001 | 目标分支未建立 | 模块1 | 架构组 | 待确认（阻塞） |\n'.encode('utf-8')
+        self.des.write_bytes(blocked_des)
+        m = self.manifest()
+        m['adopted']['design']['sha256'] = sha(blocked_des)
+        self.assertIn('ADOPTED_DESIGN_BLOCKED', check_manifest.check(m, require_design=True))
+
+        blocked_req = '| Q-1 | 规则未决 | 范围 | 待确认（阻塞） | 待原件 |\n'.encode('utf-8')
+        self.req.write_bytes(blocked_req)
+        m2 = self.manifest()
+        m2['adopted']['requirements']['sha256'] = sha(blocked_req)
+        m2['adopted']['design']['sha256'] = sha(blocked_des)
+        self.assertIn('ADOPTED_REQUIREMENTS_BLOCKED', check_manifest.check(m2, require_design=False))
+
 
 class FieldTests(unittest.TestCase):
     def rec(self, **over):

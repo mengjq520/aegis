@@ -36,6 +36,7 @@ FORBIDDEN = [
     (r"^锚点 ", "锚点行已取消"),
     (r"\[已核实[^\]]*\]", "“已核实”标签不写入设计文档，直接写证据；仅保留 [推断]"),
     (r"流程运行|real_workload|download_attachment|OAuth|task-handoff|recovery_manifest|复跑", "运行记录不得写入设计文档"),
+    (r"\.(?:aegis|dev-cli)[/\\]", "本地运行缓存路径（.aegis/、.dev-cli/）不得写入设计文档；请改用仓库路径、需求/任务编号或平台链接"),
 ]
 LEAD_NUM = re.compile(r"^(\d+(?:\.\d+)*)\s")
 
@@ -408,7 +409,7 @@ def main():
     for n, raw in enumerate(doc.lines, 1):
         if n in doc.fenced:
             continue
-        if raw.strip().startswith("|") and BLOCKING in split_row(raw):
+        if raw.strip().startswith("|") and any(BLOCKING in c for c in split_row(raw)):
             blocked.append(n)
     for w in warns:
         print(w)
