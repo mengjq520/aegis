@@ -1,30 +1,41 @@
 type: skill
-version: 1.0.0
+version: 1.1.0
 status: candidate
-responsibility: 将已验证提交精确移植到用户指定的目标分支
-targets: [claude, codex]
+responsibility: 用户主动调用时，将已验证的来源提交精确移植到用户指定的目标修订版本，并关联目标版本自己的开发任务与提交证据
+targets: [claude]
 tier: core
-risk: medium
+risk: high
 triggers:
-  - 用户明确要求跨分支移植已验证的提交
+  - 用户明确调用 /git-transplant
+  - 用户明确要求执行跨版本代码移植
+  - 不允许由 aegis-mode、Workflow、Agent、Hook 或交付节点自动触发
 inputs:
+  - name: source_task
+    required: true
+    description: 来源版本开发任务编号、需求编号、绑定版本及交付验证证据
   - name: source_commits
     required: true
-    description: 已验证的完整来源提交 SHA 及依赖顺序
-  - name: target_branches
+    description: 已验证的完整来源 Commit SHA 及依赖顺序
+  - name: target_task
     required: true
-    description: 用户指定的目标分支及仓库映射
-  - name: verification_evidence
+    description: 目标修订版本独立的开发任务编号、需求编号及绑定版本
+  - name: target_branch
     required: true
-    description: 来源提交验证证据
+    description: 用户指定且与目标任务版本映射一致的目标分支
 outputs:
   - name: transplant_receipt
     format: inline report
-    description: 来源与目标 SHA、文件范围、核验结果及 READY / PARTIAL / BLOCKED
+    description: 来源/目标任务、版本、分支、SHA、验证范围、提交回执及 READY / COMMITTED_WITH_LIMITS / ALREADY_PRESENT / PARTIAL / BLOCKED
+dependencies:
+  skills:
+    - git-commit
 boundaries:
-  - 不改变人工版本绑定
-  - 不重复完整研发与测试
-  - 冲突停止当前目标，不静默覆盖
-  - 使用 git-commit 本地提交，不推送
-tags: [git, cherry-pick, transplant]
+  - 独立按需调用，不进入 Aegis 主 Workflow
+  - 不改变人工版本绑定或 Dev Hub 任务状态
+  - 来源和目标版本各自保留独立任务与交付责任
+  - 目标提交必须关联目标版本自己的开发任务编号
+  - 冲突停止，不静默覆盖
+  - 目标版本必要验证与来源验证分别记录
+  - 只本地提交，不推送、不创建 PR
+tags: [git, cherry-pick, multi-version, transplant]
 updated: 2026-12-23
