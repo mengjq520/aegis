@@ -18,7 +18,6 @@
       "Bash(git -C * show*)",
       "Bash(git -C * grep*)",
       "Bash(git -C * rev-parse*)",
-      "Bash(python3 *scripts/gate/*)",
       "Bash(python3 *skills/*/scripts/check_*.py*)",
       "Bash(python3 *skills/requirements-spec/scripts/render_skeleton.py*)",
       "Bash(sh *skills/git-commit/script/git-status.sh*)",
@@ -68,7 +67,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|Bash|mcp__.*dev[-_]?hub.*__(update_task_info|finish_task|finish_develop_task|submit_task_workload|create_task|upload_file)",
+        "matcher": "Write|Edit|MultiEdit|Bash|mcp__.*dev[-_]?hub.*__create_task",
         "hooks": [
           {
             "type": "command",

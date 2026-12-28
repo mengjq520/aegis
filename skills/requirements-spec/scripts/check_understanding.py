@@ -115,9 +115,9 @@ def parse_doubts(lines):
 
 
 def default_root(path):
-    """Project root for an understanding draft: <root>/.aegis/dev-hub-evidence/<id>/understanding.md."""
+    """Project root for an understanding draft: <root>/.aegis/work/<id>/understanding.md."""
     path = Path(path).resolve()
-    if len(path.parents) > 3 and path.parents[1].name == "dev-hub-evidence" and path.parents[2].name == ".aegis":
+    if len(path.parents) > 3 and path.parents[1].name == "work" and path.parents[2].name == ".aegis":
         return path.parents[3]
     try:
         top = subprocess.run(["git", "-C", str(path.parent), "rev-parse", "--show-toplevel"],

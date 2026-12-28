@@ -2,7 +2,7 @@
 
 本契约只拥有阶段之间的平台证据与放行结果。需求分类在 intake，技术方案拆解在 design，完成与工时在 document-delivery；这里不复制业务步骤。
 
-主 Agent 从当前工具回读整理 `task-handoff.json`，放在当前任务的产物目录。字段形状：
+主 Agent 从当前工具回读整理临时过程文件 `.aegis/gate-receipts/<来源任务编号>/task-handoff.json`（仅放在被 `.gitignore` 忽略的 `.aegis/gate-receipts/` 运行缓存目录下，不写入业务代码或交付物目录；`--release` 通过后自动清理）。字段形状：
 
 ```json
 {
@@ -29,13 +29,13 @@
 建单前执行：
 
 ```sh
-python3 <skill-dir>/scripts/check_handoff.py <task-handoff.json> --output <before-create-result.json>
+python3 <skill-dir>/scripts/check_handoff.py .aegis/gate-receipts/<来源任务编号>/task-handoff.json --output .aegis/gate-receipts/<来源任务编号>/before-create-result.json
 ```
 
-退出码 0（READY 或 CONTINUE_WITH_WARNINGS）继续调用 `create_task`。创建、启动回读后补齐 `target.number/status/pre_task_number/story_number/product_no` 与 `evidence.target_readback`。下一节点确认接收新业务编号后，写入 `evidence.context_handoff` 的真实输入记录定位，再执行：
+退出码 0（READY 或 CONTINUE_WITH_WARNINGS）继续调用 `create_task`。创建、启动回读后补齐 `target.number/status/pre_task_number/story_number/product_no` 与 `evidence.target_readback`。下一节点确认接收新业务编号后，写入 `evidence.context_handoff` 的真实输入记录定位，再执行（校验通过后脚本自动删除临时的 `task-handoff.json`，保留含 `source_task_number` 与 `target_task_number` 的 `release-result.json` 回执）：
 
 ```sh
-python3 <skill-dir>/scripts/check_handoff.py <task-handoff.json> --release --output <release-result.json>
+python3 <skill-dir>/scripts/check_handoff.py .aegis/gate-receipts/<来源任务编号>/task-handoff.json --release --output .aegis/gate-receipts/<来源任务编号>/release-result.json
 ```
 
 退出码 2 表示 `BLOCKED`，禁止把阶段报告为 READY 或放行下游。文档、关闭、工时、创建、启动分别保留成功证据；重新回读实际状态后恢复。相同回执重复校验没有平台副作用。

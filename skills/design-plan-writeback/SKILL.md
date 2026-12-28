@@ -26,17 +26,19 @@ disable-model-invocation: true
    - 已有不同内容：回报 `OVERWRITE_SEMANTICS_UNVERIFIED` 并停止，不追加、不清空、不覆盖。覆盖语义经受控真实调用确认后才可覆盖。
 6. **写入字段。** 只传 `task_nums` 与 `design_description`（及已确认适用的更新方式），不附带状态、优先级、负责人等其他字段。写入前确认正文完整，不擅自删减。
 7. **回读字段。** `get_task_info` 检查字段存在、完整且与快照一致。结果未知先再查，不重复更新，仍未知回报 `WRITEBACK_RESULT_UNKNOWN`；不一致回报 `READBACK_MISMATCH`。
-8. **上传附件。** 上传前确认文件 SHA-256 仍等于快照摘要。先查任务附件列表：已有同名附件则下载并比对摘要，一致复用；不一致或没有则用本 Skill 的 `scripts/upload_markdown_attachment.py` 走 multipart `upload_file`（`object_type=5`，`file_type=2`）。普通 MCP JSON 调用不支持 multipart，不得直接传本地路径。工具说明仅列出图片支持，Markdown 上传属待平台验证。上传后回读附件归属、文件名、ID／存储路径，下载并与本地摘要比对。超时或未知先回查附件，不盲目重传；平台拒绝 `.md` 时保留字段结果并回报附件未完成，不改传其他格式。
+8. **上传附件。** 上传前确认文件 SHA-256 仍等于快照摘要。本地工作文件保持 `technical-design.md`，上传至 Dev Hub 的附件文件名按公司统一规范（DES-A-02）命名：`<产品简称>-<文档类型>-<需求编号>-<功能简述>.md`（其中 `文档类型` 对应 `概要设计说明书`／`详细设计说明书`／`架构设计说明书`，可由脚本自动从文档头「项目简称」与 H1 标题提取；团队另有明确命名要求时用 `--filename` 指定）。先查任务附件列表：已有同规范文件名（或既有同名）附件则下载并比对摘要，一致复用；不一致或没有则用本 Skill 的 `scripts/upload_markdown_attachment.py` 走 multipart `upload_file`（`object_type=5`，`file_type=2`）。普通 MCP JSON 调用不支持 multipart，不得直接传本地路径。工具说明仅列出图片支持，Markdown 上传属待平台验证。上传后回读附件归属、文件名、ID／存储路径，下载并与本地摘要比对。超时或未知先回查附件，不盲目重传；平台拒绝 `.md` 时保留字段结果并回报附件未完成，不改传其他格式。
 9. **交接。** 字段与附件均通过输出 `READY`；字段成功、附件未通过输出 `PARTIAL`；任务或字段无法确认输出 `BLOCKED`。调用方在完整交付通过后才可进入后续阶段。
 
-上传命令：
+上传命令（优先直接上传已归档到 `docs/design/<模块目录>/V<版本号>/<产品简称>-<文档类型>-<需求编号>-<功能简述>.md` 的最终产物，其文件名本身符合公司规范；若传入 `.aegis/` 下的 `technical-design.md`，则附加 `--req-num` 与 `--summary` 自动拼出同一公司规范名）：
 
 ```bash
 python3 "${SKILL_DIR}/scripts/upload_markdown_attachment.py" \
   --project-dir "<项目根目录>" \
   --task-number "<已核实任务编号>" \
-  --file "<定稿 Markdown 绝对路径>"
+  --file "<docs/design/.../产品简称-文档类型-需求编号-功能简述.md 绝对路径>"
 ```
+
+若文档未含「项目简称」或需覆盖默认文档类型，可附加 `--product "<产品简称>" --doc-type "<102|103|106|文档类型>"`；若需直接指定完整附件名，可改用 `--filename "<完整文件名>.md"`。
 
 脚本只在当前进程环境或既有项目 MCP 配置中读取认证，不把密钥写进参数、文件或输出。只有回查附件记录、下载可访问性
 以及文件 SHA-256 都与本地文件匹配时，附件步骤才算通过。
@@ -47,4 +49,4 @@ python3 "${SKILL_DIR}/scripts/upload_markdown_attachment.py" \
 
 ## 门禁
 
-写入前运行 `python3 <repo>/scripts/gate/check_manifest.py <recovery_manifest.json> --require-design`，并对将要回填的正文运行 `check_evidence.py <正文文件> --for-write --evidence <当前证据清单>`。证据清单须对应当前任务、已裁决的设计及冻结快照；脚本仅校验形式，调用方核实真实来源。退出码非 0 不写入。写入后回读字段并回查附件，见 **principle-verify-around-writes**。
+写入前核对当前任务、采用的设计与冻结快照，逐项确认正文有对应依据。写入后回读字段并回查附件，见 **principle-verify-around-writes**。

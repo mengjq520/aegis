@@ -2,12 +2,6 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dir, "../../..");
-const manifestPath = resolve(repoRoot, "skills/aegis-mode/references/aegis-alignment.json");
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
-  upstream: { principles: string[]; playbooks: string[] };
-  aegis: { additionalPlaybooks: string[]; additionalPrinciples: string[]; gateScripts: string[] };
-};
-
 const failures: string[] = [];
 const modePath = resolve(repoRoot, "skills/aegis-mode/SKILL.md");
 const mode = readFileSync(modePath, "utf8");
@@ -18,22 +12,6 @@ function requireFile(path: string): void {
   } catch {
     failures.push(`missing required file: ${path}`);
   }
-}
-
-for (const name of manifest.upstream.principles) {
-  requireFile(`skills/principle-${name}/SKILL.md`);
-}
-for (const name of manifest.aegis.additionalPrinciples) {
-  requireFile(`skills/principle-${name}/SKILL.md`);
-}
-for (const name of manifest.aegis.gateScripts) {
-  requireFile(`scripts/gate/${name}`);
-}
-for (const name of manifest.upstream.playbooks) {
-  requireFile(`skills/aegis-mode/playbooks/${name}.md`);
-}
-for (const name of manifest.aegis.additionalPlaybooks) {
-  requireFile(`skills/aegis-mode/playbooks/${name}.md`);
 }
 
 const referencedPrinciples = new Set(
@@ -48,10 +26,10 @@ const actualPlaybooks = readdirSync(playbookDirectory)
   .filter((name) => name.endsWith(".md"))
   .map((name) => name.slice(0, -3))
   .sort();
-const declaredPlaybooks = [
-  ...manifest.upstream.playbooks,
-  ...manifest.aegis.additionalPlaybooks
-].sort();
+const routingList = mode.match(/^可行 playbook：(.+)$/m)?.[1] ?? "";
+const declaredPlaybooks = routingList.split("、").map((entry) =>
+  entry.split("（")[0].trim().toLowerCase().replace(/ +/g, "-")
+);
 
 for (const name of actualPlaybooks) {
   if (!declaredPlaybooks.includes(name)) {
@@ -60,7 +38,7 @@ for (const name of actualPlaybooks) {
 }
 for (const name of declaredPlaybooks) {
   if (!actualPlaybooks.includes(name)) {
-    failures.push(`manifest playbook missing from directory: ${name}.md`);
+    failures.push(`routed playbook missing from directory: ${name}.md`);
   }
 }
 
@@ -124,5 +102,5 @@ if (failures.length > 0) {
 }
 
 process.stdout.write(
-  `Aegis framework integrity check passed: ${manifest.upstream.principles.length} upstream principles, ${manifest.aegis.additionalPrinciples.length} Aegis principles, ${declaredPlaybooks.length} playbooks, project-native Hooks registration, and project-only metadata.\n`
+  `Aegis framework integrity check passed: ${referencedPrinciples.size} referenced principles, ${declaredPlaybooks.length} playbooks, project-native Hooks registration, and project-only metadata.\n`
 );

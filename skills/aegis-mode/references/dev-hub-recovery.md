@@ -20,10 +20,10 @@
 1. `get_task_info(task_number)` 核实当前任务的设计类型、关联需求与技术产品编号。当前任务仍是 104 时，不在其上写回设计或建开发任务，回 Dev Hub intake 创建并启动设计任务。
 2. `get_story_info(story_num)` 读权威需求。
 3. `get_task_list(req_num, tproduct_id, page_size=60)` 不传 `types`，从第 1 页读到末页（有总数按总数；否则读到不足 60 条，恰好 60 条继续，空页结束）。按任务编号去重，逐个 `get_task_info` 核实关联。
-4. 只在这些任务的运行记录、附件与交付产物里定位 `requirements.md`、`technical-design.md`。
+4. 只在这些任务的 `.aegis/` 运行缓存、任务附件与 `docs/{requirements,design}/<模块目录>/V<版本号>/` 正式归档目录里定位有效需求与设计文档（过程锚点名 `requirements.md`／`technical-design.md`，或公司规范归档名 `<产品简称>-<文档类型>-<需求编号>-<功能简述>.md`）。
 5. 其他版本的已交付成果可作设计依据，须核实其在目标版本的适用性，并记录适配与验证。
 6. 按上方排除与选择规则选定唯一有效来源，写入 `recovery_manifest`。清单字段包含当前运行、目标任务、关联需求、被排除的产物、采用的来源任务／运行、两份文档的绝对路径、目标版本、有效性依据、SHA-256。
-7. 按 `dev-hub-closeout.md` 的「门禁校验器」运行 `scripts/gate/check_manifest.py`（写回阶段加 `--require-design`），退出码 0 才继续。
+7. 核对清单中的任务、版本、路径与文件摘要。写回前确认已选定对应的设计成果，来源不明或摘要不符时停止写回。
 
 ## 开发阶段复用
 

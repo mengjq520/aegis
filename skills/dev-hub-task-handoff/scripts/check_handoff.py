@@ -92,24 +92,36 @@ def check(record, release=False):
             'source_task_number': source.get('number'), 'target_task_number': target.get('number')}
 
 
+import sys
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('receipt', type=Path)
+    parser.add_argument('receipt', help='Path to transient task-handoff.json, or "-" to read from stdin')
     parser.add_argument('--release', action='store_true')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--keep-input', action='store_true', help='Do not auto-remove transient input file after --release passes')
     args = parser.parse_args()
+    receipt_path = None if args.receipt == '-' else Path(args.receipt)
     try:
-        record = json.loads(args.receipt.read_text())
+        raw = sys.stdin.read() if receipt_path is None else receipt_path.read_text(encoding='utf-8')
+        record = json.loads(raw)
         result = check(record, args.release)
     except (OSError, ValueError, TypeError, AttributeError):
         result = {'outcome': 'BLOCKED', 'errors': ['INVALID_RECEIPT']}
+    passed = result['outcome'] in ('READY', 'CONTINUE_WITH_WARNINGS')
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         temporary = args.output.with_name(args.output.name + f'.{os.getpid()}.tmp')
-        temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+        temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         temporary.replace(args.output)
+    if args.release and passed and receipt_path is not None and not args.keep_input:
+        try:
+            receipt_path.unlink(missing_ok=True)
+        except OSError:
+            pass
     print(json.dumps(result, ensure_ascii=False))
-    return 0 if result['outcome'] in ('READY', 'CONTINUE_WITH_WARNINGS') else 2
+    return 0 if passed else 2
 
 
 if __name__ == '__main__':

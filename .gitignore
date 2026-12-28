@@ -19,7 +19,8 @@
 CLAUDE.local.md
 settings.local.json
 
-# === 构建产物 ===
+# === 本地依赖与构建产物 ===
+node_modules/
 dist/
 
 # === 第三方资源（体积大，不入仓历史）===
@@ -66,4 +67,7 @@ graphify/20*/
 .aegis/evals/
 .aegis/interventions/
 .aegis/capabilities/
+.aegis/gate-receipts/
+.aegis/work/
+**/task-handoff.json
 .dev-cli/

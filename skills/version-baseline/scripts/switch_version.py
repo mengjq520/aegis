@@ -19,7 +19,7 @@ import argparse
 import os
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 def git(repo: str, *args: str) -> subprocess.CompletedProcess:

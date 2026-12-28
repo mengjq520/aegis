@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 # design-spec — 设计说明书模板与格式校验
 
-**你负责设计文档的表达与格式验证，不负责替调用方裁决设计。**成果文件名固定为 `technical-design.md`，下游的 `design-plan-writeback`、`dev-hub-task-handoff` 与 `recovery_manifest` 沿用该名称，不因模板而改名。
+**你负责设计文档的表达与格式验证，不负责替调用方裁决设计。**过程工作稿统一写在 `.aegis/work/<需求编号>/technical-design.md`（文件名固定，供门禁、`dev-hub-task-handoff` 与 `recovery_manifest` 消费）；定稿校验全通过（退出码 0）后，按公司规范（DES-A-02）归档输出最终产物到 `docs/design/<模块目录>/V<版本号>/<产品简称>-<文档类型>-<需求编号>-<功能简述>.md`（`docs/` 下零过程文件）。
 
 ## 类型与模板
 
@@ -23,7 +23,7 @@ disable-model-invocation: true
 
 1. **确认类型。** 调用方传入 `get_task_info` 回读的任务类型。不是 102／103／106 时报告 `DESIGN_TYPE_UNKNOWN`，不选模板。
 2. **读模板。** 只读该类型的一份模板。模板中的 `> 填写说明` 是写作指引，`【填写…】` 是待填内容，二者定稿前必须清除。
-3. **起草。** 把模板复制为 `technical-design.md` 并逐章填写：
+3. **起草。** 把模板复制为 `.aegis/work/<需求编号>/technical-design.md`（禁止把过程草稿写进 `docs/`）并逐章填写：
    - 头部字段：项目名称、项目简称、项目编号、编制人员取自任务详情；详细设计（103）另在头部填写任务对应的目标版本；编制日期取当日；文档版本首版 `V1.0`；批准人平台未提供时写“未提供”。
    - 引言仅列影响本次设计的法规条款及合规约束；文中出现的领域缩写、外部系统及专有部署简称均须在术语表中单独定义（不得同词循环解释）。实际引用的资料统一列在文末的“参考资料”中，严禁引用 `.aegis/`、`.dev-cli/` 等本地运行缓存路径。
    - 设计依据与证据边界（103 的 1.5，102／106 的 1.6）：登记需求文档、代码基线等材料的“已读取／未提供”状态；涉及表结构或接口时，对照并登记团队规范（如 `rules/database/coding.md`、`rules/common/table-design.md`、`rules/common/api.md`）。只写结果，不写获取过程。
@@ -46,4 +46,15 @@ disable-model-invocation: true
    ```
 
    退出码 1：存在未承接的需求编号、或引用了需求中不存在的编号、或 103 模块逻辑控制未引用任何编号（`DESIGN_TRACE_INVALID`），补齐承接；需求确有缺口时回需求侧，不在设计里新增编号。退出码 2：文件不可读或需求文档没有编号行。两个脚本退出码均为 0 只表示格式、阻塞标记与编号追溯校验通过；设计结论及业务可行性由调用方独立裁决，两者均满足才能定稿。模板只定义文档格式契约。
-5. **交接。** 定稿后记录绝对路径与 SHA-256，交给 playbook 登记进 `recovery_manifest`。
+5. **归档与交接。** 仅当两项校验退出码均为 `0`（无“待确认（阻塞）”）且设计裁决已定稿时，运行归档脚本输出最终规范文档到 `docs/design/`：
+
+   ```bash
+   python3 "<design-spec 绝对路径>/scripts/archive_design.py" \
+     --source "<.aegis 下 technical-design.md 绝对路径>" \
+     --requirements "<.aegis 下 requirements.md 绝对路径>" \
+     --project-dir "<项目根目录>" \
+     --req-num "<需求编号>" \
+     --summary "<功能简述>"
+   ```
+
+   脚本自动从目标/修改版本字符串（如 `XBRL6.5V202503.03.009`）解析 `<模块目录>` 与 `V<版本号>`（也可显式传 `--module`、`--version`），产出 `docs/design/<模块目录>/V<版本号>/<产品简称>-<文档类型>-<需求编号>-<功能简述>.md`。若仍为退出码 `3`（阻塞待确认），草稿保留在 `.aegis/work/`，不写入 `docs/`。记录工作稿与 `docs/design/` 最终产物的绝对路径及 SHA-256，交给 playbook 登记进 `recovery_manifest`。

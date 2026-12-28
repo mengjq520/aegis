@@ -70,7 +70,7 @@ class CheckDesignTests(unittest.TestCase):
         self.assertFails(ARCH, lambda t: t.replace("## 2.2 架构设计范围", "## 2.2 架构设计范围\n\n> 填写说明：x"), sub="填写说明")
         self.assertFails(
             DETAILED,
-            lambda t: t.replace("| 1 | 测试内容 | 测试内容 |", "| 1 | 需求规格说明书 | .aegis/dev-hub-evidence/S1/requirements.md |"),
+            lambda t: t.replace("| 1 | 测试内容 | 测试内容 |", "| 1 | 需求规格说明书 | .aegis/work/S1/requirements.md |"),
             sub="本地运行缓存路径",
         )
         self.assertFails(

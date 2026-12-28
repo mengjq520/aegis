@@ -147,7 +147,7 @@ try:
 
     if not registered("UserPromptSubmit", "route.py"):
         err("R9 settings.json 未通过 UserPromptSubmit 注册 route.py")
-    expected_guard_matcher = "Write|Edit|MultiEdit|Bash|mcp__.*dev[-_]?hub.*__(update_task_info|finish_task|finish_develop_task|submit_task_workload|create_task|upload_file)"
+    expected_guard_matcher = "Write|Edit|MultiEdit|Bash|mcp__.*dev[-_]?hub.*__create_task"
     if not registered("PreToolUse", "guard.py", matcher=expected_guard_matcher):
         err(f"R9 settings.json 未通过 PreToolUse({expected_guard_matcher}) 注册 guard.py")
     deny_rules = settings.get("permissions", {}).get("deny", [])

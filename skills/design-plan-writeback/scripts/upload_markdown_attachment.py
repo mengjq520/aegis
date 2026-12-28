@@ -17,6 +17,47 @@ from pathlib import Path
 UPLOAD_URL = "https://dev.hundsun.com/openapi/apis/v1/mcp?method=tools/call&name=upload_file"
 ENV_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "aegis-mode" / "scripts"))
+from doc_naming import NamingError, build_company_filename, parse_doc_meta  # noqa: E402
+
+
+def resolve_upload_filename(
+    path: Path,
+    text: str,
+    *,
+    filename: str | None = None,
+    product: str | None = None,
+    doc_type: str | None = None,
+    req_num: str | None = None,
+    summary: str | None = None,
+) -> str:
+    """Resolve Dev Hub attachment filename (<产品简称>-<文档类型>-<需求编号>-<功能简述>.md)."""
+    has_structured = any(v is not None for v in (product, doc_type, req_num, summary))
+    if filename is not None and has_structured:
+        raise UploadError("--filename 不能与 --product/--doc-type/--req-num/--summary 同时使用")
+    if filename is not None:
+        name = filename.strip()
+        if not name or any(c in name for c in "/\\\r\n\0") or name in {".", ".."} or ".." in name:
+            raise UploadError("附件文件名无效：必须是不含路径分隔符或控制字符的纯文件名")
+        if not name.lower().endswith(".md") or len(name) <= 3:
+            raise UploadError("附件文件名必须以 .md 结尾且文件名主体非空")
+        return name
+    if not has_structured:
+        return path.name
+    if not req_num or not summary:
+        raise UploadError("按公司规范命名附件时必须同时提供 --req-num 和 --summary")
+    parsed_product, parsed_doc_type = parse_doc_meta(text)
+    raw_product = product if product is not None else parsed_product
+    raw_doc_type = doc_type if doc_type is not None else parsed_doc_type
+    if not raw_product:
+        raise UploadError("无法从文档头部提取「项目简称」，请显式传入 --product")
+    if not raw_doc_type:
+        raise UploadError("无法从文档标题识别文档类型，请显式传入 --doc-type（如 102/103/106/104 或 详细设计说明书）")
+    try:
+        return build_company_filename(raw_product, raw_doc_type, req_num, summary)
+    except NamingError as exc:
+        raise UploadError(str(exc)) from exc
+
 
 class UploadError(RuntimeError):
     pass
@@ -112,24 +153,43 @@ def response_payload(raw: bytes) -> dict:
     return {"file_id": file_id, "file_name": file_name, "file_path": file_path}
 
 
-def upload(path: Path, task_number: str, project_dir: Path) -> dict:
+def upload(
+    path: Path,
+    task_number: str,
+    project_dir: Path,
+    *,
+    filename: str | None = None,
+    product: str | None = None,
+    doc_type: str | None = None,
+    req_num: str | None = None,
+    summary: str | None = None,
+) -> dict:
     if not task_number.strip() or any(c in task_number for c in "\r\n"):
         raise UploadError("必须提供有效 Dev Hub 任务编号")
     if path.suffix.lower() != ".md" or not path.is_file():
         raise UploadError("附件必须是存在的 .md 文件")
     content = path.read_bytes()
     try:
-        content.decode("utf-8-sig")
+        text = content.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise UploadError("Markdown 附件必须是 UTF-8") from exc
 
+    upload_name = resolve_upload_filename(
+        path,
+        text,
+        filename=filename,
+        product=product,
+        doc_type=doc_type,
+        req_num=req_num,
+        summary=summary,
+    )
     boundary = "----DevHubMarkdown" + uuid.uuid4().hex
-    filename = path.name.replace("\\", "\\\\").replace('"', '\\"')
+    escaped_name = upload_name.replace("\\", "\\\\").replace('"', '\\"')
     fields = [("number", task_number.strip()), ("object_type", "5"), ("file_type", "2")]
     parts = []
     for key, value in fields:
         parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n').encode("utf-8"))
-    parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+    parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{escaped_name}"\r\n'
                   "Content-Type: text/markdown; charset=utf-8\r\n\r\n").encode("utf-8"))
     parts.extend((content, f"\r\n--{boundary}--\r\n".encode("ascii")))
     body = b"".join(parts)
@@ -154,7 +214,7 @@ def upload(path: Path, task_number: str, project_dir: Path) -> dict:
         if value:
             for key in ("file_path", "file_name"):
                 result[key] = str(result[key]).replace(value, "[redacted]")
-    return {"status": "UPLOADED", "task_number": task_number, **result,
+    return {"status": "UPLOADED", "task_number": task_number, "upload_filename": upload_name, **result,
             "size": len(content), "sha256": hashlib.sha256(content).hexdigest(), "readback_required": True}
 
 
@@ -163,9 +223,23 @@ def main() -> int:
     parser.add_argument("--project-dir", type=Path, default=Path.cwd())
     parser.add_argument("--task-number", required=True)
     parser.add_argument("--file", type=Path, required=True)
+    parser.add_argument("--filename", help="直接指定上传后的附件文件名（须以 .md 结尾，不能与结构化命名参数共用）")
+    parser.add_argument("--product", help="产品简称（缺省时自动读取文档头「- 项目简称：」）")
+    parser.add_argument("--doc-type", help="文档类型或编码 102/103/104/106（缺省时自动读取文档 H1 标题）")
+    parser.add_argument("--req-num", help="需求编号，配合 --summary 生成 <产品简称>-<文档类型>-<需求编号>-<功能简述>.md")
+    parser.add_argument("--summary", help="功能简述，配合 --req-num 生成公司规范附件名")
     args = parser.parse_args()
     try:
-        result = upload(args.file.resolve(), args.task_number, args.project_dir)
+        result = upload(
+            args.file.resolve(),
+            args.task_number,
+            args.project_dir,
+            filename=args.filename,
+            product=args.product,
+            doc_type=args.doc_type,
+            req_num=args.req_num,
+            summary=args.summary,
+        )
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except UploadError as exc:

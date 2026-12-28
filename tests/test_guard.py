@@ -6,18 +6,58 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[1]
 HOOK = ROOT / "hooks/guard.py"
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "skills/requirements-spec/tests"))
-import test_gates  # noqa: E402
 from test_check_understanding import VALID as UNDERSTANDING  # noqa: E402
 
-REQUIREMENTS = (test_gates.RequirementConsistencyTests.sample(None)
-                .replace("| BR-001 | 保证金 | 按比例计算 |", "| BR-001 | 保证金（期望-1） | 按比例计算 |")
-                .replace("| FR-001 | 计算 | 保证金计算 | 高 |", "| FR-001 | 计算 | 保证金计算（期望-1） | 高 |")
-                .replace("| EX-001 | 无持仓 | 不计算 |", "| EX-001 | 无持仓 | 不计算（Q-1） |")
-                .replace("| 已确认 | 原始需求 |", "| 默认采用 | 原始需求 |"))
+REQUIREMENTS = """# 需求澄清：保证金规则
+- 需求编号：S1
+- 需求分析任务：T1
+- 目标版本：V1
+- 客户：通用
+- 更新时间：2026-12-14
+
+## 1. 背景与目标
+核验保证金规则。
+## 2. 需求来源与附件核验
+原始需求与确认记录。
+## 3. 范围与非目标
+仅保证金。
+## 4. 业务需求
+| 规则编号 | 业务规则描述 | 处理方式 |
+|---|---|---|
+| BR-001 | 保证金（期望-1） | 按比例计算 |
+## 5. 功能需求
+| 功能编号 | 功能名称 | 功能描述 | 优先级 |
+|---|---|---|---|
+| FR-001 | 计算 | 保证金计算（期望-1） | 高 |
+## 6. 数据需求
+不涉及：无新增数据契约。
+## 7. 接口需求
+不涉及：无新增接口。
+## 8. 非功能需求
+不涉及：无新增非功能要求。
+## 9. 异常及边界场景
+| 编号 | 异常场景 | 预期处理方式 |
+|---|---|---|
+| EX-001 | 无持仓 | 不计算（Q-1） |
+## 10. 现状与证据
+代码快照基线：不涉及：仅业务分析
+| 结论 | 证据 |
+|---|---|
+| 目标口径 | 原始需求 |
+## 11. 验收标准
+| AC | 验收条件（可观测） | 对应 |
+|---|---|---|
+| AC-1 | 保证金100乘50%为50 | BR-001 / FR-001 |
+## 12. 待确认问题与默认采用
+| 编号 | 问题 | 影响 | 状态 | 默认采用值及依据 |
+|---|---|---|---|---|
+| Q-1 | 文案 | 不影响计算 | 默认采用 | 原始需求 |
+## 13. 设计类型建议
+不涉及：仅需求分析节点
+"""
 
 
 class RequirementsGateTests(unittest.TestCase):
@@ -25,11 +65,11 @@ class RequirementsGateTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.project = Path(self.tmp.name)
-        self.doc = self.project / "docs/T202612130005-AAAA/requirements.md"
-        self.doc.parent.mkdir(parents=True)
+        self.doc = self.project / ".aegis/work/S1/requirements.md"
+        self.doc.parent.mkdir(parents=True, exist_ok=True)
 
     def write_understanding(self, text=UNDERSTANDING):
-        path = self.project / ".aegis/dev-hub-evidence/S1/understanding.md"
+        path = self.project / ".aegis/work/S1/understanding.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
@@ -114,23 +154,23 @@ class RequirementsGateTests(unittest.TestCase):
         self.assertIsNone(self.hook("Edit", edit))
 
     def test_shell_writes_are_denied_and_copies_allowed(self):
-        for command in ("cat > docs/T202612130005-ED36/requirements.md <<'EOF'\nx\nEOF",
-                        "echo x >> .aegis/dev-hub-evidence/T1/requirements.md",
-                        "tee .dev-cli/client/flows/T202612130005-ED36/outputs/a/requirements.md < a",
-                        "sed -i '' s/a/b/ docs/T202612130005-ED36/requirements.md"):
+        for command in ("cat > .aegis/work/S1/requirements.md <<'EOF'\nx\nEOF",
+                        "echo x >> .aegis/work/T1/requirements.md",
+                        "tee .dev-cli/client/flows/T1/outputs/a/requirements.md < a",
+                        "sed -i '' s/a/b/ .aegis/work/S1/requirements.md"):
             self.assertIn("Write/Edit", self.hook("Bash", {"command": command}))
         self.assertIsNone(self.hook("Bash", {"command": "echo x > module/requirements.md"}))
-        for command in ("cp docs/T1/requirements.md out/requirements.md 2>/dev/null",
-                        "shasum -a 256 docs/T1/requirements.md > /tmp/sum.txt"):
+        for command in ("cp .aegis/work/T1/requirements.md out/requirements.md 2>/dev/null",
+                        "shasum -a 256 .aegis/work/T1/requirements.md > /tmp/sum.txt"):
             self.assertIsNone(self.hook("Bash", {"command": command}))
 
     def test_bash_bypasses_are_denied(self):
         bypasses = (
-            "cp /tmp/fake.md .aegis/dev-hub-evidence/S1/requirements.md",
-            "mv /tmp/fake.md docs/T202612130005-AAAA/technical-design.md",
-            "dd if=/tmp/x of=.aegis/dev-hub-evidence/S1/task-handoff.json",
-            "python3 -c \"open('.aegis/dev-hub-evidence/S1/requirements.md','w').write('x')\"",
-            "node -e \"require('fs').writeFileSync('docs/T202612130005-AAAA/requirements.md','x')\"",
+            "cp /tmp/fake.md .aegis/work/S1/requirements.md",
+            "mv /tmp/fake.md .aegis/work/S1/technical-design.md",
+            "dd if=/tmp/x of=.aegis/gate-receipts/S1/task-handoff.json",
+            "python3 -c \"open('.aegis/work/S1/requirements.md','w').write('x')\"",
+            "node -e \"require('fs').writeFileSync('.aegis/work/S1/requirements.md','x')\"",
         )
         for command in bypasses:
             reason = self.hook("Bash", {"command": command})
@@ -139,7 +179,7 @@ class RequirementsGateTests(unittest.TestCase):
 
     def test_crash_paths_deny_instead_of_allowing(self):
         # 1. Invalid UTF-8 understanding.md must deny (exit 0 + permissionDecision=deny), never exit 1.
-        u_path = self.project / ".aegis/dev-hub-evidence/S1/understanding.md"
+        u_path = self.project / ".aegis/work/S1/understanding.md"
         u_path.parent.mkdir(parents=True, exist_ok=True)
         u_path.write_bytes(b"\xff\xfe\x00not-utf8")
         reason = self.write(REQUIREMENTS)
@@ -183,27 +223,23 @@ class RequirementsGateTests(unittest.TestCase):
         self.assertIn("Aegis hook missing", r.stderr)
 
     def test_design_and_handoff_files_are_gated(self):
-        design_path = self.project / "docs/T202612130005-AAAA/technical-design.md"
+        design_path = self.project / ".aegis/work/S1/technical-design.md"
         reason = self.hook("Write", {"file_path": str(design_path), "content": "# 概要设计说明书\n内容残缺"})
         self.assertIn("check_design.py", reason)
 
-        handoff_path = self.project / "docs/T202612130005-AAAA/task-handoff.json"
+        handoff_path = self.project / ".aegis/gate-receipts/S1/task-handoff.json"
         reason = self.hook("Write", {"file_path": str(handoff_path), "content": '{"source": {}, "target": {}}'})
         self.assertIn("check_handoff.py", reason)
 
-    def test_dev_hub_write_mcp_tools_require_ready_receipt(self):
-        # finish_task without receipt -> denied
-        reason = self.hook("mcp__dev-hub__finish_task", {"task_nums": "T202612130005-AAAA"})
-        self.assertIn("check_evidence.py", reason)
-        # Write a READY evidence receipt -> allowed
+    def test_task_updates_do_not_require_handoff_receipts(self):
+        for action in ("update_task_info", "finish_task", "finish_develop_task",
+                       "submit_task_workload", "upload_file"):
+            with self.subTest(action=action):
+                self.assertIsNone(self.hook(f"mcp__dev-hub__{action}", {}))
+
+    def test_create_task_requires_handoff_receipt(self):
         receipt_dir = self.project / ".aegis/gate-receipts/T202612130005-AAAA"
         receipt_dir.mkdir(parents=True, exist_ok=True)
-        (receipt_dir / "evidence-result.json").write_text(
-            json.dumps({"outcome": "READY", "errors": [], "warnings": []}), encoding="utf-8"
-        )
-        self.assertIsNone(self.hook("mcp__dev-hub__finish_task", {"task_nums": "T202612130005-AAAA"}))
-
-        # create_task without handoff before_create receipt -> denied
         reason = self.hook("mcp__dev-hub__create_task", {"pre_task_number": "T202612130005-AAAA"})
         self.assertIn("check_handoff.py", reason)
         # Write a READY before_create handoff receipt -> allowed
@@ -262,6 +298,58 @@ class RequirementsGateTests(unittest.TestCase):
         self.assertGreater(len(allow_rules), 0)
         self.assertIn("Bash(git status*)", allow_rules)
         self.assertIn("Bash(sh *skills/git-commit/script/git-commit.sh*)", allow_rules)
+
+    def test_docs_archive_directories_enforce_des_a02_layout_and_finalized_status(self):
+        sys.path.insert(0, str(ROOT / "skills/design-spec/tests"))
+        from test_check_design import DETAILED, fill  # noqa: E402
+
+        # 1. Process files or non-standard paths under docs/design or docs/requirements are denied
+        for bad_rel in (
+            "docs/design/technical-design.md",
+            "docs/design/XBRL6.5/V2026.04/technical-design.md",
+            "docs/design/XBRL6.5/2026.04/XBRL-详细设计说明书-S1-功能.md",
+            "docs/design/XBRL6.5/V2026.04/task-handoff.json",
+            "docs/requirements/XBRL6.5/V2026.04/requirements.md",
+        ):
+            p = self.project / bad_rel
+            reason = self.hook("Write", {"file_path": str(p), "content": fill(DETAILED)})
+            self.assertIsNotNone(reason, bad_rel)
+            self.assertIn(".aegis/work/", reason)
+
+        # 2. Blocking (exit 3) draft is denied in docs/design/, while finalized (exit 0) doc is allowed
+        good_design = fill(DETAILED)
+        blocked_design = good_design.replace(
+            "| Q001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |",
+            "| Q001 | 目标分支未建 | 模块1 | 架构组 | 待确认（阻塞） |",
+        )
+        std_design = self.project / "docs/design/XBRL6.5/V2026.04/XBRL-详细设计说明书-S1-保证金计算.md"
+        reason_blocked = self.hook("Write", {"file_path": str(std_design), "content": blocked_design})
+        self.assertIn("待确认（阻塞）", reason_blocked)
+        self.assertIsNone(self.hook("Write", {"file_path": str(std_design), "content": good_design}))
+
+        # 3. Finalized requirements doc at standard path passes, blocking requirements doc denied
+        self.write_understanding()
+        std_req = self.project / "docs/requirements/XBRL6.5/V1.0/XBRL-需求规格说明书-S1-保证金规则.md"
+        self.assertIsNone(self.hook("Write", {"file_path": str(std_req), "content": REQUIREMENTS}))
+        blocked_req = REQUIREMENTS.replace("| 默认采用 | 原始需求 |", "| 待确认（阻塞） | — |")
+        self.assertIn("待确认（阻塞）", self.hook("Write", {"file_path": str(std_req), "content": blocked_req}))
+
+        # 4. When paired .aegis/work/S1/requirements.md exists, design write auto-checks check_design_trace.py
+        self.doc.write_text(REQUIREMENTS, encoding="utf-8")
+        untraced_reason = self.hook("Write", {"file_path": str(std_design), "content": good_design})
+        self.assertIn("check_design_trace.py", untraced_reason)
+        traced_design = good_design.replace("**对应需求与验收：**\n\n测试内容", "**对应需求与验收：**\n\nBR-001、FR-001、EX-001、AC-1")
+        self.assertIsNone(self.hook("Write", {"file_path": str(std_design), "content": traced_design}))
+
+        # 5. Shell redirection / cp into docs/design/ is denied, running archive_design.py is allowed
+        self.assertIsNotNone(self.hook("Bash", {"command": "cp /tmp/a.md docs/design/XBRL/V1.0/XBRL-详细设计说明书-S1-功能.md"}))
+        self.assertIsNotNone(self.hook("Bash", {"command": "cat > docs/design/XBRL/V1.0/a.md <<'EOF'\nx\nEOF"}))
+        self.assertIsNone(
+            self.hook(
+                "Bash",
+                {"command": "python3 skills/design-spec/scripts/archive_design.py --source .aegis/work/S1/technical-design.md"},
+            )
+        )
 
 
 if __name__ == "__main__":

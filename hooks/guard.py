@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate Dev Hub document writes, handoff receipts, and platform writes through PreToolUse.
+"""Gate Dev Hub document writes and task handoff through PreToolUse.
 
 Gated surfaces:
 - requirements.md (in scope): check_understanding.py -> check_requirements.py -> check_trace.py
@@ -7,8 +7,7 @@ Gated surfaces:
 - task-handoff.json (in scope): check_handoff.py
 - Bash: deny shell writes, overwrites, copies/moves, dd, and inline-script writes
   targeting in-scope gated files.
-- Dev Hub write MCP tools (update_task_info, finish_task, finish_develop_task,
-  submit_task_workload, upload_file, create_task): require a READY validator receipt.
+- Dev Hub create_task MCP tool: requires a READY check_handoff.py receipt.
 
 Failure policy:
 - Malformed JSON / non-PreToolUse payload: log to stderr, exit 0 (consistent with route.py).
@@ -35,9 +34,20 @@ GATED_PATTERN = r"(?:requirements\.md|technical-design\.md|task-handoff\.json)"
 
 STORY = re.compile(r"^-\s*需求编号[:：]\s*([0-9A-Za-z\-]+)\s*$", re.M)
 SCOPE_DIRS = {".dev-cli", ".aegis"}
-RUN_DIR = re.compile(r"^T\d{12}-\w+$")
 DEV_HUB_HEADER = re.compile(r"^#\s*需求(?:澄清|规格说明书)|^-\s*需求编号[:：]", re.M)
 DESIGN_HEADER = re.compile(r"^#\s*(?:概要|详细|架构)设计说明书", re.M)
+DOCS_VERSION_DIR = re.compile(r"^V\d[0-9A-Za-z._-]*$")
+DOCS_DESIGN_NAME = re.compile(r"^(?P<prod>[^-]+)-(?P<dtype>概要设计说明书|详细设计说明书|架构设计说明书)-(?P<req>.+)-(?P<sum>[^-]+)\.md$")
+DOCS_REQ_NAME = re.compile(r"^(?P<prod>[^-]+)-需求(?:规格|分析)说明书-(?P<req>.+)-(?P<sum>[^-]+)\.md$")
+DOCS_ARCHIVE_PATTERN = r"docs/(?:design|requirements)/[^\s'\"|;&()]*"
+DOCS_SHELL_WRITE = re.compile(
+    rf"(?:(?:\d?>\s*\||>>?|(?<!\d)1>>?|\btee\b(?:\s+-a)?)\s*['\"]?(?P<redirect>[^\s'\"|;&]*{DOCS_ARCHIVE_PATTERN}))"
+    rf"|(?:\bsed\s+-i\S*\b[^|;&]*?(?P<sed>[^\s'\"|;&]*{DOCS_ARCHIVE_PATTERN}))"
+    rf"|(?:\bperl\b[^|;&]*?-[a-zA-Z]*i[^|;&]*?(?P<perl_i>[^\s'\"|;&]*{DOCS_ARCHIVE_PATTERN}))"
+    rf"|(?:\bdd\b[^|;&]*?\bof=['\"]?(?P<dd>[^\s'\"|;&]*{DOCS_ARCHIVE_PATTERN}))"
+    rf"|(?:\b(?:truncate|sponge)\b[^|;&]*?(?P<trunc>[^\s'\"|;&]*{DOCS_ARCHIVE_PATTERN}))"
+)
+DOCS_ARCHIVE_IN_CMD = re.compile(rf"[^\s'\"|;&()]*{DOCS_ARCHIVE_PATTERN}")
 
 SHELL_WRITE = re.compile(
     rf"(?:(?:\d?>\s*\||>>?|(?<!\d)1>>?|\btee\b(?:\s+-a)?)\s*['\"]?(?P<redirect>[^\s'\"|;&]*{GATED_PATTERN}))"
@@ -50,16 +60,7 @@ INLINE_INTERPRETER = re.compile(
     r"\b(?:python3?|node|perl|ruby|awk|gawk|php)\b\s+(?:-\S+\s+)*-(?:c|e|E)\b"
 )
 GATED_PATH_IN_CMD = re.compile(rf"[^\s'\"|;&()]*{GATED_PATTERN}")
-DEV_HUB_WRITE_MCP = re.compile(
-    r"^mcp__[^_]*dev[-_]?hub[^_]*__(update_task_info|finish_task|finish_develop_task|submit_task_workload|create_task|upload_file)$"
-)
-EVIDENCE_WRITE_TOOLS = {
-    "update_task_info",
-    "finish_task",
-    "finish_develop_task",
-    "submit_task_workload",
-    "upload_file",
-}
+DEV_HUB_CREATE_TASK_MCP = re.compile(r"^mcp__[^_]*dev[-_]?hub[^_]*__create_task$")
 
 
 def validator_timeout():
@@ -73,7 +74,39 @@ def validator_timeout():
 
 def path_in_scope(file_path):
     parts = Path(file_path).parts
-    return any(p in SCOPE_DIRS or RUN_DIR.match(p) for p in parts)
+    return any(p in SCOPE_DIRS for p in parts)
+
+
+def docs_archive_target(file_path):
+    """If file_path is under docs/design/... or docs/requirements/..., return (kind, rest_parts)."""
+    parts = Path(file_path).parts
+    for i in range(len(parts) - 1):
+        if parts[i] == "docs" and parts[i + 1] in ("design", "requirements"):
+            return parts[i + 1], parts[i + 2:]
+    return None, ()
+
+
+def docs_archive_path_problem(kind, rest_parts):
+    if kind == "design":
+        spec = "docs/design/<模块目录>/V<版本号>/<产品简称>-<文档类型>-<需求编号>-<功能简述>.md"
+        name_re = DOCS_DESIGN_NAME
+        script_hint = "skills/design-spec/scripts/archive_design.py"
+    else:
+        spec = "docs/requirements/<模块目录>/V<版本号>/<产品简称>-需求规格说明书-<需求编号>-<功能简述>.md"
+        name_re = DOCS_REQ_NAME
+        script_hint = "skills/requirements-spec/scripts/archive_requirements.py"
+    if len(rest_parts) != 3:
+        return (
+            f"docs/{kind}/ 仅存放定稿归档产物，路径须严格符合 {spec}；"
+            f"过程稿请写入 .aegis/work/，定稿后运行 {script_hint} 归档。"
+        )
+    mod_dir, ver_dir, fname = rest_parts
+    if not mod_dir or not DOCS_VERSION_DIR.match(ver_dir) or fname in GATED_FILES or not name_re.match(fname):
+        return (
+            f"docs/{kind}/ 下路径或文件名不符合公司规范（应为 {spec}，版本目录以 V+版本号开头，禁止放过程稿）；"
+            f"草稿请写入 .aegis/work/，定稿后运行 {script_hint} 归档。"
+        )
+    return None
 
 
 def in_scope(file_path, content=""):
@@ -149,7 +182,7 @@ def understanding_path(content, file_path, cwd):
     match = STORY.search(content)
     if not match:
         return None, None, "头部缺少“- 需求编号：<编号>”，无法定位需求理解稿"
-    relative = Path(".aegis") / "dev-hub-evidence" / match.group(1) / "understanding.md"
+    relative = Path(".aegis") / "work" / match.group(1) / "understanding.md"
     for root in project_roots(file_path, cwd):
         candidate = root / relative
         if candidate.is_file():
@@ -186,17 +219,40 @@ def trace_problem(content, understanding):
     return None
 
 
-def format_problem(content):
+def format_problem(content, *, allow_blocking=True):
     code, detail = run_temp(SPEC_SCRIPTS / "check_requirements.py", content)
-    if code not in (0, 3):
+    if code == 3 and not allow_blocking:
+        return f"文档仍含「待确认（阻塞）」（退出码 3），仅允许保存在 .aegis/work/ 过程目录，禁止写入 docs/requirements/：\n{detail}"
+    if code not in ((0, 3) if allow_blocking else (0,)):
         return f"requirements.md 未通过 check_requirements.py，先用 render_skeleton.py 生成骨架再按章节填写：\n{detail}"
     return None
 
 
-def design_problem(content):
-    code, detail = run_temp(DESIGN_SCRIPTS / "check_design.py", content)
-    if code not in (0, 3):
-        return f"technical-design.md 未通过 check_design.py，请按对应设计模板修正：\n{detail}"
+def paired_requirements_path(file_path, cwd, req_num_hint=None):
+    candidates = []
+    if file_path:
+        candidates.append(Path(file_path).parent / "requirements.md")
+    if req_num_hint:
+        for root in project_roots(file_path, cwd):
+            candidates.append(root / ".aegis" / "work" / req_num_hint / "requirements.md")
+    return next((c for c in candidates if c.is_file()), None)
+
+
+def design_problem(content, file_path="", cwd="", *, allow_blocking=True, req_num_hint=None):
+    with tempfile.TemporaryDirectory() as directory:
+        tmp = Path(directory) / "technical-design.md"
+        tmp.write_text(content, encoding="utf-8")
+        code, detail = run_script(DESIGN_SCRIPTS / "check_design.py", [str(tmp)])
+        if code == 3 and not allow_blocking:
+            return f"文档仍含「待确认（阻塞）」（退出码 3），仅允许保存在 .aegis/work/ 过程目录，禁止写入 docs/design/：\n{detail}"
+        if code not in ((0, 3) if allow_blocking else (0,)):
+            return f"technical-design.md 未通过 check_design.py，请按对应设计模板修正：\n{detail}"
+        if code == 0 and (DESIGN_SCRIPTS / "check_design_trace.py").is_file():
+            req_path = paired_requirements_path(file_path, cwd, req_num_hint=req_num_hint)
+            if req_path is not None:
+                t_code, t_detail = run_script(DESIGN_SCRIPTS / "check_design_trace.py", [str(tmp), str(req_path)])
+                if t_code == 1:
+                    return f"设计文档未通过 check_design_trace.py（需求双向追溯）：\n{t_detail}"
     return None
 
 
@@ -266,11 +322,11 @@ def gate_requirements(tool, data, file_path, cwd, scope_state):
     return deny(problem) if problem else 0
 
 
-def gate_design(tool, data, file_path, scope_state):
+def gate_design(tool, data, file_path, cwd, scope_state):
     if not DESIGN_SCRIPTS.is_dir():
         return deny(f"未安装 design-spec（{DESIGN_SCRIPTS}），不能写 technical-design.md")
     if tool == "Write":
-        problem = design_problem(data.get("content", ""))
+        problem = design_problem(data.get("content", ""), file_path, cwd)
         return deny(problem) if problem else 0
     original, read_err = read_utf8_for_edit(file_path, scope_state)
     if read_err:
@@ -281,8 +337,8 @@ def gate_design(tool, data, file_path, scope_state):
     updated = apply_edits(original, edits or [])
     if updated is None:
         return 0
-    if design_problem(original) is None:
-        problem = design_problem(updated)
+    if design_problem(original, file_path, cwd) is None:
+        problem = design_problem(updated, file_path, cwd)
         if problem:
             return deny(problem)
     return 0
@@ -307,8 +363,42 @@ def gate_handoff(tool, data, file_path, scope_state):
     return deny(problem) if problem else 0
 
 
+def gate_docs_archive(kind, rest_parts, tool, data, file_path, cwd, scope_state):
+    scope_state["in_scope"] = True
+    path_err = docs_archive_path_problem(kind, rest_parts)
+    if path_err:
+        return deny(path_err)
+    if tool == "Write":
+        content = data.get("content", "")
+    else:
+        original, read_err = read_utf8_for_edit(file_path, scope_state)
+        if read_err:
+            return deny(read_err)
+        if original is None:
+            return 0
+        edits = data.get("edits") if tool == "MultiEdit" else [data]
+        content = apply_edits(original, edits or [])
+        if content is None:
+            return 0
+    if kind == "design":
+        if not DESIGN_SCRIPTS.is_dir():
+            return deny(f"未安装 design-spec（{DESIGN_SCRIPTS}），不能写 docs/design/")
+        m_name = DOCS_DESIGN_NAME.match(rest_parts[2])
+        req_hint = m_name.group("req") if m_name else None
+        problem = design_problem(content, file_path, cwd, allow_blocking=False, req_num_hint=req_hint)
+        return deny(problem) if problem else 0
+    if not SPEC_SCRIPTS.is_dir():
+        return deny(f"未安装 requirements-spec（{SPEC_SCRIPTS}），不能写 docs/requirements/")
+    problem, understanding = check_understanding(content, file_path, cwd)
+    problem = problem or format_problem(content, allow_blocking=False) or trace_problem(content, understanding)
+    return deny(problem) if problem else 0
+
+
 def gate_file_tool(tool, data, cwd, scope_state):
     file_path = data.get("file_path", "")
+    archive_kind, archive_rest = docs_archive_target(file_path)
+    if archive_kind:
+        return gate_docs_archive(archive_kind, archive_rest, tool, data, file_path, cwd, scope_state)
     name = Path(file_path).name
     if name not in GATED_FILES:
         return 0
@@ -331,7 +421,7 @@ def gate_file_tool(tool, data, cwd, scope_state):
     if name == "requirements.md":
         return gate_requirements(tool, data, file_path, cwd, scope_state)
     if name == "technical-design.md":
-        return gate_design(tool, data, file_path, scope_state)
+        return gate_design(tool, data, file_path, cwd, scope_state)
     if name == "task-handoff.json":
         return gate_handoff(tool, data, file_path, scope_state)
     return 0
@@ -612,7 +702,7 @@ def _copy_move_targets(command):
                 targets.append(str(Path(target_dir) / Path(src).name))
         elif len(args) >= 2:
             dest = args[-1]
-            if Path(dest).name in GATED_FILES:
+            if Path(dest).name in GATED_FILES or docs_archive_target(dest)[0]:
                 targets.append(dest)
             else:
                 for src in args[:-1]:
@@ -627,6 +717,22 @@ def gate_bash(data, scope_state):
     if danger:
         scope_state["in_scope"] = True
         return deny(danger)
+    has_archive_dir = "docs/design/" in command or "docs/requirements/" in command
+    if not any(name in command for name in GATED_FILES) and not has_archive_dir:
+        return 0
+    if has_archive_dir:
+        doc_targets = []
+        for m in DOCS_SHELL_WRITE.finditer(command):
+            t = m.group("redirect") or m.group("sed") or m.group("perl_i") or m.group("dd") or m.group("trunc")
+            if t:
+                doc_targets.append(t)
+        doc_targets.extend(t for t in _copy_move_targets(command) if docs_archive_target(t)[0])
+        if doc_targets or (INLINE_INTERPRETER.search(command) and DOCS_ARCHIVE_IN_CMD.findall(command)):
+            scope_state["in_scope"] = True
+            return deny(
+                "不要用 shell 重定向、cp/mv 或内联脚本直接写入 docs/design/ 或 docs/requirements/；"
+                "定稿后请运行 archive_design.py 或 archive_requirements.py 归档（或使用受门禁保护的 Write/Edit）。"
+            )
     if not any(name in command for name in GATED_FILES):
         return 0
     targets = []
@@ -654,19 +760,11 @@ def gate_bash(data, scope_state):
     return 0
 
 
-def _extract_task_id(tool_name, data):
-    if tool_name == "create_task":
-        for key in ("pre_task_number", "source_task_number", "story_num"):
-            val = data.get(key)
-            if isinstance(val, str) and val.strip():
-                return val.strip()
-        return None
-    for key in ("task_nums", "task_number", "task_num", "object_id", "story_num"):
+def _extract_task_id(data):
+    for key in ("pre_task_number", "source_task_number", "story_num"):
         val = data.get(key)
         if isinstance(val, str) and val.strip():
             return val.strip()
-        if isinstance(val, list) and val and isinstance(val[0], str) and val[0].strip():
-            return val[0].strip()
     return None
 
 
@@ -678,7 +776,7 @@ def _receipt_dirs(cwd, task_id):
     for root in project_roots("", cwd):
         if task_id:
             dirs.append(root / ".aegis" / "gate-receipts" / task_id)
-            dirs.append(root / ".aegis" / "dev-hub-evidence" / task_id)
+            dirs.append(root / ".aegis" / "work" / task_id)
         dirs.append(root / ".aegis" / "gate-receipts")
     seen, out = set(), []
     for d in dirs:
@@ -689,7 +787,7 @@ def _receipt_dirs(cwd, task_id):
     return out
 
 
-def _has_valid_receipt(dirs, kind, task_id):
+def _has_valid_handoff_receipt(dirs, task_id):
     for directory in dirs:
         for path in sorted(directory.glob("*.json")):
             try:
@@ -698,56 +796,96 @@ def _has_valid_receipt(dirs, kind, task_id):
                 continue
             if not isinstance(rec, dict):
                 continue
-            if kind == "handoff":
-                if rec.get("phase") != "before_create":
-                    continue
-                if rec.get("outcome") not in ("READY", "CONTINUE_WITH_WARNINGS"):
-                    continue
-                if rec.get("errors"):
-                    continue
-                if task_id and rec.get("source_task_number") and rec.get("source_task_number") != task_id:
-                    continue
-                return True
-            if kind == "evidence":
-                if rec.get("outcome") != "READY" or rec.get("errors"):
-                    continue
-                # Distinguish evidence/manifest receipts from handoff receipts.
-                if "phase" in rec:
-                    continue
-                if task_id and rec.get("task_number") and rec.get("task_number") != task_id:
-                    continue
-                return True
+            if rec.get("phase") != "before_create":
+                continue
+            if rec.get("outcome") not in ("READY", "CONTINUE_WITH_WARNINGS"):
+                continue
+            if rec.get("errors"):
+                continue
+            if task_id and rec.get("source_task_number") and rec.get("source_task_number") != task_id:
+                continue
+            return True
     return False
 
 
 def gate_mcp(tool, data, cwd, scope_state):
-    m = DEV_HUB_WRITE_MCP.match(tool)
-    if not m:
+    if not DEV_HUB_CREATE_TASK_MCP.match(tool):
         return 0
     scope_state["in_scope"] = True
-    action = m.group(1)
-    task_id = _extract_task_id(action, data)
+    task_id = _extract_task_id(data)
     dirs = _receipt_dirs(cwd, task_id)
-    if action == "create_task":
-        if _has_valid_receipt(dirs, "handoff", task_id):
-            return 0
-        hint = f".aegis/gate-receipts/{task_id}/before-create-result.json" if task_id else ".aegis/gate-receipts/before-create-result.json"
-        return deny(
-            f"调用 Dev Hub {action} 前缺少通过的 check_handoff.py 回执；"
-            f"请先运行 check_handoff.py <task-handoff.json> --output {hint} 并确认 outcome 为 READY。"
-        )
-    if action in EVIDENCE_WRITE_TOOLS:
-        if _has_valid_receipt(dirs, "evidence", task_id):
-            return 0
-        hint = f".aegis/gate-receipts/{task_id}/evidence-result.json" if task_id else ".aegis/gate-receipts/evidence-result.json"
-        return deny(
-            f"调用 Dev Hub {action} 前缺少通过的门禁校验回执（READY）；"
-            f"请先运行 scripts/gate/check_evidence.py <正文> --for-write --evidence <证据清单> --output {hint}。"
-        )
+    if _has_valid_handoff_receipt(dirs, task_id):
+        return 0
+    receipt_dir = f".aegis/gate-receipts/{task_id}" if task_id else ".aegis/gate-receipts"
+    return deny(
+        "调用 Dev Hub create_task 前缺少通过的 check_handoff.py 回执；"
+        f"请先在 {receipt_dir}/task-handoff.json 整理临时交接数据并运行 "
+        f"check_handoff.py {receipt_dir}/task-handoff.json --output {receipt_dir}/before-create-result.json 确认 outcome 为 READY。"
+    )
+
+
+def validate_staged(repo_top: Path) -> int:
+    """统一出口门禁：供 git-commit.sh 校验暂存区受控文档，消除两处重复校验代码。"""
+    repo_top = repo_top.resolve()
+    staged = subprocess.check_output(
+        ["git", "-C", str(repo_top), "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    ).splitlines()
+    errors = []
+    for rel in staged:
+        full_path = str(repo_top / rel)
+        archive_kind, archive_rest = docs_archive_target(rel)
+        name = Path(rel).name
+        if not archive_kind and name not in GATED_FILES:
+            continue
+        raw = subprocess.check_output(["git", "-C", str(repo_top), "show", f":{rel}"])
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeError:
+            if archive_kind or path_in_scope(rel):
+                errors.append(f"{rel} 不是合法的 UTF-8 编码")
+            continue
+        if archive_kind:
+            prob = docs_archive_path_problem(archive_kind, archive_rest)
+            if not prob:
+                if archive_kind == "design" and DESIGN_SCRIPTS.is_dir():
+                    m_name = DOCS_DESIGN_NAME.match(archive_rest[2])
+                    prob = design_problem(text, full_path, str(repo_top), allow_blocking=False, req_num_hint=m_name.group("req") if m_name else None)
+                elif archive_kind == "requirements" and SPEC_SCRIPTS.is_dir():
+                    prob, und = check_understanding(text, full_path, str(repo_top))
+                    prob = prob or format_problem(text, allow_blocking=False) or trace_problem(text, und)
+            if prob:
+                errors.append(f"{rel}: {prob}")
+            continue
+        if not in_scope(rel, text):
+            continue
+        if name == "requirements.md" and SPEC_SCRIPTS.is_dir():
+            prob, und = check_understanding(text, full_path, str(repo_top))
+            prob = prob or format_problem(text) or trace_problem(text, und)
+            if prob:
+                errors.append(f"{rel}: {prob}")
+        elif name == "technical-design.md" and DESIGN_SCRIPTS.is_dir():
+            prob = design_problem(text, full_path, str(repo_top))
+            if prob:
+                errors.append(f"{rel}: {prob}")
+        elif name == "task-handoff.json" and HANDOFF_SCRIPTS.is_dir():
+            prob = handoff_problem(text)
+            if prob:
+                errors.append(f"{rel}: {prob}")
+    if errors:
+        print("错误: 暂存区包含未通过门禁校验的受控文档：", file=sys.stderr)
+        for e in errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
     return 0
 
 
 def main():
+    if len(sys.argv) >= 2 and sys.argv[1] == "--validate-staged":
+        repo = Path(sys.argv[2]) if len(sys.argv) >= 3 else Path.cwd()
+        return validate_staged(repo)
     scope_state = {"in_scope": False}
     try:
         for stream in (sys.stdin, sys.stdout):

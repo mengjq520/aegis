@@ -33,7 +33,7 @@ def evidence_directory(story_number):
     number = str(story_number)
     if not number.isascii() or not number.isdecimal():
         raise ValueError("须提供有效的需求编号 story_num")
-    return workspace_path(Path.cwd() / ".aegis" / "dev-hub-evidence" / number)
+    return workspace_path(Path.cwd() / ".aegis" / "work" / number)
 
 
 def fetch_story(story_number):

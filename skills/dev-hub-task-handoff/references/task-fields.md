@@ -1,6 +1,6 @@
 # 开发任务字段与执行模板
 
-由 `dev-hub-task-handoff` 建单时使用。取值集中在 `scripts/gate/gate_config.json`，建单后用 `scripts/gate/check_fields.py` 校验。
+由 `dev-hub-task-handoff` 在建单和回读时使用。
 
 ## 提效方式
 

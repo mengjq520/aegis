@@ -88,6 +88,57 @@ class HandoffTests(unittest.TestCase):
         self.record['document'] = {'path': str(des), 'sha256': hashlib.sha256(des.read_bytes()).hexdigest()}
         self.assertIn('SOURCE_DOCUMENT_BLOCKED', gate.check(self.record)['errors'])
 
+    def test_cli_before_create_keeps_input_and_release_auto_cleans(self):
+        import json
+        import subprocess
+        import sys
+
+        script = Path(__file__).parents[1] / 'scripts/check_handoff.py'
+        rdir = Path(self.temp.name) / '.aegis/gate-receipts/R1'
+        rdir.mkdir(parents=True, exist_ok=True)
+        handoff = rdir / 'task-handoff.json'
+        before_out = rdir / 'before-create-result.json'
+        release_out = rdir / 'release-result.json'
+        handoff.write_text(json.dumps(self.record), encoding='utf-8')
+
+        # 1. before_create passes and keeps task-handoff.json for the subsequent --release step
+        p1 = subprocess.run([sys.executable, str(script), str(handoff), '--output', str(before_out)], capture_output=True, text=True)
+        self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
+        self.assertTrue(handoff.exists())
+        self.assertEqual(json.loads(before_out.read_text(encoding='utf-8'))['outcome'], 'READY')
+
+        # 2. --release fails (BLOCKED) -> keeps task-handoff.json for troubleshooting/retry
+        bad = dict(self.record, target=dict(self.record['target'], status=3))
+        handoff.write_text(json.dumps(bad), encoding='utf-8')
+        p_fail = subprocess.run([sys.executable, str(script), str(handoff), '--release', '--output', str(release_out)], capture_output=True, text=True)
+        self.assertEqual(p_fail.returncode, 2)
+        self.assertTrue(handoff.exists())
+
+        # 3. --release passes -> writes release-result.json and auto-deletes task-handoff.json
+        handoff.write_text(json.dumps(self.record), encoding='utf-8')
+        p2 = subprocess.run([sys.executable, str(script), str(handoff), '--release', '--output', str(release_out)], capture_output=True, text=True)
+        self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
+        self.assertFalse(handoff.exists())
+        rel_data = json.loads(release_out.read_text(encoding='utf-8'))
+        self.assertEqual(rel_data['outcome'], 'READY')
+        self.assertEqual(rel_data['target_task_number'], 'D1')
+
+    def test_cli_supports_stdin_without_disk_handoff_file(self):
+        import json
+        import subprocess
+        import sys
+
+        script = Path(__file__).parents[1] / 'scripts/check_handoff.py'
+        out = Path(self.temp.name) / 'stdin-result.json'
+        p = subprocess.run(
+            [sys.executable, str(script), '-', '--output', str(out)],
+            input=json.dumps(self.record),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(out.read_text(encoding='utf-8'))['outcome'], 'READY')
+
 
 if __name__ == '__main__':
     unittest.main()

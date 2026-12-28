@@ -40,4 +40,4 @@ description: >
 
 ## 门禁
 
-回填前对内容运行 `python3 <repo>/scripts/gate/check_evidence.py <内容文件> --for-write --evidence <当前证据清单>`，非零退出不写入。建单前后的校验见 `dev-hub-task-handoff`。
+回填前逐项核对正文与当前任务的验证证据。建单前后的校验见 `dev-hub-task-handoff`。
