@@ -59,7 +59,9 @@ class CheckDesignTests(unittest.TestCase):
         self.assertFails(ARCH, lambda t: t.replace("## 6.2 技术选型", "## 6.2 技术选择"), sub="6.2")
         self.assertFails(ARCH, lambda t: t.replace("| 序号 | 目标类别 | 目标描述 |", "| 序号 | 类别 | 描述 |"), sub="缺少模板表格")
         self.assertFails(ARCH, lambda t: t.replace("| 1 | 业务目标 | 测试内容 |", "| 1 | 业务目标 |  |"), sub="空单元格")
-        self.assertFails(ARCH, lambda t: t.replace("- 模板版本：V1.0", "- 模板版本：V2.0"), sub="模板版本")
+
+    def test_document_version_format(self):
+        self.assertFails(ARCH, lambda t: t.replace("- 文档版本：V1.0", "- 文档版本：1"), sub="文档版本")
 
     def test_forbidden_content_rejected(self):
         body = "## 2.2 架构设计范围\n\n测试内容"
@@ -125,6 +127,32 @@ class CheckDesignTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         rc, _ = self.run_check(re.sub(r"### 2\.1\.8 .*?(?=\n### 2\.1\.9)", "### 2.1.8 性能（可选）\n\n不涉及：无专门性能要求\n\n", fill(DETAILED), flags=re.S))
         self.assertEqual(rc, 0)
+
+    def test_revision_record_rules(self):
+        self.assertFails(ARCH, lambda t: t.replace("- 文档版本：V1.0", "- 文档版本：V1.1"), sub="末行版本")
+        row = "| V1.0 | 测试内容 | 初稿 | 测试内容 | 2026-12-07 |"
+        self.assertFails(DETAILED, lambda t: t.replace(row, row + "\n" + row), sub="版本号重复")
+        self.assertFails(DETAILED, lambda t: t.replace(row, row + "\n\n" + row.replace("V1.0", "V1.1")), sub="空行")
+        bumped = fill(DETAILED).replace(row, row + "\n" + row.replace("V1.0", "V1.1")).replace("- 文档版本：V1.0", "- 文档版本：V1.1")
+        self.assertEqual(self.run_check(bumped)[0], 0)
+
+    def test_vague_wording_rejected(self):
+        body = "## 2.2 架构设计范围\n\n测试内容"
+        self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "必要时重试")), sub="必要时")
+        self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "修改相关配置")), sub="相关配置")
+
+    def test_limit_items_required(self):
+        self.assertFails(DETAILED, lambda t: re.sub(r"- \*\*存量数据处理：\*\*[^\n]*\n", "", t), sub="存量数据处理")
+        self.assertFails(DETAILED, lambda t: re.sub(r"(- \*\*数值精度与舍入：\*\*)[^\n]*", r"\1", t), sub="内容为空")
+
+    def test_cross_references_resolve(self):
+        logic = "**功能说明：**\n\n测试内容"
+        self.assertFails(DETAILED, lambda t: t.replace(logic, logic.replace("测试内容", "见 §5.2")), sub="§5.2")
+        self.assertFails(DETAILED, lambda t: t.replace(logic, logic.replace("测试内容", "失败时返回 E-009")), sub="E-009")
+        self.assertFails(DETAILED, lambda t: t.replace(logic, logic.replace("测试内容", "取值见 Q002")), sub="Q002")
+        ok = fill(DETAILED).replace("| 1 | 测试内容 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |\n\n## 3.2", "| 1 | E-001 | 测试内容 | 测试内容 | 测试内容 | 测试内容 |\n\n## 3.2")
+        ok = ok.replace(logic, logic.replace("测试内容", "失败返回 E-001，见 §3.1，口径见 Q001"))
+        self.assertEqual(self.run_check(ok)[0], 0, self.run_check(ok)[1])
 
     def test_mermaid_braces_not_flagged(self):
         t = fill(ARCH).replace("## 3.3 业务流程架构\n\n测试内容", "## 3.3 业务流程架构\n\n```mermaid\nflowchart TD\n  A{判断} --> B\n```\n\n如图")

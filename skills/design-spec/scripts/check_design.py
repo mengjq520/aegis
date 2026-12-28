@@ -20,8 +20,7 @@ TEMPLATES = {
     "106": ("架构设计说明书", "design-106-architecture-template.md"),
 }
 TITLE_TO_TYPE = {v[0]: k for k, v in TEMPLATES.items()}
-HEADER_KEYS = ["项目名称", "项目简称", "项目编号", "文档版本", "编制部门", "编制人员", "编制日期", "文档密级"]
-FIXED_DEFAULT_KEYS = {"编制部门", "文档密级"}      # 固定值，允许“未提供”但提示
+HEADER_KEYS = ["项目名称", "项目简称", "项目编号", "文档版本", "编制人员", "编制日期"]
 NA_BY_TITLE = ("（可选）", "（适用时）")
 NA_EXTRA = {"106": {"8.4"}}                       # 标题未标可选、但模板明示可写“不涉及”的章节
 BLOCKING = "待确认（阻塞）"
@@ -38,6 +37,12 @@ FORBIDDEN = [
     (r"流程运行|real_workload|download_attachment|OAuth|task-handoff|recovery_manifest|复跑", "运行记录不得写入设计文档"),
     (r"\.(?:aegis|dev-cli)[/\\]", "本地运行缓存路径（.aegis/、.dev-cli/）不得写入设计文档；请改用仓库路径、需求/任务编号或平台链接"),
 ]
+# 模糊表述（对应设计文档通用检查规则 DES-L-03）：只收录误报低的词，“部分/相关/合理”等常见正常搭配不列入。
+VAGUE = re.compile(r"适当|尽量|必要时|大量|视情况|优化算法|按规则计算|满足业务需求|相关配置|等参数")
+LIMIT_LABEL = re.compile(r"^- \*\*(.+?)：\*\*(.*)$")
+SECTION_REF = re.compile(r"§\s*(\d+(?:\.\d+)*)")
+ERROR_REF = re.compile(r"(?<![A-Za-z0-9])E-\d+(?!\d)")
+QUESTION_REF = re.compile(r"(?<![A-Za-z0-9-])Q\d{3}(?!\d)")
 LEAD_NUM = re.compile(r"^(\d+(?:\.\d+)*)\s")
 
 
@@ -186,7 +191,7 @@ def main():
     name, fname = TEMPLATES[dtype]
     tdoc = Doc((REFS / fname).read_text(encoding="utf-8"))
     contract = build_contract(tdoc, dtype)
-    errors, warns, unset = [], [], set()
+    errors = []
     err = errors.append
 
     # 1. 占位符 / 禁写内容（围栏外）
@@ -197,12 +202,16 @@ def main():
             if re.search(pat, raw):
                 err(f"第 {n} 行：{why}")
                 break
+        else:
+            m = VAGUE.search(raw)
+            if m:
+                err(f"第 {n} 行：模糊表述「{m.group(0)}」，改写为具体数值、可判定条件或确切键名；未决事项写入待确认事项表")
 
     # 2. 头部字段
     hdr_vals = {}
     limit = doc.heads[1][2] if len(doc.heads) > 1 else len(doc.lines) + 1
     for n in range(1, limit):
-        m = re.match(r"^- (项目名称|项目简称|项目编号|目标版本|文档版本|编制部门|编制人员|编制日期|文档密级)：(.*)$", doc.lines[n - 1])
+        m = re.match(r"^- ([^：]+)：(.*)$", doc.lines[n - 1])
         if m:
             hdr_vals[m.group(1)] = (m.group(2).strip(), n)
     required_headers = HEADER_KEYS + ["目标版本"] if dtype == "103" else HEADER_KEYS
@@ -215,9 +224,6 @@ def main():
         err(f"第 {hdr_vals['编制日期'][1]} 行：编制日期须为 YYYY-MM-DD 的真实日期")
     if "文档版本" in hdr_vals and not re.fullmatch(r"V\d+\.\d+", hdr_vals["文档版本"][0]):
         err(f"第 {hdr_vals['文档版本'][1]} 行：文档版本须形如 V1.0")
-    for k in FIXED_DEFAULT_KEYS:
-        if k in hdr_vals and hdr_vals[k][0] == "未提供":
-            unset.add(k)
 
     # 3. H1 序列固定
     doc_h1 = [t for lv, t, _ in doc.heads if lv == 1]
@@ -301,7 +307,7 @@ def main():
         elif not has_kids and not any(s.strip() for _, s in own):
             err(f"第 {ln} 行：「{t}」内容为空")
 
-    # 7. 固定文本：说明 / 模板版本信息
+    # 7. 固定文本：说明
     def sect_lines(d, title):
         for i, (lv, t, _) in enumerate(d.heads):
             if lv == 1 and t == title:
@@ -311,19 +317,6 @@ def main():
         a, b = sect_lines(doc, sec), sect_lines(tdoc, sec)
         if a is not None and a != b:
             err(f"「{sec}」章为固定文本，须与模板一致")
-    a = sect_lines(doc, "模板版本信息")
-    if a is not None:
-        want = {"模板名称": name, "模板版本": "V1.0"}
-        for k, v in want.items():
-            if f"- {k}：{v}" not in a:
-                err(f"「模板版本信息」须保留“- {k}：{v}”")
-        for k in ("编制部门", "批准日期"):
-            line = next((x for x in a if x.startswith(f"- {k}：")), None)
-            if not line or not line.split("：", 1)[1].strip():
-                err(f"「模板版本信息」缺少或清空了“{k}”")
-            elif line.endswith("：未提供"):
-                unset.add("模板" + k if k == "批准日期" else k)
-
     # 8. 表格：表头固定、至少一行数据、无空单元格
     def check_tables(owner_idx, tmpl_hdrs, label):
         own_all = doc.tables(doc.body(owner_idx, include_children=True))
@@ -388,31 +381,72 @@ def main():
                 if i is not None and not is_na(doc.body(i)):
                     check_tables(i, hdrs, f"「{t3}」")
 
-    # 9. 修改记录至少一行
+    # 9. 修改记录：至少一行、表内无空行、版本不重复、末行版本等于头部文档版本（DES-A-03）
     rec = d_by_title.get((1, "文档修改记录"))
     if rec is not None:
         tb = doc.tables(doc.body(rec))
         if not tb or not tb[0][1]:
             err("「文档修改记录」至少需要一行修订记录")
+        else:
+            if len(tb) > 1:
+                err("「文档修改记录」表内不得有空行（空行会截断表格）")
+            versions = [r[0] for r in tb[0][1] if r and r[0]]
+            dup = sorted({v for v in versions if versions.count(v) > 1})
+            if dup:
+                err("「文档修改记录」版本号重复：" + "、".join(dup) + "（修订须在表末追加新版本行）")
+            head_ver = hdr_vals.get("文档版本", ("", 0))[0]
+            if head_ver and versions and versions[-1] != head_ver:
+                err(f"「文档修改记录」末行版本 {versions[-1]} 与头部文档版本 {head_ver} 不一致")
 
-    if unset:
-        warns.append("提示：" + "、".join(sorted(unset)) + "仍为“未提供”，请在模板中统一维护这些固定值")
+    # 10. 详细设计 2.k.9 限制条件：模板列出的每一类都要保留且有内容
+    if dtype == "103":
+        t_idx = next((i for i, (lv, t, _) in enumerate(tdoc.heads) if lv == 3 and t.startswith("2.1.9 ")), None)
+        labels = [m.group(1) for _, s in tdoc.body(t_idx) if (m := LIMIT_LABEL.match(s.strip()))] if t_idx is not None else []
+        for mi, mt, k in modules:
+            for j in doc.children(mi):
+                if not doc.heads[j][1].startswith(f"2.{k}.9 "):
+                    continue
+                have = {m.group(1): m.group(2).strip() for _, s in doc.body(j) if (m := LIMIT_LABEL.match(s.strip()))}
+                for label in labels:
+                    if label not in have:
+                        err(f"「{doc.heads[j][1]}」：缺少限制条件条目「- **{label}：**」（不适用时写“不涉及：<依据>”）")
+                    elif not have[label]:
+                        err(f"「{doc.heads[j][1]}」：限制条件「{label}」内容为空")
+
+    # 11. 交叉引用可解析（DES-L-05）：§章节号、错误编号 E-xxx、待确认编号 Qxxx 须指向真实位置
+    head_nums = {m.group(1) for _, t, _ in doc.heads if (m := LEAD_NUM.match(t))}
+    err_codes, q_codes = set(), set()
+    for hdr, data, _ln in doc.tables(list(enumerate(doc.lines, 1))):
+        col = hdr.index("错误编号") if "错误编号" in hdr else None
+        for r in data:
+            if col is not None and col < len(r):
+                err_codes.add(r[col])
+            if r and re.fullmatch(r"Q\d{3}", r[0]):
+                q_codes.add(r[0])
+    reported = set()
+    for n, raw in enumerate(doc.lines, 1):
+        refs = []
+        if n not in doc.fenced:
+            refs += [(f"§{m.group(1)}", m.group(1) in head_nums, "指向的章节不存在") for m in SECTION_REF.finditer(raw)]
+        refs += [(m.group(0), m.group(0) in err_codes, "未在含“错误编号”列的出错信息表中定义") for m in ERROR_REF.finditer(raw)]
+        refs += [(m.group(0), m.group(0) in q_codes, "未在待确认事项表中定义") for m in QUESTION_REF.finditer(raw)]
+        for token, ok, why in refs:
+            if not ok and token not in reported:
+                reported.add(token)
+                err(f"第 {n} 行：引用 {token} {why}")
+
     if errors:
         print(f"{name}（{dtype}）格式校验未通过，共 {len(errors)} 处：")
         for e in errors:
             print("  -", e)
-        for w in warns:
-            print("  ·", w)
         return 1
-    # 10. 阻塞待确认
+    # 12. 阻塞待确认
     blocked = []
     for n, raw in enumerate(doc.lines, 1):
         if n in doc.fenced:
             continue
         if raw.strip().startswith("|") and any(BLOCKING in c for c in split_row(raw)):
             blocked.append(n)
-    for w in warns:
-        print(w)
     if blocked:
         print(f"{name}（{dtype}）格式通过，但第 {', '.join(map(str, blocked))} 行存在“{BLOCKING}”，设计待确认，不得回填或建单")
         return 3
