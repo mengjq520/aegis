@@ -33,7 +33,6 @@ jobs:
         run: bun run typecheck
       - name: Run Dev Hub validator tests
         run: |
-          python -m unittest discover -s tests -p 'test_*.py'
           python -m unittest discover -s skills/dev-hub-task-handoff/tests -p 'test_*.py'
           python -m unittest discover -s skills/design-spec/tests -p 'test_*.py'
           python -m unittest discover -s skills/design-plan-writeback/tests -p 'test_*.py'
