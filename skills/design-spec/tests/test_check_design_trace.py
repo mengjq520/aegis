@@ -68,7 +68,7 @@ class CheckDesignTraceTests(unittest.TestCase):
         t = two_modules(fill(DETAILED)).replace(LOGIC, LOGIC.replace("测试内容", "FR-001、BR-001、AC-1"), 1)
         rc, out = self.run_trace(t)
         self.assertEqual(rc, 1, out)
-        self.assertIn("2.2.4", out)
+        self.assertIn("2.2.2", out)
 
     def test_outline_does_not_require_module_refs(self):
         rc, out = self.run_trace(fill(OUTLINE).replace("测试内容", "FR-001、AC-1", 1))

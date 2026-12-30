@@ -8,7 +8,7 @@
 
 - 来源冲突时通读 **principle-authority-order**。按需以需求编号和技术产品核对关联任务、版本、状态、审批、`design_description` 与 `design_task_numbers`；未完成设计只作线索，与已完成设计实质冲突时仍须核实；设计标题、审批状态和历史结论不代替业务原件。
 - 业务问题查可裁决的原件、正式评审、[Knowledge](../../../knowledge/INDEX.md) 或 **svn-query**；索引命中疑点时读相关正文并核实适用原件，已证明技术事实但业务未决时转查业务证据。数据契约查正式规范。实际字段值或映射须由获授权的行数据只读查询核验，记录数据源、条件及时间；仅有结构元数据或代码映射不能证明实际取值。
-- 实现差距用 **version-baseline** 分别核验实际取证仓库的目标 ref 与完整 SHA，以 `git -C <绝对仓库路径> show <SHA>:<path>` 或 `git -C <绝对仓库路径> grep -n -e <pattern> <SHA>` 取证；复杂关系按需用 **graph-query** 或委派调查。非目标版本及未核验工作区源码仅作参考。证据足以裁定或适用来源已穷尽即停止；未查、无命中或不可读分别说明。
+- 实现差距先由 **version-baseline** 解析唯一基线 Version，再分别核验实际取证仓库的目标 ref 与完整 SHA，以 `git -C <绝对仓库路径> show <SHA>:<path>` 或 `git -C <绝对仓库路径> grep -n -e <pattern> <SHA>` 取证；复杂关系按需用 **graph-query** 或委派调查。非基线 Version 及未核验工作区源码仅作参考。证据足以裁定或适用来源已穷尽即停止；未查、无命中或不可读分别说明。
 - 附件和富文本图片按 [取证](dev-hub-attachments.md) 核对，知识补证不能代替原件。
 
 ## 推演与反证

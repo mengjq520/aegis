@@ -127,6 +127,56 @@ class UploadMarkdownAttachmentTests(unittest.TestCase):
             'filename="XBRL-详细设计说明书-REQ2026108-季报导出上报.md"'.encode("utf-8"),
             captured["body"],
         )
+        self.assertIn(b'name="object_type"\r\n\r\n5\r\n', captured["body"])
+        self.assertEqual(res["task_number"], "T202612280001")
+
+    def test_story_upload_sends_requirement_attachment_fields(self):
+        captured = {}
+        req = Path(self.tmp.name) / "requirements.md"
+        req.write_text("# 需求澄清：保证金规则\n\n- 需求编号：REQ-2026-108\n", encoding="utf-8")
+
+        class FakeResponse(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        class FakeOpener:
+            def open(self, req, timeout=30):
+                captured["body"] = req.data
+                payload = {
+                    "code": "200",
+                    "data": {
+                        "id": "F-2",
+                        "fileAlias": "XBRL-需求规格说明书-REQ-2026-108-保证金规则.md",
+                        "filePath": "/files/F-2.md",
+                    },
+                }
+                return FakeResponse(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+
+        env = {"HUNDSUN_UPLOAD_HEADERS_JSON": json.dumps({"devops_access_key": "dummy"})}
+        with mock.patch.dict(os.environ, env, clear=False), mock.patch.object(
+            uploader.urllib.request, "build_opener", return_value=FakeOpener()
+        ):
+            res = uploader.upload(
+                req,
+                "REQ-2026-108",
+                Path(self.tmp.name),
+                object_type="4",
+                file_type="0",
+                product="XBRL",
+                doc_type="104",
+                req_num="REQ-2026-108",
+                summary="保证金规则",
+            )
+
+        self.assertEqual(res["upload_filename"], "XBRL-需求规格说明书-REQ-2026-108-保证金规则.md")
+        self.assertEqual(res["object_type"], "4")
+        self.assertNotIn("task_number", res)
+        self.assertIn(b'name="object_type"\r\n\r\n4\r\n', captured["body"])
+        self.assertIn(b'name="file_type"\r\n\r\n0\r\n', captured["body"])
+        self.assertIn(b'name="number"\r\n\r\nREQ-2026-108\r\n', captured["body"])
 
 
 if __name__ == "__main__":

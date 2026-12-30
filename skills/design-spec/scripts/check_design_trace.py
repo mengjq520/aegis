@@ -7,7 +7,7 @@
 - requirements.md 中以表格行定义的 BR／FR／EX／API／AC 编号，每一个都须在设计文档中至少被引用一次
   （需求覆盖，对应设计文档通用检查规则 DES-B-01／B-04／J-04）。
 - 设计文档引用的 BR／FR／EX／API／AC 编号须在 requirements.md 中存在（不引入需求外条目，DES-B-03／L-05）。
-- 详细设计（103）的每个模块 2.k.4 逻辑控制须引用至少一个需求编号。
+- 详细设计（103）的每个模块 2.k.2 逻辑控制须引用至少一个需求编号。
 - 编号按“前缀 + 数值”比较，BR-1 与 BR-001 视为同一编号。
 """
 import re
@@ -63,9 +63,9 @@ def check(design, requirements):
             if not m:
                 continue
             k = m.group(1)
-            logic = next((j for j in doc.children(i) if doc.heads[j][1].startswith(f"2.{k}.4 ")), None)
+            logic = next((j for j in doc.children(i) if doc.heads[j][1].startswith(f"2.{k}.2 ")), None)
             if logic is not None and not any(REF.search(s) for _, s in doc.body(logic)):
-                errors.append(f"「{t}」：2.{k}.4 逻辑控制未引用任何 FR／BR／EX／API／AC 编号")
+                errors.append(f"「{t}」：2.{k}.2 逻辑控制未引用任何 FR／BR／EX／API／AC 编号")
     return errors
 
 

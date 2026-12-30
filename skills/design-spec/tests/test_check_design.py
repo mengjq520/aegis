@@ -64,10 +64,10 @@ class CheckDesignTests(unittest.TestCase):
         self.assertFails(ARCH, lambda t: t.replace("- 文档版本：V1.0", "- 文档版本：1"), sub="文档版本")
 
     def test_forbidden_content_rejected(self):
-        body = "## 2.2 架构设计范围\n\n测试内容"
+        body = "## 2.3 架构约束\n\n测试内容"
         self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "[已核实] 见 a.java:1")), sub="已核实")
         self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "recovery_manifest")), sub="运行记录")
-        self.assertFails(ARCH, lambda t: t.replace("## 2.2 架构设计范围", "## 2.2 架构设计范围\n\n> 填写说明：x"), sub="填写说明")
+        self.assertFails(ARCH, lambda t: t.replace("## 2.3 架构约束", "## 2.3 架构约束\n\n> 填写说明：x"), sub="填写说明")
         self.assertFails(
             DETAILED,
             lambda t: t.replace("| 1 | 测试内容 | 测试内容 |", "| 1 | 需求规格说明书 | .aegis/work/S1/requirements.md |"),
@@ -80,7 +80,7 @@ class CheckDesignTests(unittest.TestCase):
         )
 
     def test_not_applicable_rules(self):
-        body = "## 2.2 架构设计范围\n\n测试内容"
+        body = "## 2.3 架构约束\n\n测试内容"
         self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "不涉及：没有")), sub="不得写")
         rc, _ = self.run_check(re.sub(r"(## 8\.4 .*?\n\n)测试内容", r"\1不涉及：本项目无多中心要求", fill(ARCH), flags=re.S))
         self.assertEqual(rc, 0)
@@ -117,15 +117,15 @@ class CheckDesignTests(unittest.TestCase):
     def test_detailed_modules(self):
         self.assertEqual(self.run_check(two_modules(fill(DETAILED)))[0], 0)
         self.assertFails(DETAILED, lambda t: two_modules(t).replace("## 2.2", "## 2.3").replace("### 2.2.", "### 2.3."), sub="连续")
-        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.3 .*?(?=\n### 2\.1\.4)", "", t, flags=re.S), sub="2.1.3")
-        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.9 .*?(?=\n### 2\.1\.10)", "", t, flags=re.S), sub="2.1.9")
-        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.10 .*?(?=\n### 2\.1\.11)", "", t, flags=re.S), sub="2.1.10")
-        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.11 .*?(?=\n# 3)", "", t, flags=re.S), sub="2.1.11")
-        self.assertFails(DETAILED, lambda t: t.replace("| 编号 | 待确认事项 | 影响范围 | 责任方 | 状态 |", "| 编号 | 事项 | 范围 | 责任方 | 状态 |"), sub="2.1.11")
-        self.assertFails(DETAILED, lambda t: t.replace("| 序号 | 输入名称 | 标识 |", "| 序号 | 名称 | 标识 |"), sub="2.1.3")
-        rc, _ = self.run_check(re.sub(r"### 2\.1\.6 .*?(?=\n### 2\.1\.7)", "", fill(DETAILED), flags=re.S))
+        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.1 .*?(?=\n### 2\.1\.2)", "", t, flags=re.S), sub="2.1.1")
+        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.7 .*?(?=\n### 2\.1\.8)", "", t, flags=re.S), sub="2.1.7")
+        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.8 .*?(?=\n### 2\.1\.9)", "", t, flags=re.S), sub="2.1.8")
+        self.assertFails(DETAILED, lambda t: re.sub(r"### 2\.1\.9 .*?(?=\n# 3)", "", t, flags=re.S), sub="2.1.9")
+        self.assertFails(DETAILED, lambda t: t.replace("| 编号 | 待确认事项 | 影响范围 | 责任方 | 状态 |", "| 编号 | 事项 | 范围 | 责任方 | 状态 |"), sub="2.1.9")
+        self.assertFails(DETAILED, lambda t: t.replace("| 序号 | 输入名称 | 标识 |", "| 序号 | 名称 | 标识 |"), sub="2.1.1")
+        rc, _ = self.run_check(re.sub(r"### 2\.1\.4 .*?(?=\n### 2\.1\.5)", "", fill(DETAILED), flags=re.S))
         self.assertEqual(rc, 0)
-        rc, _ = self.run_check(re.sub(r"### 2\.1\.8 .*?(?=\n### 2\.1\.9)", "### 2.1.8 性能（可选）\n\n不涉及：无专门性能要求\n\n", fill(DETAILED), flags=re.S))
+        rc, _ = self.run_check(re.sub(r"### 2\.1\.6 .*?(?=\n### 2\.1\.7)", "### 2.1.6 性能（可选）\n\n不涉及：无专门性能要求\n\n", fill(DETAILED), flags=re.S))
         self.assertEqual(rc, 0)
 
     def test_revision_record_rules(self):
@@ -137,7 +137,7 @@ class CheckDesignTests(unittest.TestCase):
         self.assertEqual(self.run_check(bumped)[0], 0)
 
     def test_vague_wording_rejected(self):
-        body = "## 2.2 架构设计范围\n\n测试内容"
+        body = "## 2.3 架构约束\n\n测试内容"
         self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "必要时重试")), sub="必要时")
         self.assertFails(ARCH, lambda t: t.replace(body, body.replace("测试内容", "修改相关配置")), sub="相关配置")
 

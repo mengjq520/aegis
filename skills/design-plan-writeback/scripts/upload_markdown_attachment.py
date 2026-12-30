@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload one Markdown design file to a Dev Hub task via the upload_file multipart endpoint."""
+"""Upload one Markdown file to a Dev Hub task or story via the upload_file multipart endpoint."""
 from __future__ import annotations
 
 import argparse
@@ -155,17 +155,21 @@ def response_payload(raw: bytes) -> dict:
 
 def upload(
     path: Path,
-    task_number: str,
+    number: str,
     project_dir: Path,
     *,
+    object_type: str = "5",
+    file_type: str = "2",
     filename: str | None = None,
     product: str | None = None,
     doc_type: str | None = None,
     req_num: str | None = None,
     summary: str | None = None,
 ) -> dict:
-    if not task_number.strip() or any(c in task_number for c in "\r\n"):
-        raise UploadError("必须提供有效 Dev Hub 任务编号")
+    if not number.strip() or any(c in number for c in "\r\n"):
+        raise UploadError("必须提供有效 Dev Hub 需求编号或任务编号")
+    if object_type not in {"4", "5"}:
+        raise UploadError("object_type 只支持 4（需求）或 5（任务）")
     if path.suffix.lower() != ".md" or not path.is_file():
         raise UploadError("附件必须是存在的 .md 文件")
     content = path.read_bytes()
@@ -185,7 +189,7 @@ def upload(
     )
     boundary = "----DevHubMarkdown" + uuid.uuid4().hex
     escaped_name = upload_name.replace("\\", "\\\\").replace('"', '\\"')
-    fields = [("number", task_number.strip()), ("object_type", "5"), ("file_type", "2")]
+    fields = [("number", number.strip()), ("object_type", object_type), ("file_type", file_type)]
     parts = []
     for key, value in fields:
         parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n').encode("utf-8"))
@@ -209,19 +213,32 @@ def upload(
         exc.close()
         raise UploadError("HTTP 上传失败或认证被拒绝；先回查附件，不自动重试") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise UploadError("上传结果未知；先回查任务附件，不自动重试") from exc
+        raise UploadError("上传结果未知；先回查附件，不自动重试") from exc
     for value in headers.values():
         if value:
             for key in ("file_path", "file_name"):
                 result[key] = str(result[key]).replace(value, "[redacted]")
-    return {"status": "UPLOADED", "task_number": task_number, "upload_filename": upload_name, **result,
-            "size": len(content), "sha256": hashlib.sha256(content).hexdigest(), "readback_required": True}
+    payload = {
+        "status": "UPLOADED",
+        "number": number.strip(),
+        "object_type": object_type,
+        "upload_filename": upload_name,
+        **result,
+        "size": len(content),
+        "sha256": hashlib.sha256(content).hexdigest(),
+        "readback_required": True,
+    }
+    if object_type == "5":
+        payload["task_number"] = number.strip()
+    return payload
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-dir", type=Path, default=Path.cwd())
-    parser.add_argument("--task-number", required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--task-number", help="上传到任务附件，object_type=5，file_type=2")
+    target.add_argument("--story-number", help="上传到需求附件，object_type=4，file_type=0")
     parser.add_argument("--file", type=Path, required=True)
     parser.add_argument("--filename", help="直接指定上传后的附件文件名（须以 .md 结尾，不能与结构化命名参数共用）")
     parser.add_argument("--product", help="产品简称（缺省时自动读取文档头「- 项目简称：」）")
@@ -230,10 +247,16 @@ def main() -> int:
     parser.add_argument("--summary", help="功能简述，配合 --req-num 生成公司规范附件名")
     args = parser.parse_args()
     try:
+        if args.story_number:
+            number, object_type, file_type = args.story_number, "4", "0"
+        else:
+            number, object_type, file_type = args.task_number, "5", "2"
         result = upload(
             args.file.resolve(),
-            args.task_number,
+            number,
             args.project_dir,
+            object_type=object_type,
+            file_type=file_type,
             filename=args.filename,
             product=args.product,
             doc_type=args.doc_type,

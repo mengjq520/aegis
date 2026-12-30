@@ -12,7 +12,6 @@ SCRIPT = Path(__file__).parents[1] / "scripts/archive_requirements.py"
 
 VALID_REQ = """# 需求澄清：保证金规则
 - 需求编号：REQ-2026-108
-- 需求分析任务：T1
 - 目标版本：XBRL6.5V202503.03.009
 - 客户：通用
 - 更新时间：2026-12-14
@@ -109,6 +108,54 @@ class ArchiveRequirementsTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn("待确认（阻塞）", proc.stderr)
         self.assertFalse((self.project / "docs/requirements").exists())
+
+    def test_exit_gate_checks_g0_rules_and_reports_default_adopted(self):
+        check_req = Path(__file__).parents[1] / "scripts/check_requirements.py"
+        exit_ready = VALID_REQ.replace("不涉及：仅需求分析节点", "| 类型 | 理由 | 备选 |\n|---|---|---|\n| 103 | 模块内算法与表字段调整 | 102 |")
+
+        def run_exit(content):
+            self.r_path.write_text(content, encoding="utf-8")
+            p = subprocess.run([sys.executable, str(check_req), "--exit-gate", str(self.r_path)], capture_output=True, text=True)
+            return p.returncode, p.stdout + p.stderr
+
+        # 1. Valid exit-gate document passes and surfaces DEFAULT_ADOPTED Q-1
+        rc, out = run_exit(exit_ready)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("DEFAULT_ADOPTED Q-1", out)
+
+        # 2. Section 13 cannot be 不涉及 under --exit-gate
+        rc, out = run_exit(VALID_REQ)
+        self.assertEqual(rc, 1)
+        self.assertIn("章节 13 须明确选定下游设计类型", out)
+
+        # 3. Uncovered FR rejected (G0-B1/B5)
+        uncovered = exit_ready.replace("| FR-001 | 计算 | 保证金计算（期望-1） | 高 |",
+                                       "| FR-001 | 计算 | 保证金计算（期望-1） | 高 |\n| FR-002 | 导出 | 导出报表（期望-1） | 中 |")
+        rc, out = run_exit(uncovered)
+        self.assertEqual(rc, 1)
+        self.assertIn("FR-002 未被章节 11 任何验收标准（AC）覆盖", out)
+
+        # 4. Vague wording rejected (G0-B5)
+        vague = exit_ready.replace("保证金100乘50%为50", "保证金计算结果满足业务需求")
+        rc, out = run_exit(vague)
+        self.assertEqual(rc, 1)
+        self.assertIn("满足业务需求", out)
+
+        # 5. Unquantified performance NFR rejected (G0-B4), quantified passes
+        unquant_nfr = exit_ready.replace("不涉及：无新增非功能要求。", "性能要求：高并发场景下接口响应迅速。")
+        rc, out = run_exit(unquant_nfr)
+        self.assertEqual(rc, 1)
+        self.assertIn("G0-B4", out)
+        quant_nfr = exit_ready.replace("不涉及：无新增非功能要求。", "性能要求：20 并发下接口 P95 响应耗时 <= 500ms。")
+        self.assertEqual(run_exit(quant_nfr)[0], 0)
+
+        # 6. Financial calculation without precision/rounding cue rejected (G0-B3)
+        no_prec = exit_ready.replace("按比例计算", "做汇率折算")
+        rc, out = run_exit(no_prec)
+        self.assertEqual(rc, 1)
+        self.assertIn("G0-B3", out)
+        with_prec = exit_ready.replace("按比例计算", "做汇率折算并保留 4 位小数四舍五入")
+        self.assertEqual(run_exit(with_prec)[0], 0)
 
 
 if __name__ == "__main__":

@@ -274,7 +274,7 @@ def main():
             want = [re.sub(r"^2\.1\.", f"2.{k}.", x) for x in t_mod_h3]
             it = iter(want)
             if not all(x in it for x in kids):
-                err(f"「{t}」：小节须按模板顺序且标题固定（2.{k}.1～2.{k}.11），不得改名或乱序")
+                err(f"「{t}」：小节须按模板顺序且标题固定（2.{k}.1～2.{k}.9），不得改名或乱序")
             for x in want:
                 if "（可选）" not in x and x not in kids:
                     err(f"「{t}」：缺少必备小节「{x}」")
@@ -307,17 +307,7 @@ def main():
         elif not has_kids and not any(s.strip() for _, s in own):
             err(f"第 {ln} 行：「{t}」内容为空")
 
-    # 7. 固定文本：说明
-    def sect_lines(d, title):
-        for i, (lv, t, _) in enumerate(d.heads):
-            if lv == 1 and t == title:
-                return [s.strip() for _, s in d.body(i) if s.strip()]
-        return None
-    for sec in ("说明", "目录"):
-        a, b = sect_lines(doc, sec), sect_lines(tdoc, sec)
-        if a is not None and a != b:
-            err(f"「{sec}」章为固定文本，须与模板一致")
-    # 8. 表格：表头固定、至少一行数据、无空单元格
+    # 7. 表格：表头固定、至少一行数据、无空单元格
     def check_tables(owner_idx, tmpl_hdrs, label):
         own_all = doc.tables(doc.body(owner_idx, include_children=True))
         have = {h: (data, ln) for h, data, ln in own_all}
@@ -398,13 +388,13 @@ def main():
             if head_ver and versions and versions[-1] != head_ver:
                 err(f"「文档修改记录」末行版本 {versions[-1]} 与头部文档版本 {head_ver} 不一致")
 
-    # 10. 详细设计 2.k.9 限制条件：模板列出的每一类都要保留且有内容
+    # 9. 详细设计 2.k.7 限制条件：模板列出的每一类都要保留且有内容
     if dtype == "103":
-        t_idx = next((i for i, (lv, t, _) in enumerate(tdoc.heads) if lv == 3 and t.startswith("2.1.9 ")), None)
+        t_idx = next((i for i, (lv, t, _) in enumerate(tdoc.heads) if lv == 3 and t.startswith("2.1.7 ")), None)
         labels = [m.group(1) for _, s in tdoc.body(t_idx) if (m := LIMIT_LABEL.match(s.strip()))] if t_idx is not None else []
         for mi, mt, k in modules:
             for j in doc.children(mi):
-                if not doc.heads[j][1].startswith(f"2.{k}.9 "):
+                if not doc.heads[j][1].startswith(f"2.{k}.7 "):
                     continue
                 have = {m.group(1): m.group(2).strip() for _, s in doc.body(j) if (m := LIMIT_LABEL.match(s.strip()))}
                 for label in labels:

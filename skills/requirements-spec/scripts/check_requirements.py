@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""校验 requirements.md 是否符合固定模板。
+"""校验 requirements.md 是否符合固定模板，并在 --exit-gate 模式下核验需求准出门禁（对齐设计 G0 准入）。
 
-用法: python3 check_requirements.py <requirements.md>
+用法: python3 check_requirements.py [--exit-gate] <requirements.md>
 退出码:
-  0 结构校验通过（不证明业务真实性）
-  1 格式错误（按输出逐条修正后重跑）
-  2 文件不可读
-  3 格式通过，但第 12 章存在“待确认（阻塞）”，需求待确认，不得关闭任务或建单
+  0 校验通过（--exit-gate 下如有“默认采用”项会额外输出 DEFAULT_ADOPTED 提示行；不证明业务真实性）
+  1 格式错误或准出硬门禁未达标（按输出逐条修正后重跑）
+  2 文件不可读或参数错误
+  3 格式通过，但第 12 章存在“待确认（阻塞）”，需求待确认，不得准出、关闭任务或建单
 """
 import re
 import sys
@@ -28,7 +28,7 @@ SECTIONS = [
     (13, "设计类型建议"),
 ]
 CONDITIONAL = {6, 7, 8}
-HEADER_KEYS = ["需求编号", "需求分析任务", "目标版本", "客户", "更新时间"]
+HEADER_KEYS = ["需求编号", "目标版本", "客户", "更新时间"]
 Q_STATUS = {"待确认（阻塞）", "已确认", "默认采用"}
 ID_FORMATS = {"BR": r"BR-\d{3}", "FR": r"FR-\d{3}", "EX": r"EX-\d{3}", "API": r"API-\d{3}"}
 ID_SECTIONS = {4, 5, 7, 9}
@@ -46,6 +46,18 @@ FORBIDDEN = [
     (r"流程运行|real_workload|download_attachment|OAuth|task-handoff|复跑", "运行记录不得写入 requirements.md"),
     (r"\bget_file_download_url\b|直接访问.{0,20}返回空内容", "图片取址和下载诊断不得写入需求文档；直接查看原需求页或读取完整图片原址"),
 ]
+VAGUE = re.compile(r"适当|尽量|必要时|大量|视情况|优化算法|按规则计算|满足业务需求|相关配置|等参数")
+FIN_CALC_KEYWORDS = re.compile(r"金额|净值|份额|汇率|费率|利率|折算|分摊")
+PRECISION_CUES = re.compile(
+    r"小数|位数|\d+\s*位|精度|DECIMAL|四舍五入|截断|向上取整|向下取整|HALF_UP|舍入|尾差|取整|保留到[分角元]|精确到[分角元]",
+    re.I,
+)
+PERF_KEYWORDS = re.compile(r"性能|响应|耗时|延迟|时延|并发|吞吐|TPS|QPS|批处理", re.I)
+QUANTIFIED_METRIC = re.compile(
+    r"(?:\d+(?:\.\d+)?\s*(?:ms|s|秒|毫秒|分钟|min|小时|h|TPS|QPS|rps|并发|条|笔|行|万|MB|GB|%))"
+    r"|(?:(?:<=|>=|<|>|≤|≥|=)\s*\d+)",
+    re.I,
+)
 
 
 def split_row(line):
@@ -95,16 +107,21 @@ def parse(lines):
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = list(sys.argv[1:])
+    exit_gate = False
+    if "--exit-gate" in args:
+        exit_gate = True
+        args.remove("--exit-gate")
+    if len(args) != 1:
         print(__doc__)
         return 2
     try:
-        text = Path(sys.argv[1]).read_text(encoding="utf-8")
+        text = Path(args[0]).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
         print(f"ERROR 无法读取文件: {e}")
         return 2
 
-    errors, blocked = [], []
+    errors, blocked, default_adopted = [], [], []
     lines = text.split("\n")
     header, sections, unknown = parse(lines)
 
@@ -115,16 +132,15 @@ def main():
     if not re.match(r"^# 需求澄清：\S+", lines[0] if lines else ""):
         errors.append("首行必须为 `# 需求澄清：<需求标题>`")
     elif re.match(r"^# 需求澄清：\s*T\d{6,}", lines[0]):
-        errors.append("标题不写任务编号（任务编号只在头部“需求分析任务”写一次）")
+        errors.append("标题不写任务编号")
 
     for key in HEADER_KEYS:
         if key not in header:
             errors.append(f"头部缺少字段：{key}")
         elif not header[key][1]:
             errors.append(f"头部字段为空：{key}")
-    task = header.get("需求分析任务", (0, ""))[1]
-    if task and not re.fullmatch(r"[A-Za-z0-9\-]+", task) and not task.startswith("【"):
-        errors.append("头部“需求分析任务”只写任务编号，不写类型和状态")
+    if "需求分析任务" in header:
+        errors.append(f"第 {header['需求分析任务'][0]} 行：“需求分析任务”字段已取消")
     if "文档状态" in header:
         errors.append(f"第 {header['文档状态'][0]} 行：“文档状态”字段已取消")
     if "更新时间" in header and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", header["更新时间"][1]):
@@ -185,6 +201,7 @@ def main():
     if 11 in sections:
         defined = {r[0] for n in ID_SECTIONS for r in table_rows(body_of(n))
                    if r and any(re.fullmatch(p, r[0]) for p in ID_FORMATS.values())}
+        ac_covered_refs = set()
         for row in table_rows(body_of(11)):
             if len(row) < 3:
                 errors.append("章节 11：验收条件缺少对应编号列")
@@ -192,6 +209,7 @@ def main():
             if not row[1] or not row[2]:
                 errors.append(f"章节 11：{row[0]} 缺少验收条件或对应编号")
             for ref in re.findall(r"\b(?:BR|FR|EX|API)-\d+\b", row[2]):
+                ac_covered_refs.add(ref)
                 if ref not in defined:
                     errors.append(f"章节 11：{row[0]} 引用了不存在的编号 {ref}")
         ids = [r[0] for r in table_rows(body_of(11)) if r]
@@ -202,6 +220,11 @@ def main():
                 errors.append(f"章节 11：验收编号不合规：{a}（应为 AC-\\d+）")
         if len(ids) != len(set(ids)):
             errors.append("章节 11：验收编号重复")
+        if exit_gate and 5 in sections:
+            defined_frs = [r[0] for r in table_rows(body_of(5)) if r and re.fullmatch(ID_FORMATS["FR"], r[0])]
+            for fr in defined_frs:
+                if fr not in ac_covered_refs:
+                    errors.append(f"准出门禁（G0-B1/B5）：功能需求 {fr} 未被章节 11 任何验收标准（AC）覆盖")
 
     if 12 in sections:
         rows = table_rows(body_of(12))
@@ -221,13 +244,32 @@ def main():
                 blocked.append(f"{r[0]} {r[1][:40]}")
             elif r[3] in {"已确认", "默认采用"} and (not r[4] or r[4] in {"—", "-", "无"}):
                 errors.append(f"章节 12：{r[0]} 为{r[3]}，必须填写裁决依据")
+            elif r[3] == "默认采用":
+                default_adopted.append(f"{r[0]} {r[1]} -> {r[4]}")
         if len(qids) != len(set(qids)):
             errors.append("章节 12：问题编号重复")
 
-    if 13 in sections and not (re.search(r"\b(102|103|106)\b", body_text(13)) or re.fullmatch(r"不涉及[：:]\s*\S.*", body_text(13))):
-        errors.append("章节 13：须明确建议的设计类型 102/103/106")
+    if 13 in sections:
+        sec13 = body_text(13)
+        if exit_gate:
+            if not re.search(r"\b(102|103|106)\b", sec13) or re.fullmatch(r"不涉及[：:]\s*\S.*", sec13):
+                errors.append("准出门禁：章节 13 须明确选定下游设计类型 102/103/106，准出阶段不得写“不涉及”")
+        elif not (re.search(r"\b(102|103|106)\b", sec13) or re.fullmatch(r"不涉及[：:]\s*\S.*", sec13)):
+            errors.append("章节 13：须明确建议的设计类型 102/103/106")
 
+    if exit_gate:
+        biz_and_data = f"{body_text(4)}\n{body_text(6)}"
+        if FIN_CALC_KEYWORDS.search(biz_and_data) and not PRECISION_CUES.search(biz_and_data):
+            errors.append("准出门禁（G0-B3）：涉及金额/净值/份额/汇率/费率计算，但未在业务规则或数据需求中明确精度或舍入口径")
+        sec8 = body_text(8)
+        if sec8 and not sec8.startswith("不涉及") and PERF_KEYWORDS.search(sec8) and not QUANTIFIED_METRIC.search(sec8):
+            errors.append("准出门禁（G0-B4）：章节 8 涉及性能/容量要求但缺少量化指标数值（量化指标唯一来源在需求文档）")
+
+    in_fence = False
     for i, line in enumerate(lines, 1):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
         if "[推断]" in line and re.search(r"图片(?:内容)?(?:未取得|未获取|未读取|无法读取)", line):
             errors.append(f"第 {i} 行：图片尚未读取，不得推断图片内容或对范围与验收的影响")
         for pat, msg in FORBIDDEN:
@@ -240,6 +282,11 @@ def main():
             if re.search(pat, line):
                 errors.append(f"第 {i} 行：含{name}")
                 break
+        else:
+            if exit_gate and not in_fence and not line.startswith("> "):
+                vm = VAGUE.search(line)
+                if vm:
+                    errors.append(f"第 {i} 行：准出门禁（G0-B5）禁止模糊表述「{vm.group(0)}」，请改写为可判定的具体条件或数值")
 
     for e in errors:
         print("ERROR " + e)
@@ -251,7 +298,12 @@ def main():
             print("BLOCKED " + b)
         print("BLOCKED  格式通过，但存在待确认（阻塞）问题，需求待确认")
         return 3
-    print("OK  结构校验通过；业务事实以实际证据为准")
+    if exit_gate:
+        for d in default_adopted:
+            print("DEFAULT_ADOPTED " + d)
+        print("OK  需求准出门禁校验通过；业务事实以实际证据为准")
+    else:
+        print("OK  结构校验通过；业务事实以实际证据为准")
     return 0
 
 
